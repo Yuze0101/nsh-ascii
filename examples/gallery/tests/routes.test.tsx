@@ -1,19 +1,16 @@
 import { expect, open, test } from "nsh/test";
-import { catalog } from "../src/catalog";
+import { catalogPages, resolveComponent } from "../src/catalog";
 
 test("every component and playground route opens with its own content", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
-  await app.press("All components");
-  await app.press("Open Ascii Rule");
-
-  for (let index = 0; index < catalog.length; index += 1) {
-    const item = catalog[index];
+  for (let index = 0; index < catalogPages.length; index += 1) {
+    const item = catalogPages[index];
+    await app.press("Components >> nth=0");
+    await app.press(`Open ${item.title}`);
     await app.waitFor(item.description);
     expect(app.texts()).toContain(item.description);
     expect(app.texts()).toContain(`:: ${item.title.toUpperCase()} / LIVE DEMO`);
-    const next = catalog[index + 1];
-    if (next) await app.press(`Next ${next.title}`);
   }
 
   const playgrounds = [
@@ -32,3 +29,21 @@ test("every component and playground route opens with its own content", async ()
     expect(app.texts()).toContain(description);
   }
 }, 60000);
+
+test("a merged variant ID resolves to its parent group", () => {
+  const variant = resolveComponent("alert-dialog");
+  expect(variant?.parent).toBe("dialog");
+  expect(variant?.name).toBe("AlertDialog");
+  expect(resolveComponent("dialog")?.name).toBe("Dialog");
+});
+
+test("a component page switches between its variants in place", async () => {
+  const app = await open("../App.tsx");
+  await app.setViewport(1440, 900);
+  await app.press("Components >> nth=0");
+  await app.press("Open Dialog");
+  await app.waitFor(":: DIALOG / LIVE DEMO");
+  await app.press("Variant Alert Dialog");
+  await app.waitFor(":: ALERT DIALOG / LIVE DEMO");
+  expect(app.texts()).toContain("A confirmation layer that interrupts with one clear choice.");
+});

@@ -24,6 +24,7 @@ export interface CatalogEntry {
   description: string;
   demo: DemoPage;
   sections: string[];
+  parent?: string;
   partial?: string;
 }
 
@@ -45,6 +46,10 @@ const entry = (
   description,
   demo,
   sections,
+  parent: name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase(),
   partial,
 });
 
@@ -239,6 +244,48 @@ export const catalog: CatalogEntry[] = [
   entry("ProcessTable", "Recipes", "Processes, state badges and progress in one grid.", "terminal", ["04"]),
   entry("StatusDashboard", "Recipes", "Metrics, queue health and progress in one panel.", "terminal", ["04"]),
 ];
+
+const groups: string[][] = [
+  ["button", "button-group"],
+  ["toggle", "toggle-group"],
+  ["avatar", "avatar-group"],
+  ["progress", "ascii-meter"],
+  ["input", "input-group"],
+  ["number-input", "time-field"],
+  ["accordion", "collapsible"],
+  ["dialog", "alert-dialog"],
+  ["popover", "tooltip", "hover-card"],
+  ["dropdown-menu", "context-menu"],
+  ["menubar", "application-menu-bar"],
+  ["menu-button", "submenu"],
+  ["chart", "chart-legend", "chart-tooltip"],
+  ["message", "message-scroller", "direction"],
+  ["diff-view", "editor", "text-view", "rich-editor"],
+];
+
+export const componentGroups: CatalogEntry[] = catalog.map((item) => ({
+  ...item,
+  parent: groups.flat().includes(item.id)
+    ? groups.find((group) => group.includes(item.id))?.[0]
+    : item.id,
+}));
+
+export const familyMembers = (group: CatalogEntry): CatalogEntry[] => {
+  const ids = groups.find((members) => members.includes(group.parent ?? group.id));
+  return ids
+    ? ids
+        .map((id) => componentGroups.find((item) => item.id === id))
+        .filter((item): item is CatalogEntry => Boolean(item))
+    : [group];
+};
+
+export const catalogPages: CatalogEntry[] = componentGroups.filter(
+  (item) => item.parent === item.id,
+);
+
+export function resolveComponent(id: string): CatalogEntry | undefined {
+  return componentGroups.find((item) => item.id === id);
+}
 
 export const familyArt: Record<Family, string> = {
   Foundation: ` .  .  .  .  .

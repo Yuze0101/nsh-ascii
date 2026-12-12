@@ -24,7 +24,16 @@ import {
   StatusLine,
   Toaster,
 } from "nsh-ascii";
-import { catalog, families, previewArt, type CatalogEntry, type Family } from "./src/catalog";
+import {
+  catalog,
+  catalogPages,
+  componentGroups,
+  families,
+  familyMembers,
+  previewArt,
+  type CatalogEntry,
+  type Family,
+} from "./src/catalog";
 import { apiByComponent } from "./src/api";
 import { ComponentDemo } from "./src/demos";
 import { Controls } from "./src/pages/controls";
@@ -61,7 +70,7 @@ function readAddress(url: string | null): AppAddress {
     if (page) return { route: "playground", playground: page.id, section: parts[2] };
   }
   if (parts[0] === "c" && parts[1]) {
-    const component = catalog.find((entry) => entry.id === decodeURIComponent(parts[1]));
+    const component = componentGroups.find((entry) => entry.id === decodeURIComponent(parts[1]));
     if (component) {
       return {
         route: "component",
@@ -148,7 +157,7 @@ function isDark() {
 }
 
 function familyCount(family: Family) {
-  return catalog.filter((item) => item.family === family).length;
+  return catalogPages.filter((item) => item.family === family).length;
 }
 
 function CodeBlock(props: { label: string; children: string }) {
@@ -299,7 +308,7 @@ function Sidebar(props: {
                 <Eyebrow>{family.toUpperCase()}</Eyebrow>
                 <Text class="font-mono text-[9px] text-muted-foreground">{String(familyCount(family))}</Text>
               </View>
-              {catalog
+              {catalogPages
                 .filter((item) => item.family === family)
                 .map((item) => (
                   <SideItem
@@ -459,7 +468,7 @@ function SearchDialog(props: {
               group: "Playgrounds",
               keywords: [page.id, page.description],
             })),
-            ...catalog.map((item) => ({
+            ...componentGroups.map((item) => ({
               id: `component:${item.id}`,
               label: item.title,
               group: item.family,
@@ -485,7 +494,7 @@ function IntroPage(props: {
 }) {
   const sample = signal(82);
   const featured = featuredIds
-    .map((id) => catalog.find((item) => item.name === id))
+    .map((id) => componentGroups.find((item) => item.name === id))
     .filter((item): item is CatalogEntry => Boolean(item));
 
   return (
@@ -698,7 +707,7 @@ function ComponentsPage(props: {
       </View>
 
       <View class="flex-row flex-wrap gap-4">
-        {catalog.map((item) => (
+        {catalogPages.map((item) => (
           <ComponentCard
             item={item}
             hidden={props.filter() !== "All" && props.filter() !== item.family}
@@ -768,15 +777,19 @@ function ComponentPage(props: {
   onPlayground: () => void;
   onComponent: (item: CatalogEntry) => void;
 }) {
-  const item = () => catalog.find((candidate) => candidate.id === props.id()) ?? catalog[0];
+  const item = () =>
+    componentGroups.find((candidate) => candidate.id === props.id()) ?? componentGroups[0];
+  const family = () =>
+    componentGroups.find((candidate) => candidate.id === item().parent) ?? componentGroups[0];
   const previous = () => {
-    const index = catalog.findIndex((candidate) => candidate.id === item().id);
-    return index > 0 ? catalog[index - 1] : undefined;
+    const index = catalogPages.findIndex((candidate) => candidate.id === family().id);
+    return index > 0 ? catalogPages[index - 1] : undefined;
   };
   const next = () => {
-    const index = catalog.findIndex((candidate) => candidate.id === item().id);
-    return index >= 0 && index < catalog.length - 1 ? catalog[index + 1] : undefined;
+    const index = catalogPages.findIndex((candidate) => candidate.id === family().id);
+    return index >= 0 && index < catalogPages.length - 1 ? catalogPages[index + 1] : undefined;
   };
+  const variants = () => familyMembers(family());
   return (
     <View class="mx-auto w-full max-w-[1120px] gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <View class="flex-row flex-wrap items-center gap-2">
@@ -793,6 +806,35 @@ function ComponentPage(props: {
         <Text class="font-mono text-xs text-muted-foreground">/</Text>
         <Text class="font-mono text-xs font-bold uppercase tracking-widest">{item().title}</Text>
       </View>
+
+      {variants().length > 1 ? (
+        <View
+          role="tablist"
+          accessibilityLabel="Component variants"
+          class="flex-row flex-wrap gap-1 border-y-2 border-border py-2"
+        >
+          {variants().map((variant) => {
+            const active = variant.id === item().id;
+            return (
+              <View
+                role="tab"
+                accessibilityLabel={`Variant ${variant.title}`}
+                accessibilityState={{ selected: active }}
+                class={`px-3 py-1.5 ${
+                  active
+                    ? "border-2 border-primary bg-primary text-primary-foreground"
+                    : "border-2 border-border bg-background text-muted-foreground hover:text-foreground"
+                }`}
+                onPress={() => props.onComponent(variant)}
+              >
+                <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+                  {variant.title}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
 
       <View class="flex-row flex-wrap items-start justify-between gap-4">
         <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[360px]">
@@ -1041,7 +1083,11 @@ function App() {
   };
 
   const selected = () =>
-    catalog.find((item) => item.id === selectedId()) ?? catalog.find((item) => item.id === "button") ?? catalog[0];
+    componentGroups.find((item) => item.id === selectedId()) ?? componentGroups[0];
+  const selectedPage = () =>
+    catalogPages.find((item) => item.id === selected().parent) ??
+    catalogPages.find((item) => item.id === selected().id) ??
+    catalogPages[0];
 
   const showIntro = () => {
     remember("#/");
@@ -1150,7 +1196,7 @@ function App() {
         <View class="min-h-0 flex-1 flex-row">
           <Sidebar
             route={route}
-            selected={selectedId}
+            selected={() => selectedPage().id}
             playground={playground}
             onIntro={showIntro}
             onComponents={showComponents}
@@ -1173,7 +1219,7 @@ function App() {
             <Sidebar
               mobile
               route={route}
-              selected={selectedId}
+              selected={() => selectedPage().id}
               playground={playground}
               onIntro={() => {
                 showIntro();
@@ -1207,7 +1253,7 @@ function App() {
               return;
             }
             if (id.startsWith("component:")) {
-              const item = catalog.find((entry) => entry.id === id.slice("component:".length));
+              const item = componentGroups.find((entry) => entry.id === id.slice("component:".length));
               if (item) openComponent(item);
             }
           }}

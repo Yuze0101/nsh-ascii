@@ -39,6 +39,8 @@
 
 use nsh_core::element::{Component, Element, IntoElement, NoEvent, Registry, Scope, SharedString};
 
+use super::{MICRO_LABEL, MICRO_MARK};
+
 pub use nsh_base::plot::{
     AppearKey, Arc, ArcElement, ArcProps, Area, AreaElement, AreaProps, AreaY0, AxisLabelPlacement,
     AxisLabelStyle, AxisPlacement, BandScale, Bar, BarBase, BarCornerRadii, BarElement,
@@ -64,9 +66,8 @@ pub type Label = PlotLabel;
 
 const PLOT_ROOT: &str = "relative w-full min-h-40 rounded-none border-2 border-foreground \
      bg-background font-mono text-foreground";
-const AXIS_TEXT: &str =
-    "font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground";
-const MARK_TEXT: &str = "font-mono text-[10px] font-bold uppercase tracking-wider text-foreground";
+const AXIS_TEXT: &str = MICRO_LABEL;
+const MARK_TEXT: &str = MICRO_MARK;
 const LINE: &str = "fill-none stroke-2";
 const AREA: &str = "stroke-2 opacity-20";
 const BAR_OR_DOT: &str = "stroke-none";

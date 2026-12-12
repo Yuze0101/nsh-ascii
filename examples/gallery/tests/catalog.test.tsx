@@ -1,6 +1,6 @@
 import { expect, test } from "nsh/test";
 import { apiByComponent } from "../src/api";
-import { catalog } from "../src/catalog";
+import { catalog, catalogPages } from "../src/catalog";
 import { hasUsage } from "../src/usage";
 
 test("every catalog entry has explicit usage and API metadata", () => {
@@ -12,5 +12,6 @@ test("every catalog entry has explicit usage and API metadata", () => {
 
 test("the planned catalog is complete with no partial entries", () => {
   expect(catalog.length).toBe(100);
+  expect(catalogPages.length).toBe(80);
   expect(catalog.filter((item) => item.partial)).toHaveLength(0);
 });

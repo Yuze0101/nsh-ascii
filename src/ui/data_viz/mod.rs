@@ -8,6 +8,11 @@ pub mod tree;
 
 use nsh_core::element::Registry;
 
+pub(crate) const MICRO_LABEL: &str =
+    "font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground";
+pub(crate) const MICRO_MARK: &str =
+    "font-mono text-[10px] font-bold uppercase tracking-wider text-foreground";
+
 pub use chart::{
     Chart, ChartArea, ChartAreaElement, ChartAreaProps, ChartBar, ChartBarElement, ChartBarProps,
     ChartConfigItem, ChartElement, ChartEvent, ChartLegend, ChartLegendAlign, ChartLegendElement,
