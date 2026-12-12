@@ -774,7 +774,6 @@ function ApiPanel(props: { name: string }) {
 
 function ComponentPage(props: {
   id: () => string;
-  selected: () => string;
   tab: () => DetailTab;
   onTab: (tab: DetailTab) => void;
   onComponents: () => void;
@@ -794,10 +793,7 @@ function ComponentPage(props: {
     return index >= 0 && index < catalogPages.length - 1 ? catalogPages[index + 1] : undefined;
   };
   const variants = () => familyMembers(family());
-  const activeVariant = () => {
-    const selected = props.selected();
-    return variants().find((variant) => variant.id === selected)?.id ?? family().id;
-  };
+  const activeVariant = () => item().id;
   return (
     <View class="mx-auto w-full max-w-[1120px] gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <View class="flex-row flex-wrap items-center gap-2">
@@ -1185,7 +1181,6 @@ function App() {
         return (
           <ComponentPage
             id={selectedId}
-            selected={selectedId}
             tab={detailTab}
             onTab={showTab}
             onComponents={showComponents}
