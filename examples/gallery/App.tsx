@@ -136,6 +136,11 @@ const playgroundPages: {
 
 const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "TerminalWindow"];
 
+const componentById = new Map(componentGroups.map((item) => [item.id, item]));
+const componentByName = new Map(componentGroups.map((item) => [item.name, item]));
+const pageById = new Map(catalogPages.map((item) => [item.id, item]));
+const pageIndexById = new Map(catalogPages.map((item, index) => [item.id, index]));
+
 function pageBody(id: PageId) {
   switch (id) {
     case "overview":
@@ -158,8 +163,12 @@ function isDark() {
 }
 
 function familyCount(family: Family) {
-  return catalogPages.filter((item) => item.family === family).length;
+  return pagesByFamily.get(family)?.length ?? 0;
 }
+
+const pagesByFamily = new Map(
+  families.map((family) => [family, catalogPages.filter((item) => item.family === family)]),
+);
 
 function CodeBlock(props: { label: string; children: string }) {
   const copied = signal(false);
@@ -498,7 +507,7 @@ function IntroPage(props: {
 }) {
   const sample = signal(82);
   const featured = featuredIds
-    .map((id) => componentGroups.find((item) => item.name === id))
+    .map((id) => componentByName.get(id))
     .filter((item): item is CatalogEntry => Boolean(item));
 
   return (
@@ -782,15 +791,15 @@ function ComponentPage(props: {
   onComponent: (item: CatalogEntry) => void;
 }) {
   const item = () =>
-    componentGroups.find((candidate) => candidate.id === props.id()) ?? componentGroups[0];
+    componentById.get(props.id()) ?? componentGroups[0];
   const family = () =>
-    componentGroups.find((candidate) => candidate.id === item().parent) ?? componentGroups[0];
+    componentById.get(item().parent ?? "") ?? componentGroups[0];
   const previous = () => {
-    const index = catalogPages.findIndex((candidate) => candidate.id === family().id);
+    const index = pageIndexById.get(family().id) ?? -1;
     return index > 0 ? catalogPages[index - 1] : undefined;
   };
   const next = () => {
-    const index = catalogPages.findIndex((candidate) => candidate.id === family().id);
+    const index = pageIndexById.get(family().id) ?? -1;
     return index >= 0 && index < catalogPages.length - 1 ? catalogPages[index + 1] : undefined;
   };
   const variants = () => familyMembers(family());
@@ -1104,10 +1113,10 @@ function App() {
   };
 
   const selected = () =>
-    componentGroups.find((item) => item.id === selectedId()) ?? componentGroups[0];
+    componentById.get(selectedId()) ?? componentGroups[0];
   const selectedPage = () =>
-    catalogPages.find((item) => item.id === selected().parent) ??
-    catalogPages.find((item) => item.id === selected().id) ??
+    pageById.get(selected().parent ?? "") ??
+    pageById.get(selected().id) ??
     catalogPages[0];
 
   const showIntro = () => {
@@ -1187,7 +1196,7 @@ function App() {
             onComponents={showComponents}
             onPlayground={() => {
               const current = selected();
-              const parent = catalogPages.find((item) => item.id === current.parent);
+              const parent = pageById.get(current.parent ?? "");
               const page = parent ?? current;
               showPlayground(page.demo, page.sections[0]);
             }}
@@ -1279,7 +1288,7 @@ function App() {
               return;
             }
             if (id.startsWith("component:")) {
-              const item = componentGroups.find((entry) => entry.id === id.slice("component:".length));
+              const item = componentById.get(id.slice("component:".length));
               if (item) openComponent(item);
             }
           }}

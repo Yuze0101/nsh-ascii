@@ -50,3 +50,17 @@ test("a component page switches between its variants in place", async () => {
     true,
   );
 });
+
+test("switching between component pages keeps the commit small", async () => {
+  const app = await open("../App.tsx");
+  await app.setViewport(1440, 900);
+  await app.press("Components >> nth=0");
+  await app.press("Open Popover");
+  await app.waitFor(":: POPOVER / LIVE DEMO");
+  const before = app.workCounts();
+  await app.press("Dialog");
+  await app.waitFor(":: DIALOG / LIVE DEMO");
+  const after = app.workCounts();
+  expect(after.commits - before.commits).toBeLessThanOrEqual(4);
+  expect(after.mountItems - before.mountItems).toBeLessThanOrEqual(500);
+});
