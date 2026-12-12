@@ -111,6 +111,16 @@ pub struct InputProps {
     pub accessibility_hint: Prop<Option<SharedString>>,
 }
 
+/// The field with its maximum set, or without one (the native default).
+fn field_with_max_length(max_length: Prop<Option<u32>>) -> nsh_core::element::Input {
+    let field = nsh_core::element::input();
+    if max_length.get_untracked().is_some() {
+        field.max_length(move || max_length.get().unwrap_or_default())
+    } else {
+        field
+    }
+}
+
 /// Events emitted by [`Input`].
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum InputEvent {
@@ -141,7 +151,7 @@ pub enum InputEvent {
 #[component]
 pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     let controlled = props.value;
-    let field = nsh_core::element::input()
+    let field = field_with_max_length(props.max_length)
         .placeholder(move || {
             props
                 .placeholder
@@ -152,7 +162,6 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
         .disabled(props.disabled)
         .readonly(props.readonly)
         .masked(props.masked)
-        .max_length(move || props.max_length.get().unwrap_or(u32::MAX))
         .auto_fill(move || props.auto_fill.get().native())
         .auto_capitalize(props.auto_capitalize)
         .auto_correct(props.auto_correct)

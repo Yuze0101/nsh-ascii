@@ -64,3 +64,19 @@ test("switching between component pages keeps the commit small", async () => {
   expect(after.commits - before.commits).toBeLessThanOrEqual(4);
   expect(after.mountItems - before.mountItems).toBeLessThanOrEqual(500);
 });
+
+test("the forms and navigation playgrounds mount completely", async () => {
+  const app = await open("../App.tsx");
+  await app.setViewport(1440, 900);
+  await app.press("Playgrounds");
+  await app.press("Playground Forms");
+  await app.waitFor(":: COMMAND INPUT");
+  expect(app.texts()).toContain(":: COMMAND INPUT");
+  expect(app.texts()).toContain(":: PROJECT SETTINGS");
+  expect(app.texts()).toContain("SEARCH MODULE");
+  expect(app.texts()).toContain("CALENDAR");
+  await app.press("Playground Navigation");
+  await app.waitFor(":: PATH / CURRENT");
+  expect(app.texts()).toContain(":: PATH / CURRENT");
+  expect(app.texts()).toContain("TABS");
+});
