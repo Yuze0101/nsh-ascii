@@ -124,7 +124,13 @@ export const catalog: CatalogEntry[] = [
     ["07"],
   ),
 
-  entry("Dialog", "Overlays", "A modal surface with focus containment and native dismissal.", "controls", ["08"]),
+  entry(
+    "Dialog",
+    "Overlays",
+    "Modal surfaces: centered dialogs, confirmations, edge sheets and drawers.",
+    "controls",
+    ["08"],
+  ),
   entry("AlertDialog", "Overlays", "A confirmation layer that interrupts with one clear choice.", "controls", ["08"]),
   entry("Sheet", "Overlays", "An edge surface for inspectors and contextual detail.", "controls", ["08"]),
   entry("Drawer", "Overlays", "A bottom or edge drawer for dense secondary work.", "controls", ["08"]),
@@ -252,7 +258,7 @@ const groups: string[][] = [
   ["progress", "ascii-meter"],
   ["input", "input-group"],
   ["accordion", "collapsible"],
-  ["dialog", "alert-dialog"],
+  ["dialog", "alert-dialog", "sheet", "drawer"],
   ["popover", "tooltip", "hover-card"],
   ["dropdown-menu", "context-menu"],
   ["menubar", "application-menu-bar"],
@@ -285,6 +291,8 @@ export const variantCount = catalogPages.reduce(
   (count, item) => count + familyMembers(item).length,
   0,
 );
+
+export const componentCount = 100;
 
 export function resolveComponent(id: string): CatalogEntry | undefined {
   return componentGroups.find((item) => item.id === id);
