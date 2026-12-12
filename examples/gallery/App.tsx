@@ -1,6 +1,7 @@
 import {
   colorScheme,
   Clipboard,
+  cleanup,
   effect,
   keymap,
   mount,
@@ -1234,7 +1235,7 @@ function App() {
               mainScroll.node = node;
             }}
           >
-            <View class="min-h-full">{content()}</View>
+        <View class="min-h-full">{content}</View>
           </Scroll>
         </View>
         <Footer />
