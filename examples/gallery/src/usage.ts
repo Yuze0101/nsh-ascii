@@ -5,6 +5,14 @@ const examples: Record<string, string> = {
   PixelGrid: `import { PixelGrid } from "nsh-ascii";
 
 <PixelGrid columns={24} rows={4} glyph="." />`,
+  DotMatrix: `import { DotMatrix } from "nsh-ascii";
+
+<DotMatrix
+  columns={44}
+  rows={16}
+  values={depth}
+  ramp="dots"
+/>`,
   DitherSurface: `import { DitherSurface } from "nsh-ascii";
 
 <DitherSurface pattern="dots" tone="accent">

@@ -3,6 +3,7 @@
 pub mod ascii_rule;
 pub mod cursor;
 pub mod dither_surface;
+pub mod dot_matrix;
 pub mod glyph_icon;
 pub mod pixel_grid;
 
@@ -13,6 +14,7 @@ pub use cursor::{Cursor, CursorElement, CursorMode, CursorProps};
 pub use dither_surface::{
     DitherPattern, DitherSurface, DitherSurfaceElement, DitherSurfaceProps, DitherTone,
 };
+pub use dot_matrix::{DotMatrix, DotMatrixElement, DotMatrixProps, DotRamp};
 pub use glyph_icon::{
     GlyphIcon, GlyphIconElement, GlyphIconProps, GlyphName, GlyphSize, GlyphTone,
 };
@@ -38,6 +40,11 @@ pub fn dither_surface() -> DitherSurfaceElement {
     dither_surface::dither_surface()
 }
 
+/// A character-grid dot matrix.
+pub fn dot_matrix(values: Vec<f32>) -> DotMatrixElement {
+    dot_matrix::dot_matrix().values(values)
+}
+
 /// A terminal cursor.
 pub fn cursor() -> CursorElement {
     cursor::cursor()
@@ -52,6 +59,7 @@ pub(crate) fn register(registry: &mut Registry) {
     ascii_rule::register(registry);
     cursor::register(registry);
     dither_surface::register(registry);
+    dot_matrix::register(registry);
     glyph_icon::register(registry);
     pixel_grid::register(registry);
 }

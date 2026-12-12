@@ -15,7 +15,7 @@ runtime's `rust-lld` needs.
 The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
 
 - an introduction page with install snippets, feature cards and a component grid;
-- a searchable sidebar and command palette across all 100 components;
+- a searchable sidebar and command palette across all 101 components;
 - a component index with family filters;
 - a live preview and usage page for every component;
 - a Plot gallery covering all 21 official chart scenarios, with native axes,

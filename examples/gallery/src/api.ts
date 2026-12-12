@@ -65,6 +65,50 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
+  "DotMatrix": [
+    {
+      "name": "columns",
+      "type": "number",
+      "doc": "Columns of cells.",
+      "event": false
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "doc": "Rows of cells.",
+      "event": false
+    },
+    {
+      "name": "values",
+      "type": "number[]",
+      "doc": "One depth per cell, row-major, from 0 (empty) to 1 (solid). Missing cells read as 0.",
+      "event": false
+    },
+    {
+      "name": "ramp",
+      "type": "DotRamp",
+      "doc": "The glyph ramp: `\"dots\"`, `\"ascii\"` or `\"block\"`, each printable ASCII.",
+      "event": false
+    },
+    {
+      "name": "dither",
+      "type": "boolean",
+      "doc": "Applies a 4x4 Bayer threshold before the ramp: tone becomes a stipple of the ramp's glyphs.",
+      "event": false
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "doc": "Hides the matrix from assistive technology.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken label when not decorative.",
+      "event": false
+    }
+  ],
   "DitherSurface": [
     {
       "name": "pattern",

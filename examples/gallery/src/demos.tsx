@@ -80,6 +80,7 @@ import {
   dismissAllToasts,
   Direction,
   DitherSurface,
+  DotMatrix,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -674,7 +675,33 @@ function SubmenuDemo() {
   );
 }
 
-function AsciiPrimitiveDemo(props: { kind: "rule" | "grid" | "dither" | "cursor" | "glyph" }) {
+function sphereValues(columns: number, rows: number, time: number): number[] {
+  const values: number[] = [];
+  const light = [-0.48, 0.62, 0.62];
+  for (let y = 0; y < rows; y += 1) {
+    const v = ((y + 0.5) / rows) * 2 - 1;
+    for (let x = 0; x < columns; x += 1) {
+      const u = ((x + 0.5) / columns) * 2 - 1;
+      const radius = Math.hypot(u, v);
+      if (radius > 1) {
+        values.push(0);
+        continue;
+      }
+      const z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
+      const nx = u;
+      const ny = -v;
+      const nz = z;
+      const diff = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+      const rim = Math.pow(radius, 6) * (0.5 + 0.5 * Math.sin(time * 0.9 + x * 0.3));
+      values.push(Math.min(1, 0.08 + diff * 0.62 + rim * 0.45));
+    }
+  }
+  return values;
+}
+
+function AsciiPrimitiveDemo(props: {
+  kind: "rule" | "grid" | "dither" | "dots" | "cursor" | "glyph";
+}) {
   switch (props.kind) {
     case "rule":
       return (
@@ -700,6 +727,66 @@ function AsciiPrimitiveDemo(props: { kind: "rule" | "grid" | "dither" | "cursor"
           </View>
         </DitherSurface>
       );
+    case "dots": {
+      const columns = 36;
+      const rows = 14;
+      const dithered = sphereValues(columns, rows, 0);
+      const plain: number[] = [];
+      for (let y = 0; y < rows; y += 1) {
+        for (let x = 0; x < columns; x += 1) {
+          const value = dithered[y * columns + x];
+          plain.push(Math.round(value * 4) / 4);
+        }
+      }
+      return (
+        <DemoCard title="DOT MATRIX / ORDERED DITHER">
+          <View class="flex-col gap-4">
+            <View class="gap-2">
+              <Eyebrow>DITHERED / 4x4 BAYER</Eyebrow>
+              <DotMatrix
+                columns={columns}
+                rows={rows}
+                values={dithered}
+                ramp="dots"
+                accessibilityLabel="Dithered dot-matrix sphere"
+              />
+            </View>
+            <View class="gap-2">
+              <Eyebrow>QUANTIZED / NO DITHER</Eyebrow>
+              <DotMatrix
+                columns={columns}
+                rows={rows}
+                values={plain}
+                ramp="ascii"
+                dither={false}
+                accessibilityLabel="Quantized ASCII sphere"
+              />
+            </View>
+            <View class="flex-row flex-wrap gap-4">
+              <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                <Eyebrow>REST / SINGLE FRAME</Eyebrow>
+                <Text class="font-mono text-xs leading-relaxed">{`+----------+
+|  REST    |
++----------+
+  ##########`}</Text>
+              </View>
+              <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                <Eyebrow>RAISED / DOUBLE FRAME</Eyebrow>
+                <Text class="font-mono text-xs leading-relaxed">{`+==========+
+|  RAISED  |
++==========+
+  ##########`}</Text>
+              </View>
+            </View>
+            <Muted>
+              Dot-matrix is a resolution choice: depth is shaded first, then an ordered threshold
+              picks a printable-ASCII glyph. Weight carries elevation: a single frame rests, a double
+              frame is raised, and a hard ASCII shadow sits below it.
+            </Muted>
+          </View>
+        </DemoCard>
+      );
+    }
     case "cursor":
       return (
         <DemoCard title="CURSOR MODES">
@@ -2119,6 +2206,8 @@ function renderDemo(name: string) {
       return <AsciiPrimitiveDemo kind="grid" />;
     case "DitherSurface":
       return <AsciiPrimitiveDemo kind="dither" />;
+    case "DotMatrix":
+      return <AsciiPrimitiveDemo kind="dots" />;
     case "Cursor":
       return <AsciiPrimitiveDemo kind="cursor" />;
     case "GlyphIcon":

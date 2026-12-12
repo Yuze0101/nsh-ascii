@@ -98,3 +98,15 @@ test("the navigation host demos render their pages", async () => {
   expect(app.texts()).toContain("NAV PAGE / DISMISSAL");
   expect(app.texts()).toContain("Settings");
 });
+
+test("the dot matrix page renders both dither passes", async () => {
+  const app = await open("../App.tsx");
+  await app.setViewport(1440, 900);
+  await app.press("Components >> nth=0");
+  await app.press("Open Dot Matrix");
+  await app.waitFor(":: DOT MATRIX / LIVE DEMO");
+  expect(app.texts()).toContain("DITHERED / 4X4 BAYER");
+  expect(app.texts()).toContain("QUANTIZED / NO DITHER");
+  expect(app.texts()).toContain("REST / SINGLE FRAME");
+  expect(app.texts()).toContain("RAISED / DOUBLE FRAME");
+});

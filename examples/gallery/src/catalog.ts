@@ -57,6 +57,13 @@ export const catalog: CatalogEntry[] = [
   entry("AsciiRule", "Foundation", "Labeled rules and repeated printable-ASCII dividers.", "controls", ["06"]),
   entry("PixelGrid", "Foundation", "A fixed-cell grid for dot-pixel texture and spacing.", "controls", ["06"]),
   entry("DitherSurface", "Foundation", "An optional dithered or scanline surface for callouts.", "controls", ["06"]),
+  entry(
+    "DotMatrix",
+    "Foundation",
+    "A character-grid dot matrix: depth values through an ordered ASCII dither.",
+    "controls",
+    ["06"],
+  ),
   entry("Cursor", "Foundation", "A block, underscore or bar terminal cursor.", "controls", ["06"]),
   entry("GlyphIcon", "Foundation", "A compact printable-ASCII glyph vocabulary.", "controls", ["06"]),
 
@@ -292,7 +299,7 @@ export const variantCount = catalogPages.reduce(
   0,
 );
 
-export const componentCount = 100;
+export const componentCount = 101;
 
 export function resolveComponent(id: string): CatalogEntry | undefined {
   return componentGroups.find((item) => item.id === id);
@@ -353,6 +360,9 @@ const componentArt: Record<string, string> = {
   DitherSurface: `:: .. :: .. ::
 .. :: .. :: ..
 :: .. :: .. ::`,
+  DotMatrix: ` .:-=+**#%@
+ .oOo.  .oOo.
+  .oOOo..oOOo.`,
   Cursor: `> build_
    #
   ___

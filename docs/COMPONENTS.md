@@ -29,6 +29,7 @@ Legend: `[x]` complete, `[ ]` missing.
 | [x] | `AsciiRule` | Labeled rules and repeated ASCII dividers |
 | [x] | `PixelGrid` | Fixed pixel-cell grid surface |
 | [x] | `DitherSurface` | Optional dither/scanline surface |
+| [x] | `DotMatrix` | Depth values through an ordered ASCII dither |
 | [x] | `Cursor` | Blink/static terminal cursor |
 | [x] | `GlyphIcon` | ASCII/pixel glyph lookup |
 
@@ -231,6 +232,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **100 top-level components** plus the exported compound parts
+The catalog has **101 top-level components** plus the exported compound parts
 listed above.
 
