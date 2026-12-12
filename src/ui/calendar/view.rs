@@ -12,11 +12,11 @@ const MONTHS: [&str; 12] = [
 ];
 const WEEKDAYS: [&str; 7] = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
-const ROOT: &str = "flex w-fit min-w-[320px] flex-col gap-3 border-2 border-foreground \
+const ROOT: &str = "flex w-full max-w-[420px] min-w-0 flex-col gap-3 border-2 border-foreground \
     bg-background p-3 font-mono text-foreground";
 const HEADER: &str = "flex h-9 w-full flex-row items-center justify-between \
     border-b-2 border-foreground pb-2";
-const BODY: &str = "flex w-full flex-row flex-wrap justify-center gap-4";
+const BODY: &str = "flex w-full flex-row flex-wrap justify-center gap-3";
 const MONTH: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const ROW: &str = "w-full";
 const NAV: &str = "inline-flex h-8 w-8 items-center justify-center border-2 border-foreground \
@@ -26,7 +26,7 @@ const NAV: &str = "inline-flex h-8 w-8 items-center justify-center border-2 bord
     focus-visible:ring-offset-background disabled:pointer-events-none disabled:border-border \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const CAPTION: &str = "px-2 font-mono text-xs font-bold uppercase tracking-widest";
-const WEEKDAY: &str = "flex-1 text-center text-[10px] font-bold uppercase tracking-wider \
+const WEEKDAY: &str = "min-w-0 flex-1 text-center text-[10px] font-bold uppercase tracking-wider \
     text-muted-foreground";
 const DAY: &str = "flex h-full w-full items-center justify-center";
 const RANGE_START: &str = "w-2 shrink-0 text-center invisible group-data-range-start:visible \
@@ -104,7 +104,7 @@ pub enum CalendarEvent {
 
 fn item_classes(show_outside_days: bool) -> SharedString {
     cn([
-        "group relative flex h-9 min-w-9 items-center justify-center border border-border p-0 \
+        "group relative flex h-8 min-w-0 flex-1 items-center justify-center border border-border p-0 \
          font-mono text-xs selected:border-foreground selected:bg-accent \
          selected:text-foreground focus-visible:z-10 focus-visible:outline-none \
          focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 \

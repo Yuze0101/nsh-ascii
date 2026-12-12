@@ -1,13 +1,91 @@
-import type { JSX } from "nsh";
+import type { JSX, TextStyle, ViewStyle } from "nsh";
 import { Text, token, View } from "nsh";
 import { Button } from "nsh-ascii";
 
 export type ChartTone = "default" | "accent" | "danger" | "up" | "down";
 
-function toneColor(tone?: ChartTone) {
+export function chartToneColor(tone?: ChartTone) {
   if (tone === "danger" || tone === "down") return token("destructive");
   if (tone === "accent" || tone === "up") return token("accent-foreground");
   return token("foreground");
+}
+
+export function chartAlpha(color: string, opacity: number) {
+  const byte = Math.max(0, Math.min(255, Math.round(opacity * 255)))
+    .toString(16)
+    .padStart(2, "0");
+  const value = color.trim();
+  if (/^#[0-9a-f]{8}$/i.test(value)) return `${value.slice(0, 7)}${byte}`;
+  if (/^#[0-9a-f]{6}$/i.test(value)) return `${value}${byte}`;
+  return value;
+}
+
+export function chartAxisStyle(
+  size = 10,
+  color = token("muted-foreground"),
+): TextStyle {
+  return {
+    fontFamily: "monospace",
+    fontSize: size,
+    fontWeight: "500",
+    color,
+    fontVariant: "tabular-nums",
+  };
+}
+
+export function chartBelowAxisStyle(
+  size = 10,
+  color = token("muted-foreground"),
+): TextStyle {
+  return {
+    ...chartAxisStyle(size, color),
+    lineHeight: size + 3,
+    paddingTop: 7,
+  };
+}
+
+export function chartGridStyle(
+  opacity = 0.45,
+  color = token("border"),
+): ViewStyle {
+  return {
+    stroke: color,
+    strokeWidth: 1,
+    opacity,
+  };
+}
+
+export function chartBaselineStyle(
+  opacity = 0.55,
+  color = token("border"),
+  width = 1.5,
+): ViewStyle {
+  return {
+    stroke: color,
+    strokeWidth: width,
+    opacity,
+  };
+}
+
+export function chartReferenceStyle(
+  color = token("muted-foreground"),
+  opacity = 0.55,
+): ViewStyle {
+  return {
+    stroke: color,
+    strokeWidth: 1,
+    strokeDasharray: "2 3",
+    opacity,
+  };
+}
+
+export function chartFocusStyle(): ViewStyle {
+  return {
+    outlineWidth: 2,
+    outlineOffset: 3,
+    outlineColor: token("ring"),
+    borderRadius: 1,
+  };
 }
 
 export function ChartCard(props: {
@@ -100,7 +178,7 @@ export function ChartReadout(props: {
       <View class="flex w-full flex-row flex-wrap items-baseline gap-2">
         <Text
           style={{
-            color: toneColor(props.tone),
+            color: chartToneColor(props.tone),
             fontFamily: "monospace",
             fontSize: 24,
             fontWeight: 600,
@@ -139,7 +217,7 @@ export function ChartFigure(props: {
       </Text>
       <Text
         style={{
-          color: toneColor(props.tone),
+          color: chartToneColor(props.tone),
           fontFamily: "monospace",
           fontSize: 13,
           fontWeight: 600,

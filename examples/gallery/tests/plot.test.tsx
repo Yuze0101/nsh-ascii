@@ -41,6 +41,21 @@ test("the Plot page mounts every official gallery chart scenario", async () => {
   ]) {
     expect(app.texts()).toContain(title);
   }
+
+  const live = app.layout("text:LIVE PRICE");
+  const depth = app.layout("text:ORDER BOOK DEPTH");
+  const drawdown = app.layout("text:DRAWDOWN");
+  const candles = app.layout("text:DAILY CANDLES");
+  expect(live).not.toBeNull();
+  expect(depth).not.toBeNull();
+  expect(drawdown).not.toBeNull();
+  expect(candles).not.toBeNull();
+  if (live && depth && drawdown && candles) {
+    expect(depth.x).toBeGreaterThan(live.x);
+    expect(Math.abs(depth.y - live.y)).toBeLessThan(4);
+    expect(candles.x).toBeGreaterThan(drawdown.x);
+    expect(Math.abs(candles.y - drawdown.y)).toBeLessThan(4);
+  }
 }, 60000);
 
 test("the live market scenario pauses and resumes", async () => {

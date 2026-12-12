@@ -15,6 +15,12 @@ import {
   Rule,
 } from "nsh-ascii";
 import {
+  chartAxisStyle,
+  chartBaselineStyle,
+  chartBelowAxisStyle,
+  chartFocusStyle,
+  chartGridStyle,
+  chartToneColor,
   ChartCard,
   ChartChoice,
   ChartFigures,
@@ -53,38 +59,27 @@ const dollars = (value: number) => `$${value >= 1000 ? Math.round(value).toLocal
 const thousands = (value: number) => `${fixed(value, 1)}k`;
 
 function axisStyle() {
-  return {
-    fontFamily: mono(),
-    fontSize: 9.5,
-    color: token("muted-foreground"),
-  };
+  return chartAxisStyle(9.5, token("muted-foreground"));
 }
 
 function belowStyle() {
-  return { ...axisStyle(), lineHeight: 12, paddingTop: 7 };
+  return chartBelowAxisStyle(9.5, token("muted-foreground"));
 }
 
 function gridStyle() {
-  return { stroke: token("border"), strokeWidth: 1, opacity: 0.32 };
+  return chartGridStyle(0.32);
 }
 
 function baselineStyle() {
-  return { stroke: token("border"), strokeWidth: 1.5, opacity: 0.8 };
+  return chartBaselineStyle(0.8);
 }
 
 function focusStyle() {
-  return {
-    outlineWidth: 2,
-    outlineOffset: 3,
-    outlineColor: token("ring"),
-    borderRadius: 1,
-  };
+  return chartFocusStyle();
 }
 
 function toneColor(tone?: Tone) {
-  if (tone === "up") return token("accent-foreground");
-  if (tone === "down") return token("destructive");
-  return token("foreground");
+  return chartToneColor(tone);
 }
 
 function DemoCard(props: { index: string; title: string; note: string; children: JSX.Element }) {

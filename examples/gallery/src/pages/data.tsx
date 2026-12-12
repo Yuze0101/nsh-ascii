@@ -262,7 +262,7 @@ export function Data() {
       <Section
         index="07"
         title="Chart and hierarchy"
-        description="A native Plot-backed chart, its stable ASCII mirror and a native tree keep quantitative and nested data inspectable."
+        description="Native Plot-backed charts and a native tree keep quantitative and nested data inspectable."
       >
         <View class="flex-row flex-wrap gap-4">
           <Panel title="THROUGHPUT / 24H" class="min-w-0 basis-full flex-1 lg:basis-[400px]">
@@ -294,7 +294,7 @@ export function Data() {
               <ChartBar dataKey="errors" />
             </Chart>
             <Sparkline
-              accessibilityLabel="Build throughput ASCII mirror"
+              accessibilityLabel="Build throughput mini chart"
               series={[
                 { label: "builds", values: [3, 5, 4, 8, 6, 10, 9, 12], tone: "accent" },
                 { label: "errors", values: [0, 1, 0, 2, 0, 1, 0, 0], tone: "danger" },

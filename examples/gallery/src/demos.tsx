@@ -1806,9 +1806,9 @@ function DataDemo(props: { kind: string }) {
           </Chart>
           <View class="border-2 border-border bg-card p-3">
             <Text class="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              ASCII MIRROR / STABLE ON EVERY RUNTIME
+              NATIVE MINI CHART / PLOT
             </Text>
-            <Sparkline accessibilityLabel="Build throughput ASCII mirror" series={sparklineSeries} />
+            <Sparkline accessibilityLabel="Build throughput mini chart" series={sparklineSeries} />
           </View>
         </View>
       );

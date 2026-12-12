@@ -30,7 +30,7 @@ import {
 import { Muted } from "./ui";
 
 function ScenarioCell(props: { children: JSX.Element }) {
-  return <View class="min-w-0 flex-1 basis-full xl:basis-[520px]">{props.children}</View>;
+  return <View class="min-w-0">{props.children}</View>;
 }
 
 function ScenarioSection(props: {
@@ -55,7 +55,9 @@ function ScenarioSection(props: {
           CHROMIUM / READY
         </Text>
       </View>
-      <View class="w-full flex-row flex-wrap items-stretch gap-4">{props.children}</View>
+      <View class="grid w-full grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+        {props.children}
+      </View>
     </View>
   );
 }

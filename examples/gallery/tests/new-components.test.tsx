@@ -82,6 +82,24 @@ test("new component demos keep their documented interactions", async () => {
     expect(alpha.height).toBeLessThan(20);
   }
 
+  await openComponent(app, "calendar", "CALENDAR");
+  const selected = app.layout("role:button[12]");
+  const sunday = app.layout("text:SU");
+  const saturday = app.layout("text:SA");
+  const previous = app.layout("role:button[Previous month]");
+  const next = app.layout("role:button[Next month]");
+  expect(selected).not.toBeNull();
+  expect(sunday).not.toBeNull();
+  expect(saturday).not.toBeNull();
+  expect(previous).not.toBeNull();
+  expect(next).not.toBeNull();
+  if (selected && sunday && saturday && previous && next) {
+    expect(selected.x).toBeGreaterThanOrEqual(previous.x);
+    expect(selected.x + selected.width).toBeLessThanOrEqual(next.x + next.width);
+    expect(sunday.x).toBeGreaterThanOrEqual(previous.x);
+    expect(saturday.x + saturday.width).toBeLessThanOrEqual(next.x + next.width);
+  }
+
   await openComponent(app, "menu button", "MENU BUTTON");
   const menuTrigger = app.layout("role:button[Document actions]");
   expect(menuTrigger).not.toBeNull();
@@ -131,7 +149,7 @@ test("completed partials expose their full interactive surfaces", async () => {
   await openComponent(app, "chart", "CHART");
   expect(app.texts()).toContain("BUILDS");
   expect(app.texts()).toContain("ERRORS");
-  expect(app.texts()).toContain("ASCII MIRROR / STABLE ON EVERY RUNTIME");
+  expect(app.texts()).toContain("NATIVE MINI CHART / PLOT");
 
   await app.keyboard.press("mod+k");
   await app.type("Search components, docs or playgrounds...", "terminal");

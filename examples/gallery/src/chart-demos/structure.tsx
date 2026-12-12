@@ -12,6 +12,9 @@ import {
   Treemap,
 } from "nsh-ascii";
 import {
+  chartAlpha as withAlpha,
+  chartAxisStyle,
+  chartBelowAxisStyle,
   ChartCard,
   ChartChoice as ChoiceRow,
   ChartFigure as Figure,
@@ -36,28 +39,9 @@ const palette = () => [
   token("chart-5"),
 ];
 
-const withAlpha = (color: string, opacity: number) => {
-  const value = color.trim();
-  const amount = Math.round(Math.max(0, Math.min(1, opacity)) * 255)
-    .toString(16)
-    .padStart(2, "0");
-  if (/^#[0-9a-f]{6}$/i.test(value)) return `${value}${amount}`;
-  if (/^#[0-9a-f]{8}$/i.test(value)) return `${value.slice(0, 7)}${amount}`;
-  return value;
-};
+const axisStyle = () => chartAxisStyle(10, muted());
 
-const axisStyle = () => ({
-  fontFamily: MONO,
-  fontSize: 10,
-  color: muted(),
-  fontVariant: "tabular-nums" as const,
-});
-
-const belowAxis = () => ({
-  ...axisStyle(),
-  lineHeight: 13,
-  paddingTop: 8,
-});
+const belowAxis = () => chartBelowAxisStyle(10, muted());
 
 const fixed = (value: number, digits = 1) => value.toFixed(digits);
 const count = (value: number) => Math.round(value).toLocaleString("en-US");

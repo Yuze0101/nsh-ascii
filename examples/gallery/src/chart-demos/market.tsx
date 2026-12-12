@@ -12,6 +12,12 @@ import {
   Rule,
 } from "nsh-ascii";
 import {
+  chartAlpha as alpha,
+  chartAxisStyle,
+  chartBaselineStyle,
+  chartBelowAxisStyle,
+  chartGridStyle,
+  chartReferenceStyle,
   ChartCard,
   ChartChoice,
   ChartFigure,
@@ -57,15 +63,6 @@ const palette = (): MarketPalette => ({
   down: token("destructive"),
 });
 
-const alpha = (color: string, opacity: number) => {
-  const byte = Math.max(0, Math.min(255, Math.round(opacity * 255)));
-  const suffix = byte.toString(16).padStart(2, "0");
-  const value = color.trim();
-  if (/^#[0-9a-f]{8}$/i.test(value)) return `${value.slice(0, 7)}${suffix}`;
-  if (/^#[0-9a-f]{6}$/i.test(value)) return `${value}${suffix}`;
-  return value;
-};
-
 const fixed = (value: number, digits = 2) => value.toFixed(digits);
 const signed = (value: number, digits = 2) =>
   `${value >= 0 ? "+" : "-"}${Math.abs(value).toFixed(digits)}`;
@@ -100,18 +97,9 @@ function random(seed: number) {
   };
 }
 
-const axisText = (): TextStyle => ({
-  fontFamily: "monospace",
-  fontSize: 10,
-  fontWeight: "500",
-  color: palette().muted,
-});
+const axisText = () => chartAxisStyle(10, palette().muted);
 
-const below = (): TextStyle => ({
-  ...axisText(),
-  lineHeight: 13,
-  paddingTop: 7,
-});
+const below = () => chartBelowAxisStyle(10, palette().muted);
 
 const tipCard = (): ViewStyle => {
   const p = palette();
@@ -152,33 +140,11 @@ const chartStyle = (
   backgroundColor: "transparent",
 });
 
-const gridStyle = (): ViewStyle => {
-  const p = palette();
-  return {
-    stroke: p.border,
-    strokeWidth: 1,
-    opacity: 0.55,
-  };
-};
+const gridStyle = () => chartGridStyle(0.55, palette().border);
 
-const baselineStyle = (): ViewStyle => {
-  const p = palette();
-  return {
-    stroke: p.ink,
-    strokeWidth: 1,
-    opacity: 0.3,
-  };
-};
+const baselineStyle = () => chartBaselineStyle(0.3, palette().ink, 1);
 
-const referenceStyle = (): ViewStyle => {
-  const p = palette();
-  return {
-    stroke: p.muted,
-    strokeWidth: 1,
-    strokeDasharray: "2 3",
-    opacity: 0.55,
-  };
-};
+const referenceStyle = () => chartReferenceStyle(palette().muted);
 
 const toneInk = (tone: Tone) => (tone === "up" ? palette().up : palette().down);
 const toneClass = (tone: Tone) =>
