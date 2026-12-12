@@ -1,0 +1,60 @@
+//! The public component set.
+
+pub mod actions;
+pub mod alert;
+pub mod badge;
+mod base_component;
+pub mod button;
+pub mod calendar;
+pub mod chat;
+pub mod checkbox;
+pub mod data_viz;
+pub mod display;
+pub mod document;
+pub mod emoji_picker;
+pub mod forms_ext;
+pub mod foundation;
+pub mod frame;
+pub mod input;
+pub mod kbd;
+pub mod layout_adv;
+pub mod link;
+pub mod menus;
+pub mod navigation;
+pub mod overlays;
+pub mod progress;
+pub mod recipes;
+pub mod separator;
+pub mod status;
+pub mod workspace;
+
+use nsh_core::prelude::*;
+
+pub(crate) fn register(registry: &mut Registry) {
+    button::register(registry);
+    actions::register(registry);
+    calendar::register(registry);
+    chat::register(registry);
+    data_viz::register(registry);
+    display::register(registry);
+    document::register(registry);
+    emoji_picker::register(registry);
+    forms_ext::register(registry);
+    badge::register(registry);
+    checkbox::register(registry);
+    alert::register(registry);
+    frame::register(registry);
+    foundation::register(registry);
+    input::register(registry);
+    kbd::register(registry);
+    layout_adv::register(registry);
+    link::register(registry);
+    menus::register(registry);
+    navigation::register(registry);
+    overlays::register(registry);
+    progress::register(registry);
+    recipes::register(registry);
+    separator::register(registry);
+    status::register(registry);
+    workspace::register(registry);
+}

@@ -1,0 +1,103 @@
+//! A hard-edged multiline text field.
+
+use nsh_core::prelude::*;
+
+const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border-2 border-foreground \
+    bg-background p-3 font-mono text-sm leading-relaxed text-foreground outline-none \
+    placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 \
+    focus-visible:ring-ring disabled:opacity-40";
+const INVALID: &str = "border-destructive focus-visible:ring-destructive";
+
+/// Props for [`Textarea`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TextareaProps {
+    /// Controlled text.
+    pub value: Prop<Option<SharedString>>,
+    /// Initial text when uncontrolled.
+    pub default_value: Prop<Option<SharedString>>,
+    /// Shown while empty.
+    pub placeholder: Prop<Option<SharedString>>,
+    /// Whether editing is blocked.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Whether the text can be selected but not edited.
+    #[prop(default)]
+    pub readonly: Prop<bool>,
+    /// Whether the app's checks reject the value.
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    /// Spoken label when no visible label is associated.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Events emitted by [`Textarea`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum TextareaEvent {
+    /// The text changed.
+    #[args(value)]
+    Change(SharedString),
+}
+
+/// A native multiline field with pixel edges.
+#[component]
+pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElement {
+    let controlled = props.value;
+    let invalid = props.invalid;
+    let field = nsh_core::element::input()
+        .multiline(true)
+        .placeholder(move || {
+            props
+                .placeholder
+                .get()
+                .map(|value| value.to_string())
+                .unwrap_or_default()
+        })
+        .disabled(props.disabled)
+        .readonly(props.readonly)
+        .optional_label(props.accessibility_label)
+        .accessibility_state(move || AccessibilityState {
+            invalid: invalid.get(),
+            ..AccessibilityState::default()
+        })
+        .app_class(move || {
+            let classes = if invalid.get() {
+                format!("{TEXTAREA} {INVALID}")
+            } else {
+                TEXTAREA.to_string()
+            };
+            Some(SharedString::from(classes))
+        })
+        .on_change(move |value: &str| {
+            cx.emit(TextareaEvent::Change(SharedString::from(value.to_owned())))
+        });
+    if controlled.get_untracked().is_some() {
+        field.value(move || {
+            controlled
+                .get()
+                .map(|value| value.to_string())
+                .unwrap_or_default()
+        })
+    } else {
+        field.default_value(
+            props
+                .default_value
+                .get_untracked()
+                .map(|value| value.to_string())
+                .unwrap_or_default(),
+        )
+    }
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<Textarea>();
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = format!("{} {}", super::TEXTAREA, super::INVALID);
+        let unknown = crate::cn::unknown_classes(&all);
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

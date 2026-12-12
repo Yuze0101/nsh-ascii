@@ -1,0 +1,291 @@
+//! Controlled toast notifications.
+
+use std::time::Duration;
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+const TOAST: &str = "flex w-full flex-row items-start gap-2 border-2 bg-popover p-3 \
+    font-mono text-popover-foreground transition";
+const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
+const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-widest";
+const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
+const ACTION: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
+const HOST: &str = "fixed z-50 flex w-80 flex-col gap-2";
+const STARTING: &str = "opacity-0 translate-y-2";
+const ENDING: &str = "opacity-0 translate-y-2";
+
+/// Toast tone.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToastTone {
+    /// Neutral.
+    #[default]
+    Default,
+    /// Successful.
+    Success,
+    /// Informational.
+    Info,
+    /// Warning.
+    Warning,
+    /// Error.
+    Danger,
+}
+
+impl ToastTone {
+    pub(crate) fn mark(self) -> &'static str {
+        match self {
+            ToastTone::Default => "::",
+            ToastTone::Success => "OK",
+            ToastTone::Info => "II",
+            ToastTone::Warning => "!!",
+            ToastTone::Danger => "ERR",
+        }
+    }
+
+    pub(crate) fn classes(self) -> &'static str {
+        match self {
+            ToastTone::Default => "border-foreground",
+            ToastTone::Success => "border-primary",
+            ToastTone::Info => "border-foreground",
+            ToastTone::Warning => "border-yellow-500",
+            ToastTone::Danger => "border-destructive",
+        }
+    }
+}
+
+/// Where toast hosts sit.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToastPlacement {
+    /// Top left.
+    TopLeft,
+    /// Top center.
+    TopCenter,
+    /// Top right.
+    TopRight,
+    /// Bottom left.
+    BottomLeft,
+    /// Bottom center.
+    BottomCenter,
+    /// Bottom right.
+    #[default]
+    BottomRight,
+}
+
+impl ToastPlacement {
+    pub(crate) fn anchor(self) -> nsh_base::Anchor {
+        match self {
+            ToastPlacement::TopLeft => nsh_base::Anchor::TopLeft,
+            ToastPlacement::TopCenter => nsh_base::Anchor::TopCenter,
+            ToastPlacement::TopRight => nsh_base::Anchor::TopRight,
+            ToastPlacement::BottomLeft => nsh_base::Anchor::BottomLeft,
+            ToastPlacement::BottomCenter => nsh_base::Anchor::BottomCenter,
+            ToastPlacement::BottomRight => nsh_base::Anchor::BottomRight,
+        }
+    }
+
+    pub(crate) fn classes(self) -> &'static str {
+        match self {
+            ToastPlacement::TopLeft => "top-4 left-4",
+            ToastPlacement::TopCenter => "top-4 left-1/2 -translate-x-1/2",
+            ToastPlacement::TopRight => "top-4 right-4",
+            ToastPlacement::BottomLeft => "bottom-4 left-4",
+            ToastPlacement::BottomCenter => "bottom-4 left-1/2 -translate-x-1/2",
+            ToastPlacement::BottomRight => "bottom-4 right-4",
+        }
+    }
+
+    pub(crate) fn is_top(self) -> bool {
+        matches!(
+            self,
+            ToastPlacement::TopLeft | ToastPlacement::TopCenter | ToastPlacement::TopRight
+        )
+    }
+}
+
+/// Props for [`Toast`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ToastProps {
+    /// The title line.
+    pub title: Prop<Option<SharedString>>,
+    /// A detailed line.
+    pub description: Prop<Option<SharedString>>,
+    /// The semantic tone.
+    #[prop(default)]
+    pub tone: Prop<ToastTone>,
+    /// Optional action content.
+    pub action: Prop<Option<Slot>>,
+    /// Shows the close control.
+    #[prop(default = true)]
+    pub closable: Prop<bool>,
+    /// Milliseconds before a timeout event; `None` leaves timeout handling
+    /// to the application.
+    pub duration: Prop<Option<u64>>,
+    /// Spoken label when the title and description are not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`Toast`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum ToastEvent {
+    /// A swipe asked to dismiss it.
+    DismissRequest,
+    /// The close control was pressed.
+    Close,
+    /// The optional duration elapsed; remove or update the toast.
+    Timeout,
+}
+
+/// A controlled ASCII toast surface.
+#[component]
+pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
+    let title = props.title;
+    let description = props.description;
+    let action = props.action;
+    let closable = props.closable;
+    let duration = props.duration;
+    effect(move || {
+        let Some(ms) = duration.get().filter(|ms| *ms > 0) else {
+            return;
+        };
+        let task = set_timeout(Duration::from_millis(ms), move || {
+            if duration.get_untracked() == Some(ms) {
+                cx.emit(ToastEvent::Timeout);
+            }
+        });
+        cleanup(move || task.cancel());
+    });
+    nsh_base::toast()
+        .transition_status(nsh_base::ToastTransitionStatus::Present)
+        .starting_class(Some(SharedString::from(STARTING)))
+        .ending_class(Some(SharedString::from(ENDING)))
+        .accessibility_label(move || props.accessibility_label.get().or_else(|| title.get()))
+        .on_dismiss_request(move || cx.emit(ToastEvent::DismissRequest))
+        .app_class(move || Some(cn([TOAST, "transition", props.tone.get().classes()])))
+        .child(
+            text(props.tone.get().mark()).app_class(Some(SharedString::from(
+                "shrink-0 font-mono text-xs font-bold",
+            ))),
+        )
+        .child(
+            view()
+                .app_class(Some(SharedString::from(CONTENT)))
+                .child(dynamic(move || {
+                    title.get().map(|value| {
+                        text(value)
+                            .app_class(Some(SharedString::from(TITLE)))
+                            .into_element()
+                    })
+                }))
+                .child(dynamic(move || {
+                    description.get().map(|value| {
+                        text(value)
+                            .app_class(Some(SharedString::from(DESCRIPTION)))
+                            .into_element()
+                    })
+                }))
+                .child(props.children),
+        )
+        .child(
+            view()
+                .app_class(Some(SharedString::from(ACTION)))
+                .child(action.place(|action| action))
+                .child(dynamic(move || {
+                    closable.get().then(|| {
+                        view()
+                            .role(AccessibilityRole::Button)
+                            .label("Close notification")
+                            .cursor_pointer()
+                            .child(text("[x]"))
+                            .on_press(move || cx.emit(ToastEvent::Close))
+                            .into_element()
+                    })
+                })),
+        )
+}
+
+/// Props for [`ToastHost`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ToastHostProps {
+    /// Corner placement.
+    #[prop(default)]
+    pub placement: Prop<ToastPlacement>,
+    /// The toast children.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`ToastHost`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum ToastHostEvent {
+    /// The stack expanded or collapsed under the pointer.
+    #[args(expanded)]
+    ExpandedChange(bool),
+    /// Escape or the back button asked to dismiss the stack.
+    Cancel,
+}
+
+/// Positions a stack of controlled toasts.
+#[component]
+pub fn ToastHost(props: ToastHostProps, cx: Scope<ToastHostEvent>) -> impl IntoElement {
+    let placement = props.placement.get_untracked();
+    view()
+        .app_class(Some(cn([HOST, placement.classes()])))
+        .child(
+            nsh_base::toast_stack()
+                .placement(placement.anchor())
+                .on_expanded_change(move |expanded: &bool| {
+                    cx.emit(ToastHostEvent::ExpandedChange(*expanded))
+                })
+                .on_cancel(move || cx.emit(ToastHostEvent::Cancel))
+                .child(props.children),
+        )
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<Toast>();
+    registry.register::<ToastHost>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let tones = [
+            ToastTone::Default,
+            ToastTone::Success,
+            ToastTone::Info,
+            ToastTone::Warning,
+            ToastTone::Danger,
+        ];
+        let placements = [
+            ToastPlacement::TopLeft,
+            ToastPlacement::TopCenter,
+            ToastPlacement::TopRight,
+            ToastPlacement::BottomLeft,
+            ToastPlacement::BottomCenter,
+            ToastPlacement::BottomRight,
+        ];
+        let mut unknown = Vec::new();
+        for tone in tones {
+            for classes in [
+                cn([TOAST, tone.classes(), "transition"]),
+                cn([CONTENT, TITLE, DESCRIPTION, ACTION]),
+            ] {
+                unknown.extend(crate::cn::unknown_classes(classes.as_ref()));
+            }
+        }
+        for placement in placements {
+            let classes = cn([HOST, placement.classes()]);
+            unknown.extend(crate::cn::unknown_classes(classes.as_ref()));
+        }
+        unknown.extend(crate::cn::unknown_classes(STARTING));
+        unknown.extend(crate::cn::unknown_classes(ENDING));
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

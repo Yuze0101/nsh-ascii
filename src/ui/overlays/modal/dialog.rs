@@ -1,0 +1,214 @@
+//! Hard-edged modal dialogs on `nsh/base`'s modal layer.
+//!
+//! NSH 0.9 themes have no dedicated overlay token. The backdrop therefore
+//! uses the semantic `muted-foreground` token at half opacity: it remains a
+//! readable neutral scrim in both light and dark themes without assuming the
+//! backdrop is black.
+
+use nsh_core::prelude::*;
+
+use super::open::{OpenContext, close, trigger};
+#[cfg(test)]
+use crate::cn::cn;
+
+pub(crate) const OVERLAY: &str = "fixed inset-0 z-50 bg-muted-foreground/50";
+pub(crate) const CENTER: &str = "fixed inset-0 z-50 flex items-center justify-center p-4";
+const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border-2 \
+    border-foreground bg-background p-4 font-mono text-foreground outline-none sm:max-w-lg";
+const CLOSE: &str = "absolute right-4 top-4 h-8 w-8 cursor-pointer items-center justify-center \
+    border-2 border-foreground bg-background font-mono text-xs font-bold text-foreground \
+    hover:bg-foreground hover:text-background active:translate-y-px \
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const HEADER: &str = "flex flex-col gap-1 pr-10";
+const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
+const TITLE: &str = "font-mono text-base font-bold uppercase tracking-wider";
+const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
+
+pub(crate) fn modal(
+    state: OpenContext,
+    role: AccessibilityRole,
+    overlay_closes: bool,
+    content: Prop<Children>,
+) -> AnyElement {
+    let shown = state.clone();
+    when(
+        move || shown.get(),
+        move || {
+            let title = state.title;
+            let description = state.description;
+            let cancel = state.clone();
+            let press = state.clone();
+            nsh_base::dialog()
+                .role(role)
+                .animation(ModalAnimation::Fade)
+                .label(move || title.get().unwrap_or_default())
+                .accessibility_description(move || description.get().unwrap_or_default())
+                .on_cancel(move || cancel.set(false))
+                .flex_1()
+                .child(
+                    view()
+                        .app_class(Some(SharedString::from(OVERLAY)))
+                        .focusable(false)
+                        .on_press(move || {
+                            if overlay_closes {
+                                press.set(false);
+                            }
+                        }),
+                )
+                .child(
+                    view()
+                        .app_class(Some(SharedString::from(CENTER)))
+                        .pointer_events(PointerEvents::BoxNone)
+                        .child(content),
+                )
+        },
+    )
+    .into_element()
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogProps {
+    /// Controlled open state.
+    pub open: Prop<Option<bool>>,
+    /// Initial open state when uncontrolled.
+    #[prop(default)]
+    pub default_open: Prop<bool>,
+    /// Optional content that toggles the dialog.
+    pub trigger: Prop<Option<Slot>>,
+    /// Dialog content, made on each opening.
+    #[prop(lazy)]
+    pub children: Prop<Children>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum DialogEvent {
+    /// The requested open state.
+    #[args(open)]
+    OpenChange(bool),
+}
+
+/// A modal dialog with native focus containment and Escape dismissal.
+#[component]
+pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
+    let state = OpenContext::new(props.open, props.default_open, move |open| {
+        cx.emit(DialogEvent::OpenChange(open))
+    })
+    .provide();
+    view()
+        .child(trigger(props.trigger, state.clone()))
+        .child(modal(
+            state,
+            AccessibilityRole::Dialog,
+            true,
+            props.children,
+        ))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogContentProps {
+    /// Shows the corner close button.
+    #[prop(default = true)]
+    pub show_close_button: Prop<bool>,
+    /// Header, body and footer.
+    pub children: Prop<Children>,
+}
+
+pub(crate) fn close_button(state: OpenContext) -> View {
+    view()
+        .role(AccessibilityRole::Button)
+        .label("Close")
+        .cursor_pointer()
+        .app_class(Some(SharedString::from(CLOSE)))
+        .on_press(move || state.set(false))
+        .child(text("[x]"))
+}
+
+/// The hard-edged panel inside a [`Dialog`].
+#[component]
+pub fn DialogContent(props: DialogContentProps) -> impl IntoElement {
+    let state = OpenContext::of("DialogContent");
+    view()
+        .app_class(Some(SharedString::from(CONTENT)))
+        .child(props.children)
+        .child(when(
+            move || props.show_close_button.get(),
+            move || close_button(state.clone()),
+        ))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogPartProps {
+    /// Nested content.
+    pub children: Prop<Children>,
+}
+
+/// The title and description area of a [`DialogContent`].
+#[component]
+pub fn DialogHeader(props: DialogPartProps) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(HEADER)))
+        .child(props.children)
+}
+
+/// The action row of a [`DialogContent`].
+#[component]
+pub fn DialogFooter(props: DialogPartProps) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(FOOTER)))
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogTextProps {
+    /// The text shown and registered with the modal.
+    pub text: Prop<SharedString>,
+}
+
+/// The title that names a [`Dialog`].
+#[component]
+pub fn DialogTitle(props: DialogTextProps) -> impl IntoElement {
+    OpenContext::of("DialogTitle").register_title(move || Some(props.text.get()));
+    text(props.text).app_class(Some(SharedString::from(TITLE)))
+}
+
+/// Supporting text below a [`DialogTitle`].
+#[component]
+pub fn DialogDescription(props: DialogTextProps) -> impl IntoElement {
+    OpenContext::of("DialogDescription").register_description(move || Some(props.text.get()));
+    text(props.text).app_class(Some(SharedString::from(DESCRIPTION)))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogCloseProps {
+    /// The app's element that closes the dialog.
+    pub button: Prop<Option<Slot>>,
+}
+
+/// An app-provided element that closes a [`Dialog`].
+#[component]
+pub fn DialogClose(props: DialogCloseProps) -> impl IntoElement {
+    view().child(close(props.button, "DialogClose"))
+}
+
+#[cfg(test)]
+pub(crate) fn all_classes() -> SharedString {
+    cn([
+        OVERLAY,
+        CENTER,
+        CONTENT,
+        CLOSE,
+        HEADER,
+        FOOTER,
+        TITLE,
+        DESCRIPTION,
+    ])
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let unknown = crate::cn::unknown_classes(super::all_classes().as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

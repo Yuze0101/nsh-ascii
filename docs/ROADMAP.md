@@ -1,0 +1,69 @@
+# Roadmap
+
+## Phase 0: foundation proof (complete)
+
+- Initialize the Rust `nshm` crate and standalone gallery app.
+- Establish the visual contract and component API conventions.
+- Prove one control (`Button`) and one surface (`AsciiFrame`).
+- Verify that every class used by the library parses under NSH's default theme.
+
+## Phase 1: foundation and primitives (complete)
+
+- Define design tokens for pixel size, spacing, border widths, focus rings,
+  control heights, motion durations and the ASCII palette.
+- Add light and dark themes with a grayscale accessibility pass.
+- Build `AsciiRule`, `PixelGrid`, `DitherSurface`, `Cursor`, `GlyphIcon` and
+  `StatusLine`.
+- Decide the font strategy: system monospace only, or a bundled licensed pixel
+  or terminal font.
+- Add screenshot fixtures for light and dark review.
+
+## Phase 2: core controls (complete)
+
+- Button and IconButton: variants, sizes, loading, selected, expanded.
+- Badge, Kbd, Checkbox, Radio, Switch, Toggle.
+- Input, Textarea, Select, Slider and field composition.
+- Tabs, Progress, Separator and Skeleton.
+
+Each component ships with a spec, accessibility behavior, class-parser tests,
+light/dark gallery states and an interaction test.
+
+## Phase 3: surfaces and overlays (complete)
+
+- Card, Table, EmptyState, Alert and Toast.
+- Dialog, Sheet, Popover, Tooltip, Dropdown and Command palette.
+- A shared focus, popup and motion foundation that delegates behavior to
+  `nsh/base` where possible.
+
+## Phase 4: signature compositions (complete)
+
+- Terminal window with a title/status line.
+- Boot sequence and typewriter reveal.
+- ASCII data table, log viewer and progress system.
+- Optional 8-bit or paper presets if the base language proves stable.
+
+## Phase 5: distribution and docs (in progress)
+
+- Publish the Rust crate and verify `nsh add` installation.
+- Generate TSX declarations and API docs from the Rust public surface.
+- Publish a web gallery on GitHub Pages.
+- Add an agent skill with component selection and composition guidance.
+- Choose and add the project license.
+
+## Decisions to make together
+
+1. Primary audience: developer tools, AI products, games, or a general-purpose
+   design system?
+2. Visual direction: brutalist terminal, 8-bit game, or printed ASCII zine?
+3. ASCII strictness: printable 7-bit only, or Unicode block/box drawing as a
+   first-class second preset?
+4. Font: system monospace for portability, or a bundled pixel font for a more
+   distinctive identity?
+5. Default palette: monochrome plus one accent, or multiple semantic colors?
+6. First component milestone: forms, overlays, or the signature terminal
+   compositions?
+7. Platform order: macOS/web first, or equal review across desktop, mobile and
+   terminal backends?
+8. Package identity and license: crate name, app id, repository owner and
+   licensing model.
+

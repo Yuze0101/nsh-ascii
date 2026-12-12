@@ -1,0 +1,34 @@
+# Working on nsh-ascii
+
+A dot-pixel and ASCII-art component library for NSH 0.9.x.
+
+## Read first
+
+- `README.md`: purpose and repository layout.
+- `DESIGN.md`: the visual and interaction contract.
+- `docs/ROADMAP.md`: current phase and open decisions.
+
+## Conventions
+
+- Rust is the single source of truth. TSX consumption goes through the
+  `#[native_module("nsh-ascii")]` registry.
+- Keep component behavior on `nsh/base` where a counterpart exists.
+- Use semantic theme tokens or named design tokens. Do not scatter color
+  literals through components.
+- First-party glyphs use printable 7-bit ASCII. Decorative glyphs must not be
+  the only label.
+- Code, comments, documentation, commit titles and pull requests are in
+  English.
+- Add a unit test proving every Tailwind class used by a component is known to
+  NSH.
+
+## Checks
+
+```sh
+cargo test
+cargo fmt --check
+cargo clippy --all-targets
+nsh test examples/gallery
+examples/gallery/tools/serve-web.sh
+```
+

@@ -1,0 +1,118 @@
+//! A square number field on `nsh/base`'s spin-button behavior.
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border-2 border-foreground \
+    bg-background font-mono text-foreground focus-within:border-ring focus-within:ring-2 \
+    focus-within:ring-ring disabled:opacity-40";
+const INPUT: &str = "h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-2 text-center \
+    font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
+    focus-visible:ring-0";
+const BUTTON: &str = "flex h-full w-8 shrink-0 items-center justify-center rounded-none border-0 \
+    bg-transparent px-0 font-mono text-sm font-bold text-foreground hover:bg-foreground \
+    hover:text-background focus-visible:outline-none focus-visible:ring-2 \
+    focus-visible:ring-ring disabled:pointer-events-none disabled:bg-muted \
+    disabled:text-muted-foreground disabled:opacity-100";
+const CONTROLS: &str = "flex h-full shrink-0 flex-row items-stretch border-l-2 border-foreground";
+const DECREMENT_LABEL: &str = "[-]";
+const INCREMENT_LABEL: &str = "[+]";
+
+/// Props for [`NumberInput`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct NumberInputProps {
+    /// Controlled number, or none for an empty field.
+    pub value: Prop<Option<f64>>,
+    /// Initial number when uncontrolled.
+    pub default_value: Prop<Option<f64>>,
+    /// Smallest allowed value.
+    pub min: Prop<Option<f64>>,
+    /// Largest allowed value.
+    pub max: Prop<Option<f64>>,
+    /// Amount one step changes the value.
+    #[prop(default = 1.0)]
+    pub step: Prop<f64>,
+    /// Blocks interaction.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Allows copying but not editing or stepping.
+    #[prop(default)]
+    pub readonly: Prop<bool>,
+    /// Shown while the field is empty.
+    pub placeholder: Prop<Option<SharedString>>,
+    /// Spoken field name when no visible label is associated.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Places both step buttons to the right of the field.
+    #[prop(default)]
+    pub controls_right: Prop<bool>,
+}
+
+/// Events emitted by [`NumberInput`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum NumberInputEvent {
+    /// The number changed, or became empty.
+    #[args(value)]
+    Change(Option<f64>),
+    /// The field was submitted with this number.
+    #[args(value)]
+    Submit(Option<f64>),
+    /// The field took keyboard focus.
+    Focus,
+    /// The field lost keyboard focus.
+    Blur,
+}
+
+/// A square number field with ASCII decrement and increment buttons.
+#[component]
+pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl IntoElement {
+    let controls_right = props.controls_right;
+    nsh_base::number_input()
+        .value(props.value)
+        .default_value(props.default_value)
+        .min(props.min)
+        .max(props.max)
+        .step(props.step)
+        .disabled(props.disabled)
+        .readonly(props.readonly)
+        .placeholder(props.placeholder)
+        .accessibility_label(props.accessibility_label)
+        .controls_right(props.controls_right)
+        .app_class(Some(cn([ROOT])))
+        .input_class(Some(cn([INPUT])))
+        .decrement_button_class(Some(cn([BUTTON])))
+        .increment_button_class(Some(cn([BUTTON])))
+        .controls_class(move || controls_right.get().then(|| cn([CONTROLS])))
+        .decrement_button(text(DECREMENT_LABEL))
+        .increment_button(text(INCREMENT_LABEL))
+        .on_change(move |value: &Option<f64>| cx.emit(NumberInputEvent::Change(*value)))
+        .on_submit(move |value: &Option<f64>| cx.emit(NumberInputEvent::Submit(*value)))
+        .on_focus(move || cx.emit(NumberInputEvent::Focus))
+        .on_blur(move || cx.emit(NumberInputEvent::Blur))
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<NumberInput>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = cn([ROOT, INPUT, BUTTON, CONTROLS]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn step_buttons_use_printable_ascii() {
+        for glyph in [DECREMENT_LABEL, INCREMENT_LABEL] {
+            assert!(
+                glyph.bytes().all(|byte| (0x20..=0x7e).contains(&byte)),
+                "button content is not printable ASCII: {glyph:?}"
+            );
+        }
+    }
+}

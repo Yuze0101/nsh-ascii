@@ -1,0 +1,31 @@
+# NSH ASCII gallery
+
+The TSX showcase for the Rust `nsh-ascii` nshm.
+
+```sh
+nsh run
+nsh test
+./tools/serve-web.sh
+```
+
+`serve-web.sh` builds the static web app and serves it at
+`http://127.0.0.1:4173/`. On macOS it supplies the LLVM paths the NSH web
+runtime's `rust-lld` needs.
+
+The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
+
+- an introduction page with install snippets, feature cards and a component grid;
+- a searchable sidebar and command palette across all 100 components;
+- a component index with family filters;
+- a live preview and usage page for every component;
+- a Plot gallery covering all 21 official chart scenarios, with native axes,
+  grid, tooltips, keyboard/pointer readouts, charts and responsive layouts;
+- six consolidated playgrounds: Overview, Controls, Forms, Data, Navigation and
+  Terminal.
+
+It imports the components from `nsh-ascii` directly; the Rust crate stays the
+single implementation. The showcase includes a light/dark switch, controlled
+inputs and checkboxes, overlay interactions, menus, the full Plot scenario
+set, reusable Rust chart recipes, document/workspace surfaces and chat surfaces.
+
+

@@ -1,0 +1,27 @@
+[package]
+name = "nsh-ascii"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A dot-pixel and ASCII-art component library for NSH (Native Shell)"
+keywords = ["nsh", "ascii", "pixel", "ui", "components"]
+categories = ["gui"]
+
+[lib]
+name = "nsh_ascii"
+
+[dependencies]
+nsh-core = "0.9.0"
+nsh-base = { version = "0.9.0", default-features = false, features = [
+    "editor",
+    "emoji-picker",
+    "plot",
+    "rich-editor",
+    "term",
+] }
+
+[dev-dependencies]
+nsh-engine = { version = "0.9.0", default-features = false }
+
+[workspace]
+

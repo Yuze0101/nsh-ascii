@@ -1,0 +1,111 @@
+//! Modal surfaces.
+
+pub mod alert_dialog;
+pub mod dialog;
+pub mod drawer;
+mod open;
+pub mod sheet;
+
+use nsh_core::prelude::*;
+
+pub use alert_dialog::{
+    AlertDialog, AlertDialogAction, AlertDialogActionElement, AlertDialogActionEvent,
+    AlertDialogActionProps, AlertDialogCancel, AlertDialogCancelElement, AlertDialogContent,
+    AlertDialogContentElement, AlertDialogContentProps, AlertDialogDescription,
+    AlertDialogDescriptionElement, AlertDialogElement, AlertDialogEvent, AlertDialogFooter,
+    AlertDialogFooterElement, AlertDialogHeader, AlertDialogHeaderElement, AlertDialogPartProps,
+    AlertDialogProps, AlertDialogSize, AlertDialogTextProps, AlertDialogTitle,
+    AlertDialogTitleElement,
+};
+pub use dialog::{
+    Dialog, DialogClose, DialogCloseElement, DialogCloseProps, DialogContent, DialogContentElement,
+    DialogContentProps, DialogDescription, DialogDescriptionElement, DialogElement, DialogEvent,
+    DialogFooter, DialogFooterElement, DialogHeader, DialogHeaderElement, DialogPartProps,
+    DialogProps, DialogTextProps, DialogTitle, DialogTitleElement,
+};
+pub use drawer::{
+    Drawer, DrawerClose, DrawerCloseElement, DrawerCloseProps, DrawerContent, DrawerContentElement,
+    DrawerContentProps, DrawerDescription, DrawerDescriptionElement, DrawerDirection,
+    DrawerElement, DrawerEvent, DrawerFooter, DrawerFooterElement, DrawerHeader,
+    DrawerHeaderElement, DrawerPartProps, DrawerProps, DrawerTextProps, DrawerTitle,
+    DrawerTitleElement,
+};
+pub use sheet::{
+    Sheet, SheetClose, SheetCloseElement, SheetCloseProps, SheetContent, SheetContentElement,
+    SheetContentProps, SheetDescription, SheetDescriptionElement, SheetElement, SheetEvent,
+    SheetFooter, SheetFooterElement, SheetHeader, SheetHeaderElement, SheetPartProps, SheetProps,
+    SheetSide, SheetTextProps, SheetTitle, SheetTitleElement,
+};
+
+/// A dialog root.
+pub fn dialog() -> DialogElement {
+    dialog::dialog()
+}
+
+/// Dialog content.
+pub fn dialog_content() -> DialogContentElement {
+    dialog::dialog_content()
+}
+
+/// An alert-dialog root.
+pub fn alert_dialog() -> AlertDialogElement {
+    alert_dialog::alert_dialog()
+}
+
+/// Alert-dialog content.
+pub fn alert_dialog_content() -> AlertDialogContentElement {
+    alert_dialog::alert_dialog_content()
+}
+
+/// A sheet root.
+pub fn sheet() -> SheetElement {
+    sheet::sheet()
+}
+
+/// Sheet content.
+pub fn sheet_content() -> SheetContentElement {
+    sheet::sheet_content()
+}
+
+/// A drawer root.
+pub fn drawer() -> DrawerElement {
+    drawer::drawer()
+}
+
+/// Drawer content.
+pub fn drawer_content() -> DrawerContentElement {
+    drawer::drawer_content()
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry
+        .register::<Dialog>()
+        .register::<DialogContent>()
+        .register::<DialogHeader>()
+        .register::<DialogFooter>()
+        .register::<DialogTitle>()
+        .register::<DialogDescription>()
+        .register::<DialogClose>()
+        .register::<AlertDialog>()
+        .register::<AlertDialogContent>()
+        .register::<AlertDialogHeader>()
+        .register::<AlertDialogFooter>()
+        .register::<AlertDialogTitle>()
+        .register::<AlertDialogDescription>()
+        .register::<AlertDialogAction>()
+        .register::<AlertDialogCancel>()
+        .register::<Sheet>()
+        .register::<SheetContent>()
+        .register::<SheetHeader>()
+        .register::<SheetFooter>()
+        .register::<SheetTitle>()
+        .register::<SheetDescription>()
+        .register::<SheetClose>()
+        .register::<Drawer>()
+        .register::<DrawerContent>()
+        .register::<DrawerHeader>()
+        .register::<DrawerFooter>()
+        .register::<DrawerTitle>()
+        .register::<DrawerDescription>()
+        .register::<DrawerClose>();
+}

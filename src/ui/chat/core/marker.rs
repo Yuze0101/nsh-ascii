@@ -1,0 +1,138 @@
+//! Timeline and status markers.
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+const ROOT: &str = "flex w-full flex-row items-center gap-2 font-mono";
+const RULE: &str = "h-px min-w-4 flex-1 bg-border";
+const LABEL: &str = "font-mono text-[10px] font-bold uppercase tracking-widest";
+const TIME: &str = "font-mono text-[10px] text-muted-foreground";
+
+/// The semantic tone of a [`Marker`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum MarkerTone {
+    /// Neutral timeline marker.
+    #[default]
+    Default,
+    /// Accent or current marker.
+    Accent,
+    /// Warning marker.
+    Warning,
+    /// Failed or destructive marker.
+    Danger,
+}
+
+impl MarkerTone {
+    fn glyph(self) -> &'static str {
+        match self {
+            MarkerTone::Default => "[.]",
+            MarkerTone::Accent => "[>]",
+            MarkerTone::Warning => "[!]",
+            MarkerTone::Danger => "[x]",
+        }
+    }
+
+    fn classes(self) -> &'static str {
+        match self {
+            MarkerTone::Default => "text-muted-foreground",
+            MarkerTone::Accent => "text-accent-foreground",
+            MarkerTone::Warning => "text-foreground",
+            MarkerTone::Danger => "text-destructive",
+        }
+    }
+}
+
+/// Props for [`Marker`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MarkerProps {
+    /// The marker label.
+    pub label: Prop<Option<SharedString>>,
+    /// An optional timestamp.
+    pub time: Prop<Option<SharedString>>,
+    /// The marker tone.
+    #[prop(default)]
+    pub tone: Prop<MarkerTone>,
+    /// Draws a rule after the marker.
+    #[prop(default = true)]
+    pub rule: Prop<bool>,
+}
+
+/// A timeline or status marker such as `[>] BUILD / 12:04`.
+#[component]
+pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.label;
+    let time = props.time;
+    view()
+        .app_class(Some(SharedString::from(ROOT)))
+        .label(move || label.get().unwrap_or_default())
+        .child(
+            text(move || props.tone.get().glyph())
+                .app_class(move || Some(cn([LABEL, props.tone.get().classes()])))
+                .accessibility_elements_hidden(true),
+        )
+        .child(dynamic(move || {
+            label.get().map(|label| {
+                text(label)
+                    .app_class(Some(cn([LABEL, props.tone.get().classes()])))
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            time.get().map(|time| {
+                text(time)
+                    .app_class(Some(SharedString::from(TIME)))
+                    .into_element()
+            })
+        }))
+        .child(
+            view()
+                .app_class(Some(SharedString::from(RULE)))
+                .style_when(move || !props.rule.get(), |style| style.hidden())
+                .accessibility_elements_hidden(true),
+        )
+}
+
+impl MarkerElement {
+    /// `.tone(MarkerTone::Accent)`.
+    pub fn accent(self) -> Self {
+        self.tone(MarkerTone::Accent)
+    }
+
+    /// `.tone(MarkerTone::Warning)`.
+    pub fn warning(self) -> Self {
+        self.tone(MarkerTone::Warning)
+    }
+
+    /// `.tone(MarkerTone::Danger)`.
+    pub fn danger(self) -> Self {
+        self.tone(MarkerTone::Danger)
+    }
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<Marker>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let unknown: Vec<String> = [
+            MarkerTone::Default,
+            MarkerTone::Accent,
+            MarkerTone::Warning,
+            MarkerTone::Danger,
+        ]
+        .into_iter()
+        .flat_map(|tone| {
+            let all = cn([ROOT, RULE, LABEL, TIME, tone.classes()]);
+            crate::cn::unknown_classes(all.as_ref())
+        })
+        .collect();
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

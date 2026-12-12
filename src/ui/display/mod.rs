@@ -1,0 +1,163 @@
+//! Display and data components.
+
+pub mod aspect_ratio;
+pub mod avatar;
+pub mod avatar_group;
+pub mod card;
+pub mod empty_state;
+pub mod item;
+pub mod label;
+pub mod pagination;
+pub mod skeleton;
+pub mod spinner;
+pub mod table;
+
+pub use aspect_ratio::{AspectRatio, AspectRatioElement, AspectRatioProps};
+pub use avatar::{
+    Avatar, AvatarElement, AvatarEvent, AvatarProps, AvatarSize, AvatarStatus, AvatarTone,
+};
+pub use avatar_group::{
+    AvatarGroup, AvatarGroupElement, AvatarGroupOverlap, AvatarGroupProps, avatar_group_overlap,
+};
+pub use card::{Card, CardElement, CardProps};
+pub use empty_state::{EmptyState, EmptyStateElement, EmptyStateProps};
+pub use item::{
+    Item, ItemActions, ItemActionsElement, ItemContent, ItemContentElement, ItemDescription,
+    ItemDescriptionElement, ItemElement, ItemGroup, ItemGroupElement, ItemMedia, ItemMediaElement,
+    ItemPartProps, ItemProps, ItemSeparator, ItemSeparatorElement, ItemTextProps, ItemTitle,
+    ItemTitleElement,
+};
+pub use label::{Label, LabelElement, LabelProps};
+pub use pagination::{
+    Pagination, PaginationContent, PaginationContentElement, PaginationElement, PaginationEllipsis,
+    PaginationEllipsisElement, PaginationEvent, PaginationItem, PaginationItemElement,
+    PaginationLink, PaginationLinkElement, PaginationLinkEvent, PaginationLinkProps,
+    PaginationNext, PaginationNextElement, PaginationPartProps, PaginationPrevious,
+    PaginationPreviousElement, PaginationProps,
+};
+pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps};
+pub use spinner::{Spinner, SpinnerElement, SpinnerProps, SpinnerSize};
+pub use table::{
+    Table, TableBody, TableBodyElement, TableCaption, TableCaptionElement, TableCell,
+    TableCellElement, TableCellProps, TableElement, TableFooter, TableFooterElement, TableHead,
+    TableHeadElement, TableHeader, TableHeaderElement, TablePartProps, TableProps, TableRow,
+    TableRowElement, TableRowProps,
+};
+
+use nsh_core::prelude::*;
+
+/// A fixed-ratio content box.
+pub fn aspect_ratio(ratio: f32) -> AspectRatioElement {
+    aspect_ratio::aspect_ratio().ratio(ratio)
+}
+
+/// A card with no title.
+pub fn card() -> CardElement {
+    card::card()
+}
+
+/// A structured item group.
+pub fn item_group() -> ItemGroupElement {
+    item::item_group()
+}
+
+/// One structured item row.
+pub fn item() -> ItemElement {
+    item::item()
+}
+
+/// A standalone label.
+pub fn label(text: impl Into<SharedString>) -> LabelElement {
+    label::label().label(Some(text.into()))
+}
+
+/// A pagination row.
+pub fn pagination(page: u32, total_pages: u32) -> PaginationElement {
+    pagination::pagination().page(page).total_pages(total_pages)
+}
+
+/// A centered empty state.
+pub fn empty_state(
+    glyph: impl Into<SharedString>,
+    title: impl Into<SharedString>,
+    description: impl Into<SharedString>,
+) -> EmptyStateElement {
+    empty_state::empty_state()
+        .glyph(Some(glyph.into()))
+        .title(Some(title.into()))
+        .description(Some(description.into()))
+}
+
+/// A square initials avatar.
+pub fn avatar(label: impl Into<SharedString>) -> AvatarElement {
+    avatar::avatar().label(Some(label.into()))
+}
+
+/// An overlapping avatar group showing at most `limit` avatars.
+pub fn avatar_group(limit: u32) -> AvatarGroupElement {
+    avatar_group::avatar_group(limit)
+}
+
+/// A loading placeholder block.
+pub fn skeleton() -> SkeletonElement {
+    skeleton::skeleton()
+}
+
+/// A bracketed ASCII activity indicator.
+pub fn spinner() -> SpinnerElement {
+    spinner::spinner()
+}
+
+/// A table.
+pub fn table() -> TableElement {
+    table::table()
+}
+
+/// The column-header row group of a table.
+pub fn table_header() -> TableHeaderElement {
+    table::table_header()
+}
+
+/// The data-row group of a table.
+pub fn table_body() -> TableBodyElement {
+    table::table_body()
+}
+
+/// A footer row group of a table.
+pub fn table_footer() -> TableFooterElement {
+    table::table_footer()
+}
+
+/// One table row.
+pub fn table_row() -> TableRowElement {
+    table::table_row()
+}
+
+/// One column header.
+pub fn table_head(text: impl Into<SharedString>) -> TableHeadElement {
+    table::table_head().text(Some(text.into()))
+}
+
+/// One table cell.
+pub fn table_cell(text: impl Into<SharedString>) -> TableCellElement {
+    table::table_cell().text(Some(text.into()))
+}
+
+/// A table's title or note.
+pub fn table_caption(label: impl Into<SharedString>) -> TableCaptionElement {
+    table::table_caption().child(text(label.into()))
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    aspect_ratio::register(registry);
+    avatar::register(registry);
+    avatar_group::register(registry);
+    card::register(registry);
+    empty_state::register(registry);
+    item::register(registry);
+    label::register(registry);
+    pagination::register(registry);
+    skeleton::register(registry);
+    spinner::register(registry);
+    table::register(registry);
+}

@@ -1,0 +1,134 @@
+//! A status line for dashboards and terminal chrome.
+
+use nsh_core::prelude::*;
+
+/// The state shown by a [`StatusLine`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum StatusTone {
+    /// Active or normal.
+    #[default]
+    Active,
+    /// Successful.
+    Success,
+    /// Waiting.
+    Warning,
+    /// Failed.
+    Danger,
+    /// Inactive.
+    Muted,
+}
+
+impl StatusTone {
+    fn dot(self) -> &'static str {
+        match self {
+            StatusTone::Active => "bg-foreground",
+            StatusTone::Success => "bg-primary",
+            StatusTone::Warning => "bg-yellow-500",
+            StatusTone::Danger => "bg-destructive",
+            StatusTone::Muted => "bg-muted-foreground",
+        }
+    }
+}
+
+/// Props for [`StatusLine`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct StatusLineProps {
+    /// The short state name.
+    pub label: Prop<Option<SharedString>>,
+    /// The value at the right.
+    pub value: Prop<Option<SharedString>>,
+    /// The dot's tone.
+    #[prop(default)]
+    pub tone: Prop<StatusTone>,
+}
+
+/// One status row with a square dot.
+#[component]
+pub fn StatusLine(props: StatusLineProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.label;
+    let value = props.value;
+    view()
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .gap_3()
+        .app_class(Some(SharedString::from("font-mono")))
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .child(
+                    view()
+                        .h(px(8.0))
+                        .w(px(8.0))
+                        .app_class(move || Some(SharedString::from(props.tone.get().dot()))),
+                )
+                .child(dynamic(move || {
+                    label.get().map(|label| {
+                        text(label)
+                            .text_xs()
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(move || nsh_base::theme().muted_foreground)
+                            .into_element()
+                    })
+                })),
+        )
+        .child(dynamic(move || {
+            value.get().map(|value| {
+                text(value)
+                    .text_xs()
+                    .font_weight(FontWeight::BOLD)
+                    .into_element()
+            })
+        }))
+}
+
+impl StatusLineElement {
+    /// `.tone(StatusTone::Success)`.
+    pub fn success(self) -> Self {
+        self.tone(StatusTone::Success)
+    }
+
+    /// `.tone(StatusTone::Warning)`.
+    pub fn warning(self) -> Self {
+        self.tone(StatusTone::Warning)
+    }
+
+    /// `.tone(StatusTone::Danger)`.
+    pub fn danger(self) -> Self {
+        self.tone(StatusTone::Danger)
+    }
+
+    /// `.tone(StatusTone::Muted)`.
+    pub fn muted(self) -> Self {
+        self.tone(StatusTone::Muted)
+    }
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<StatusLine>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = [
+            StatusTone::Active,
+            StatusTone::Success,
+            StatusTone::Warning,
+            StatusTone::Danger,
+            StatusTone::Muted,
+        ]
+        .into_iter()
+        .map(|tone| tone.dot())
+        .collect::<Vec<_>>()
+        .join(" ");
+        let unknown = crate::cn::unknown_classes(&all);
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

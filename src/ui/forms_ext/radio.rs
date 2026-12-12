@@ -1,0 +1,184 @@
+//! ASCII radio buttons and their group.
+
+use std::rc::Rc;
+
+use nsh_core::geometry::Axis;
+use nsh_core::prelude::*;
+
+const RADIO: &str = "flex cursor-pointer flex-row items-center gap-2 border-0 bg-transparent p-0 \
+    font-mono text-sm font-bold uppercase tracking-wider text-foreground disabled:opacity-40";
+const MARK: &str = "w-8 shrink-0 whitespace-nowrap font-mono text-sm font-bold text-foreground";
+const GROUP_VERTICAL: &str = "flex flex-col gap-2";
+const GROUP_HORIZONTAL: &str = "flex flex-row flex-wrap items-center gap-4";
+
+/// The direction of a [`RadioGroup`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum RadioGroupOrientation {
+    /// Stacked options.
+    #[default]
+    Vertical,
+    /// Options in a wrapping row.
+    Horizontal,
+}
+
+impl RadioGroupOrientation {
+    fn axis(self) -> Axis {
+        match self {
+            RadioGroupOrientation::Vertical => Axis::Vertical,
+            RadioGroupOrientation::Horizontal => Axis::Horizontal,
+        }
+    }
+
+    fn classes(self) -> &'static str {
+        match self {
+            RadioGroupOrientation::Vertical => GROUP_VERTICAL,
+            RadioGroupOrientation::Horizontal => GROUP_HORIZONTAL,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct RadioGroupContext {
+    value: Memo<SharedString>,
+    select: Rc<dyn Fn(SharedString)>,
+}
+
+/// Props for [`RadioGroup`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct RadioGroupProps {
+    /// Controlled selected value.
+    pub value: Prop<Option<SharedString>>,
+    /// Initial selected value when uncontrolled.
+    pub default_value: Prop<Option<SharedString>>,
+    /// Stacked or horizontal layout.
+    #[prop(default)]
+    pub orientation: Prop<RadioGroupOrientation>,
+    /// Spoken name for the set.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// The radios.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`RadioGroup`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum RadioGroupEvent {
+    /// The selected value.
+    #[args(value)]
+    ValueChange(SharedString),
+}
+
+/// A set of radios that reports the selected value.
+#[component]
+pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl IntoElement {
+    let own = signal(props.default_value.get_untracked().unwrap_or_default());
+    let shown = computed(move || props.value.get().unwrap_or_else(|| own.get()));
+    provide_context(RadioGroupContext {
+        value: shown,
+        select: Rc::new(move |next: SharedString| {
+            own.set(next.clone());
+            cx.emit(RadioGroupEvent::ValueChange(next));
+        }),
+    });
+    nsh_base::radio_group()
+        .axis(Some(props.orientation.get_untracked().axis()))
+        .accessibility_label(props.accessibility_label)
+        .app_class(move || Some(SharedString::from(props.orientation.get().classes())))
+        .child(props.children)
+}
+
+/// Props for [`Radio`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct RadioProps {
+    /// The value this option reports.
+    pub value: Prop<SharedString>,
+    /// The visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Standalone checked state when no [`RadioGroup`] surrounds it.
+    #[prop(default)]
+    pub checked: Prop<bool>,
+    /// Blocks interaction.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Spoken label, when different from the visible label.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Events emitted by [`Radio`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum RadioEvent {
+    /// The radio asks to be checked.
+    #[args(checked)]
+    CheckedChange(bool),
+}
+
+/// A single ASCII radio: `(*) SELECTED` or `( ) OPTION`.
+#[component]
+pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
+    let group = use_context::<RadioGroupContext>();
+    let selected = {
+        let group = group.clone();
+        computed(move || {
+            group.as_ref().map_or_else(
+                || props.checked.get(),
+                |group| group.value.get() == props.value.get(),
+            )
+        })
+    };
+    let label = props.label;
+    let select = {
+        let group = group.clone();
+        move || {
+            if let Some(group) = &group {
+                (group.select)(props.value.get_untracked());
+            }
+            cx.emit(RadioEvent::CheckedChange(true));
+        }
+    };
+    nsh_base::radio()
+        .checked(move || selected.get())
+        .disabled(props.disabled)
+        .accessibility_label(move || {
+            props
+                .accessibility_label
+                .get()
+                .or_else(|| label.get())
+                .unwrap_or_default()
+        })
+        .on_change(move |_: &bool| select())
+        .app_class(Some(SharedString::from(RADIO)))
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .child(
+                    text(move || if selected.get() { "(*)" } else { "( )" })
+                        .app_class(Some(SharedString::from(MARK))),
+                )
+                .child(dynamic(move || {
+                    label.get().map(|label| text(label).into_element())
+                })),
+        )
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<RadioGroup>();
+    registry.register::<Radio>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = format!(
+            "{RADIO} {MARK} {} {}",
+            RadioGroupOrientation::Vertical.classes(),
+            RadioGroupOrientation::Horizontal.classes()
+        );
+        let unknown = crate::cn::unknown_classes(&all);
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

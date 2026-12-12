@@ -1,0 +1,125 @@
+//! Optional dither and scanline surfaces.
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+const BASE: &str = "flex flex-col gap-3 border-2 bg-background p-3 font-mono";
+const PATTERN: &str = "shrink-0 text-[10px] leading-none tracking-[0.35em]";
+
+/// The printable-ASCII dither pattern.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum DitherPattern {
+    /// Dots.
+    #[default]
+    Dots,
+    /// Horizontal scanlines.
+    Lines,
+    /// Alternating checks.
+    Checks,
+}
+
+impl DitherPattern {
+    fn sample(self) -> &'static str {
+        match self {
+            DitherPattern::Dots => ". . . . . . . . . . . .",
+            DitherPattern::Lines => "------------------------",
+            DitherPattern::Checks => ".+-+-+-+.+-+-+-+.+-+-+-+",
+        }
+    }
+}
+
+/// The semantic tone of a [`DitherSurface`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum DitherTone {
+    /// Regular muted decoration.
+    #[default]
+    Default,
+    /// Accent decoration.
+    Accent,
+    /// Destructive decoration.
+    Danger,
+}
+
+impl DitherTone {
+    fn border(self) -> &'static str {
+        match self {
+            DitherTone::Default => "border-border",
+            DitherTone::Accent => "border-primary",
+            DitherTone::Danger => "border-destructive",
+        }
+    }
+
+    fn pattern(self) -> &'static str {
+        match self {
+            DitherTone::Default => "text-muted-foreground",
+            DitherTone::Accent => "text-accent-foreground",
+            DitherTone::Danger => "text-destructive",
+        }
+    }
+}
+
+/// Props for [`DitherSurface`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DitherSurfaceProps {
+    /// Pattern style.
+    #[prop(default)]
+    pub pattern: Prop<DitherPattern>,
+    /// Semantic tone.
+    #[prop(default)]
+    pub tone: Prop<DitherTone>,
+    /// Surface content.
+    pub children: Prop<Children>,
+}
+
+/// A framed surface with top and bottom dither rules.
+#[component]
+pub fn DitherSurface(props: DitherSurfaceProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(move || Some(cn([BASE, props.tone.get().border()])))
+        .child(
+            text(move || props.pattern.get().sample())
+                .accessibility_elements_hidden(true)
+                .app_class(move || Some(cn([PATTERN, props.tone.get().pattern()]))),
+        )
+        .child(props.children)
+        .child(
+            text(move || props.pattern.get().sample())
+                .accessibility_elements_hidden(true)
+                .app_class(move || Some(cn([PATTERN, props.tone.get().pattern()]))),
+        )
+}
+
+impl DitherSurfaceElement {
+    /// `.tone(DitherTone::Accent)`.
+    pub fn accent(self) -> Self {
+        self.tone(DitherTone::Accent)
+    }
+
+    /// `.tone(DitherTone::Danger)`.
+    pub fn danger(self) -> Self {
+        self.tone(DitherTone::Danger)
+    }
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<DitherSurface>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let unknown: Vec<String> = [DitherTone::Default, DitherTone::Accent, DitherTone::Danger]
+            .into_iter()
+            .flat_map(|tone| {
+                crate::cn::unknown_classes(&cn([BASE, tone.border(), tone.pattern(), PATTERN]))
+            })
+            .collect();
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

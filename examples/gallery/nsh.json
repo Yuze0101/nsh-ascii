@@ -1,0 +1,23 @@
+{
+  "name": "NSH ASCII",
+  "id": "dev.nshascii.gallery",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "nsh-ascii": {
+      "path": "../.."
+    }
+  },
+  "theme": "theme.json",
+  "window": {
+    "title": "NSH ASCII",
+    "defaultSize": {
+      "width": 1180,
+      "height": 820
+    },
+    "minSize": {
+      "width": 820,
+      "height": 600
+    }
+  }
+}

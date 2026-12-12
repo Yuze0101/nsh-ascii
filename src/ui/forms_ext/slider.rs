@@ -1,0 +1,152 @@
+//! A pixel slider on `nsh/base`'s adjustable behavior.
+
+use nsh_base::SliderValue;
+use nsh_core::geometry::Axis;
+use nsh_core::prelude::*;
+
+const ROOT: &str = "flex w-full items-center select-none disabled:opacity-40";
+const ROOT_VERTICAL: &str = "h-full min-h-44 w-auto flex-col";
+const TRACK: &str = "flex flex-1 items-center";
+const TRACK_VERTICAL: &str = "flex-col self-stretch";
+const RAIL: &str = "relative grow border-2 border-foreground bg-background";
+const RAIL_HORIZONTAL: &str = "h-3 w-full";
+const RAIL_VERTICAL: &str = "h-full w-3";
+const RANGE: &str = "absolute bg-primary";
+const RANGE_HORIZONTAL: &str = "h-full";
+const RANGE_VERTICAL: &str = "w-full";
+const THUMB: &str = "block size-4 shrink-0 border-2 border-foreground bg-background \
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/// The direction of a [`Slider`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum SliderOrientation {
+    /// Left to right.
+    #[default]
+    Horizontal,
+    /// Bottom to top.
+    Vertical,
+}
+
+impl SliderOrientation {
+    fn axis(self) -> Axis {
+        match self {
+            SliderOrientation::Horizontal => Axis::Horizontal,
+            SliderOrientation::Vertical => Axis::Vertical,
+        }
+    }
+}
+
+fn classes(orientation: SliderOrientation) -> [&'static str; 5] {
+    match orientation {
+        SliderOrientation::Horizontal => [ROOT, TRACK, RAIL, RANGE, THUMB],
+        SliderOrientation::Vertical => [
+            ROOT_VERTICAL,
+            TRACK_VERTICAL,
+            RAIL_VERTICAL,
+            RANGE_VERTICAL,
+            THUMB,
+        ],
+    }
+}
+
+/// Props for [`Slider`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SliderProps {
+    /// Controlled value or range.
+    pub value: Prop<Option<SliderValue>>,
+    /// Initial value or range.
+    #[prop(default)]
+    pub default_value: Prop<SliderValue>,
+    /// Smallest value.
+    #[prop(default)]
+    pub min: Prop<f64>,
+    /// Largest value.
+    #[prop(default = 100.0)]
+    pub max: Prop<f64>,
+    /// Snap step.
+    #[prop(default = 1.0)]
+    pub step: Prop<f64>,
+    /// Layout direction.
+    #[prop(default)]
+    pub orientation: Prop<SliderOrientation>,
+    /// Blocks changes.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Spoken label.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Events emitted by [`Slider`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum SliderEvent {
+    /// The value changed.
+    #[args(value)]
+    Change(SliderValue),
+    /// The interaction ended.
+    #[args(value)]
+    ChangeEnd(SliderValue),
+}
+
+/// A square-cornered slider.
+#[component]
+pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
+    let orientation = props.orientation.get_untracked();
+    let classes = classes(orientation);
+    let slider = nsh_base::slider()
+        .default_value(props.default_value)
+        .min(props.min)
+        .max(props.max)
+        .step(props.step)
+        .axis(orientation.axis())
+        .disabled(props.disabled)
+        .accessibility_label(props.accessibility_label)
+        .on_change(move |value: &SliderValue| cx.emit(SliderEvent::Change(*value)))
+        .on_change_end(move |value: &SliderValue| cx.emit(SliderEvent::ChangeEnd(*value)))
+        .app_class(Some(SharedString::from(classes[0])))
+        .track_class(Some(SharedString::from(classes[1])))
+        .indicator_class(Some(SharedString::from(format!(
+            "{RAIL} {}",
+            if orientation == SliderOrientation::Horizontal {
+                RAIL_HORIZONTAL
+            } else {
+                RAIL_VERTICAL
+            }
+        ))))
+        .range_class(Some(SharedString::from(format!(
+            "{RANGE} {}",
+            if orientation == SliderOrientation::Horizontal {
+                RANGE_HORIZONTAL
+            } else {
+                RANGE_VERTICAL
+            }
+        ))))
+        .thumb_class(Some(SharedString::from(THUMB)));
+    let controlled = props.value;
+    if controlled.get_untracked().is_some() {
+        slider.value(move || controlled.get())
+    } else {
+        slider
+    }
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<Slider>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = format!(
+            "{} {} {ROOT} {TRACK} {RAIL} {RANGE} {THUMB} {RAIL_HORIZONTAL} {RAIL_VERTICAL} \
+             {RANGE_HORIZONTAL} {RANGE_VERTICAL}",
+            classes(SliderOrientation::Horizontal).join(" "),
+            classes(SliderOrientation::Vertical).join(" ")
+        );
+        let unknown = crate::cn::unknown_classes(&all);
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

@@ -1,0 +1,226 @@
+//! A field with inline or block addons.
+
+use nsh_core::prelude::*;
+
+use super::super::button::{ButtonVariant, button};
+use super::super::input::{InputEvent, InputProps, input};
+
+const GROUP: &str = "flex w-full min-w-0 items-center border-2 border-foreground bg-background \
+    focus-within:border-ring focus-within:ring-2 focus-within:ring-ring";
+const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
+const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
+    focus-visible:ring-0";
+const ADDON: &str = "flex shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase \
+    tracking-wider text-muted-foreground";
+const TEXT: &str = "flex items-center gap-2 font-mono text-xs text-muted-foreground";
+const BUTTON: &str = "h-7 px-2 text-[10px]";
+
+/// Where an addon sits in a [`InputGroup`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum InputGroupAddonAlign {
+    /// Before the control.
+    #[default]
+    InlineStart,
+    /// After the control.
+    InlineEnd,
+    /// Above the control.
+    BlockStart,
+    /// Below the control.
+    BlockEnd,
+}
+
+impl InputGroupAddonAlign {
+    fn classes(self) -> &'static str {
+        match self {
+            InputGroupAddonAlign::InlineStart => "h-full px-3",
+            InputGroupAddonAlign::InlineEnd => "h-full px-3",
+            InputGroupAddonAlign::BlockStart => "w-full justify-start px-3 pt-2",
+            InputGroupAddonAlign::BlockEnd => "w-full justify-start px-3 pb-2",
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct InputGroupContext {
+    block: Signal<bool>,
+}
+
+/// Props for [`InputGroup`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputGroupProps {
+    /// The field fails the app's checks.
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    /// Addons and the control.
+    pub children: Prop<Children>,
+}
+
+/// A native field with addons inside its border.
+#[component]
+pub fn InputGroup(props: InputGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let block = signal(false);
+    provide_context(InputGroupContext { block });
+    view()
+        .role(AccessibilityRole::Group)
+        .app_class(move || {
+            let direction = if block.get() { "flex-col" } else { "flex-row" };
+            let invalid = if props.invalid.get() {
+                GROUP_INVALID
+            } else {
+                ""
+            };
+            Some(SharedString::from(format!("{GROUP} {direction} {invalid}")))
+        })
+        .child(props.children)
+}
+
+/// Props for [`InputGroupAddon`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputGroupAddonProps {
+    /// Where the addon sits.
+    #[prop(default)]
+    pub align: Prop<InputGroupAddonAlign>,
+    /// Content inside the addon.
+    pub children: Prop<Children>,
+}
+
+/// An icon or text addon inside a [`InputGroup`].
+#[component]
+pub fn InputGroupAddon(props: InputGroupAddonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let align = props.align;
+    if let Some(group) = use_context::<InputGroupContext>() {
+        effect(move || {
+            if matches!(
+                align.get(),
+                InputGroupAddonAlign::BlockStart | InputGroupAddonAlign::BlockEnd
+            ) {
+                group.block.set(true);
+            }
+        });
+    }
+    view()
+        .app_class(move || {
+            Some(SharedString::from(format!(
+                "{ADDON} {}",
+                align.get().classes()
+            )))
+        })
+        .child(props.children)
+}
+
+impl InputGroupAddonElement {
+    /// `.align(InputGroupAddonAlign::InlineEnd)`.
+    pub fn inline_end(self) -> Self {
+        self.align(InputGroupAddonAlign::InlineEnd)
+    }
+
+    /// `.align(InputGroupAddonAlign::BlockStart)`.
+    pub fn block_start(self) -> Self {
+        self.align(InputGroupAddonAlign::BlockStart)
+    }
+
+    /// `.align(InputGroupAddonAlign::BlockEnd)`.
+    pub fn block_end(self) -> Self {
+        self.align(InputGroupAddonAlign::BlockEnd)
+    }
+}
+
+/// Props for [`InputGroupText`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputGroupTextProps {
+    /// The visible text.
+    pub label: Prop<Option<SharedString>>,
+}
+
+/// Muted text inside an input-group addon.
+#[component]
+pub fn InputGroupText(props: InputGroupTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.label;
+    view()
+        .app_class(Some(SharedString::from(TEXT)))
+        .child(dynamic(move || {
+            label.get().map(|label| text(label).into_element())
+        }))
+}
+
+/// Props for [`InputGroupButton`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputGroupButtonProps {
+    /// The visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// The button variant.
+    #[prop(default = ButtonVariant::Ghost)]
+    pub variant: Prop<ButtonVariant>,
+    /// Blocks presses.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Spoken label when the visible label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Events emitted by [`InputGroupButton`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum InputGroupButtonEvent {
+    /// The button was pressed.
+    Press,
+}
+
+/// A compact action inside an input-group addon.
+#[component]
+pub fn InputGroupButton(
+    props: InputGroupButtonProps,
+    cx: Scope<InputGroupButtonEvent>,
+) -> impl IntoElement {
+    button()
+        .label(props.label)
+        .variant(props.variant)
+        .disabled(props.disabled)
+        .accessibility_label(props.accessibility_label)
+        .app_class(Some(SharedString::from(BUTTON)))
+        .on_press(move || cx.emit(InputGroupButtonEvent::Press))
+}
+
+/// The input control of a [`InputGroup`].
+#[component]
+pub fn InputGroupInput(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
+    input()
+        .value(props.value)
+        .default_value(props.default_value)
+        .placeholder(props.placeholder)
+        .disabled(props.disabled)
+        .readonly(props.readonly)
+        .accessibility_label(props.accessibility_label)
+        .app_class(Some(SharedString::from(CONTROL)))
+        .on_change(move |value: &SharedString| cx.emit(InputEvent::Change(value.clone())))
+        .on_submit(move |value: &SharedString| cx.emit(InputEvent::Submit(value.clone())))
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<InputGroup>();
+    registry.register::<InputGroupAddon>();
+    registry.register::<InputGroupText>();
+    registry.register::<InputGroupButton>();
+    registry.register::<InputGroupInput>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let mut all = format!("{GROUP} {GROUP_INVALID} {CONTROL} {ADDON} {TEXT} {BUTTON}");
+        for align in [
+            InputGroupAddonAlign::InlineStart,
+            InputGroupAddonAlign::InlineEnd,
+            InputGroupAddonAlign::BlockStart,
+            InputGroupAddonAlign::BlockEnd,
+        ] {
+            all.push(' ');
+            all.push_str(align.classes());
+        }
+        let unknown = crate::cn::unknown_classes(&all);
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

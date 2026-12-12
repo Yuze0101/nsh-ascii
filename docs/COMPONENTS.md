@@ -1,0 +1,236 @@
+# Component completion plan
+
+This is the authoritative completion checklist for `nsh-ascii`.
+
+## Definition of complete
+
+A component or family is complete only when all of these exist:
+
+- a Rust `#[component]` implementation and public props/events;
+- Rust constructors and crate-root exports;
+- TSX registration through `#[native_module("nsh-ascii")]`;
+- `nsh/base` behavior where a counterpart exists;
+- dot-pixel / printable-ASCII presentation;
+- accessibility labels, roles and decorative hiding where relevant;
+- a test proving every Tailwind class is known to NSH;
+- use in the TSX documentation showcase with a live preview, either directly or
+  in a composition;
+- generated API metadata and an accessibility note in the showcase;
+- a row in this checklist.
+
+## Status
+
+Legend: `[x]` complete, `[ ]` missing.
+
+### Foundation primitives
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `AsciiRule` | Labeled rules and repeated ASCII dividers |
+| [x] | `PixelGrid` | Fixed pixel-cell grid surface |
+| [x] | `DitherSurface` | Optional dither/scanline surface |
+| [x] | `Cursor` | Blink/static terminal cursor |
+| [x] | `GlyphIcon` | ASCII/pixel glyph lookup |
+
+### Actions and basics
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Button` | Default, outline, ghost, destructive, ASCII |
+| [x] | `ButtonGroup` | Joined action groups |
+| [x] | `Toggle` | Pressed state |
+| [x] | `ToggleGroup` | Single/multiple pressed group |
+| [x] | `Link` | Native routing, current and disabled states |
+| [x] | `Alert` | Info/success/warning/danger |
+| [x] | `AspectRatio` | Fixed-ratio media surface |
+| [x] | `Avatar` | Initials and tones |
+| [x] | `AvatarGroup` | Overlap and overflow count |
+| [x] | `Badge` | Bracketed labels |
+| [x] | `Breadcrumb` | ASCII path |
+| [x] | `Card` | Terminal-header surface |
+| [x] | `EmptyState` | ASCII empty state |
+| [x] | `Item` | Structured list row family |
+| [x] | `Kbd` | Key cap |
+| [x] | `Label` | Standalone form label |
+| [x] | `Pagination` | Page navigation |
+| [x] | `Progress` | Solid bar |
+| [x] | `AsciiMeter` | Text meter |
+| [x] | `Separator` | Divider |
+| [x] | `Skeleton` | Loading block |
+| [x] | `Spinner` | Activity indicator |
+| [x] | `Table` | Table family |
+| [x] | `StatusLine` | Dense status row |
+
+### Forms
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Checkbox` | ASCII `[x]` |
+| [x] | `Field` | Label/help/error composition |
+| [x] | `Input` | Native text field |
+| [x] | `InputGroup` | Addons and grouped field controls |
+| [x] | `InputOtp` | Fixed-cell one-time code |
+| [x] | `NativeSelect` | Native platform select |
+| [x] | `RadioGroup` / `Radio` | ASCII selection |
+| [x] | `Slider` | Native-adjustable range |
+| [x] | `Switch` | Pixel switch |
+| [x] | `Textarea` | Multiline field |
+| [x] | `NumberInput` | ASCII step controls and clamped numeric values |
+| [x] | `DatePicker` | Date/range picker with optional time |
+| [x] | `TimeField` | Segment-based time editing |
+| [x] | `ColorPicker` | Explicit text label and color value |
+
+### Navigation and layout
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Accordion` | Disclosure family |
+| [x] | `Calendar` | Month/date selection |
+| [x] | `Carousel` | Previous/next content flow |
+| [x] | `Collapsible` | Single disclosure region |
+| [x] | `Tabs` | Tab family |
+| [x] | `Stepper` | Process state |
+| [x] | `Toolbar` | Dense action group |
+| [x] | `Resizable` | Split panes |
+| [x] | `ScrollArea` | Custom scroll region |
+| [x] | `Sidebar` | Sidebar navigation family |
+| [x] | `NavigationMenu` | Navigation menu family |
+| [x] | `NavStack` | Native route stack |
+| [x] | `NavPage` | Native route page |
+| [x] | `TitleBar` | Workspace/window title chrome |
+| [x] | `Scrollbar` | Square overlay scrollbar |
+| [x] | `SplitView` | Native multi-column navigation |
+
+### Overlays and feedback
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Dialog` | Modal surface |
+| [x] | `AlertDialog` | Confirmation surface |
+| [x] | `Sheet` | Edge sheet |
+| [x] | `Drawer` | Bottom/edge drawer |
+| [x] | `Popover` | Anchored popup |
+| [x] | `Tooltip` | Short hint |
+| [x] | `HoverCard` | Rich hover content |
+| [x] | `Toast` | Controlled toasts and a global timed toaster |
+
+### Menus and selection
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `DropdownMenu` | Anchored action menu |
+| [x] | `ContextMenu` | Press/hold menu |
+| [x] | `Menubar` | Composable desktop menu bar |
+| [x] | `ApplicationMenuBar` | Native platform application menu bar |
+| [x] | `Select` | Option list field |
+| [x] | `Combobox` | Searchable select |
+| [x] | `Command` | Command palette |
+| [x] | `EmojiPicker` | Searchable grouped emoji panel with recents and skin tones |
+| [x] | `MenuButton` | Native system-menu trigger |
+| [x] | `Submenu` | Nested menu behavior |
+
+`NavigationMenu` opens on hover or focus, keeps one shared animated viewport,
+supports controlled open state and handles Escape, outside presses and keyboard
+movement. `Menubar` is toolbar-backed for arrow-key roving and hover-to-switch.
+`ApplicationMenuBar` exposes the platform application menu with ASCII defaults.
+
+The menu family also exports the exact checkable rows
+`ContextMenuCheckboxItem`, `ContextMenuRadioItem`,
+`MenubarCheckboxItem` and `MenubarRadioItem`. `TableCaption` completes the
+static table part set. `ColorPicker` also exports the composable
+`ColorArea`, `ColorSlider`, `ColorField`, `ColorSwatch` and
+`ColorEyeDropper` parts. These parts share their parents' routes rather than
+counting as separate top-level catalog entries.
+
+### Data and advanced layout
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Chart` | Plot-backed charts with axes, grid, tooltip and legend |
+| [x] | `DataTable` | Complete native table, selection and ref surface |
+| [x] | `Tree` | Expandable hierarchy |
+| [x] | `ChartLegend` | Configured chart legend |
+| [x] | `ChartTooltip` | Complete chart tooltip content |
+| [x] | `Plot` | Native chart engine, 21 gallery scenarios and reusable chart recipes |
+
+### Documents and workspace
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `DiffView` | Native split or unified diff review |
+| [x] | `Editor` | Native code editor with highlighting and diagnostics |
+| [x] | `RichEditor` | Schema-driven rich text with plugins and tables |
+| [x] | `TextView` | Markdown and HTML document view |
+| [x] | `DockArea` | Dockable tabs, splits and workspace regions |
+| [x] | `Terminal` | Native VT terminal emulator and input surface |
+
+The document and workspace components wrap `nsh/base` while preserving its
+props and events. `Terminal` additionally runs the upstream view in the
+wrapper's scope and exposes the complete `TerminalApi` ref: `write`, `reset`,
+`text`, `focus` and `clearInput`. `application_menu_bar` forwards the platform
+menu-bar class surface without reimplementing native menu behavior.
+
+`DataTable` likewise preserves the complete upstream prop, event and
+`DataTableApi` ref surface. Its ASCII defaults are merged before app-provided
+part classes, so application styling still wins.
+
+The Plot page now covers the complete official-gallery scenario set and adds
+reusable `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HeatmapChart` and
+`RadarChart` recipes over the same native engine. The scenario contract is in
+[PLOT_SCENARIOS.md](PLOT_SCENARIOS.md).
+
+### Chat
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `Attachment` | File attachment card |
+| [x] | `Bubble` | Chat bubble family |
+| [x] | `Marker` | Timeline/status marker |
+| [x] | `Message` | Message family |
+| [x] | `MessageScroller` | Scrollable message transcript |
+| [x] | `Direction` | Incoming/outgoing direction |
+
+### Core NSH primitives
+
+`Text`, `Image`, `Scroll`, `List`, `Canvas`, `Shader`, `WebView` and `Video`
+are `nsh` core elements, not `nsh/base` components. They remain available
+from `nsh` and are intentionally not wrapped by this visual component layer.
+`nsh-ascii` compositions use them directly where a surface needs media,
+scrolling or a canvas.
+
+### Signature compositions
+
+| Status | Component | Notes |
+|---|---|---|
+| [x] | `TerminalWindow` | Window chrome, prompt and actions |
+| [x] | `BootSequence` | Sequential boot log |
+| [x] | `LogViewer` | Dense log stream |
+| [x] | `ProcessTable` | Process/status table composition |
+| [x] | `StatusDashboard` | Metric/status dashboard composition |
+
+## Implementation waves
+
+1. **Wave 2 — baseline completion**: foundation primitives, AspectRatio, Item,
+   Label, Pagination, ButtonGroup, ToggleGroup, InputGroup, InputOtp,
+   NativeSelect, Slider, Collapsible.
+2. **Wave 3 — overlays**: Dialog, AlertDialog, Sheet, Drawer, Popover,
+   Tooltip, HoverCard, Toast.
+3. **Wave 4 — menus**: DropdownMenu, ContextMenu, Menubar, ApplicationMenuBar,
+   Select, Combobox, Command, NavigationMenu.
+4. **Wave 5 — advanced layout/data**: Calendar, Carousel, Chart, DataTable,
+   Tree, Resizable, ScrollArea, Sidebar.
+5. **Wave 6 — chat and recipes**: Attachment, Bubble, Marker, Message,
+   MessageScroller, Direction, TerminalWindow, BootSequence, LogViewer,
+   ProcessTable, StatusDashboard.
+6. **Final audit**: gallery coverage, docs, declarations, tests,
+   formatting, clippy, web package and visual verification.
+
+Overlays, menus and advanced controls delegate focus, dismissal, keyboard
+handling and accessibility to `nsh/base` whenever a counterpart exists.
+The planned catalog has no remaining PARTIAL entries: wrappers preserve their
+upstream props, events and required ref methods, while app classes and styles
+are applied after the ASCII defaults.
+
+The catalog has **100 top-level components** plus the exported compound parts
+listed above.
+
