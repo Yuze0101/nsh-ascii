@@ -774,6 +774,7 @@ function ApiPanel(props: { name: string }) {
 
 function ComponentPage(props: {
   id: () => string;
+  selected: () => string;
   tab: () => DetailTab;
   onTab: (tab: DetailTab) => void;
   onComponents: () => void;
@@ -793,6 +794,10 @@ function ComponentPage(props: {
     return index >= 0 && index < catalogPages.length - 1 ? catalogPages[index + 1] : undefined;
   };
   const variants = () => familyMembers(family());
+  const activeVariant = () => {
+    const selected = props.selected();
+    return variants().find((variant) => variant.id === selected)?.id ?? family().id;
+  };
   return (
     <View class="mx-auto w-full max-w-[1120px] gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <View class="flex-row flex-wrap items-center gap-2">
@@ -817,7 +822,7 @@ function ComponentPage(props: {
           class="flex-row flex-wrap gap-1 border-y-2 border-border py-2"
         >
           {variants().map((variant) => {
-            const active = variant.id === item().id;
+            const active = variant.id === activeVariant();
             const index = variants().findIndex((entry) => entry.id === variant.id);
             return (
               <View
@@ -830,10 +835,15 @@ function ComponentPage(props: {
                     : "border-2 border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
                 onPress={() => props.onComponent(variant)}
+                captureKeys="all"
                 onKeyDown={(event) => {
-                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-                  const delta = event.key === "ArrowRight" ? 1 : -1;
-                  const next = variants()[(index + delta + variants().length) % variants().length];
+                  if (!active) return;
+                  const up = event.key === "ArrowUp" || event.key === "ArrowLeft";
+                  const down = event.key === "ArrowDown" || event.key === "ArrowRight";
+                  if (!up && !down) return;
+                  const current = variants().findIndex((entry) => entry.id === activeVariant());
+                  const delta = up ? -1 : 1;
+                  const next = variants()[(current + delta + variants().length) % variants().length];
                   if (next) props.onComponent(next);
                 }}
               >
@@ -1175,10 +1185,16 @@ function App() {
         return (
           <ComponentPage
             id={selectedId}
+            selected={selectedId}
             tab={detailTab}
             onTab={showTab}
             onComponents={showComponents}
-            onPlayground={() => showPlayground(selected().demo, selected().sections[0])}
+            onPlayground={() => {
+              const current = selected();
+              const parent = catalogPages.find((item) => item.id === current.parent);
+              const page = parent ?? current;
+              showPlayground(page.demo, page.sections[0]);
+            }}
             onComponent={openComponent}
           />
         );

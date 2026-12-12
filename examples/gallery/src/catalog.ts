@@ -281,6 +281,11 @@ export const catalogPages: CatalogEntry[] = componentGroups.filter(
   (item) => item.parent === item.id,
 );
 
+export const variantCount = catalogPages.reduce(
+  (count, item) => count + familyMembers(item).length,
+  0,
+);
+
 export function resolveComponent(id: string): CatalogEntry | undefined {
   return componentGroups.find((item) => item.id === id);
 }
