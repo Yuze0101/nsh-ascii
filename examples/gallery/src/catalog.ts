@@ -251,7 +251,6 @@ const groups: string[][] = [
   ["avatar", "avatar-group"],
   ["progress", "ascii-meter"],
   ["input", "input-group"],
-  ["number-input", "time-field"],
   ["accordion", "collapsible"],
   ["dialog", "alert-dialog"],
   ["popover", "tooltip", "hover-card"],
@@ -260,7 +259,6 @@ const groups: string[][] = [
   ["menu-button", "submenu"],
   ["chart", "chart-legend", "chart-tooltip"],
   ["message", "message-scroller", "direction"],
-  ["diff-view", "editor", "text-view", "rich-editor"],
 ];
 
 export const componentGroups: CatalogEntry[] = catalog.map((item) => ({

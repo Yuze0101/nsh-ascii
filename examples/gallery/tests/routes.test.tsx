@@ -45,5 +45,8 @@ test("a component page switches between its variants in place", async () => {
   await app.waitFor(":: DIALOG / LIVE DEMO");
   await app.press("Variant Alert Dialog");
   await app.waitFor(":: ALERT DIALOG / LIVE DEMO");
-  expect(app.texts()).toContain("A confirmation layer that interrupts with one clear choice.");
+  expect(app.texts()).toContain("Dialog");
+  expect(!app.texts().includes("A modal surface with focus containment and native dismissal.")).toBe(
+    true,
+  );
 });

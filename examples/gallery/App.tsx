@@ -470,9 +470,12 @@ function SearchDialog(props: {
             })),
             ...componentGroups.map((item) => ({
               id: `component:${item.id}`,
-              label: item.title,
+              label:
+                item.parent === item.id
+                  ? item.title
+                  : `${componentGroups.find((parent) => parent.id === item.parent)?.title ?? item.title} / ${item.title}`,
               group: item.family,
-              keywords: [item.name, item.family],
+              keywords: [item.name, item.title, item.family],
             })),
           ]}
           placeholder="Search components, docs or playgrounds..."
@@ -815,6 +818,7 @@ function ComponentPage(props: {
         >
           {variants().map((variant) => {
             const active = variant.id === item().id;
+            const index = variants().findIndex((entry) => entry.id === variant.id);
             return (
               <View
                 role="tab"
@@ -826,6 +830,12 @@ function ComponentPage(props: {
                     : "border-2 border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
                 onPress={() => props.onComponent(variant)}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                  const delta = event.key === "ArrowRight" ? 1 : -1;
+                  const next = variants()[(index + delta + variants().length) % variants().length];
+                  if (next) props.onComponent(next);
+                }}
               >
                 <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
                   {variant.title}
@@ -840,12 +850,16 @@ function ComponentPage(props: {
         <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[360px]">
           <View class="flex-row flex-wrap items-center gap-3">
             <Text role="header" accessibilityLevel={1} class="font-mono text-4xl font-bold tracking-tight">
-              {item().title}
+              {family().title}
             </Text>
             <Badge label={item().family} variant="accent" />
             {item().partial ? <Badge label="PARTIAL" variant="danger" /> : null}
           </View>
-          <Muted class="max-w-[780px]">{item().description}</Muted>
+          <Muted class="max-w-[780px]">
+            {item().id === family().id
+              ? item().description
+              : `${family().description} / ${item().title}: ${item().description}`}
+          </Muted>
         </View>
         <Button label="Open in playground" variant="outline" size="sm" onPress={props.onPlayground} />
       </View>
