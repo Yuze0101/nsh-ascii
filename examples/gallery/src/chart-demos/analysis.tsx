@@ -1,6 +1,5 @@
 import type { JSX } from "nsh";
 import { Scroll, signal, Text, token, View } from "nsh";
-import { Button } from "nsh/base";
 import {
   Area,
   Cell,
@@ -15,6 +14,16 @@ import {
   RadialLine,
   Rule,
 } from "nsh-ascii";
+import {
+  ChartCard,
+  ChartChoice,
+  ChartFigures,
+  ChartFooter,
+  ChartLegendKey,
+  ChartLegendRow as LegendRow,
+  ChartRamp as Ramp,
+  ChartReadout,
+} from "../chart-ui";
 
 type Tone = "default" | "up" | "down";
 
@@ -80,22 +89,9 @@ function toneColor(tone?: Tone) {
 
 function DemoCard(props: { index: string; title: string; note: string; children: JSX.Element }) {
   return (
-    <View class="w-full min-w-0 flex-col gap-3 border-2 border-border bg-card p-4">
-      <View class="min-w-0 flex-col gap-1">
-        <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
-          {`ANALYSIS / ${props.index}`}
-        </Text>
-        <Text
-          role="header"
-          accessibilityLevel={2}
-          class="font-mono text-lg font-bold uppercase tracking-tight text-foreground"
-        >
-          {props.title}
-        </Text>
-        <Text class="text-xs leading-relaxed text-muted-foreground">{props.note}</Text>
-      </View>
+    <ChartCard index={props.index} title={props.title} note={props.note} level={2}>
       {props.children}
-    </View>
+    </ChartCard>
   );
 }
 
@@ -106,129 +102,31 @@ function Segmented<T extends string>(props: {
   accessibilityLabel: string;
 }) {
   return (
-    <View
-      role="tablist"
+    <ChartChoice
+      label={props.accessibilityLabel}
       accessibilityLabel={props.accessibilityLabel}
-      class="flex-row flex-wrap items-center gap-1 border-2 border-border bg-background p-1"
-    >
-      {props.options.map((option) => {
-        const active = props.value === option.value;
-        return (
-          <Button
-            role="tab"
-            selected={active}
-            accessibilityState={{ selected: active }}
-            onPress={() => props.onChange(option.value)}
-            class={
-              active
-                ? "h-7 items-center justify-center border border-border bg-primary px-2.5"
-                : "h-7 items-center justify-center border border-border bg-background px-2.5 hover:bg-accent"
-            }
-          >
-            <Text
-              class={
-                active
-                  ? "font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-primary-foreground"
-                  : "font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
-              }
-            >
-              {option.label}
-            </Text>
-          </Button>
-        );
-      })}
-    </View>
+      options={props.options}
+      value={props.value}
+      onChange={props.onChange}
+      variant="plain"
+    />
   );
 }
 
 function Readout(props: { kicker: string; value: string; detail: string; tone?: Tone }) {
-  return (
-    <View class="min-w-[190px] flex-1 flex-col gap-1">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {props.kicker}
-      </Text>
-      <Text
-        style={{ color: toneColor(props.tone) }}
-        class="font-mono text-[22px] font-bold leading-none tracking-tight"
-      >
-        {props.value}
-      </Text>
-      <Text class="text-[11px] leading-relaxed text-muted-foreground">{props.detail}</Text>
-    </View>
-  );
-}
-
-function ChartFooter(props: { children: JSX.Element }) {
-  return (
-    <View class="flex-row flex-wrap items-end justify-between gap-4 border-t border-border pt-3">
-      {props.children}
-    </View>
-  );
+  return <ChartReadout label={props.kicker} value={props.value} note={props.detail} tone={props.tone} />;
 }
 
 function Figures(props: { items: { label: string; value: string; tone?: Tone }[] }) {
-  return (
-    <View class="flex-row flex-wrap gap-x-5 gap-y-2 border-t border-border pt-3">
-      {props.items.map((item) => (
-        <View class="min-w-[104px] flex-1 flex-col gap-0.5">
-          <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {item.label}
-          </Text>
-          <Text style={{ color: toneColor(item.tone) }} class="font-mono text-xs font-bold">
-            {item.value}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
+  return <ChartFigures items={props.items} />;
 }
 
 function DotKey(props: { color: string; label: string; hollow?: boolean }) {
-  return (
-    <View class="flex-row items-center gap-1.5">
-      <View
-        style={{
-          width: 9,
-          height: 9,
-          borderRadius: 5,
-          backgroundColor: props.hollow ? token("card") : props.color,
-          borderWidth: props.hollow ? 1.5 : 0,
-          borderColor: props.color,
-        }}
-      />
-      <Text class="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">{props.label}</Text>
-    </View>
-  );
+  return <ChartLegendKey color={props.color} label={props.label} hollow={props.hollow} />;
 }
 
 function LineKey(props: { color: string; label: string }) {
-  return (
-    <View class="flex-row items-center gap-1.5">
-      <View style={{ width: 14, height: 2, backgroundColor: props.color }} />
-      <Text class="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">{props.label}</Text>
-    </View>
-  );
-}
-
-function LegendRow(props: { children: JSX.Element }) {
-  return <View class="flex-row flex-wrap items-center gap-x-4 gap-y-2">{props.children}</View>;
-}
-
-function Ramp(props: { colors: string[]; labels: string[] }) {
-  return (
-    <View class="w-full flex-col gap-1">
-      <View class="h-2 w-full flex-row overflow-hidden border border-border">
-        {props.colors.map((color) => (
-          <View style={{ flexGrow: 1, backgroundColor: color }} />
-        ))}
-      </View>
-      <View class="flex-row justify-between gap-2">
-        {props.labels.map((label) => (
-          <Text class="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">{label}</Text>
-        ))}
-      </View>
-    </View>
-  );
+  return <ChartLegendKey color={props.color} label={props.label} kind="line" />;
 }
 
 function random(seed: number) {

@@ -3,7 +3,6 @@ import { signal, Text, token, View } from "nsh";
 import {
   Arc,
   Bar,
-  Button,
   Grid,
   Pie,
   Plot,
@@ -12,6 +11,14 @@ import {
   Sankey,
   Treemap,
 } from "nsh-ascii";
+import {
+  ChartCard,
+  ChartChoice as ChoiceRow,
+  ChartFigure as Figure,
+  ChartFigures as Figures,
+  ChartLegendKey,
+  ChartReadout as Readout,
+} from "../chart-ui";
 
 const MONO = "monospace";
 
@@ -68,150 +75,8 @@ function bandAt(index: number, total: number, padding: { inner: number; outer: n
   };
 }
 
-function ChartCard(props: { title: string; note: string; children: JSX.Element }) {
-  return (
-    <View class="flex w-full min-w-0 flex-col gap-4 border-2 border-border bg-card p-4">
-      <View class="flex w-full flex-col gap-1">
-        <Text
-          role="header"
-          accessibilityLevel={3}
-          class="font-mono text-sm font-bold uppercase tracking-[0.18em] text-foreground"
-        >
-          {props.title}
-        </Text>
-        <Text class="text-xs leading-relaxed text-muted-foreground">{props.note}</Text>
-      </View>
-      {props.children}
-    </View>
-  );
-}
-
-function Readout(props: {
-  label: string;
-  value: string;
-  note: string;
-  tone?: "default" | "accent" | "danger";
-}) {
-  const color =
-    props.tone === "danger"
-      ? destructive()
-      : props.tone === "accent"
-        ? token("accent-foreground")
-        : foreground();
-  return (
-    <View class="flex w-full flex-col gap-1 border-t border-border pt-3">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {props.label}
-      </Text>
-      <View class="flex w-full flex-row flex-wrap items-baseline gap-2">
-        <Text
-          style={{
-            color,
-            fontFamily: MONO,
-            fontSize: 24,
-            fontWeight: 600,
-            letterSpacing: -0.4,
-            fontVariant: "tabular-nums",
-          }}
-        >
-          {props.value}
-        </Text>
-        <Text class="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
-          {props.note}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Figure(props: { label: string; value: string; tone?: "default" | "accent" | "danger" }) {
-  const color =
-    props.tone === "danger"
-      ? destructive()
-      : props.tone === "accent"
-        ? token("accent-foreground")
-        : foreground();
-  return (
-    <View class="min-w-[92px] flex-1 flex-col gap-1">
-      <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-        {props.label}
-      </Text>
-      <Text
-        style={{
-          color,
-          fontFamily: MONO,
-          fontSize: 13,
-          fontWeight: 500,
-          fontVariant: "tabular-nums",
-        }}
-      >
-        {props.value}
-      </Text>
-    </View>
-  );
-}
-
-function Figures(props: { children: JSX.Element }) {
-  return (
-    <View class="flex w-full flex-row flex-wrap gap-3 border-t border-border pt-3">
-      {props.children}
-    </View>
-  );
-}
-
 function Legend(props: { color: string; label: string; value?: string }) {
-  return (
-    <View class="flex flex-row items-center gap-2">
-      <View style={{ width: 8, height: 8, backgroundColor: props.color }} />
-      <Text class="text-xs text-foreground">{props.label}</Text>
-      {props.value ? (
-        <Text
-          style={{
-            color: foreground(),
-            fontFamily: MONO,
-            fontSize: 12,
-            fontVariant: "tabular-nums",
-          }}
-        >
-          {props.value}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function ChoiceRow<T extends string>(props: {
-  label: string;
-  value: T;
-  options: readonly { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <View class="flex w-full flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {props.label}
-      </Text>
-      <View
-        role="tablist"
-        accessibilityLabel={props.label}
-        class="flex flex-row flex-wrap items-center gap-1"
-      >
-        {props.options.map((option) => {
-          const selected = option.value === props.value;
-          return (
-            <Button
-              role="tab"
-              label={option.label}
-              size="sm"
-              variant={selected ? "default" : "outline"}
-              selected={selected}
-              onPress={() => props.onChange(option.value)}
-            />
-          );
-        })}
-      </View>
-    </View>
-  );
+  return <ChartLegendKey {...props} kind="square" />;
 }
 
 const PERIODS = [

@@ -4,7 +4,6 @@ import {
   Area,
   Bar,
   Button,
-  Card,
   Grid,
   Line,
   Plot,
@@ -12,6 +11,13 @@ import {
   PlotLabel,
   Rule,
 } from "nsh-ascii";
+import {
+  ChartCard,
+  ChartChoice,
+  ChartFigure,
+  ChartLegendKey,
+  ChartReadoutRow,
+} from "../chart-ui";
 
 /**
  * Market and time-series showcase cards.
@@ -185,16 +191,9 @@ function MarketCard(props: {
   children: JSX.Element;
 }) {
   return (
-    <Card
-      eyebrow={`MARKET / ${props.code}`}
-      title={props.title}
-      style={{ width: "100%", minWidth: 0 }}
-    >
-      <View style={{ width: "100%", minWidth: 0, gap: 12 }}>
-        <Text class="text-sm leading-relaxed text-muted-foreground">{props.note}</Text>
-        {props.children}
-      </View>
-    </Card>
+    <ChartCard code={props.code} title={props.title} note={props.note}>
+      {props.children}
+    </ChartCard>
   );
 }
 
@@ -205,41 +204,17 @@ function Figure(props: {
   note?: string;
 }) {
   return (
-    <View style={{ flexGrow: 1, flexBasis: 108, minWidth: 96, gap: 2 }}>
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {props.label}
-      </Text>
-      <Text
-        class={`font-mono text-sm font-bold ${
-          props.tone ? toneClass(props.tone) : "text-foreground"
-        }`}
-        style={{ fontVariant: ["tabular-nums"] }}
-      >
-        {props.value}
-      </Text>
-      <If when={props.note}>
-        <Text class="font-mono text-[10px] text-muted-foreground">{props.note}</Text>
-      </If>
-    </View>
+    <ChartFigure
+      label={props.label}
+      value={props.value}
+      note={props.note}
+      tone={props.tone}
+    />
   );
 }
 
 function Readout(props: { children: JSX.Element }) {
-  const p = palette();
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        flexWrap: "wrap",
-        gap: 12,
-        paddingTop: 10,
-        borderTopWidth: 1,
-        borderTopColor: p.border,
-      }}
-    >
-      {props.children}
-    </View>
-  );
+  return <ChartReadoutRow>{props.children}</ChartReadoutRow>;
 }
 
 function LegendKey(props: {
@@ -248,54 +223,13 @@ function LegendKey(props: {
   value?: string;
   kind?: "line" | "bar" | "dot";
 }) {
-  const kind = props.kind ?? "line";
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      <If when={kind === "line"}>
-        <View
-          style={{
-            width: 18,
-            height: 2,
-            backgroundColor: props.color,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <View
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: props.color,
-            }}
-          />
-        </View>
-      </If>
-      <If when={kind === "bar"}>
-        <View style={{ width: 9, height: 9, backgroundColor: props.color }} />
-      </If>
-      <If when={kind === "dot"}>
-        <View
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: 4,
-            backgroundColor: props.color,
-          }}
-        />
-      </If>
-      <Text class="font-mono text-xs text-muted-foreground">
-        {props.label}
-        <If when={props.value}>
-          <Text
-            class="text-foreground"
-            style={{ fontVariant: ["tabular-nums"] }}
-          >
-            {` ${props.value ?? ""}`}
-          </Text>
-        </If>
-      </Text>
-    </View>
+    <ChartLegendKey
+      color={props.color}
+      label={props.label}
+      value={props.value}
+      kind={props.kind ?? "line"}
+    />
   );
 }
 
@@ -306,22 +240,13 @@ function ChoiceBar<T extends string>(props: {
   onChange: (value: T) => void;
 }) {
   return (
-    <View
-      role="tablist"
-      accessibilityLabel={props.label}
-      style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}
-    >
-      {props.options.map((option) => (
-        <Button
-          label={option.label}
-          size="sm"
-          variant={option.value === props.value ? "default" : "outline"}
-          selected={option.value === props.value}
-          accessibilityState={{ selected: option.value === props.value }}
-          onPress={() => props.onChange(option.value)}
-        />
-      ))}
-    </View>
+    <ChartChoice
+      label={props.label}
+      value={props.value}
+      options={props.options}
+      onChange={props.onChange}
+      variant="plain"
+    />
   );
 }
 
