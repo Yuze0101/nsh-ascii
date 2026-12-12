@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
 import { horizontalSizeClass, Scroll, signal, Text, View } from "nsh";
-import { createNavStack } from "nsh/base";
+import { createNavStack, NavPage, NavStack } from "nsh/base";
 import {
   Accordion,
   AccordionContent,
@@ -140,8 +140,6 @@ import {
   MessageScroller,
   NativeSelect,
   NavigationMenu,
-  NavPage,
-  NavStack,
   NumberInput,
   Pagination,
   PixelGrid,

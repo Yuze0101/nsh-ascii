@@ -80,3 +80,21 @@ test("the forms and navigation playgrounds mount completely", async () => {
   expect(app.texts()).toContain(":: PATH / CURRENT");
   expect(app.texts()).toContain("TABS");
 });
+
+test("the navigation host demos render their pages", async () => {
+  const app = await open("../App.tsx");
+  await app.setViewport(1440, 900);
+  await app.press("Components >> nth=0");
+  await app.press("Open Nav Stack");
+  await app.waitFor(":: NAV STACK / LIVE DEMO");
+  expect(app.texts()).toContain("CURRENT ROUTE");
+  expect(app.texts()).toContain("Release notes");
+  await app.press("Push");
+  expect(app.texts()).toContain("3 PAGES");
+  expect(app.texts()).toContain("Settings");
+  await app.press("Components >> nth=0");
+  await app.press("Open Nav Page");
+  await app.waitFor(":: NAV PAGE / LIVE DEMO");
+  expect(app.texts()).toContain("NAV PAGE / DISMISSAL");
+  expect(app.texts()).toContain("Settings");
+});

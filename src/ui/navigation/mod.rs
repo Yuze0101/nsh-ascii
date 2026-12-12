@@ -163,7 +163,6 @@ pub fn toolbar_separator() -> ToolbarSeparatorElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     collapsible::register(registry);
-    nav::register(registry);
     title_bar::register(registry);
     registry
         .register::<Tabs>()
