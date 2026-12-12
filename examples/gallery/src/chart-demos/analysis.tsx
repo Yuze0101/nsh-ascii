@@ -82,48 +82,6 @@ function toneColor(tone?: Tone) {
   return chartToneColor(tone);
 }
 
-function DemoCard(props: { index: string; title: string; note: string; children: JSX.Element }) {
-  return (
-    <ChartCard index={props.index} title={props.title} note={props.note} level={2}>
-      {props.children}
-    </ChartCard>
-  );
-}
-
-function Segmented<T extends string>(props: {
-  options: readonly { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-  accessibilityLabel: string;
-}) {
-  return (
-    <ChartChoice
-      label={props.accessibilityLabel}
-      accessibilityLabel={props.accessibilityLabel}
-      options={props.options}
-      value={props.value}
-      onChange={props.onChange}
-      variant="plain"
-    />
-  );
-}
-
-function Readout(props: { kicker: string; value: string; detail: string; tone?: Tone }) {
-  return <ChartReadout label={props.kicker} value={props.value} note={props.detail} tone={props.tone} />;
-}
-
-function Figures(props: { items: { label: string; value: string; tone?: Tone }[] }) {
-  return <ChartFigures items={props.items} />;
-}
-
-function DotKey(props: { color: string; label: string; hollow?: boolean }) {
-  return <ChartLegendKey color={props.color} label={props.label} hollow={props.hollow} />;
-}
-
-function LineKey(props: { color: string; label: string }) {
-  return <ChartLegendKey color={props.color} label={props.label} kind="line" />;
-}
-
 function random(seed: number) {
   let state = seed;
   return () => {
@@ -229,16 +187,16 @@ export function AnalysisRiskReturn() {
   };
 
   return (
-    <DemoCard
+    <ChartCard
       index="01"
       title="Risk vs return"
       note="Holdings as market-cap bubbles: annualized volatility across, return up. The S&P 500 anchors the quadrants."
     >
       <LegendRow>
         {SECTORS.map((sector, indexValue) => (
-          <DotKey color={riskColor(indexValue)} label={sector} />
+          <ChartLegendKey color={riskColor(indexValue)} label={sector} />
         ))}
-        <DotKey color={colors.text} label="S&P 500" hollow />
+        <ChartLegendKey color={colors.text} label="S&P 500" hollow />
       </LegendRow>
       <View class="w-full">
         <Text class="self-end font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
@@ -330,7 +288,7 @@ export function AnalysisRiskReturn() {
           {"VOLATILITY ->"}
         </Text>
       </View>
-      <Figures
+      <ChartFigures
         items={[
           { label: "Best Sharpe", value: `${best().ticker} ${fixed(sharpe(best()))}`, tone: "up" },
           { label: "S&P 500", value: pct(index().ret), tone: index().ret >= 0 ? "up" : "down" },
@@ -338,18 +296,18 @@ export function AnalysisRiskReturn() {
         ]}
       />
       <ChartFooter>
-        <Readout
-          kicker={shown() ? `${shown()!.ticker} / ${shown()!.name.toUpperCase()}` : `PORTFOLIO / ${period()}`}
+        <ChartReadout
+          label={shown() ? `${shown()!.ticker} / ${shown()!.name.toUpperCase()}` : `PORTFOLIO / ${period()}`}
           value={pct(shown()?.ret ?? mean((row) => row.ret))}
-          detail={
+          note={
             shown()
               ? `${fixed(shown()!.vol, 1)}% vol | Sharpe ${fixed(sharpe(shown()!))}${shown()!.cap ? ` | ${capOf(shown()!.cap!)}` : " | THE BENCHMARK"}`
               : `Mean annual return | ${fixed(mean((row) => row.vol), 1)}% mean vol`
           }
           tone={(shown()?.ret ?? mean((row) => row.ret)) >= 0 ? "up" : "down"}
         />
-        <Segmented
-          accessibilityLabel="Risk return period"
+        <ChartChoice
+          label="Risk return period"
           options={RISK_PERIODS}
           value={period()}
           onChange={(next) => {
@@ -358,7 +316,7 @@ export function AnalysisRiskReturn() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -448,15 +406,15 @@ export function AnalysisPriceTargets() {
   const raised = () => rows().filter((row) => row.revised > 0).length;
 
   return (
-    <DemoCard
+    <ChartCard
       index="02"
       title="Price targets"
       note="Analysts' one-year mean targets against today's price, with the street's low-to-high range and the mean from three months ago."
     >
       <LegendRow>
-        <DotKey color={colors.accent} label="Mean target" />
-        <DotKey color={colors.muted} label="3 months ago" hollow />
-        <LineKey color={colors.muted} label="Low to high" />
+        <ChartLegendKey color={colors.accent} label="Mean target" />
+        <ChartLegendKey color={colors.muted} label="3 months ago" hollow />
+        <ChartLegendKey color={colors.muted} label="Low to high" />
       </LegendRow>
       <Plot
         data={rows()}
@@ -515,7 +473,7 @@ export function AnalysisPriceTargets() {
           labelStyle={belowStyle()}
         />
       </Plot>
-      <Figures
+      <ChartFigures
         items={[
           { label: "Most upside", value: `${top().ticker} ${pct(top().meanUp, 0)}`, tone: top().dir },
           { label: "Widest", value: widest().ticker },
@@ -523,18 +481,18 @@ export function AnalysisPriceTargets() {
         ]}
       />
       <ChartFooter>
-        <Readout
-          kicker={shown() ? `${shown()!.ticker} / ${shown()!.analysts} ANALYSTS` : `${label().toUpperCase()} / ${rows().length} STOCKS`}
+        <ChartReadout
+          label={shown() ? `${shown()!.ticker} / ${shown()!.analysts} ANALYSTS` : `${label().toUpperCase()} / ${rows().length} STOCKS`}
           value={shown() ? dollars(shown()!.mean) : pct(median(rows().map((row) => row.meanUp)))}
-          detail={
+          note={
             shown()
               ? `${pct(shown()!.meanUp)} from ${dollars(shown()!.price)} | ${dollars(shown()!.price * (1 + shown()!.lowUp / 100))} to ${dollars(shown()!.price * (1 + shown()!.highUp / 100))}`
               : `${raised()} of ${rows().length} raised in the last 3 months`
           }
           tone={shown()?.dir}
         />
-        <Segmented
-          accessibilityLabel="Price target list"
+        <ChartChoice
+          label="Price target list"
           options={COVERAGE}
           value={list()}
           onChange={(next) => {
@@ -543,7 +501,7 @@ export function AnalysisPriceTargets() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -626,7 +584,7 @@ export function AnalysisCorrelationMatrix() {
   const ramp = [colors.danger, colors.mid, colors.accent];
 
   return (
-    <DemoCard
+    <ChartCard
       index="03"
       title="Holdings correlation"
       note="Daily-return correlation for every pair. Positive moves toward the acid end; negative moves toward the warning end."
@@ -685,7 +643,7 @@ export function AnalysisCorrelationMatrix() {
           />
         </Plot>
       </View>
-      <Figures
+      <ChartFigures
         items={[
           { label: "Closest", value: `${closest().a}/${closest().b} ${coefficient(closest().r)}`, tone: "up" },
           { label: "Best hedge", value: `${hedge().a}/${hedge().b} ${coefficient(hedge().r)}`, tone: "down" },
@@ -693,14 +651,14 @@ export function AnalysisCorrelationMatrix() {
         ]}
       />
       <ChartFooter>
-        <Readout
-          kicker={shown() ? `${shown()!.a} x ${shown()!.b}` : `${PAIR_TICKERS.length} HOLDINGS / ${lookback()}`}
+        <ChartReadout
+          label={shown() ? `${shown()!.a} x ${shown()!.b}` : `${PAIR_TICKERS.length} HOLDINGS / ${lookback()}`}
           value={coefficient(shown()?.r ?? mean())}
-          detail={shown() ? kinship(shown()!) : `Mean of the ${pairs().length} pairs | lower means more diversification`}
+          note={shown() ? kinship(shown()!) : `Mean of the ${pairs().length} pairs | lower means more diversification`}
           tone={shown()?.r == null ? "default" : shown()!.r >= 0 ? "up" : "down"}
         />
-        <Segmented
-          accessibilityLabel="Correlation lookback"
+        <ChartChoice
+          label="Correlation lookback"
           options={LOOKBACKS}
           value={lookback()}
           onChange={(next) => {
@@ -709,7 +667,7 @@ export function AnalysisCorrelationMatrix() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -792,7 +750,7 @@ export function AnalysisMonthlyReturns() {
   const yearsOf = (cells: MonthReturn[]) => (value: number) => pct(yearReturn(cells, CAL_YEARS[value]));
 
   return (
-    <DemoCard
+    <ChartCard
       index="04"
       title="Monthly returns"
       note="Seven years of monthly moves in one calendar. Each row compounds to the year total at the right."
@@ -869,7 +827,7 @@ export function AnalysisMonthlyReturns() {
           />
         </Plot>
       </View>
-      <Figures
+      <ChartFigures
         items={[
           { label: "Best month", value: `${best().month} ${best().year} ${pct(best().ret)}`, tone: "up" },
           { label: "Worst month", value: `${worst().month} ${worst().year} ${pct(worst().ret)}`, tone: "down" },
@@ -877,18 +835,18 @@ export function AnalysisMonthlyReturns() {
         ]}
       />
       <ChartFooter>
-        <Readout
-          kicker={shown() ? `${shown()!.month.toUpperCase()} ${shown()!.year}` : `${name().toUpperCase()} / 2020-2026`}
+        <ChartReadout
+          label={shown() ? `${shown()!.month.toUpperCase()} ${shown()!.year}` : `${name().toUpperCase()} / 2020-2026`}
           value={pct(shown()?.ret ?? total())}
-          detail={
+          note={
             shown()
               ? `${name()} / ${shown()!.year} ${pct(yearReturn(rows(), shown()!.year))}`
               : "Total return, months compounded"
           }
           tone={(shown()?.ret ?? total()) >= 0 ? "up" : "down"}
         />
-        <Segmented
-          accessibilityLabel="Monthly return symbol"
+        <ChartChoice
+          label="Monthly return symbol"
           options={CAL_SYMBOLS}
           value={symbol()}
           onChange={(next) => {
@@ -897,7 +855,7 @@ export function AnalysisMonthlyReturns() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -956,7 +914,7 @@ export function AnalysisTradingActivity() {
   const ramp = [colors.low, colors.accent];
 
   return (
-    <DemoCard
+    <ChartCard
       index="05"
       title="Trading activity"
       note="Trades per half hour across a trading week. The sequence runs from the quiet open of the day to the closing burst."
@@ -1019,7 +977,7 @@ export function AnalysisTradingActivity() {
           />
         </Plot>
       </View>
-      <Figures
+      <ChartFigures
         items={[
           { label: "Busiest", value: `${busiest().day} ${busiest().slot}` },
           { label: "Quietest", value: `${quietest().day} ${quietest().slot}` },
@@ -1027,10 +985,10 @@ export function AnalysisTradingActivity() {
         ]}
       />
       <ChartFooter>
-        <Readout
-          kicker={shown() ? `${shown()!.day.toUpperCase()} ${shown()!.slot}-${slotEnd(shown()!.slot)}` : `${market()} / TRADES PER HALF HOUR`}
+        <ChartReadout
+          label={shown() ? `${shown()!.day.toUpperCase()} ${shown()!.slot}-${slotEnd(shown()!.slot)}` : `${market()} / TRADES PER HALF HOUR`}
           value={thousands(shown()?.trades ?? perDay())}
-          detail={
+          note={
             shown()
               ? `${fixed((shown()!.trades / dayTotal(shown()!.day)) * 100, 1)}% of ${shown()!.day}'s trades`
               : market() === "HK"
@@ -1038,8 +996,8 @@ export function AnalysisTradingActivity() {
                 : "9:30 to 16:00 | one session"
           }
         />
-        <Segmented
-          accessibilityLabel="Trading activity market"
+        <ChartChoice
+          label="Trading activity market"
           options={MARKETS}
           value={market()}
           onChange={(next) => {
@@ -1048,7 +1006,7 @@ export function AnalysisTradingActivity() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -1092,7 +1050,7 @@ export function AnalysisFactorRadar() {
   const lead = FACTORS.reduce((a, b) => (b.ours > a.ours ? b : a));
 
   return (
-    <DemoCard
+    <ChartCard
       index="06"
       title="Factor exposure"
       note="Six portfolio factors against an index or peer set. Hover a spoke or use the arrow keys to read the nearest factor."
@@ -1188,16 +1146,16 @@ export function AnalysisFactorRadar() {
           })}
         </View>
         <View class="min-w-[190px] flex-1 flex-col gap-3">
-          <Readout
-            kicker={shown()?.name ?? "ALL SIX FACTORS"}
+          <ChartReadout
+            label={shown()?.name ?? "ALL SIX FACTORS"}
             value={fixed(ours(), 1)}
-            detail={`${shown() ? "Score" : "Mean score"} | ${benchName().toLowerCase()} ${fixed(theirs(), 1)}`}
+            note={`${shown() ? "Score" : "Mean score"} | ${benchName().toLowerCase()} ${fixed(theirs(), 1)}`}
           />
           <LegendRow>
-            <LineKey color={colors.accent} label="Portfolio" />
-            <LineKey color={colors.muted} label={benchName()} />
+            <ChartLegendKey color={colors.accent} label="Portfolio" />
+            <ChartLegendKey color={colors.muted} label={benchName()} />
           </LegendRow>
-          <Figures
+          <ChartFigures
             items={[
               { label: "Spread", value: signed(spread(), 1), tone: spread() >= 0 ? "up" : "down" },
               { label: "Lead", value: lead.name },
@@ -1209,8 +1167,8 @@ export function AnalysisFactorRadar() {
         <Text class="min-w-[190px] flex-1 text-[11px] leading-relaxed text-muted-foreground">
           {`PORTFOLIO MEAN ${fixed(factorMean((factor) => factor.ours), 1)} / ${benchName().toUpperCase()} MEAN ${fixed(factorMean((factor) => factor[benchmark()]), 1)}`}
         </Text>
-        <Segmented
-          accessibilityLabel="Factor benchmark"
+        <ChartChoice
+          label="Factor benchmark"
           options={BENCHMARKS}
           value={benchmark()}
           onChange={(next) => {
@@ -1219,7 +1177,7 @@ export function AnalysisFactorRadar() {
           }}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }
 
@@ -1276,7 +1234,7 @@ export function AnalysisWatchlist() {
   const meanMove = () => WATCHLIST.reduce((sum, row) => sum + change(row), 0) / WATCHLIST.length;
 
   return (
-    <DemoCard
+    <ChartCard
       index="07"
       title="Watchlist"
       note="Compact sparklines for the names followed through the day, week or month. Scroll the full list; every row keeps its own scale."
@@ -1329,19 +1287,19 @@ export function AnalysisWatchlist() {
         </Scroll>
       </PlotAppearScope>
       <ChartFooter>
-        <Readout
-          kicker={`${WATCHLIST.length} SYMBOLS / ${span()}`}
+        <ChartReadout
+          label={`${WATCHLIST.length} SYMBOLS / ${span()}`}
           value={`${up()} UP / ${WATCHLIST.length - up()} DOWN`}
-          detail={`Mean move ${pct(meanMove())} | scroll the list for every row`}
+          note={`Mean move ${pct(meanMove())} | scroll the list for every row`}
           tone={meanMove() >= 0 ? "up" : "down"}
         />
-        <Segmented
-          accessibilityLabel="Watchlist period"
+        <ChartChoice
+          label="Watchlist period"
           options={WATCH_SPANS}
           value={span()}
           onChange={(next) => span.set(next)}
         />
       </ChartFooter>
-    </DemoCard>
+    </ChartCard>
   );
 }

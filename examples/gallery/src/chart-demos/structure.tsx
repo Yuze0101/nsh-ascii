@@ -59,10 +59,6 @@ function bandAt(index: number, total: number, padding: { inner: number; outer: n
   };
 }
 
-function Legend(props: { color: string; label: string; value?: string }) {
-  return <ChartLegendKey {...props} kind="square" />;
-}
-
 const PERIODS = [
   { value: "now", label: "Now" },
   { value: "day", label: "24h peak" },
@@ -474,15 +470,17 @@ export function StructureSalesBars() {
         tone="accent"
       />
       <View class="flex w-full flex-row flex-wrap items-center gap-4">
-        <Legend
+        <ChartLegendKey
           color={palette()[0]}
           label="Online"
           value={`${shown().online}k`}
+          kind="square"
         />
-        <Legend
+        <ChartLegendKey
           color={palette()[2]}
           label="In store"
           value={`${shown().store}k`}
+          kind="square"
         />
       </View>
 
@@ -694,9 +692,9 @@ export function StructureProfitBridge() {
         tone={shown() ? toneFor(shown()!) : "default"}
       />
       <View class="flex w-full flex-row flex-wrap items-center gap-4">
-        <Legend color={palette()[2]} label="Total" />
-        <Legend color={token("chart-1")} label="Adds" />
-        <Legend color={destructive()} label="Takes" />
+        <ChartLegendKey color={palette()[2]} label="Total" kind="square" />
+        <ChartLegendKey color={token("chart-1")} label="Adds" kind="square" />
+        <ChartLegendKey color={destructive()} label="Takes" kind="square" />
       </View>
 
       <View

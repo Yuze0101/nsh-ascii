@@ -150,72 +150,6 @@ const toneInk = (tone: Tone) => (tone === "up" ? palette().up : palette().down);
 const toneClass = (tone: Tone) =>
   tone === "up" ? "text-accent-foreground" : "text-destructive";
 
-function MarketCard(props: {
-  code: string;
-  title: string;
-  note: string;
-  children: JSX.Element;
-}) {
-  return (
-    <ChartCard code={props.code} title={props.title} note={props.note}>
-      {props.children}
-    </ChartCard>
-  );
-}
-
-function Figure(props: {
-  label: string;
-  value: string;
-  tone?: Tone;
-  note?: string;
-}) {
-  return (
-    <ChartFigure
-      label={props.label}
-      value={props.value}
-      note={props.note}
-      tone={props.tone}
-    />
-  );
-}
-
-function Readout(props: { children: JSX.Element }) {
-  return <ChartReadoutRow>{props.children}</ChartReadoutRow>;
-}
-
-function LegendKey(props: {
-  color: string;
-  label: string;
-  value?: string;
-  kind?: "line" | "bar" | "dot";
-}) {
-  return (
-    <ChartLegendKey
-      color={props.color}
-      label={props.label}
-      value={props.value}
-      kind={props.kind ?? "line"}
-    />
-  );
-}
-
-function ChoiceBar<T extends string>(props: {
-  label: string;
-  value: T;
-  options: readonly { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <ChartChoice
-      label={props.label}
-      value={props.value}
-      options={props.options}
-      onChange={props.onChange}
-      variant="plain"
-    />
-  );
-}
-
 function AxisTitle(props: { children: string; align?: "left" | "right" }) {
   return (
     <Text
@@ -322,7 +256,7 @@ export function MarketLivePrice() {
   const shown = () => points()[Math.max(0, Math.min(tip(), points().length - 1))];
 
   return (
-    <MarketCard
+    <ChartCard
       code="01"
       title="Live price"
       note="A simulated tick each second, with a rolling high-low channel and a pauseable stream."
@@ -562,17 +496,17 @@ export function MarketLivePrice() {
         </Plot>
       </View>
 
-      <Readout>
-        <Figure label="Open" value={fixed(LIVE_OPEN)} />
-        <Figure label="High" value={fixed(high())} />
-        <Figure label="Low" value={fixed(low())} />
-        <Figure
+      <ChartReadoutRow>
+        <ChartFigure label="Open" value={fixed(LIVE_OPEN)} />
+        <ChartFigure label="High" value={fixed(high())} />
+        <ChartFigure label="Low" value={fixed(low())} />
+        <ChartFigure
           label="Range"
           value={`${fixed(((high() - low()) / low()) * 100)}%`}
           note="rolling window"
         />
-      </Readout>
-    </MarketCard>
+      </ChartReadoutRow>
+    </ChartCard>
   );
 }
 
@@ -656,7 +590,7 @@ export function MarketOrderBookDepth() {
   });
 
   return (
-    <MarketCard
+    <ChartCard
       code="02"
       title="Order book depth"
       note="Cumulative bids and asks step out from the spread; the pointer reads either side."
@@ -682,13 +616,13 @@ export function MarketOrderBookDepth() {
             )}%)`}
           </Text>
           <View style={{ flexGrow: 1 }} />
-          <LegendKey
+          <ChartLegendKey
             color={p.up}
             label="Bids"
             value={count(bids())}
             kind="bar"
           />
-          <LegendKey
+          <ChartLegendKey
             color={p.down}
             label="Asks"
             value={count(asks())}
@@ -840,7 +774,7 @@ export function MarketOrderBookDepth() {
                 )} cumulative`}
           </Text>
           <View style={{ flexGrow: 1 }} />
-          <ChoiceBar
+          <ChartChoice
             label="Depth range"
             value={range()}
             options={DEPTH_RANGES}
@@ -852,10 +786,10 @@ export function MarketOrderBookDepth() {
           />
         </View>
 
-        <Readout>
-          <Figure label="Bid depth" value={count(bids())} tone="up" />
-          <Figure label="Ask depth" value={count(asks())} tone="down" />
-          <Figure
+        <ChartReadoutRow>
+          <ChartFigure label="Bid depth" value={count(bids())} tone="up" />
+          <ChartFigure label="Ask depth" value={count(asks())} tone="down" />
+          <ChartFigure
             label="Balance"
             value={`${fixed((bids() / (bids() + asks())) * 100, 0)} / ${fixed(
               (asks() / (bids() + asks())) * 100,
@@ -863,10 +797,10 @@ export function MarketOrderBookDepth() {
             )}`}
             note="bid / ask share"
           />
-          <Figure label="Levels" value={`${Number(range())} each side`} />
-        </Readout>
+          <ChartFigure label="Levels" value={`${Number(range())} each side`} />
+        </ChartReadoutRow>
       </View>
-    </MarketCard>
+    </ChartCard>
   );
 }
 
@@ -975,7 +909,7 @@ export function MarketDrawdown() {
   );
 
   return (
-    <MarketCard
+    <ChartCard
       code="03"
       title="Drawdown"
       note="Portfolio value against its running high, with the worst underwater run shaded on both plots."
@@ -1232,18 +1166,18 @@ export function MarketDrawdown() {
         </Plot>
       </View>
 
-      <Readout>
-        <Figure
+      <ChartReadoutRow>
+        <ChartFigure
           label="Return"
           value={`${signed(total, 1)}%`}
           tone={total >= 0 ? "up" : "down"}
         />
-        <Figure
+        <ChartFigure
           label="Worst"
           value={`${signed(EQUITY_TROUGH.drawdown, 1)}%`}
           tone="down"
         />
-        <Figure
+        <ChartFigure
           label="Recovery"
           value={
             EQUITY_RECOVERED
@@ -1251,12 +1185,12 @@ export function MarketDrawdown() {
               : "not yet"
           }
         />
-        <Figure
+        <ChartFigure
           label="Underwater"
           value={`${fixed(EQUITY_UNDERWATER * 100, 0)}%`}
         />
-      </Readout>
-    </MarketCard>
+      </ChartReadoutRow>
+    </ChartCard>
   );
 }
 
@@ -1424,7 +1358,7 @@ export function MarketCandles() {
   );
 
   return (
-    <MarketCard
+    <ChartCard
       code="04"
       title="Daily candles"
       note="Open-to-close bodies over high-low wicks, with the day's volume in the matching tone."
@@ -1651,24 +1585,24 @@ export function MarketCandles() {
         </Plot>
       </View>
 
-      <Readout>
-        <Figure
+      <ChartReadoutRow>
+        <ChartFigure
           label="High"
           value={fixed(Math.max(...rows().map((row) => row.high)))}
         />
-        <Figure
+        <ChartFigure
           label="Low"
           value={fixed(Math.min(...rows().map((row) => row.low)))}
         />
-        <Figure
+        <ChartFigure
           label="Change"
           value={`${signed(total(), 1)}%`}
           tone={total() >= 0 ? "up" : "down"}
         />
-        <Figure label="Up days" value={`${ups()} / ${rows().length}`} />
-      </Readout>
+        <ChartFigure label="Up days" value={`${ups()} / ${rows().length}`} />
+      </ChartReadoutRow>
 
-      <ChoiceBar
+      <ChartChoice
         label="Candle period"
         value={span()}
         options={CANDLE_SPANS}
@@ -1677,7 +1611,7 @@ export function MarketCandles() {
           hover.set(null);
         }}
       />
-    </MarketCard>
+    </ChartCard>
   );
 }
 
@@ -1825,7 +1759,7 @@ export function MarketVolumePrice() {
     rows().reduce((sum, row) => sum + row.volume, 0) / rows().length;
 
   return (
-    <MarketCard
+    <ChartCard
       code="05"
       title="Volume and price"
       note="Shares traded on the left scale, close on the right; both axes share aligned grid steps."
@@ -1877,16 +1811,17 @@ export function MarketVolumePrice() {
               marginTop: 3,
             }}
           >
-            <LegendKey
+            <ChartLegendKey
               color={alpha(toneInk(shown().dir), 0.65)}
               label="Volume"
               value={shares(shown().volume)}
               kind="bar"
             />
-            <LegendKey
+            <ChartLegendKey
               color={p.accent}
               label="Close"
               value={`$${fixed(shown().close)}`}
+              kind="line"
             />
           </View>
         </View>
@@ -2029,24 +1964,24 @@ export function MarketVolumePrice() {
         </Plot>
       </View>
 
-      <Readout>
-        <Figure
+      <ChartReadoutRow>
+        <ChartFigure
           label="Change"
           value={`${signed(total(), 1)}%`}
           tone={total() >= 0 ? "up" : "down"}
         />
-        <Figure
+        <ChartFigure
           label={`Avg / ${spec().unit}`}
           value={shares(average())}
         />
-        <Figure
+        <ChartFigure
           label="High"
           value={`$${fixed(Math.max(...rows().map((row) => row.close)))}`}
         />
-        <Figure label="Rows" value={`${rows().length} bands`} />
-      </Readout>
+        <ChartFigure label="Rows" value={`${rows().length} bands`} />
+      </ChartReadoutRow>
 
-      <ChoiceBar
+      <ChartChoice
         label="Volume and price period"
         value={span()}
         options={TAPE_SPANS.map(({ value, label }) => ({ value, label }))}
@@ -2055,7 +1990,7 @@ export function MarketVolumePrice() {
           hover.set(null);
         }}
       />
-    </MarketCard>
+    </ChartCard>
   );
 }
 
@@ -2108,7 +2043,7 @@ export function MarketRevenueMargin() {
   const losses = () => rows().filter((row) => row.margin < 0).length;
 
   return (
-    <MarketCard
+    <ChartCard
       code="06"
       title="Revenue and margin"
       note="Quarterly revenue on the left and net margin on the right, aligned so zero is one shared grid line."
@@ -2127,16 +2062,17 @@ export function MarketRevenueMargin() {
               rowGap: 4,
             }}
           >
-            <LegendKey
+            <ChartLegendKey
               color={alpha(p.ink, 0.35)}
               label="Revenue"
               value={`$${fixed(shown().revenue, 1)}B`}
               kind="bar"
             />
-            <LegendKey
+            <ChartLegendKey
               color={p.accent}
               label="Net margin"
               value={`${signed(shown().margin, 1)}%`}
+              kind="line"
             />
           </View>
         </View>
@@ -2295,28 +2231,28 @@ export function MarketRevenueMargin() {
         </Plot>
       </View>
 
-      <Readout>
-        <Figure label="Last 4Q" value={`$${fixed(year(), 1)}B`} />
-        <Figure
+      <ChartReadoutRow>
+        <ChartFigure label="Last 4Q" value={`$${fixed(year(), 1)}B`} />
+        <ChartFigure
           label="Best margin"
           value={`${signed(Math.max(...rows().map((row) => row.margin)), 1)}%`}
           tone="up"
         />
-        <Figure
+        <ChartFigure
           label="Loss quarters"
           value={`${losses()} / ${rows().length}`}
           tone={losses() > 0 ? "down" : undefined}
         />
-        <Figure
+        <ChartFigure
           label="This quarter"
           value={`$${fixed(shown().revenue, 1)}B / ${signed(
             shown().margin,
             1,
           )}%`}
         />
-      </Readout>
+      </ChartReadoutRow>
 
-      <ChoiceBar
+      <ChartChoice
         label="Business segment"
         value={segment()}
         options={MARGIN_SEGMENTS}
@@ -2325,6 +2261,6 @@ export function MarketRevenueMargin() {
           hover.set(null);
         }}
       />
-    </MarketCard>
+    </ChartCard>
   );
 }
