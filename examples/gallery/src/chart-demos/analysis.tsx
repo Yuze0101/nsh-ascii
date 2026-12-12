@@ -7,7 +7,6 @@ import {
   Grid,
   Line,
   Plot,
-  PlotAppearScope,
   PlotAxis,
   PlotLabel,
   RadialGrid,
@@ -212,9 +211,7 @@ export function AnalysisRiskReturn() {
             domain: [...SECTORS],
             range: SECTORS.map((_, indexValue) => riskColor(indexValue)),
           }}
-          appearGeneration={period()}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             update: { duration: 450, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 160 },
@@ -421,9 +418,7 @@ export function AnalysisPriceTargets() {
         xScale={{ type: "linear", domain: [-55, 85] }}
         yScale={{ type: "band", paddingInner: 0.3, paddingOuter: 0.15 }}
         colorScale={{ type: "ordinal", domain: ["up", "down"], range: [colors.accent, colors.danger] }}
-        appearGeneration={list()}
         motion={{
-          appear: { duration: 650, easing: "easeOut" },
           update: { duration: 450, easing: "easeInOut" },
           enter: { duration: 120 },
           exit: { duration: 160 },
@@ -598,9 +593,7 @@ export function AnalysisCorrelationMatrix() {
           xScale={{ type: "band", domain: [...PAIR_TICKERS], paddingInner: 0.06 }}
           yScale={{ type: "band", domain: [...PAIR_TICKERS], paddingInner: 0.06 }}
           colorScale={{ type: "diverging", domain: [-1, 1], range: ramp }}
-          appearGeneration={lookback()}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             update: { duration: 450, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 160 },
@@ -764,9 +757,7 @@ export function AnalysisMonthlyReturns() {
           xScale={{ type: "band", domain: MONTH_NAMES, paddingInner: 0.1 }}
           yScale={{ type: "band", domain: CAL_YEARS, paddingInner: 0.12 }}
           colorScale={{ type: "diverging", range: ramp }}
-          appearGeneration={symbol()}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             update: { duration: 450, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 160 },
@@ -928,9 +919,7 @@ export function AnalysisTradingActivity() {
           xScale={{ type: "band", domain: SLOTS, paddingInner: 0.14 }}
           yScale={{ type: "band", domain: WEEKDAYS, paddingInner: 0.14 }}
           colorScale={{ type: "sequential", range: ramp }}
-          appearGeneration={market()}
           motion={{
-            appear: { duration: 650, easing: "easeOut" },
             update: { duration: 450, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 160 },
@@ -1060,9 +1049,7 @@ export function AnalysisFactorRadar() {
           <Plot
             data={[...FACTORS]}
             yScale={{ type: "linear", domain: [0, 100] }}
-            appearGeneration={benchmark()}
             motion={{
-              appear: { duration: 650, easing: "easeOut" },
               update: { duration: 400, easing: "easeInOut" },
               enter: { duration: 120 },
               exit: { duration: 160 },
@@ -1239,8 +1226,7 @@ export function AnalysisWatchlist() {
       title="Watchlist"
       note="Compact sparklines for the names followed through the day, week or month. Scroll the full list; every row keeps its own scale."
     >
-      <PlotAppearScope id="analysis-watchlist">
-        <Scroll class="h-[272px] w-full" contentClass="min-w-0">
+      <Scroll class="h-[272px] w-full" contentClass="min-w-0">
           <View class="min-w-0 flex-col">
             {WATCHLIST.map((row) => {
               const move = change(row);
@@ -1260,8 +1246,6 @@ export function AnalysisWatchlist() {
                       data={closes}
                       y="close"
                       interactive={false}
-                      appearGeneration={`${row.symbol}-${span()}`}
-                      motion={{ appear: { duration: 500, easing: "easeOut" } }}
                       accessibilityLabel={`${row.symbol}, ${span()}: ${pct(move)}`}
                       class="w-full"
                       style={{ height: 30 }}
@@ -1284,8 +1268,7 @@ export function AnalysisWatchlist() {
               );
             })}
           </View>
-        </Scroll>
-      </PlotAppearScope>
+      </Scroll>
       <ChartFooter>
         <ChartReadout
           label={`${WATCHLIST.length} SYMBOLS / ${span()}`}

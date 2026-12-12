@@ -338,9 +338,7 @@ export function MarketLivePrice() {
           data={points()}
           y="price"
           yScale={{ type: "linear", domain: domain() }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             update: { duration: 350, easing: "easeInOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
@@ -635,9 +633,7 @@ export function MarketOrderBookDepth() {
           x="price"
           xScale={{ type: "linear", domain: [low(), high()] }}
           yScale={{ type: "linear", domain: [0, top()] }}
-          appearGeneration={Number(range())}
           motion={{
-            appear: { duration: 550, easing: "easeOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
           }}
@@ -951,9 +947,7 @@ export function MarketDrawdown() {
           xScale={{ type: "linear", domain: [0, EQUITY.length - 1] }}
           y="value"
           yScale={{ type: "linear", domain: [EQUITY_LOW, EQUITY_HIGH] }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
           }}
@@ -1054,9 +1048,7 @@ export function MarketDrawdown() {
           xScale={{ type: "linear", domain: [0, EQUITY.length - 1] }}
           y="drawdown"
           yScale={{ type: "linear", domain: [WATER_FLOOR, 0] }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 700, easing: "easeOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
           }}
@@ -1434,9 +1426,7 @@ export function MarketCandles() {
             domain: ["up", "down"],
             range: [p.up, p.down],
           }}
-          appearGeneration={span()}
           motion={{
-            appear: { duration: 650, easing: "easeOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
           }}
@@ -1522,9 +1512,7 @@ export function MarketCandles() {
             paddingOuter: CANDLE_PAD.outer,
           }}
           yScale={{ type: "linear", domain: [0, topVolume()] }}
-          appearGeneration={span()}
           motion={{
-            appear: { duration: 650, easing: "easeOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
           }}
@@ -1851,9 +1839,7 @@ export function MarketVolumePrice() {
             domain: ["up", "down"],
             range: [alpha(p.up, 0.52), alpha(p.down, 0.52)],
           }}
-          appearGeneration={span()}
           motion={{
-            appear: { duration: 600, easing: "easeOut" },
             update: { duration: 500, easing: "easeInOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },
@@ -2098,9 +2084,7 @@ export function MarketRevenueMargin() {
             maxBandWidth: 44,
           }}
           y2Scale={{ type: "linear" }}
-          appearGeneration={0}
           motion={{
-            appear: { duration: 600, easing: "easeOut" },
             update: { duration: 500, easing: "easeInOut" },
             enter: { duration: 100 },
             exit: { duration: 120 },

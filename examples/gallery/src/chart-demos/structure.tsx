@@ -126,9 +126,7 @@ export function StructureCapacityRings() {
           <Plot
             data={RESOURCES}
             interactive={false}
-            appearGeneration={period()}
             motion={{
-              appear: { duration: 900, easing: "easeOut" },
               update: { duration: 650, easing: "easeInOut" },
             }}
             accessibilityLabel={`Capacity, ${
@@ -280,9 +278,7 @@ export function StructureRevenueShare() {
                   )}`
                 : `${money(REVENUE_TOTAL)} total`,
             }}
-            appearGeneration={1}
             motion={{
-              appear: { duration: 850, easing: "easeOut" },
               update: { duration: 500, easing: "easeInOut" },
               enter: { duration: 120 },
               exit: { duration: 180 },
@@ -495,9 +491,7 @@ export function StructureSalesBars() {
             groupPadding: 0.12,
           }}
           yScale={{ type: "linear", domain: [0, 130] }}
-          appearGeneration={stacked() ? 2 : 1}
           motion={{
-            appear: { duration: 600, easing: "easeOut" },
             enter: { duration: 150 },
             exit: { duration: 150 },
             pointer: { stiffness: 320, damping: 32 },
@@ -714,9 +708,7 @@ export function StructureProfitBridge() {
             domain: ["total", "increase", "decrease"],
             range: [palette()[2], token("chart-1"), destructive()],
           }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 900, easing: "easeOut" },
             update: { duration: 550, easing: "easeInOut" },
             enter: { duration: 150 },
             exit: { duration: 150 },
@@ -939,9 +931,7 @@ export function StructureConversionFunnel() {
                 withAlpha(token("chart-1"), Number(factor)),
               ),
             }}
-            appearGeneration={channel()}
             motion={{
-              appear: { duration: 850, easing: "easeOut" },
               update: { duration: 550, easing: "easeInOut" },
               enter: { duration: 150 },
               exit: { duration: 150 },
@@ -1156,9 +1146,7 @@ export function StructureIncomeFlows() {
       <View class="w-full min-w-0">
         <Plot
           data={ACCOUNTS}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 1000, easing: "easeOut" },
             update: { duration: 600, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 180 },
@@ -1408,9 +1396,7 @@ export function StructureMarketMap() {
             domain: [-range(), range()],
             range: [destructive(), muted(), token("chart-1")],
           }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 900, easing: "easeOut" },
             update: { duration: 650, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 180 },
@@ -1619,9 +1605,7 @@ export function StructureAllocationMap() {
             domain: [...ASSET_CLASSES],
             range: ASSET_CLASSES.map(assetColor),
           }}
-          appearGeneration={1}
           motion={{
-            appear: { duration: 900, easing: "easeOut" },
             update: { duration: 700, easing: "easeInOut" },
             enter: { duration: 120 },
             exit: { duration: 160 },
