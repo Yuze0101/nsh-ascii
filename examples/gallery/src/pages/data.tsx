@@ -351,22 +351,26 @@ export function Data() {
         title="Data table"
         description="Native sorting and selection on a dense terminal grid."
       >
-        <DataTable
-          accessibilityLabel="Component inventory"
-          rowSelectable
-          columns={[
-            { key: "component", title: "COMPONENT", width: 190, sortable: true },
-            { key: "family", title: "FAMILY", width: 130, sortable: true },
-            { key: "state", title: "STATE", width: 120 },
-            { key: "coverage", title: "COVERAGE", width: 100, align: "end" },
-          ]}
-          data={[
-            { component: "Button", family: "actions", state: "ready", coverage: "100%" },
-            { component: "Dialog", family: "overlays", state: "ready", coverage: "100%" },
-            { component: "DataTable", family: "data", state: "ready", coverage: "100%" },
-            { component: "Sidebar", family: "layout", state: "ready", coverage: "100%" },
-          ]}
-        />
+        <View class="w-full min-w-0 overflow-hidden border-2 border-border bg-card">
+          <DataTable
+            class="w-full min-w-0"
+            accessibilityLabel="Component inventory"
+            rowSelectable
+            horizontalScrollbar
+            columns={[
+              { key: "component", title: "COMPONENT", width: 190, minWidth: 140, fixed: "left", sortable: true },
+              { key: "family", title: "FAMILY", width: 130, sortable: true },
+              { key: "state", title: "STATE", width: 120 },
+              { key: "coverage", title: "COVERAGE", width: 100, align: "end", grow: 1 },
+            ]}
+            data={[
+              { component: "Button", family: "actions", state: "ready", coverage: "100%" },
+              { component: "Dialog", family: "overlays", state: "ready", coverage: "100%" },
+              { component: "DataTable", family: "data", state: "ready", coverage: "100%" },
+              { component: "Sidebar", family: "layout", state: "ready", coverage: "100%" },
+            ]}
+          />
+        </View>
       </Section>
     </View>
   );

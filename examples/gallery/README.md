@@ -17,9 +17,16 @@ The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
 - an introduction page with install snippets, feature cards and a component grid;
 - a searchable sidebar and command palette across all 101 components;
 - a component index with family filters;
-- a live preview and usage page for every component;
+- a content-first detail page for every component, with compact metadata,
+  full-width live preview, usage, generated API and in-place variant tabs;
+- related variants grouped under one route (for example, Dialog, Alert Dialog,
+  Sheet and Drawer) rather than duplicated as separate destinations;
 - a Plot gallery covering all 21 official chart scenarios, with native axes,
-  grid, tooltips, keyboard/pointer readouts, charts and responsive layouts;
+  grid, tooltips, keyboard/pointer readouts, charts and responsive layouts.
+  The scenario rail is chart-first, touch-sized and followed by a compact
+  reference index;
+- demo bodies that show state matrices (variants, sizes, disabled, invalid,
+  loading and contextual usage) instead of a single sample;
 - six consolidated playgrounds: Overview, Controls, Forms, Data, Navigation and
   Terminal.
 

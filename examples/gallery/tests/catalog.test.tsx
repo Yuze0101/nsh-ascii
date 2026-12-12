@@ -1,6 +1,13 @@
 import { expect, test } from "nsh/test";
 import { apiByComponent } from "../src/api";
-import { catalog, catalogPages, componentCount, variantCount } from "../src/catalog";
+import {
+  catalog,
+  catalogPages,
+  componentCount,
+  componentGroups,
+  familyMembers,
+  variantCount,
+} from "../src/catalog";
 import { hasUsage } from "../src/usage";
 
 test("every catalog entry has explicit usage and API metadata", () => {
@@ -13,7 +20,38 @@ test("every catalog entry has explicit usage and API metadata", () => {
 test("the planned catalog is complete with no partial entries", () => {
   expect(catalog.length).toBe(101);
   expect(componentCount).toBe(101);
+  expect(componentCount).toBe(catalog.length);
   expect(catalogPages.length).toBe(83);
   expect(variantCount).toBe(101);
   expect(catalog.filter((item) => item.partial)).toHaveLength(0);
+});
+
+test("every catalog entry has a unique route and a live demo branch", () => {
+  const ids = catalog.map((item) => item.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(new Set(catalog.map((item) => item.name)).size).toBe(catalog.length);
+  expect(catalogPages.every((item) => item.parent === item.id)).toBe(true);
+  expect(variantCount).toBe(catalog.length);
+});
+
+test("variant families share one route and keep every member reachable", () => {
+  for (const page of catalogPages) {
+    const members = familyMembers(page);
+    expect(members.length).toBeGreaterThan(0);
+    expect(members[0].id).toBe(page.id);
+    for (const member of members) {
+      const entry = componentGroups.find((item) => item.name === member.name);
+      expect(entry?.parent).toBe(page.id);
+    }
+  }
+
+  const dialog = catalogPages.find((item) => item.id === "dialog");
+  expect(dialog).toBeDefined();
+  expect(familyMembers(dialog!).map((item) => item.id)).toEqual([
+    "dialog",
+    "alert-dialog",
+    "sheet",
+    "drawer",
+  ]);
+  expect(catalogPages.some((item) => item.id === "alert-dialog")).toBe(false);
 });

@@ -12,7 +12,7 @@ test("the Plot page mounts every official gallery chart scenario", async () => {
   await app.setViewport(1440, 1600);
   await openPlot(app);
 
-  expect(app.texts()).toContain("21 chart scenarios.");
+  expect(app.texts()).toContain("NSH / PLOT / 21 SCENARIOS");
   expect(app.texts()).not.toContain("ASCII MIRROR");
   expect(app.count("role:image")).toBeGreaterThan(0);
   expect(app.texts()).toContain("SCENARIO INDEX / 21");
@@ -43,10 +43,10 @@ test("the Plot page mounts every official gallery chart scenario", async () => {
     expect(app.texts().some((text) => text.includes(title))).toBe(true);
   }
 
-  expect(app.layout("text:01 / LIVE PRICE")).not.toBeNull();
-  expect(app.layout("text:02 / ORDER BOOK DEPTH")).not.toBeNull();
-  expect(app.layout("text:03 / DRAWDOWN")).not.toBeNull();
-  expect(app.layout("text:04 / DAILY CANDLES")).not.toBeNull();
+  expect(app.layout("role:button[01 / Live price scenario]")).not.toBeNull();
+  expect(app.layout("role:button[02 / Order book depth scenario]")).not.toBeNull();
+  expect(app.layout("role:button[03 / Drawdown scenario]")).not.toBeNull();
+  expect(app.layout("role:button[04 / Daily candles scenario]")).not.toBeNull();
 }, 60000);
 
 test("the live market scenario pauses and resumes", async () => {
@@ -86,7 +86,7 @@ test("every Plot scenario opens on demand", async () => {
     "Factor Exposure",
     "Watchlist",
   ].entries()) {
-    await app.press(`${String(index + 2).padStart(2, "0")} / ${title.toUpperCase()}`);
+    await app.press(`${String(index + 2).padStart(2, "0")} ${title.toUpperCase()}`);
     await app.waitFor(`VIEWING / ${String(index + 2).padStart(2, "0")} OF 21`);
   }
 }, 60000);
@@ -96,7 +96,7 @@ test("the chart gallery stays mounted at compact width", async () => {
   await app.setViewport(390, 844);
   await openPlot(app);
 
-  expect(app.texts()).toContain("21 chart scenarios.");
+  expect(app.texts()).toContain("NSH / PLOT / 21 SCENARIOS");
   expect(app.texts()).toContain("LIVE PRICE");
   expect(app.texts()).toContain("ORDER BOOK DEPTH");
   expect(app.count("role:image")).toBeGreaterThan(0);

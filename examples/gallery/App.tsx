@@ -138,6 +138,7 @@ const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "Termina
 
 const componentById = new Map(componentGroups.map((item) => [item.id, item]));
 const componentByName = new Map(componentGroups.map((item) => [item.name, item]));
+const componentTitleById = new Map(componentGroups.map((item) => [item.id, item.title]));
 const pageById = new Map(catalogPages.map((item) => [item.id, item]));
 const pageIndexById = new Map(catalogPages.map((item, index) => [item.id, index]));
 
@@ -483,7 +484,7 @@ function SearchDialog(props: {
               label:
                 item.parent === item.id
                   ? item.title
-                  : `${componentGroups.find((parent) => parent.id === item.parent)?.title ?? item.title} / ${item.title}`,
+                  : `${componentTitleById.get(item.parent ?? "") ?? item.title} / ${item.title}`,
               group: item.family,
               keywords: [item.name, item.title, item.family],
             })),
@@ -805,20 +806,24 @@ function ComponentPage(props: {
   const variants = () => familyMembers(family());
   const activeVariant = () => item().id;
   return (
-    <View class="mx-auto w-full max-w-[1120px] gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <View class="flex-row flex-wrap items-center gap-2">
+    <View class="mx-auto w-full max-w-[1180px] gap-5 px-4 py-5 sm:px-6 sm:py-7 lg:gap-6 lg:px-8">
+      <View
+        class="min-h-8 flex-row flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+        testID="component-breadcrumb"
+      >
         <Text
-          class="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
+          class="px-1 py-1.5 text-muted-foreground hover:text-foreground"
+          testID="component-breadcrumb-link"
           role="button"
           accessibilityLabel="Components"
           onPress={props.onComponents}
         >
           COMPONENTS
         </Text>
-        <Text class="font-mono text-xs text-muted-foreground">/</Text>
-        <Text class="font-mono text-xs uppercase tracking-widest text-muted-foreground">{item().family}</Text>
-        <Text class="font-mono text-xs text-muted-foreground">/</Text>
-        <Text class="font-mono text-xs font-bold uppercase tracking-widest">{item().title}</Text>
+        <Text class="text-muted-foreground">/</Text>
+        <Text class="text-muted-foreground">{item().family}</Text>
+        <Text class="text-muted-foreground">/</Text>
+        <Text class="font-bold text-foreground">{item().title}</Text>
       </View>
 
       {variants().length > 1 ? (
@@ -829,13 +834,12 @@ function ComponentPage(props: {
         >
           {variants().map((variant) => {
             const active = variant.id === activeVariant();
-            const index = variants().findIndex((entry) => entry.id === variant.id);
             return (
               <View
                 role="tab"
                 accessibilityLabel={`Variant ${variant.title}`}
                 accessibilityState={{ selected: active }}
-                class={`px-3 py-1.5 ${
+                class={`min-h-8 justify-center px-3 py-1.5 ${
                   active
                     ? "border-2 border-primary bg-primary text-primary-foreground"
                     : "border-2 border-border bg-background text-muted-foreground hover:text-foreground"
@@ -862,57 +866,65 @@ function ComponentPage(props: {
         </View>
       ) : null}
 
-      <View class="flex-row flex-wrap items-start justify-between gap-4">
-        <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[360px]">
-          <View class="flex-row flex-wrap items-center gap-3">
-            <Text role="header" accessibilityLevel={1} class="font-mono text-4xl font-bold tracking-tight">
+      <View class="flex-row flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b-2 border-border pb-5">
+        <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[420px]">
+          <View class="flex-row flex-wrap items-center gap-2.5">
+            <Text
+              role="header"
+              accessibilityLevel={1}
+              class="font-mono text-3xl font-bold tracking-tight sm:text-4xl"
+            >
               {family().title}
             </Text>
             <Badge label={item().family} variant="accent" />
             {item().partial ? <Badge label="PARTIAL" variant="danger" /> : null}
           </View>
-          <Muted class="max-w-[780px]">
+          <Muted class="max-w-[760px]">
             {item().id === family().id
               ? item().description
               : `${family().description} / ${item().title}: ${item().description}`}
           </Muted>
+          <View
+            class="flex-row flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            testID="component-specs"
+          >
+            <Text class="font-mono text-[10px] uppercase tracking-wider text-accent-foreground">
+              {item().partial ? "PARTIAL" : "COMPLETE"}
+            </Text>
+            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">RUST + TSX</Text>
+            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              {`PLAYGROUND / ${item().demo.toUpperCase()}`}
+            </Text>
+          </View>
         </View>
         <Button label="Open in playground" variant="outline" size="sm" onPress={props.onPlayground} />
       </View>
 
-      <View class="flex-row flex-wrap gap-2">
-        <View class="min-w-[180px] flex-1 gap-1 border-2 border-border bg-card p-3">
-          <Eyebrow>FAMILY</Eyebrow>
-          <Text class="font-mono text-xs font-bold uppercase tracking-wider">{item().family}</Text>
-        </View>
-        <View class="min-w-[180px] flex-1 gap-1 border-2 border-border bg-card p-3">
-          <Eyebrow>STATUS</Eyebrow>
-          <Text class={`font-mono text-xs font-bold uppercase tracking-wider ${item().partial ? "text-destructive" : "text-accent-foreground"}`}>
-            {item().partial ? "PARTIAL" : "COMPLETE"}
-          </Text>
-        </View>
-        <View class="min-w-[180px] flex-1 gap-1 border-2 border-border bg-card p-3">
-          <Eyebrow>SURFACE</Eyebrow>
-          <Text class="font-mono text-xs font-bold uppercase tracking-wider">RUST + TSX</Text>
-        </View>
-        <View class="min-w-[180px] flex-1 gap-1 border-2 border-border bg-card p-3">
-          <Eyebrow>PLAYGROUND</Eyebrow>
-          <Text class="font-mono text-xs font-bold uppercase tracking-wider">{item().demo}</Text>
-        </View>
-      </View>
-
-      <View class="flex-row items-center gap-1 border-b-2 border-border">
+      <View class="flex-row flex-wrap items-center gap-1 border-b-2 border-border" role="tablist" accessibilityLabel="Component documentation">
         {(["preview", "usage", "api"] as DetailTab[]).map((tab) => (
           <View
-            class={`px-4 py-3 ${
+            role="tab"
+            class={`min-h-10 justify-center px-4 py-2.5 ${
               props.tab() === tab
                 ? "border-b-2 border-primary text-foreground"
                 : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
             }`}
-            role="button"
             accessibilityLabel={`${tab === "preview" ? "Preview" : tab === "usage" ? "Usage" : "API"} tab`}
             accessibilityState={{ selected: props.tab() === tab }}
             onPress={() => props.onTab(tab)}
+            captureKeys="all"
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              const tabs: DetailTab[] = ["preview", "usage", "api"];
+              const current = tabs.indexOf(props.tab());
+              const next =
+                event.key === "Home"
+                  ? tabs[0]
+                  : event.key === "End"
+                    ? tabs[tabs.length - 1]
+                    : tabs[(current + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
+              props.onTab(next);
+            }}
           >
             <Text class="font-mono text-xs font-bold uppercase tracking-widest">
               {tab === "preview" ? "PREVIEW" : tab === "usage" ? "USAGE" : "API"}
@@ -925,8 +937,9 @@ function ComponentPage(props: {
         <AsciiFrame
           title={`${item().title.toUpperCase()} / LIVE DEMO`}
           tone="accent"
+          class="w-full"
         >
-          <View class="gap-4 p-1">
+          <View class="min-h-[280px] w-full gap-4 p-1 sm:min-h-[320px]" testID="component-preview">
             <ComponentDemo name={() => item().name} />
           </View>
         </AsciiFrame>
@@ -972,7 +985,7 @@ nsh add nsh-ascii`}</CodeBlock>
       <View class="flex-row flex-wrap items-stretch justify-between gap-3 border-t-2 border-border pt-5">
         {previous() ? (
           <View
-            class="min-w-[220px] flex-1 gap-1 border-2 border-border bg-card p-4 hover:border-primary"
+            class="min-h-20 min-w-[220px] flex-1 gap-1 border-2 border-border bg-card p-4 hover:border-primary"
             role="button"
             accessibilityLabel={`Previous ${previous()!.title}`}
             onPress={() => {
@@ -984,13 +997,16 @@ nsh add nsh-ascii`}</CodeBlock>
               {"<- PREVIOUS"}
             </Text>
             <Text class="font-mono text-sm font-bold uppercase">{previous()!.title}</Text>
+            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              {previous()!.family}
+            </Text>
           </View>
         ) : (
           <View class="flex-1" />
         )}
         {next() ? (
           <View
-            class="min-w-[220px] flex-1 items-end gap-1 border-2 border-border bg-card p-4 hover:border-primary"
+            class="min-h-20 min-w-[220px] flex-1 items-end gap-1 border-2 border-border bg-card p-4 hover:border-primary"
             role="button"
             accessibilityLabel={`Next ${next()!.title}`}
             onPress={() => {
@@ -1002,6 +1018,9 @@ nsh add nsh-ascii`}</CodeBlock>
               {"NEXT ->"}
             </Text>
             <Text class="font-mono text-sm font-bold uppercase">{next()!.title}</Text>
+            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              {next()!.family}
+            </Text>
           </View>
         ) : (
           <View class="flex-1" />

@@ -73,11 +73,14 @@ without an ASCII mirror overlay.
 
 `examples/gallery` is the TSX documentation showcase. Its landing page follows
 the structure of the `nsh-shadcn` docs site: a component index with family
-filters, a searchable sidebar, per-component live preview and usage pages, and
-six consolidated playgrounds for Overview, Controls, Forms, Data, Navigation
-and Terminal. The playgrounds keep the controlled fields, overlays, menus,
-advanced layouts, document surfaces, chat surfaces and recipes together for
-interaction review.
+filters, a searchable sidebar, and per-component live preview, usage and API
+pages with compact metadata and a full-width preview. Variant families such as
+Dialog/AlertDialog/Sheet/Drawer share one route, so related concepts stay
+together instead of becoming separate destinations. The demo bodies expose
+state matrices at desktop and compact widths instead of a single happy-path
+sample. Six consolidated playgrounds keep the controlled fields, overlays,
+menus, advanced layouts, document surfaces, chat surfaces and recipes together
+for interaction review.
 Routes are addressable (`#/components`, `#/c/button`, `#/c/button/usage`,
 `#/playground/forms/08`), and every component opens its relevant playground
 section.

@@ -299,7 +299,7 @@ export const variantCount = catalogPages.reduce(
   0,
 );
 
-export const componentCount = 101;
+export const componentCount = catalog.length;
 
 export function resolveComponent(id: string): CatalogEntry | undefined {
   return componentGroups.find((item) => item.id === id);

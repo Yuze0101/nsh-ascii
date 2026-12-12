@@ -257,6 +257,8 @@ const navigationOpen = signal(true);
 const navigationSelection = signal("NONE");
 const menuSelection = signal("READY");
 const menuOpen = signal(false);
+const calendarPreview = signal<"single" | "range" | "outside">("single");
+const colorPreview = signal<"accent" | "surface">("accent");
 let dataTableRef:
   | {
       fitColumn(key: string): Promise<number>;
@@ -265,14 +267,27 @@ let dataTableRef:
     }
   | undefined;
 
-function DemoStack(props: { children: JSX.Element }) {
-  return <View class="gap-5">{props.children}</View>;
+function StateCell(props: { label: string; note?: string; children: JSX.Element }) {
+  return (
+    <View class="min-w-0 flex-1 gap-2 border border-border bg-background p-3">
+      <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        {props.label}
+      </Text>
+      {props.children}
+      {props.note ? (
+        <Text class="font-mono text-[9px] leading-relaxed text-muted-foreground">{props.note}</Text>
+      ) : null}
+    </View>
+  );
 }
 
-function DemoCard(props: { title: string; children: JSX.Element }) {
+function MatrixPanel(props: { title: string; note: string; children: JSX.Element }) {
   return (
-    <View class="min-w-[300px] flex-1 gap-3 border-2 border-border bg-card p-4">
-      <CodeLabel>{props.title}</CodeLabel>
+    <View class="gap-3 border-2 border-border bg-card p-4">
+      <View class="flex-row flex-wrap items-center justify-between gap-2">
+        <CodeLabel>{props.title}</CodeLabel>
+        <Text class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">{props.note}</Text>
+      </View>
       {props.children}
     </View>
   );
@@ -280,60 +295,101 @@ function DemoCard(props: { title: string; children: JSX.Element }) {
 
 function ButtonDemo() {
   return (
-    <DemoStack>
-      <View class="flex-row flex-wrap items-center gap-3">
-        <Button label="Execute" onPress={() => presses.update((value) => value + 1)} />
-        <Button label="Outline" variant="outline" />
-        <Button label="Ghost" variant="ghost" />
-        <Button label="Delete" variant="destructive" />
-        <Button label="Open log" variant="ascii" />
+    <View class="w-full gap-4">
+      <MatrixPanel title="VARIANTS" note="CLICK TO COUNT">
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Button label="Execute" onPress={() => presses.update((value) => value + 1)} />
+          <Button label="Outline" variant="outline" />
+          <Button label="Ghost" variant="ghost" />
+          <Button label="Delete" variant="destructive" />
+          <Button label="Open log" variant="ascii" />
+        </View>
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <MatrixPanel title="SIZES" note="SM / MD / LG">
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Button label="Small" size="sm" />
+            <Button label="Medium" />
+            <Button label="Large" size="lg" />
+          </View>
+        </MatrixPanel>
+        <MatrixPanel title="STATES" note="DISABLED / LOADING / SELECTED">
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Button label="Disabled" disabled />
+            <Button label="Loading" loading />
+            <Button label="Selected" selected />
+          </View>
+        </MatrixPanel>
       </View>
-      <View class="flex-row flex-wrap items-center gap-3">
-        <Button label="Small" size="sm" />
-        <Button label="Medium" />
-        <Button label="Large" size="lg" />
-        <Button label="Disabled" disabled />
-      </View>
-      <View class="flex-row items-center gap-3 border-t-2 border-border pt-4">
+      <View class="flex-row flex-wrap items-center gap-3 border-t-2 border-border pt-4">
         <Text class="font-mono text-xs uppercase tracking-widest text-muted-foreground">EVENT COUNTER</Text>
         <Text class="font-mono text-lg font-bold text-accent-foreground">{String(presses()).padStart(2, "0")}</Text>
         <View class="flex-1" />
         <Badge label="controlled" variant="outline" />
       </View>
-    </DemoStack>
+    </View>
   );
 }
 
 function LinkDemo() {
   return (
-    <DemoCard title="LINKS / ROUTES">
-      <View class="gap-4">
-        <Link label="Open NSH documentation" href="https://nsh.dev" openWith="system" />
-        <Link label="Current component" href="#/c/link" current />
-        <Link label="Disabled destination" href="#/disabled" disabled />
-      </View>
-    </DemoCard>
+    <View class="w-full gap-4">
+      <MatrixPanel title="LINKS / ROUTES" note="CURRENT + EXTERNAL">
+        <View class="gap-4">
+          <Link label="Open NSH documentation" href="https://nsh.dev" openWith="system" />
+          <Link label="Current component" href="#/c/link" current />
+          <Link label="Disabled destination" href="#/disabled" disabled />
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="INLINE" note="LINK INSIDE COPY">
+        <Text class="text-sm text-muted-foreground">
+          {"Read the "}
+          <Link label="component contract" href="#/c/link" />
+          {" before changing a public surface."}
+        </Text>
+      </MatrixPanel>
+    </View>
   );
 }
 
 function AvatarGroupDemo() {
   return (
-    <DemoStack>
-      <AvatarGroup
-        limit={4}
-        total={9}
-        overlap="medium"
-        accessibilityLabel="Project members"
-        overflow={<Text class="font-mono text-xs font-bold">+5</Text>}
-        overflowAccessibilityLabel="5 more project members"
-      >
-        <Avatar label="CL" accessibilityLabel="Clara Lee" />
-        <Avatar label="AY" accessibilityLabel="Avery Yang" tone="accent" />
-        <Avatar label="NS" accessibilityLabel="Noah Smith" />
-        <Avatar label="!!" accessibilityLabel="Pending member" tone="danger" />
-      </AvatarGroup>
-      <Muted>Four visible members and a compact `+5` overflow badge.</Muted>
-    </DemoStack>
+    <View class="w-full gap-4">
+      <MatrixPanel title="OVERFLOW / MEDIUM" note="FOUR VISIBLE + FIVE MORE">
+        <View class="gap-3">
+          <AvatarGroup
+            limit={4}
+            total={9}
+            overlap="medium"
+            accessibilityLabel="Project members"
+            overflow={<Text class="font-mono text-xs font-bold">+5</Text>}
+            overflowAccessibilityLabel="5 more project members"
+          >
+            <Avatar label="CL" accessibilityLabel="Clara Lee" />
+            <Avatar label="AY" accessibilityLabel="Avery Yang" tone="accent" />
+            <Avatar label="NS" accessibilityLabel="Noah Smith" />
+            <Avatar label="!!" accessibilityLabel="Pending member" tone="danger" />
+          </AvatarGroup>
+          <Muted>Four visible members and a compact `+5` overflow badge.</Muted>
+        </View>
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <StateCell label="SMALL OVERLAP" note="Dense row">
+          <AvatarGroup limit={3} total={4} overlap="small" accessibilityLabel="Reviewers">
+            <Avatar label="MC" />
+            <Avatar label="AY" tone="accent" />
+            <Avatar label="OP" />
+          </AvatarGroup>
+        </StateCell>
+        <StateCell label="LARGE OVERLAP" note="Loose row">
+          <AvatarGroup limit={3} total={3} overlap="large" accessibilityLabel="Authors">
+            <Avatar label="CL" />
+            <Avatar label="NS" />
+            <Avatar label="AI" tone="accent" />
+          </AvatarGroup>
+        </StateCell>
+      </View>
+    </View>
   );
 }
 
@@ -341,59 +397,123 @@ function NewFormDemo(props: { kind: string }) {
   switch (props.kind) {
     case "NumberInput":
       return (
-        <View class="max-w-[420px] gap-3">
-          <NumberInput
-            value={unitCount()}
-            min={0}
-            max={99}
-            step={1}
-            accessibilityLabel="Build count"
-            placeholder="EMPTY"
-            onChange={(event) => unitCount.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${unitCount() ?? "empty"}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="CONTROLLED / CLAMPED" note="STEP 1 / RANGE 0-99">
+            <View class="w-full max-w-[420px] gap-3">
+              <NumberInput
+                value={unitCount()}
+                min={0}
+                max={99}
+                step={1}
+                accessibilityLabel="Build count"
+                placeholder="EMPTY"
+                onChange={(event) => unitCount.set(event.value)}
+              />
+              <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${unitCount() ?? "empty"}`}</Text>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="DEFAULT" note="Native field">
+              <NumberInput defaultValue={4} min={0} max={12} accessibilityLabel="Workers" />
+            </StateCell>
+            <StateCell label="DISABLED" note="Value remains legible">
+              <NumberInput value={12} disabled accessibilityLabel="Locked count" />
+            </StateCell>
+          </View>
         </View>
       );
     case "DatePicker":
       return (
-        <View class="max-w-[420px] gap-3">
-          <DatePicker
-            label="RELEASE"
-            value={dueDate()}
-            cleanable
-            presets={[{ label: "Today", value: "2026-12-12" }]}
-            onChange={(event) => {
-              if (typeof event.value === "string" || event.value === null) {
-                dueDate.set(event.value);
-              }
-            }}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${dueDate() ?? "none"}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="CALENDAR PICKER" note={`VALUE ${dueDate() ?? "NONE"}`}>
+            <View class="w-full max-w-[420px]">
+              <DatePicker
+                label="RELEASE"
+                value={dueDate()}
+                cleanable
+                presets={[{ label: "Today", value: "2026-12-12" }]}
+                onChange={(event) => {
+                  if (typeof event.value === "string" || event.value === null) {
+                    dueDate.set(event.value);
+                  }
+                }}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="NO PRESETS" note="Direct month navigation">
+              <DatePicker label="START" defaultValue="2026-12-12" />
+            </StateCell>
+            <StateCell label="DISABLED" note="Inert picker">
+              <DatePicker label="LOCKED" value="2026-12-12" disabled />
+            </StateCell>
+          </View>
         </View>
       );
     case "TimeField":
       return (
-        <View class="max-w-[420px] gap-3">
-          <TimeField
-            label="START"
-            value={startTime()}
-            precision="minute"
-            hourCycle="h23"
-            onChange={(event) => startTime.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${startTime()}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="HOUR CYCLE / H23" note={`VALUE ${startTime()}`}>
+            <View class="w-full max-w-[420px]">
+              <TimeField
+                label="START"
+                value={startTime()}
+                precision="minute"
+                hourCycle="h23"
+                onChange={(event) => startTime.set(event.value)}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="12 HOUR" note="AM / PM segments">
+              <TimeField label="ALARM" defaultValue="09:30" hourCycle="h12" />
+            </StateCell>
+            <StateCell label="DISABLED" note="Read-only value">
+              <TimeField label="LOCKED" value="17:45" disabled />
+            </StateCell>
+          </View>
         </View>
       );
     case "ColorPicker":
       return (
-        <View class="max-w-[520px] gap-3">
-          <ColorPicker
-            label="ACCENT"
-            format="hex"
-            value={accentColor()}
-            onChange={(event) => accentColor.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`HEX / ${accentColor().toUpperCase()}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="HEX EDITOR" note="SWITCH TARGET">
+            <View class="gap-4">
+              <View class="flex-row flex-wrap gap-2">
+                {(["accent", "surface"] as const).map((target) => (
+                  <View
+                    class={`border-2 px-3 py-2 ${
+                      colorPreview() === target
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    }`}
+                    role="button"
+                    accessibilityLabel={`Color ${target}`}
+                    accessibilityState={{ selected: colorPreview() === target }}
+                    onPress={() => colorPreview.set(target)}
+                  >
+                    <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+                      {target === "accent" ? "ACCENT" : "SURFACE"}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {colorPreview() === "accent" ? (
+                <View class="w-full max-w-[520px]">
+                  <ColorPicker
+                    label="ACCENT"
+                    format="hex"
+                    value={accentColor()}
+                    onChange={(event) => accentColor.set(event.value)}
+                  />
+                </View>
+              ) : (
+                <View class="w-full max-w-[520px]">
+                  <ColorPicker label="SURFACE" format="hex" defaultValue="#22261c" />
+                </View>
+              )}
+            </View>
+          </MatrixPanel>
         </View>
       );
     default:
@@ -705,27 +825,84 @@ function AsciiPrimitiveDemo(props: {
   switch (props.kind) {
     case "rule":
       return (
-        <DemoCard title="ASCII RULE">
-          <AsciiRule label="SECTION" length={22} />
-          <AsciiRule length={22} glyph="-" />
-          <AsciiRule label="END" length={10} glyph="=" />
-        </DemoCard>
+        <View class="w-full gap-4" testID="core-ascii-rule">
+          <MatrixPanel title="LABELED / UNLABELED" note="FULL WIDTH">
+            <View class="w-full min-w-0 gap-3 overflow-hidden">
+              <AsciiRule label="SECTION" length={12} />
+              <AsciiRule length={18} glyph="-" decorative />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="GLYPH / =" note="Printable ASCII only">
+              <AsciiRule label="END" length={8} glyph="=" />
+            </StateCell>
+            <StateCell label="VERTICAL" note="Divider between groups">
+              <View class="h-[88px] flex-row justify-center">
+                <AsciiRule orientation="vertical" length={5} />
+              </View>
+            </StateCell>
+            <StateCell label="LABELLESS" note="Decorative, hidden from AT">
+              <AsciiRule length={14} glyph="." decorative />
+            </StateCell>
+          </View>
+        </View>
       );
     case "grid":
       return (
-        <DemoCard title="PIXEL GRID / 24 x 6">
-          <PixelGrid columns={24} rows={6} glyph="." />
-          <Muted>A fixed-cell decorative surface for dot-pixel texture.</Muted>
-        </DemoCard>
+        <View class="w-full gap-4" testID="core-pixel-grid">
+          <MatrixPanel title="DOT FIELD / DECORATIVE" note="RESPONSIVE CELL COUNT">
+            <View class="w-full min-w-0 overflow-hidden">
+              <PixelGrid columns={18} rows={5} glyph="." />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="SPARSE" note="12 x 3">
+              <View class="w-full min-w-0 overflow-hidden">
+                <PixelGrid columns={12} rows={3} glyph="." />
+              </View>
+            </StateCell>
+            <StateCell label="DENSE" note="18 x 4 / hash">
+              <View class="w-full min-w-0 overflow-hidden">
+                <PixelGrid columns={18} rows={4} glyph="#" />
+              </View>
+            </StateCell>
+            <StateCell label="WITH CONTENT" note="Grid as texture">
+              <PixelGrid columns={10} rows={2} glyph="+">
+                <Text class="font-mono text-[10px] uppercase tracking-widest">PIXEL SURFACE</Text>
+              </PixelGrid>
+            </StateCell>
+          </View>
+        </View>
       );
     case "dither":
       return (
-        <DitherSurface pattern="dots" tone="accent" class="w-full">
-          <View class="gap-2 p-6">
-            <Text class="font-mono text-sm font-bold uppercase tracking-widest">DITHER SURFACE</Text>
-            <Muted>Optional texture for summaries, callouts and terminal headers.</Muted>
+        <View class="w-full gap-4" testID="core-dither">
+          <MatrixPanel title="ACCENT / DOTS" note="SUMMARY SURFACE">
+            <DitherSurface pattern="dots" tone="accent" class="w-full">
+              <View class="gap-2 p-5">
+                <Text class="font-mono text-sm font-bold uppercase tracking-widest">DITHER SURFACE</Text>
+                <Muted>Optional texture for summaries, callouts and terminal headers.</Muted>
+              </View>
+            </DitherSurface>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="LINES / DEFAULT" note="Quiet background">
+              <DitherSurface pattern="lines" class="w-full">
+                <View class="p-4">
+                  <Text class="font-mono text-xs font-bold uppercase">SCANLINE</Text>
+                </View>
+              </DitherSurface>
+            </StateCell>
+            <StateCell label="CHECKS / DANGER" note="Attention without color alone">
+              <DitherSurface pattern="checks" tone="danger" class="w-full">
+                <View class="gap-1 p-4">
+                  <Text class="font-mono text-xs font-bold uppercase">UNSTABLE</Text>
+                  <Muted>Retry the last operation.</Muted>
+                </View>
+              </DitherSurface>
+            </StateCell>
           </View>
-        </DitherSurface>
+        </View>
       );
     case "dots": {
       const columns = 36;
@@ -739,85 +916,139 @@ function AsciiPrimitiveDemo(props: {
         }
       }
       return (
-        <DemoCard title="DOT MATRIX / ORDERED DITHER">
-          <View class="flex-col gap-4">
-            <View class="gap-2">
-              <Eyebrow>DITHERED / 4x4 BAYER</Eyebrow>
-              <DotMatrix
-                columns={columns}
-                rows={rows}
-                values={dithered}
-                ramp="dots"
-                accessibilityLabel="Dithered dot-matrix sphere"
-              />
-            </View>
-            <View class="gap-2">
-              <Eyebrow>QUANTIZED / NO DITHER</Eyebrow>
-              <DotMatrix
-                columns={columns}
-                rows={rows}
-                values={plain}
-                ramp="ascii"
-                dither={false}
-                accessibilityLabel="Quantized ASCII sphere"
-              />
-            </View>
-            <View class="flex-row flex-wrap gap-4">
-              <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
-                <Eyebrow>REST / SINGLE FRAME</Eyebrow>
-                <Text class="font-mono text-xs leading-relaxed">{`+----------+
+        <View class="w-full gap-4">
+          <MatrixPanel title="DOT MATRIX / ORDERED DITHER" note="PRINTABLE ASCII RAMP">
+            <View class="flex-col gap-4">
+              <View class="flex-col gap-4 lg:flex-row">
+                <View class="min-w-0 flex-1 gap-2">
+                  <Eyebrow>DITHERED / 4x4 BAYER</Eyebrow>
+                  <DotMatrix
+                    columns={columns}
+                    rows={rows}
+                    values={dithered}
+                    ramp="dots"
+                    accessibilityLabel="Dithered dot-matrix sphere"
+                  />
+                </View>
+                <View class="min-w-0 flex-1 gap-2">
+                  <Eyebrow>QUANTIZED / NO DITHER</Eyebrow>
+                  <DotMatrix
+                    columns={columns}
+                    rows={rows}
+                    values={plain}
+                    ramp="ascii"
+                    dither={false}
+                    accessibilityLabel="Quantized ASCII sphere"
+                  />
+                </View>
+              </View>
+              <View class="flex-row flex-wrap gap-4">
+                <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                  <Eyebrow>REST / SINGLE FRAME</Eyebrow>
+                  <Text class="font-mono text-xs leading-relaxed">{`+----------+
 |  REST    |
 +----------+
   ##########`}</Text>
-              </View>
-              <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
-                <Eyebrow>RAISED / DOUBLE FRAME</Eyebrow>
-                <Text class="font-mono text-xs leading-relaxed">{`+==========+
+                </View>
+                <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                  <Eyebrow>RAISED / DOUBLE FRAME</Eyebrow>
+                  <Text class="font-mono text-xs leading-relaxed">{`+==========+
 |  RAISED  |
 +==========+
   ##########`}</Text>
+                </View>
               </View>
+              <Muted>
+                Dot-matrix is a resolution choice: depth is shaded first, then an ordered threshold
+                picks a printable-ASCII glyph. Weight carries elevation: a single frame rests, a double
+                frame is raised, and a hard ASCII shadow sits below it.
+              </Muted>
             </View>
-            <Muted>
-              Dot-matrix is a resolution choice: depth is shaded first, then an ordered threshold
-              picks a printable-ASCII glyph. Weight carries elevation: a single frame rests, a double
-              frame is raised, and a hard ASCII shadow sits below it.
-            </Muted>
-          </View>
-        </DemoCard>
+          </MatrixPanel>
+        </View>
       );
     }
     case "cursor":
       return (
-        <DemoCard title="CURSOR MODES">
-          <View class="gap-4">
-            <View class="flex-row items-center gap-3">
-              <Cursor mode="block" blink />
-              <Text class="font-mono text-xs">BLOCK / BLINK</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="CURSOR MODES" note="STATIC + BLINK">
+            <View class="flex-col gap-4 md:flex-row md:flex-wrap">
+              <StateCell label="BLOCK" note="Default terminal cursor">
+                <View class="h-8 flex-row items-center gap-2">
+                  <Cursor mode="block" />
+                  <Text class="font-mono text-xs">READY_</Text>
+                </View>
+              </StateCell>
+              <StateCell label="BLOCK / BLINK" note="Motion can be disabled">
+                <View class="h-8 flex-row items-center gap-2">
+                  <Cursor mode="block" blink />
+                  <Text class="font-mono text-xs">RUNNING_</Text>
+                </View>
+              </StateCell>
+              <StateCell label="UNDERSCORE" note="Quiet inline cursor">
+                <View class="h-8 flex-row items-center gap-2">
+                  <Cursor mode="underscore" />
+                  <Text class="font-mono text-xs">WAITING_</Text>
+                </View>
+              </StateCell>
+              <StateCell label="BAR" note="Insertion point">
+                <View class="h-8 flex-row items-center gap-2">
+                  <Cursor mode="bar" />
+                  <Text class="font-mono text-xs">INSERT_</Text>
+                </View>
+              </StateCell>
             </View>
-            <View class="flex-row items-center gap-3">
-              <Cursor mode="underscore" />
-              <Text class="font-mono text-xs">UNDERSCORE</Text>
-            </View>
-            <View class="flex-row items-center gap-3">
-              <Cursor mode="bar" />
-              <Text class="font-mono text-xs">BAR</Text>
-            </View>
-          </View>
-        </DemoCard>
+          </MatrixPanel>
+        </View>
       );
     case "glyph":
       return (
-        <DemoCard title="GLYPH ICONS">
-          <View class="flex-row flex-wrap items-center gap-5">
-            <GlyphIcon name="prompt" size="lg" tone="accent" />
-            <GlyphIcon name="check" size="lg" />
-            <GlyphIcon name="warning" size="lg" tone="danger" />
-            <GlyphIcon name="arrowRight" size="lg" tone="muted" />
-            <GlyphIcon name="box" size="lg" />
-            <GlyphIcon name="dot" size="lg" />
-          </View>
-        </DemoCard>
+        <View class="w-full gap-4">
+          <MatrixPanel title="SIZES" note="SM / MD / LG">
+            <View class="flex-row flex-wrap items-end gap-6">
+              <View class="items-center gap-2">
+                <GlyphIcon name="prompt" size="sm" />
+                <Text class="font-mono text-[9px] text-muted-foreground">SM</Text>
+              </View>
+              <View class="items-center gap-2">
+                <GlyphIcon name="prompt" size="md" />
+                <Text class="font-mono text-[9px] text-muted-foreground">MD</Text>
+              </View>
+              <View class="items-center gap-2">
+                <GlyphIcon name="prompt" size="lg" />
+                <Text class="font-mono text-[9px] text-muted-foreground">LG</Text>
+              </View>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="GLYPH VOCABULARY" note="TONES + LABELS">
+            <View class="flex-row flex-wrap items-center gap-5">
+              <View class="items-center gap-1">
+                <GlyphIcon name="prompt" size="lg" tone="accent" />
+                <Text class="font-mono text-[9px] text-muted-foreground">PROMPT</Text>
+              </View>
+              <View class="items-center gap-1">
+                <GlyphIcon name="check" size="lg" />
+                <Text class="font-mono text-[9px] text-muted-foreground">CHECK</Text>
+              </View>
+              <View class="items-center gap-1">
+                <GlyphIcon name="warning" size="lg" tone="danger" />
+                <Text class="font-mono text-[9px] text-muted-foreground">WARNING</Text>
+              </View>
+              <View class="items-center gap-1">
+                <GlyphIcon name="arrowRight" size="lg" tone="muted" />
+                <Text class="font-mono text-[9px] text-muted-foreground">ARROW</Text>
+              </View>
+              <View class="items-center gap-1">
+                <GlyphIcon name="box" size="lg" />
+                <Text class="font-mono text-[9px] text-muted-foreground">BOX</Text>
+              </View>
+              <View class="items-center gap-1">
+                <GlyphIcon name="dot" size="lg" />
+                <Text class="font-mono text-[9px] text-muted-foreground">DOT</Text>
+              </View>
+            </View>
+          </MatrixPanel>
+        </View>
       );
   }
 }
@@ -826,264 +1057,612 @@ function DisplayBasicDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Alert":
       return (
-        <DemoStack>
-          <Alert title="System ready" tone="success">
-            <Mono>All native modules loaded. Input loop is listening.</Mono>
-          </Alert>
-          <Alert title="Input required" tone="warning">
-            <Mono>A command needs one more argument before it can run.</Mono>
-          </Alert>
-          <Alert title="Link down" tone="danger">
-            <Mono>ERR 0x2F / retry after the next render cycle.</Mono>
-          </Alert>
-        </DemoStack>
+        <View class="w-full gap-4">
+          <MatrixPanel title="SEMANTIC TONES" note="DEFAULT / SUCCESS / WARNING / DANGER">
+            <View class="gap-3">
+              <Alert title="Build ready" tone="success">
+                <Mono>All native modules loaded. Input loop is listening.</Mono>
+              </Alert>
+              <Alert title="Input required" tone="warning">
+                <Mono>A command needs one more argument before it can run.</Mono>
+              </Alert>
+              <Alert title="Link down" tone="danger">
+                <Mono>ERR 0x2F / retry after the next render cycle.</Mono>
+              </Alert>
+              <Alert title="Local only">
+                <Mono>No remote services are configured for this workspace.</Mono>
+              </Alert>
+            </View>
+          </MatrixPanel>
+        </View>
       );
     case "AspectRatio":
       return (
-        <View class="w-full max-w-[520px]">
-          <AspectRatio ratio={16 / 9}>
-            <View class="h-full w-full items-center justify-center border-2 border-foreground bg-muted">
-              <Text class="font-mono text-2xl font-bold tracking-widest text-accent-foreground">16:9</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RESPONSIVE RATIO" note="WIDTH DRIVES HEIGHT">
+            <View class="w-full flex-col items-stretch gap-4 md:flex-row">
+              <View class="min-w-0 flex-1">
+                <AspectRatio ratio={16 / 9}>
+                  <View class="h-full w-full items-center justify-center border-2 border-foreground bg-muted">
+                    <Text class="font-mono text-2xl font-bold tracking-widest text-accent-foreground">16:9</Text>
+                  </View>
+                </AspectRatio>
+              </View>
+              <View class="w-full md:w-[180px]">
+                <AspectRatio ratio={1}>
+                  <View class="h-full w-full items-center justify-center border-2 border-foreground bg-card">
+                    <Text class="font-mono text-xl font-bold tracking-widest">1:1</Text>
+                  </View>
+                </AspectRatio>
+              </View>
             </View>
-          </AspectRatio>
+          </MatrixPanel>
         </View>
       );
     case "Avatar":
       return (
-        <View class="flex-row flex-wrap items-end gap-5">
-          <Avatar label="CL" size="sm" />
-          <Avatar label="AY" />
-          <Avatar label="!!" tone="danger" size="lg" />
-          <Avatar label="NS" tone="accent" size="lg" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="SIZES" note="SM / MD / LG">
+            <View class="flex-row flex-wrap items-end gap-5">
+              <View class="items-center gap-2">
+                <Avatar label="CL" size="sm" />
+                <Text class="font-mono text-[9px] text-muted-foreground">SM</Text>
+              </View>
+              <View class="items-center gap-2">
+                <Avatar label="AY" />
+                <Text class="font-mono text-[9px] text-muted-foreground">MD</Text>
+              </View>
+              <View class="items-center gap-2">
+                <Avatar label="NS" size="lg" />
+                <Text class="font-mono text-[9px] text-muted-foreground">LG</Text>
+              </View>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="TONES" note="Neutral / accent / danger">
+              <View class="flex-row items-center gap-3">
+                <Avatar label="AI" />
+                <Avatar label="AY" tone="accent" />
+                <Avatar label="!!" tone="danger" />
+              </View>
+            </StateCell>
+            <StateCell label="NAMED FALLBACK" note="Initials from a full name">
+              <View class="flex-row items-center gap-3">
+                <Avatar name="Mira Chen" />
+                <Avatar name="Avery Yang" tone="accent" />
+              </View>
+            </StateCell>
+          </View>
         </View>
       );
     case "Badge":
       return (
-        <View class="flex-row flex-wrap items-center gap-4">
-          <Badge label="new" variant="accent" />
-          <Badge label="stable" />
-          <Badge label="draft" variant="outline" />
-          <Badge label="error" variant="danger" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="VARIANTS" note="DEFAULT / ACCENT / OUTLINE / DANGER">
+            <View class="flex-row flex-wrap items-center gap-4">
+              <Badge label="new" variant="accent" />
+              <Badge label="stable" />
+              <Badge label="draft" variant="outline" />
+              <Badge label="error" variant="danger" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="IN CONTEXT" note="STATUS + METADATA">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Badge label="v0.1.0" variant="outline" />
+              <Badge label="3 jobs" />
+              <Badge label="web" variant="accent" />
+              <Badge label="offline" variant="danger" />
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Breadcrumb":
       return (
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink label="root" href="#" />
-            </BreadcrumbItem>
-            <BreadcrumbItem>
-              <BreadcrumbSeparator />
-            </BreadcrumbItem>
-            <BreadcrumbItem>
-              <BreadcrumbLink label="components" href="#" />
-            </BreadcrumbItem>
-            <BreadcrumbItem>
-              <BreadcrumbSeparator symbol="::" />
-            </BreadcrumbItem>
-            <BreadcrumbItem>
-              <BreadcrumbPage label="breadcrumb" />
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <View class="w-full gap-4">
+          <MatrixPanel title="PATH / DEFAULT" note="CURRENT PAGE">
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink label="root" href="#" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbLink label="components" href="#" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbSeparator symbol="::" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbPage label="breadcrumb" />
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </MatrixPanel>
+          <MatrixPanel title="DEEP PATH" note="WRAPS AT NARROW WIDTHS">
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink label="workspace" href="#" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbLink label="charts" href="#" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbLink label="market" href="#" />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                  <BreadcrumbPage label="revenue" />
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </MatrixPanel>
+        </View>
       );
     case "Card":
       return (
-        <Card eyebrow="MODULE / CORE" title="Native runtime" class="max-w-[560px]">
-          <View class="gap-4">
-            <Muted>One implementation renders through AppKit, Android, Win32 and the web runtime.</Muted>
-            <View class="flex-row items-center gap-3">
-              <Badge label="native" variant="accent" />
-              <Button label="Inspect" variant="outline" size="sm" />
-            </View>
+        <View class="w-full gap-4">
+          <MatrixPanel title="DEFAULT CARD" note="HEADER / BODY / ACTIONS">
+            <Card eyebrow="MODULE / CORE" title="Native runtime">
+              <View class="gap-4">
+                <Muted>One implementation renders through AppKit, Android, Win32 and the web runtime.</Muted>
+                <View class="flex-row flex-wrap items-center gap-3">
+                  <Badge label="native" variant="accent" />
+                  <Button label="Inspect" variant="outline" size="sm" />
+                </View>
+              </View>
+            </Card>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="COMPACT" note="Metadata-first">
+              <Card eyebrow="BUILD / 042" title="Web bundle">
+                <View class="gap-2">
+                  <StatusLine label="SIZE" value="14.9 MB" tone="muted" />
+                  <StatusLine label="STATE" value="READY" tone="success" />
+                  <Button label="Open log" variant="ascii" size="sm" />
+                </View>
+              </Card>
+            </StateCell>
+            <StateCell label="ACTIONABLE" note="Status + next step">
+              <Card eyebrow="QUEUE / 03" title="Pending checks">
+                <View class="gap-3">
+                  <Muted>Three components changed since the last verified build.</Muted>
+                  <View class="flex-row flex-wrap gap-2">
+                    <Button label="Run checks" size="sm" />
+                    <Button label="Review" variant="outline" size="sm" />
+                  </View>
+                </View>
+              </Card>
+            </StateCell>
           </View>
-        </Card>
+        </View>
       );
     case "EmptyState":
       return (
-        <EmptyState
-          glyph="[ ]"
-          title="No errors"
-          description="The current run has no warnings or failed modules."
-        >
-          <Badge label="clean run" variant="accent" />
-        </EmptyState>
+        <View class="w-full gap-4">
+          <MatrixPanel title="ZERO STATE" note="ONE NEXT ACTION">
+            <EmptyState
+              glyph="[ ]"
+              title="No errors"
+              description="The current run has no warnings or failed modules."
+            >
+              <Badge label="clean run" variant="accent" />
+            </EmptyState>
+          </MatrixPanel>
+          <MatrixPanel title="EMPTY COLLECTION" note="GLYPH + ACTION">
+            <EmptyState
+              glyph="//"
+              title="No documents"
+              description="Create a document to start editing this workspace."
+            >
+              <Button label="New document" size="sm" />
+            </EmptyState>
+          </MatrixPanel>
+        </View>
       );
     case "Item":
       return (
-        <ItemGroup>
-          <Item>
-            <ItemMedia>
-              <GlyphIcon name="box" size="md" tone="accent" />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle text="core runtime" />
-              <ItemDescription text="native renderer / input / platform adapters" />
-            </ItemContent>
-            <ItemActions>
-              <Badge label="running" variant="accent" />
-            </ItemActions>
-          </Item>
-          <ItemSeparator />
-          <Item selected>
-            <ItemMedia>
-              <GlyphIcon name="slash" size="md" />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle text="ascii components" />
-              <ItemDescription text="display / forms / navigation" />
-            </ItemContent>
-            <ItemActions>
-              <Badge label="selected" />
-            </ItemActions>
-          </Item>
-          <ItemSeparator />
-          <Item disabled>
-            <ItemMedia>
-              <GlyphIcon name="dot" size="md" tone="muted" />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle text="overlay batch" />
-              <ItemDescription text="queued for the next review pass" />
-            </ItemContent>
-            <ItemActions>
-              <Badge label="pending" variant="outline" />
-            </ItemActions>
-          </Item>
-        </ItemGroup>
+        <View class="w-full gap-4">
+          <MatrixPanel title="STRUCTURED ROWS" note="MEDIA / TITLE / META / ACTION">
+            <ItemGroup>
+              <Item>
+                <ItemMedia>
+                  <GlyphIcon name="box" size="md" tone="accent" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle text="core runtime" />
+                  <ItemDescription text="native renderer / input / platform adapters" />
+                </ItemContent>
+                <ItemActions>
+                  <Badge label="running" variant="accent" />
+                </ItemActions>
+              </Item>
+              <ItemSeparator />
+              <Item selected>
+                <ItemMedia>
+                  <GlyphIcon name="slash" size="md" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle text="ascii components" />
+                  <ItemDescription text="display / forms / navigation" />
+                </ItemContent>
+                <ItemActions>
+                  <Badge label="selected" />
+                </ItemActions>
+              </Item>
+              <ItemSeparator />
+              <Item disabled>
+                <ItemMedia>
+                  <GlyphIcon name="dot" size="md" tone="muted" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle text="overlay batch" />
+                  <ItemDescription text="queued for the next review pass" />
+                </ItemContent>
+                <ItemActions>
+                  <Badge label="pending" variant="outline" />
+                </ItemActions>
+              </Item>
+            </ItemGroup>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="ACTIONABLE" note="Trailing controls">
+              <ItemGroup>
+                <Item>
+                  <ItemMedia>
+                    <GlyphIcon name="prompt" size="md" tone="accent" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle text="web bundle" />
+                    <ItemDescription text="14.9 MB / ready" />
+                  </ItemContent>
+                  <ItemActions>
+                    <Button label="Open" size="sm" variant="outline" />
+                  </ItemActions>
+                </Item>
+              </ItemGroup>
+            </StateCell>
+            <StateCell label="PLAIN" note="Minimal content">
+              <ItemGroup>
+                <Item>
+                  <ItemContent>
+                    <ItemTitle text="system logs" />
+                    <ItemDescription text="12 entries / latest 12:04" />
+                  </ItemContent>
+                </Item>
+              </ItemGroup>
+            </StateCell>
+          </View>
+        </View>
       );
     case "Kbd":
       return (
-        <View class="gap-4">
-          <View class="flex-row items-center gap-2">
-            <Kbd label="CTRL" />
-            <Text class="text-xs text-muted-foreground">+</Text>
-            <Kbd label="K" />
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Kbd label="SHIFT" />
-            <Text class="text-xs text-muted-foreground">+</Text>
-            <Kbd label="ENTER" />
-          </View>
+        <View class="w-full gap-4">
+          <MatrixPanel title="SHORTCUT SEQUENCES" note="WRAP ON NARROW SCREENS">
+            <View class="flex-col gap-3 md:flex-row md:flex-wrap md:gap-6">
+              <View class="flex-row items-center gap-2">
+                <Kbd label="CTRL" />
+                <Text class="text-xs text-muted-foreground">+</Text>
+                <Kbd label="K" />
+              </View>
+              <View class="flex-row items-center gap-2">
+                <Kbd label="SHIFT" />
+                <Text class="text-xs text-muted-foreground">+</Text>
+                <Kbd label="ENTER" />
+              </View>
+              <View class="flex-row items-center gap-2">
+                <Kbd label="ESC" />
+                <Text class="text-xs text-muted-foreground">CLOSE</Text>
+              </View>
+            </View>
+          </MatrixPanel>
+          <StateCell label="INLINE HINTS" note="Keys beside a command">
+            <View class="gap-2">
+              <View class="flex-row flex-wrap items-center justify-between gap-2">
+                <Text class="font-mono text-xs">Command palette</Text>
+                <View class="flex-row items-center gap-1">
+                  <Kbd label="CMD" />
+                  <Kbd label="K" />
+                </View>
+              </View>
+              <View class="flex-row flex-wrap items-center justify-between gap-2">
+                <Text class="font-mono text-xs">Rebuild</Text>
+                <View class="flex-row items-center gap-1">
+                  <Kbd label="CMD" />
+                  <Kbd label="R" />
+                </View>
+              </View>
+            </View>
+          </StateCell>
         </View>
       );
     case "Label":
       return (
-        <View class="max-w-[420px] gap-3">
-          <Label label="PROJECT NAME" required />
-          <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
-          <Label label="READ ONLY" disabled />
+        <View class="w-full gap-4">
+          <MatrixPanel title="ASSOCIATED LABEL" note="REQUIRED">
+            <View class="w-full max-w-[480px] gap-3">
+              <Label label="PROJECT NAME" required />
+              <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="OPTIONAL" note="No required marker">
+              <View class="w-full gap-2">
+                <Label label="DESCRIPTION" />
+                <Input placeholder="Optional note" accessibilityLabel="Description" />
+              </View>
+            </StateCell>
+            <StateCell label="DISABLED" note="Muted but legible">
+              <View class="w-full gap-2">
+                <Label label="READ ONLY" disabled />
+                <Input defaultValue="locked" readonly accessibilityLabel="Read only" />
+              </View>
+            </StateCell>
+          </View>
         </View>
       );
     case "Pagination":
       return (
-        <Pagination
-          page={page()}
-          totalPages={12}
-          accessibilityLabel="Data pages"
-          onChange={(event) => page.set(event.page)}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="PAGE WINDOW" note={`PAGE ${page()} OF 12`}>
+            <Pagination
+              page={page()}
+              totalPages={12}
+              accessibilityLabel="Data pages"
+              onChange={(event) => page.set(event.page)}
+            />
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="COMPACT" note="Previous / next only">
+              <Pagination page={4} totalPages={8} compact accessibilityLabel="Compact pages" />
+            </StateCell>
+            <StateCell label="DISABLED" note="Inert pagination">
+              <Pagination page={2} totalPages={5} disabled accessibilityLabel="Disabled pages" />
+            </StateCell>
+          </View>
+        </View>
       );
     case "Progress":
       return (
-        <DemoCard title={`BAR / ${progress()}%`}>
-          <Progress value={progress()} accessibilityLabel="Build progress" />
-          <View class="flex-row flex-wrap gap-2">
-            <Button label="-10" size="sm" variant="outline" onPress={() => progress.update((v) => Math.max(0, v - 10))} />
-            <Button label="+10" size="sm" variant="outline" onPress={() => progress.update((v) => Math.min(100, v + 10))} />
-            <Button label="Reset" size="sm" variant="ascii" onPress={() => progress.set(0)} />
-          </View>
-        </DemoCard>
+        <View class="w-full gap-4">
+          <MatrixPanel title={`CONTROLLED / ${progress()}%`} note="DETERMINATE">
+            <View class="gap-3">
+              <Progress value={progress()} accessibilityLabel="Build progress" />
+              <View class="flex-row flex-wrap gap-2">
+                <Button label="-10" size="sm" variant="outline" onPress={() => progress.update((v) => Math.max(0, v - 10))} />
+                <Button label="+10" size="sm" variant="outline" onPress={() => progress.update((v) => Math.min(100, v + 10))} />
+                <Button label="Reset" size="sm" variant="ascii" onPress={() => progress.set(0)} />
+              </View>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="INDETERMINATE" note="EXTENT UNKNOWN">
+            <View class="gap-3">
+              <Progress indeterminate accessibilityLabel="Indexing workspace" />
+              <Progress value={82} accessibilityLabel="Uploading bundle">
+                <Text class="font-mono text-[10px] font-bold text-muted-foreground">82%</Text>
+              </Progress>
+            </View>
+          </MatrixPanel>
+        </View>
       );
     case "AsciiMeter":
       return (
-        <DemoCard title="TEXT / 30 CELLS">
-          <AsciiMeter value={progress()} width={30} accessibilityLabel="Build progress" />
-          <Muted>Copyable, selectable and still announced as a progress bar.</Muted>
-        </DemoCard>
+        <View class="w-full gap-4">
+          <MatrixPanel title="TEXT METER / 24 CELLS" note={`VALUE ${progress()}%`}>
+            <View class="gap-3">
+              <AsciiMeter value={progress()} width={24} accessibilityLabel="Build progress" />
+              <Muted>Copyable, selectable and still announced as a progress bar.</Muted>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="SHORT / 12" note="Dense status rows">
+              <AsciiMeter value={33} width={12} accessibilityLabel="Short meter" />
+            </StateCell>
+            <StateCell label="COMPLETE" note="100%">
+              <AsciiMeter value={100} width={16} accessibilityLabel="Complete meter" />
+            </StateCell>
+          </View>
+        </View>
       );
     case "Separator":
       return (
-        <View class="gap-4">
-          <Text class="font-mono text-xs">ABOVE</Text>
-          <Separator />
-          <Text class="font-mono text-xs">BELOW</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="HORIZONTAL" note="QUIET DIVISION">
+            <View class="gap-4">
+              <Text class="font-mono text-xs">ABOVE</Text>
+              <Separator />
+              <Text class="font-mono text-xs">BELOW</Text>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="VERTICAL" note="BETWEEN INLINE GROUPS">
+            <View class="h-[52px] flex-row items-stretch gap-4">
+              <View class="flex-1 justify-center">
+                <Text class="font-mono text-xs">BEFORE</Text>
+              </View>
+              <Separator orientation="vertical" />
+              <View class="flex-1 justify-center">
+                <Text class="font-mono text-xs">AFTER</Text>
+              </View>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Skeleton":
       return (
-        <DemoCard title="LOADING / 3 ROWS">
-          <View class="gap-3">
-            <Skeleton class="h-4 w-full" />
-            <Skeleton class="h-4 w-4/5" />
-            <Skeleton class="h-4 w-2/3" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="TEXT PLACEHOLDER" note="PRESERVES FINAL RHYTHM">
+            <View class="gap-3">
+              <Skeleton class="h-4 w-full" />
+              <Skeleton class="h-4 w-4/5" />
+              <Skeleton class="h-4 w-2/3" />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="CARD" note="Media + copy">
+              <View class="gap-3">
+                <Skeleton class="h-20 w-full" />
+                <Skeleton class="h-3 w-2/3" />
+                <Skeleton class="h-3 w-full" />
+              </View>
+            </StateCell>
+            <StateCell label="TABLE" note="Rows + columns">
+              <View class="gap-2">
+                <Skeleton class="h-5 w-full" />
+                <Skeleton class="h-3 w-full" />
+                <Skeleton class="h-3 w-full" />
+                <Skeleton class="h-3 w-4/5" />
+              </View>
+            </StateCell>
           </View>
-        </DemoCard>
+        </View>
       );
     case "Spinner":
       return (
-        <View class="flex-row flex-wrap items-center gap-5">
-          <Spinner label="syncing" />
-          <Spinner label="loading" size="sm" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="SIZES" note="SM / MD / LG">
+            <View class="flex-row flex-wrap items-center gap-6">
+              <Spinner label="syncing" size="sm" />
+              <Spinner label="loading" />
+              <Spinner label="deploying" size="lg" />
+            </View>
+          </MatrixPanel>
+          <StateCell label="IN CONTEXT" note="Inline activity">
+            <View class="flex-row flex-wrap items-center justify-between gap-3">
+              <Text class="font-mono text-xs">Bundle 14.9 MB</Text>
+              <Spinner label="verifying" size="sm" />
+            </View>
+          </StateCell>
         </View>
       );
     case "Table":
       return (
-        <Table accessibilityLabel="Build process table">
-          <TableHeader>
-            <TableRow>
-              <TableHead text="ID" />
-              <TableHead text="MODULE" />
-              <TableHead text="STATE" />
-              <TableHead text="PROGRESS" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow>
-              <TableCell>
-                <Text class="font-mono text-xs font-bold text-accent-foreground">001</Text>
-              </TableCell>
-              <TableCell>
-                <Text class="font-mono text-xs font-bold uppercase">core</Text>
-              </TableCell>
-              <TableCell>
-                <Badge label="running" variant="outline" />
-              </TableCell>
-              <TableCell>
-                <Progress value={82} accessibilityLabel="Core progress" />
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell>
-                <Text class="font-mono text-xs font-bold text-accent-foreground">002</Text>
-              </TableCell>
-              <TableCell>
-                <Text class="font-mono text-xs font-bold uppercase">ascii</Text>
-              </TableCell>
-              <TableCell>
-                <Badge label="ready" variant="accent" />
-              </TableCell>
-              <TableCell>
-                <Progress value={100} accessibilityLabel="ASCII progress" />
-              </TableCell>
-            </TableRow>
-          </TableBody>
-          <TableCaption>
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              {"BUILD JOBS / UPDATED 12:04"}
-            </Text>
-          </TableCaption>
-        </Table>
+        <View class="w-full gap-4">
+          <MatrixPanel title="BUILD JOBS" note="STABLE ROWS + HEADERS">
+            <Table accessibilityLabel="Build process table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead text="ID" />
+                  <TableHead text="MODULE" />
+                  <TableHead text="STATE" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold text-accent-foreground">001</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold uppercase">core</Text>
+                  </TableCell>
+                  <TableCell>
+                    <View class="gap-2">
+                      <Badge label="running" variant="outline" />
+                      <Progress value={82} accessibilityLabel="Core progress" />
+                    </View>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold text-accent-foreground">002</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold uppercase">ascii</Text>
+                  </TableCell>
+                  <TableCell>
+                    <View class="gap-2">
+                      <Badge label="ready" variant="accent" />
+                      <Progress value={100} accessibilityLabel="ASCII progress" />
+                    </View>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold text-accent-foreground">003</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text class="font-mono text-xs font-bold uppercase">forms</Text>
+                  </TableCell>
+                  <TableCell>
+                    <View class="gap-2">
+                      <Badge label="error" variant="danger" />
+                      <Progress value={12} accessibilityLabel="Forms progress" />
+                    </View>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+              <TableCaption>
+                <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  {"BUILD JOBS / UPDATED 12:04"}
+                </Text>
+              </TableCaption>
+            </Table>
+          </MatrixPanel>
+          <MatrixPanel title="COMPACT TABLE" note="DENSE METADATA">
+            <Table accessibilityLabel="Package table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead text="PACKAGE" />
+                  <TableHead text="VERSION" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Text class="font-mono text-xs">nsh-ascii</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text class="font-mono text-xs">0.1.0</Text>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Text class="font-mono text-xs">nsh-base</Text>
+                  </TableCell>
+                  <TableCell>
+                    <Text class="font-mono text-xs">0.9.0</Text>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </MatrixPanel>
+        </View>
       );
     case "StatusLine":
       return (
-        <DemoCard title="RUNTIME / STATUS">
-          <StatusLine label="ENGINE" value="READY" tone="success" />
-          <StatusLine label="INPUT" value="LISTENING" tone="active" />
-          <StatusLine label="NETWORK" value="LOCAL ONLY" tone="muted" />
-          <StatusLine label="QUEUE" value="03 JOBS" tone="warning" />
-        </DemoCard>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RUNTIME / STATUS" note="ONE LINE PER SIGNAL">
+            <View class="gap-1">
+              <StatusLine label="ENGINE" value="READY" tone="success" />
+              <StatusLine label="INPUT" value="LISTENING" tone="active" />
+              <StatusLine label="NETWORK" value="LOCAL ONLY" tone="muted" />
+              <StatusLine label="QUEUE" value="03 JOBS" tone="warning" />
+              <StatusLine label="ASSETS" value="MISSING" tone="danger" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="SUMMARY ROW" note="COMPOSED STATUS STRIP">
+            <View class="flex-col gap-2 md:flex-row">
+              <View class="flex-1">
+                <StatusLine label="BUILD" value="14.9 MB" tone="success" />
+              </View>
+              <View class="flex-1">
+                <StatusLine label="TESTS" value="25 PASS" tone="active" />
+              </View>
+              <View class="flex-1">
+                <StatusLine label="WARNINGS" value="00" tone="muted" />
+              </View>
+            </View>
+          </MatrixPanel>
+        </View>
       );
     default:
       return null;
@@ -1092,20 +1671,40 @@ function DisplayBasicDemo(props: { kind: string }) {
 
 function ButtonGroupDemo() {
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      <ButtonGroup accessibilityLabel="Document controls">
-        <Button label="Back" variant="outline" size="sm" />
-        <ButtonGroupSeparator />
-        <Button label="Save" size="sm" />
-        <ButtonGroupSeparator />
-        <Button label="Run" variant="ascii" size="sm" />
-      </ButtonGroup>
-      <ButtonGroup accessibilityLabel="Format controls">
-        <ButtonGroupText label="FMT" />
-        <Button label="B" variant="outline" size="sm" />
-        <Button label="I" variant="outline" size="sm" />
-        <Button label="U" variant="outline" size="sm" />
-      </ButtonGroup>
+    <View class="w-full gap-4">
+      <MatrixPanel title="JOINED ACTIONS" note="SHARED BORDER + CONTEXT">
+        <View class="flex-row flex-wrap items-center gap-4">
+          <ButtonGroup accessibilityLabel="Document controls">
+            <Button label="Back" variant="outline" size="sm" />
+            <ButtonGroupSeparator />
+            <Button label="Save" size="sm" />
+            <ButtonGroupSeparator />
+            <Button label="Run" variant="ascii" size="sm" />
+          </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Format controls">
+            <ButtonGroupText label="FMT" />
+            <Button label="B" variant="outline" size="sm" />
+            <Button label="I" variant="outline" size="sm" />
+            <Button label="U" variant="outline" size="sm" />
+          </ButtonGroup>
+        </View>
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <StateCell label="VERTICAL" note="Stacked group">
+          <ButtonGroup orientation="vertical" accessibilityLabel="Vertical navigation">
+            <Button label="Up" variant="outline" size="sm" />
+            <ButtonGroupSeparator orientation="vertical" />
+            <Button label="Down" variant="outline" size="sm" />
+          </ButtonGroup>
+        </StateCell>
+        <StateCell label="DISABLED" note="Group-wide inert state">
+          <ButtonGroup accessibilityLabel="Disabled group">
+            <Button label="Save" size="sm" disabled />
+            <ButtonGroupSeparator />
+            <Button label="Ship" variant="ascii" size="sm" disabled />
+          </ButtonGroup>
+        </StateCell>
+      </View>
     </View>
   );
 }
@@ -1113,19 +1712,53 @@ function ButtonGroupDemo() {
 function ToggleDemo(props: { group: boolean }) {
   if (props.group) {
     return (
-      <ToggleGroup type="multiple" value={toggleGroup()} onValueChange={(event) => toggleGroup.set(event.value)}>
-        <ToggleGroupItem value="grid" label="Grid" />
-        <ToggleGroupItem value="ascii" label="ASCII" />
-        <ToggleGroupItem value="motion" label="Motion" />
-      </ToggleGroup>
+      <View class="w-full gap-4">
+        <MatrixPanel title="MULTIPLE SELECTION" note="ONE OR MORE PRESSED">
+          <ToggleGroup type="multiple" value={toggleGroup()} onValueChange={(event) => toggleGroup.set(event.value)}>
+            <ToggleGroupItem value="grid" label="Grid" />
+            <ToggleGroupItem value="ascii" label="ASCII" />
+            <ToggleGroupItem value="motion" label="Motion" />
+          </ToggleGroup>
+        </MatrixPanel>
+        <View class="w-full flex-col gap-4 md:flex-row">
+          <StateCell label="SINGLE" note="Exactly one option">
+            <ToggleGroup type="single" defaultValue={["left"]} orientation="horizontal">
+              <ToggleGroupItem value="left" label="Left" />
+              <ToggleGroupItem value="center" label="Center" />
+              <ToggleGroupItem value="right" label="Right" />
+            </ToggleGroup>
+          </StateCell>
+          <StateCell label="DISABLED ITEM" note="Remaining options stay live">
+            <ToggleGroup type="multiple" defaultValue={["bold"]}>
+              <ToggleGroupItem value="bold" label="Bold" disabled />
+              <ToggleGroupItem value="italic" label="Italic" />
+            </ToggleGroup>
+          </StateCell>
+        </View>
+      </View>
     );
   }
   return (
-    <Toggle
-      label="Compact mode"
-      pressed={toggleOn()}
-      onPressedChange={(event) => toggleOn.set(event.pressed)}
-    />
+    <View class="w-full gap-4">
+      <MatrixPanel title="CONTROLLED" note="PRESS TO TOGGLE">
+        <Toggle
+          label="Compact mode"
+          pressed={toggleOn()}
+          onPressedChange={(event) => toggleOn.set(event.pressed)}
+        />
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <StateCell label="UNPRESSED" note="Resting">
+          <Toggle label="Grid snap" />
+        </StateCell>
+        <StateCell label="PRESSED" note="Durable selected state">
+          <Toggle label="Grid snap" defaultPressed />
+        </StateCell>
+        <StateCell label="DISABLED" note="Readable, inert">
+          <Toggle label="Remote sync" disabled />
+        </StateCell>
+      </View>
+    </View>
   );
 }
 
@@ -1133,144 +1766,308 @@ function FormDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Checkbox":
       return (
-        <View class="gap-4">
-          <Checkbox
-            label="Compile Rust components"
-            checked={checkBuild()}
-            onCheckedChange={(event) => checkBuild.set(event.checked)}
-          />
-          <Checkbox
-            label="Generate TSX declarations"
-            checked={checkAscii()}
-            onCheckedChange={(event) => checkAscii.set(event.checked)}
-          />
-          <Checkbox
-            label="Enable cursor blink"
-            checked={checkMotion()}
-            onCheckedChange={(event) => checkMotion.set(event.checked)}
-          />
+        <View class="w-full gap-4">
+          <MatrixPanel title="CONTROLLED SETTINGS" note="PRESS TO CHANGE">
+            <View class="gap-4">
+              <Checkbox
+                label="Compile Rust components"
+                checked={checkBuild()}
+                onCheckedChange={(event) => checkBuild.set(event.checked)}
+              />
+              <Checkbox
+                label="Generate TSX declarations"
+                checked={checkAscii()}
+                onCheckedChange={(event) => checkAscii.set(event.checked)}
+              />
+              <Checkbox
+                label="Enable cursor blink"
+                checked={checkMotion()}
+                onCheckedChange={(event) => checkMotion.set(event.checked)}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="STATES" note="Empty / checked / mixed">
+              <View class="gap-3">
+                <Checkbox label="Empty" />
+                <Checkbox label="Checked" defaultChecked />
+                <Checkbox label="Mixed" indeterminate />
+              </View>
+            </StateCell>
+            <StateCell label="INVALID + DISABLED" note="Legible at rest">
+              <View class="gap-3">
+                <Checkbox label="Missing signature" invalid />
+                <Checkbox label="Locked by policy" disabled />
+              </View>
+            </StateCell>
+          </View>
         </View>
       );
     case "Field":
       return (
-        <View class="max-w-[560px] gap-5">
-          <Field label="Summary" description="One sentence that survives a terminal width." required>
-            <Input value={command()} placeholder="What changed?" onChange={(event) => command.set(event.value)} />
-          </Field>
-          <Field label="Notes" error={notes().length < 8 ? "Keep at least 8 characters." : null}>
-            <Textarea value={notes()} placeholder="Add implementation notes" onChange={(event) => notes.set(event.value)} />
-          </Field>
+        <View class="w-full gap-4">
+          <MatrixPanel title="FORM COMPOSITION" note="LABEL / HELP / ERROR">
+            <View class="w-full max-w-[620px] gap-5">
+              <Field label="Summary" description="One sentence that survives a terminal width." required>
+                <Input value={command()} placeholder="What changed?" onChange={(event) => command.set(event.value)} />
+              </Field>
+              <Field label="Notes" error={notes().length < 8 ? "Keep at least 8 characters." : null}>
+                <Textarea value={notes()} placeholder="Add implementation notes" onChange={(event) => notes.set(event.value)} />
+              </Field>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="HELP TEXT" note="Quiet supporting copy">
+              <Field label="Target" description="Machine or route label.">
+                <Input defaultValue="web" accessibilityLabel="Target" />
+              </Field>
+            </StateCell>
+            <StateCell label="ERROR" note="Does not rely on color alone">
+              <Field label="Token" error="A token is required.">
+                <Input invalid accessibilityLabel="Token" />
+              </Field>
+            </StateCell>
+          </View>
         </View>
       );
     case "Input":
       return (
-        <View class="max-w-[560px] gap-3">
-          <Input
-            value={command()}
-            placeholder="type a command"
-            accessibilityLabel="Command"
-            onChange={(event) => command.set(event.value)}
-          />
-          <Input
-            defaultValue="missing target"
-            invalid
-            accessibilityLabel="Invalid command"
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`${command().length} chars`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="TEXT INPUT" note="LIVE VALUE">
+            <View class="w-full max-w-[560px] gap-3">
+              <Input
+                value={command()}
+                placeholder="type a command"
+                accessibilityLabel="Command"
+                onChange={(event) => command.set(event.value)}
+              />
+              <Text class="font-mono text-xs text-muted-foreground">{`${command().length} chars / value ${command() || "empty"}`}</Text>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="STATES" note="Invalid / disabled / readonly">
+              <View class="gap-3">
+                <Input defaultValue="missing target" invalid accessibilityLabel="Invalid command" />
+                <Input defaultValue="locked" disabled accessibilityLabel="Disabled command" />
+                <Input defaultValue="read only" readonly accessibilityLabel="Read only command" />
+              </View>
+            </StateCell>
+            <StateCell label="TEXT TYPES" note="Masked / numeric">
+              <View class="gap-3">
+                <Input defaultValue="secret" masked accessibilityLabel="Masked secret" />
+                <Input defaultValue="42" keyboardType="number-pad" accessibilityLabel="Numeric value" />
+              </View>
+            </StateCell>
+          </View>
         </View>
       );
     case "InputGroup":
       return (
-        <View class="max-w-[560px] gap-3">
-          <InputGroup>
-            <InputGroupAddon>
-              <InputGroupText label=">" />
-            </InputGroupAddon>
-            <InputGroupInput placeholder="filter components" accessibilityLabel="Search modules" />
-            <InputGroupAddon align="inlineEnd">
-              <InputGroupButton label="GO" variant="ascii" accessibilityLabel="Search" />
-            </InputGroupAddon>
-          </InputGroup>
+        <View class="w-full gap-4">
+          <MatrixPanel title="ADDON / FIELD / ACTION" note="ONE SHARED BORDER">
+            <View class="w-full max-w-[560px] gap-3">
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText label=">" />
+                </InputGroupAddon>
+                <InputGroupInput placeholder="filter components" accessibilityLabel="Search modules" />
+                <InputGroupAddon align="inlineEnd">
+                  <InputGroupButton label="GO" variant="ascii" accessibilityLabel="Search" />
+                </InputGroupAddon>
+              </InputGroup>
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="PREFIX + SUFFIX" note="Units around a value">
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText label="$" />
+                </InputGroupAddon>
+                <InputGroupInput defaultValue="1,280" accessibilityLabel="Budget" />
+                <InputGroupAddon align="inlineEnd">
+                  <InputGroupText label="USD" />
+                </InputGroupAddon>
+              </InputGroup>
+            </StateCell>
+            <StateCell label="WITH BUTTON" note="Copy action">
+              <InputGroup>
+                <InputGroupInput defaultValue="nsh-7f3a" readonly accessibilityLabel="Build key" />
+                <InputGroupAddon align="inlineEnd">
+                  <InputGroupButton label="COPY" accessibilityLabel="Copy build key" />
+                </InputGroupAddon>
+              </InputGroup>
+            </StateCell>
+          </View>
         </View>
       );
     case "InputOtp":
       return (
-        <View class="gap-3">
-          <InputOtp
-            length={6}
-            groups={3}
-            value={otp()}
-            accessibilityLabel="Recovery code"
-            onChange={(event) => otp.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">
-            {otp().length === 6 ? "CODE / READY" : `${otp().length}/6 cells`}
-          </Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="SIX-DIGIT CODE" note={otp().length === 6 ? "READY" : `${otp().length} / 6 CELLS`}>
+            <InputOtp
+              length={6}
+              groups={3}
+              value={otp()}
+              accessibilityLabel="Recovery code"
+              onChange={(event) => otp.set(event.value)}
+            />
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="FOUR DIGITS" note="Compact group">
+              <InputOtp length={4} groups={2} accessibilityLabel="PIN" />
+            </StateCell>
+            <StateCell label="EIGHT DIGITS" note="No grouping">
+              <InputOtp length={8} groups={1} accessibilityLabel="Backup code" />
+            </StateCell>
+          </View>
         </View>
       );
     case "NativeSelect":
       return (
-        <View class="max-w-[420px] gap-3">
-          <NativeSelect
-            value={nativeSelect()}
-            options={[
-              { value: "core", title: "core" },
-              { value: "forms", title: "forms" },
-              { value: "overlays", title: "overlays" },
-            ]}
-            accessibilityLabel="Target module"
-            onChange={(event) => nativeSelect.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`SELECTED / ${nativeSelect()}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="CONTROLLED" note={`SELECTED / ${nativeSelect()}`}>
+            <View class="w-full max-w-[420px]">
+              <NativeSelect
+                value={nativeSelect()}
+                options={[
+                  { value: "core", title: "core" },
+                  { value: "forms", title: "forms" },
+                  { value: "overlays", title: "overlays" },
+                ]}
+                accessibilityLabel="Target module"
+                onChange={(event) => nativeSelect.set(event.value)}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="DEFAULT" note="Placeholder state">
+              <NativeSelect
+                options={[
+                  { value: "day", title: "Day" },
+                  { value: "week", title: "Week" },
+                ]}
+                accessibilityLabel="Period"
+              />
+            </StateCell>
+            <StateCell label="DISABLED" note="Current value visible">
+              <NativeSelect
+                value="locked"
+                disabled
+                options={[{ value: "locked", title: "Locked" }]}
+                accessibilityLabel="Locked module"
+              />
+            </StateCell>
+          </View>
         </View>
       );
     case "RadioGroup":
       return (
-        <RadioGroup
-          value={radioChoice()}
-          orientation="vertical"
-          accessibilityLabel="Interface type"
-          onValueChange={(event) => radioChoice.set(event.value)}
-        >
-          <View class="gap-3">
-            <Radio value="pixel" label="Pixel terminal" />
-            <Radio value="paper" label="Printed system" />
-            <Radio value="game" label="8-bit console" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="VERTICAL GROUP" note="CONTROLLED">
+            <RadioGroup
+              value={radioChoice()}
+              orientation="vertical"
+              accessibilityLabel="Interface type"
+              onValueChange={(event) => radioChoice.set(event.value)}
+            >
+              <View class="gap-3">
+                <Radio value="pixel" label="Pixel terminal" />
+                <Radio value="paper" label="Printed system" />
+                <Radio value="game" label="8-bit console" />
+              </View>
+            </RadioGroup>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="HORIZONTAL" note="Compact choice row">
+              <RadioGroup value="day" orientation="horizontal" accessibilityLabel="Period">
+                <View class="flex-row flex-wrap gap-4">
+                  <Radio value="day" label="Day" />
+                  <Radio value="week" label="Week" />
+                  <Radio value="month" label="Month" />
+                </View>
+              </RadioGroup>
+            </StateCell>
+            <StateCell label="DISABLED" note="Readable but inert">
+              <RadioGroup value="auto" accessibilityLabel="Sync mode">
+                <View class="gap-3">
+                  <Radio value="auto" label="Automatic" />
+                  <Radio value="manual" label="Manual" disabled />
+                </View>
+              </RadioGroup>
+            </StateCell>
           </View>
-        </RadioGroup>
+        </View>
       );
     case "Slider":
       return (
-        <View class="max-w-[560px] gap-3">
-          <CodeLabel>{`SLIDER / ${slider()}`}</CodeLabel>
-          <Slider
-            value={slider()}
-            min={0}
-            max={100}
-            step={4}
-            accessibilityLabel="Density"
-            onChange={(event) => {
-              if (typeof event.value === "number") slider.set(event.value);
-            }}
-          />
+        <View class="w-full gap-4">
+          <MatrixPanel title={`CONTROLLED / ${slider()}`} note="STEP 4">
+            <View class="w-full max-w-[560px] gap-3">
+              <Slider
+                value={slider()}
+                min={0}
+                max={100}
+                step={4}
+                accessibilityLabel="Density"
+                onChange={(event) => {
+                  if (typeof event.value === "number") slider.set(event.value);
+                }}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="DEFAULT" note="Uncontrolled">
+              <Slider defaultValue={24} accessibilityLabel="Margin" />
+            </StateCell>
+            <StateCell label="DISABLED" note="Value stays visible">
+              <Slider defaultValue={66} disabled accessibilityLabel="Locked density" />
+            </StateCell>
+          </View>
         </View>
       );
     case "Switch":
       return (
-        <Switch
-          label="Cursor blink"
-          checked={switchOn()}
-          onCheckedChange={(event) => switchOn.set(event.checked)}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="CONTROLLED" note="PRESS TO CHANGE">
+            <Switch
+              label="Cursor blink"
+              checked={switchOn()}
+              onCheckedChange={(event) => switchOn.set(event.checked)}
+            />
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="ON / OFF" note="Square thumb">
+              <View class="gap-3">
+                <Switch label="Grid snap" defaultChecked />
+                <Switch label="Remote sync" />
+              </View>
+            </StateCell>
+            <StateCell label="DISABLED" note="Still readable">
+              <Switch label="Locked setting" defaultChecked disabled />
+            </StateCell>
+          </View>
+        </View>
       );
     case "Textarea":
       return (
-        <View class="max-w-[560px]">
-          <Textarea
-            value={notes()}
-            placeholder="Add implementation notes"
-            onChange={(event) => notes.set(event.value)}
-          />
+        <View class="w-full gap-4">
+          <MatrixPanel title="MULTILINE FIELD" note={`${notes().length} CHARS`}>
+            <View class="w-full max-w-[560px]">
+              <Textarea
+                value={notes()}
+                placeholder="Add implementation notes"
+                onChange={(event) => notes.set(event.value)}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="INVALID" note="Error styling">
+              <Textarea defaultValue="Draft without owner" invalid accessibilityLabel="Invalid notes" />
+            </StateCell>
+            <StateCell label="READ ONLY" note="Selectable text">
+              <Textarea defaultValue={"Release approved.\nNo further changes."} readonly accessibilityLabel="Read only notes" />
+            </StateCell>
+          </View>
         </View>
       );
     default:
@@ -1282,101 +2079,209 @@ function OverlayDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Dialog":
       return (
-        <Dialog trigger={<Button label="Open dialog" />}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle text="DIALOG / NATIVE MODAL" />
-              <DialogDescription text="Focus stays inside until the layer closes." />
-            </DialogHeader>
-            <View class="gap-3">
-              <Mono>{"> escape / backdrop / close button"}</Mono>
-              <Mono>{"> native focus restoration"}</Mono>
-            </View>
-            <DialogFooter>
-              <DialogClose button={<Button label="Close" variant="outline" size="sm" />} />
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <View class="w-full gap-4">
+          <MatrixPanel title="STANDARD MODAL" note="FOCUS CONTAINMENT">
+            <Dialog trigger={<Button label="Open dialog" />}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle text="DIALOG / NATIVE MODAL" />
+                  <DialogDescription text="Focus stays inside until the layer closes." />
+                </DialogHeader>
+                <View class="gap-3">
+                  <Mono>{"> escape / backdrop / close button"}</Mono>
+                  <Mono>{"> native focus restoration"}</Mono>
+                </View>
+                <DialogFooter>
+                  <DialogClose button={<Button label="Close" variant="outline" size="sm" />} />
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </MatrixPanel>
+          <MatrixPanel title="CONFIRMATION" note="EXPLICIT OUTCOME">
+            <Dialog trigger={<Button label="Archive build" variant="outline" />}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle text="ARCHIVE BUILD" />
+                  <DialogDescription text="The build stays available in local history." />
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose button={<Button label="Cancel" variant="outline" size="sm" />} />
+                  <DialogClose button={<Button label="Archive" size="sm" />} />
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </MatrixPanel>
+        </View>
       );
     case "AlertDialog":
       return (
-        <AlertDialog trigger={<Button label="Delete build" variant="destructive" />}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle text="CONFIRM DELETE" />
-              <AlertDialogDescription text="This action keeps the alert semantics of the platform." />
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel label="Cancel" />
-              <AlertDialogAction label="Delete" variant="destructive" />
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <View class="w-full gap-4">
+          <MatrixPanel title="DESTRUCTIVE CONFIRMATION" note="ONE CLEAR CHOICE">
+            <AlertDialog trigger={<Button label="Delete build" variant="destructive" />}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle text="CONFIRM DELETE" />
+                  <AlertDialogDescription text="This action keeps the alert semantics of the platform." />
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel label="Cancel" />
+                  <AlertDialogAction label="Delete" variant="destructive" />
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </MatrixPanel>
+          <MatrixPanel title="RESET SETTINGS" note="ALERT ROLE">
+            <AlertDialog trigger={<Button label="Reset settings" variant="outline" />}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle text="RESET SETTINGS" />
+                  <AlertDialogDescription text="Local preferences return to their defaults." />
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel label="Keep" />
+                  <AlertDialogAction label="Reset" />
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </MatrixPanel>
+        </View>
       );
     case "Sheet":
       return (
-        <Sheet trigger={<Button label="Open sheet" variant="outline" />}>
-          <SheetContent side="right">
-            <SheetHeader>
-              <SheetTitle text="SHEET / RIGHT" />
-              <SheetDescription text="An edge surface with native focus and dismissal." />
-            </SheetHeader>
-            <View class="gap-2">
-              <Mono>{"> inspector"}</Mono>
-              <Mono>{"> settings"}</Mono>
-            </View>
-            <SheetFooter>
-              <SheetClose button={<Button label="Close" size="sm" />} />
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RIGHT SHEET" note="INSPECTOR SURFACE">
+            <Sheet trigger={<Button label="Open sheet" variant="outline" />}>
+              <SheetContent side="right">
+                <SheetHeader>
+                  <SheetTitle text="SHEET / RIGHT" />
+                  <SheetDescription text="An edge surface with native focus and dismissal." />
+                </SheetHeader>
+                <View class="gap-2">
+                  <Mono>{"> inspector"}</Mono>
+                  <Mono>{"> settings"}</Mono>
+                </View>
+                <SheetFooter>
+                  <SheetClose button={<Button label="Close" size="sm" />} />
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </MatrixPanel>
+          <MatrixPanel title="LEFT SHEET" note="SECONDARY NAVIGATION">
+            <Sheet trigger={<Button label="Open left sheet" variant="outline" />}>
+              <SheetContent side="left">
+                <SheetHeader>
+                  <SheetTitle text="SHEET / LEFT" />
+                  <SheetDescription text="The other edge, same native behavior." />
+                </SheetHeader>
+                <SheetFooter>
+                  <SheetClose button={<Button label="Close" size="sm" />} />
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </MatrixPanel>
+        </View>
       );
     case "Drawer":
       return (
-        <Drawer trigger={<Button label="Open drawer" variant="outline" />}>
-          <DrawerContent direction="bottom">
-            <DrawerHeader>
-              <DrawerTitle text="DRAWER / BOTTOM" />
-              <DrawerDescription text="Drag or press close to dismiss." />
-            </DrawerHeader>
-            <View class="gap-2">
-              <Mono>{"> serial console"}</Mono>
-              <Mono>{"> live metrics"}</Mono>
-            </View>
-            <DrawerFooter>
-              <DrawerClose button={<Button label="Close" size="sm" />} />
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
+        <View class="w-full gap-4">
+          <MatrixPanel title="BOTTOM DRAWER" note="DRAG OR CLOSE">
+            <Drawer trigger={<Button label="Open drawer" variant="outline" />}>
+              <DrawerContent direction="bottom">
+                <DrawerHeader>
+                  <DrawerTitle text="DRAWER / BOTTOM" />
+                  <DrawerDescription text="Drag or press close to dismiss." />
+                </DrawerHeader>
+                <View class="gap-2">
+                  <Mono>{"> serial console"}</Mono>
+                  <Mono>{"> live metrics"}</Mono>
+                </View>
+                <DrawerFooter>
+                  <DrawerClose button={<Button label="Close" size="sm" />} />
+                </DrawerFooter>
+              </DrawerContent>
+            </Drawer>
+          </MatrixPanel>
+          <MatrixPanel title="RIGHT DRAWER" note="DENSE SECONDARY WORK">
+            <Drawer trigger={<Button label="Open right drawer" variant="outline" />}>
+              <DrawerContent direction="right">
+                <DrawerHeader>
+                  <DrawerTitle text="DRAWER / RIGHT" />
+                  <DrawerDescription text="A narrow edge surface for context." />
+                </DrawerHeader>
+                <DrawerFooter>
+                  <DrawerClose button={<Button label="Close" size="sm" />} />
+                </DrawerFooter>
+              </DrawerContent>
+            </Drawer>
+          </MatrixPanel>
+        </View>
       );
     case "Popover":
       return (
-        <Popover trigger={<Button label="Open popover" variant="outline" />}>
-          <PopoverContent>
-            <PopoverHeader>
-              <PopoverTitle text="POPOVER / ANCHORED" />
-              <PopoverDescription text="A small floating surface without modal blocking." />
-            </PopoverHeader>
-            <Badge label="non-modal" variant="accent" />
-          </PopoverContent>
-        </Popover>
+        <View class="w-full gap-4">
+          <MatrixPanel title="ANCHORED CONTENT" note="NON-MODAL">
+            <Popover trigger={<Button label="Open popover" variant="outline" />}>
+              <PopoverContent>
+                <PopoverHeader>
+                  <PopoverTitle text="POPOVER / ANCHORED" />
+                  <PopoverDescription text="A small floating surface without modal blocking." />
+                </PopoverHeader>
+                <Badge label="non-modal" variant="accent" />
+              </PopoverContent>
+            </Popover>
+          </MatrixPanel>
+          <MatrixPanel title="COMPACT POPOVER" note="ONE ACTION">
+            <Popover trigger={<Button label="Build options" variant="outline" />}>
+              <PopoverContent>
+                <View class="gap-3">
+                  <Text class="font-mono text-xs font-bold uppercase">QUICK ACTIONS</Text>
+                  <Button label="Rebuild" size="sm" />
+                </View>
+              </PopoverContent>
+            </Popover>
+          </MatrixPanel>
+        </View>
       );
     case "Tooltip":
       return (
-        <Tooltip trigger={<Button label="Hover tooltip" variant="ghost" />}>
-          <TooltipContent text="Short native hint" />
-        </Tooltip>
+        <View class="w-full gap-4">
+          <MatrixPanel title="HOVER + FOCUS" note="SHORT HINT">
+            <Tooltip trigger={<Button label="Hover tooltip" variant="ghost" />}>
+              <TooltipContent text="Short native hint" />
+            </Tooltip>
+          </MatrixPanel>
+          <MatrixPanel title="ACTION TOOLTIP" note="ICON-ONLY BUTTON">
+            <Tooltip trigger={<Button label="?" variant="outline" size="sm" />}>
+              <TooltipContent text="Open keyboard reference" />
+            </Tooltip>
+          </MatrixPanel>
+        </View>
       );
     case "HoverCard":
       return (
-        <HoverCard trigger={<Button label="Hover card" variant="ghost" />}>
-          <HoverCardContent>
-            <HoverCardHeader>
-              <HoverCardTitle text="RICH PREVIEW" />
-              <HoverCardDescription text="Hover or focus to reveal a richer callout." />
-            </HoverCardHeader>
-          </HoverCardContent>
-        </HoverCard>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RICH PREVIEW" note="HOVER OR FOCUS">
+            <HoverCard trigger={<Button label="Hover card" variant="ghost" />}>
+              <HoverCardContent>
+                <HoverCardHeader>
+                  <HoverCardTitle text="RICH PREVIEW" />
+                  <HoverCardDescription text="Hover or focus to reveal a richer callout." />
+                </HoverCardHeader>
+              </HoverCardContent>
+            </HoverCard>
+          </MatrixPanel>
+          <MatrixPanel title="PROFILE PREVIEW" note="MORE THAN A TOOLTIP">
+            <HoverCard trigger={<Button label="Reviewer profile" variant="outline" />}>
+              <HoverCardContent>
+                <HoverCardHeader>
+                  <HoverCardTitle text="MIRA CHEN" />
+                  <HoverCardDescription text="Reviewer / native runtime and gallery." />
+                </HoverCardHeader>
+                <Badge label="online" variant="accent" />
+              </HoverCardContent>
+            </HoverCard>
+          </MatrixPanel>
+        </View>
       );
     case "Toast":
       return (
@@ -1444,29 +2349,53 @@ function MenuDemo(props: { kind: string }) {
   switch (props.kind) {
     case "DropdownMenu":
       return (
-        <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
-          <DropdownMenuLabel label="BUILD" />
-          <DropdownMenuItem label="Run" shortcut="CTRL+R" />
-          <DropdownMenuItem label="Open log" shortcut="CTRL+L" />
-          <DropdownMenuCheckboxItem label="Watch mode" checked />
-          <DropdownMenuRadioItem label="Release" checked />
-          <DropdownMenuSeparator />
-          <DropdownMenuItem label="Delete" destructive>
-            <DropdownMenuShortcut keys="DEL" />
-          </DropdownMenuItem>
-        </DropdownMenu>
+        <View class="w-full gap-4">
+          <MatrixPanel title="ACTION MENU" note="LABELS / SHORTCUTS / STATES">
+            <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
+              <DropdownMenuLabel label="BUILD" />
+              <DropdownMenuItem label="Run" shortcut="CTRL+R" />
+              <DropdownMenuItem label="Open log" shortcut="CTRL+L" />
+              <DropdownMenuCheckboxItem label="Watch mode" checked />
+              <DropdownMenuRadioItem label="Release" checked />
+              <DropdownMenuSeparator />
+              <DropdownMenuItem label="Delete" destructive>
+                <DropdownMenuShortcut keys="DEL" />
+              </DropdownMenuItem>
+            </DropdownMenu>
+          </MatrixPanel>
+          <MatrixPanel title="COMPACT TRIGGER" note="SMALL TOOL ACTION">
+            <DropdownMenu trigger={<Button label="More" size="sm" variant="outline" />}>
+              <DropdownMenuItem label="Duplicate" />
+              <DropdownMenuItem label="Export" />
+              <DropdownMenuSeparator />
+              <DropdownMenuItem label="Archive" disabled />
+            </DropdownMenu>
+          </MatrixPanel>
+        </View>
       );
     case "ContextMenu":
       return (
-        <ContextMenu trigger={<ContextMenuTrigger label="Right click / long press" />}>
-          <ContextMenuLabel label="SELECTION" />
-          <ContextMenuItem label="Copy" shortcut="CTRL+C" />
-          <ContextMenuItem label="Inspect" shortcut="CTRL+I" />
-          <ContextMenuCheckboxItem label="Word wrap" checked />
-          <ContextMenuRadioItem label="Compact density" checked />
-          <ContextMenuSeparator />
-          <ContextMenuItem label="Delete" destructive />
-        </ContextMenu>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RIGHT CLICK / LONG PRESS" note="SELECTION CONTEXT">
+            <ContextMenu trigger={<ContextMenuTrigger label="Right click / long press" />}>
+              <ContextMenuLabel label="SELECTION" />
+              <ContextMenuItem label="Copy" shortcut="CTRL+C" />
+              <ContextMenuItem label="Inspect" shortcut="CTRL+I" />
+              <ContextMenuCheckboxItem label="Word wrap" checked />
+              <ContextMenuRadioItem label="Compact density" checked />
+              <ContextMenuSeparator />
+              <ContextMenuItem label="Delete" destructive />
+            </ContextMenu>
+          </MatrixPanel>
+          <MatrixPanel title="ROW CONTEXT" note="ACTIONS FOR ONE RECORD">
+            <ContextMenu trigger={<ContextMenuTrigger label="Right click record" />}>
+              <ContextMenuItem label="Open record" />
+              <ContextMenuItem label="Duplicate" />
+              <ContextMenuSeparator />
+              <ContextMenuItem label="Remove" destructive />
+            </ContextMenu>
+          </MatrixPanel>
+        </View>
       );
     case "Menubar":
       return (
@@ -1515,49 +2444,111 @@ function MenuDemo(props: { kind: string }) {
       );
     case "Select":
       return (
-        <View class="max-w-[420px] gap-3">
-          <Select
-            items={[
-              { value: "core", title: "core" },
-              { value: "forms", title: "forms" },
-              { value: "overlays", title: "overlays" },
-            ]}
-            value={selectValue()}
-            accessibilityLabel="Component family"
-            onValueChange={(event) => selectValue.set(event.value ?? "")}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${selectValue()}`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="CONTROLLED" note={`VALUE / ${selectValue()}`}>
+            <View class="w-full max-w-[420px]">
+              <Select
+                items={[
+                  { value: "core", title: "core" },
+                  { value: "forms", title: "forms" },
+                  { value: "overlays", title: "overlays" },
+                ]}
+                value={selectValue()}
+                accessibilityLabel="Component family"
+                onValueChange={(event) => selectValue.set(event.value ?? "")}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="DEFAULT" note="First option">
+              <Select
+                items={[
+                  { value: "day", title: "Day" },
+                  { value: "week", title: "Week" },
+                  { value: "month", title: "Month" },
+                ]}
+                accessibilityLabel="Period"
+              />
+            </StateCell>
+            <StateCell label="DISABLED" note="Current value visible">
+              <Select
+                items={[{ value: "locked", title: "Locked" }]}
+                value="locked"
+                disabled
+                accessibilityLabel="Locked select"
+              />
+            </StateCell>
+          </View>
         </View>
       );
     case "Combobox":
       return (
-        <View class="max-w-[420px] gap-3">
-          <Combobox
-            items={[
-              { value: "core", title: "core" },
-              { value: "forms", title: "forms" },
-              { value: "overlays", title: "overlays" },
-            ]}
-            value={comboValue()}
-            multiple
-            empty="No matching family"
-            accessibilityLabel="Families"
-            onValueChange={(event) => comboValue.set(event.value)}
-          />
-          <Text class="font-mono text-xs text-muted-foreground">{`${comboValue().length} selected`}</Text>
+        <View class="w-full gap-4">
+          <MatrixPanel title="MULTI-SELECT" note={`${comboValue().length} SELECTED`}>
+            <View class="w-full max-w-[420px]">
+              <Combobox
+                items={[
+                  { value: "core", title: "core" },
+                  { value: "forms", title: "forms" },
+                  { value: "overlays", title: "overlays" },
+                ]}
+                value={comboValue()}
+                multiple
+                empty="No matching family"
+                accessibilityLabel="Families"
+                onValueChange={(event) => comboValue.set(event.value)}
+              />
+            </View>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="SINGLE" note="One selection">
+              <Combobox
+                items={[
+                  { value: "paper", title: "Paper" },
+                  { value: "ink", title: "Ink" },
+                  { value: "acid", title: "Acid" },
+                ]}
+                accessibilityLabel="Theme tone"
+              />
+            </StateCell>
+            <StateCell label="DISABLED" note="Readable value">
+              <Combobox
+                items={[{ value: "locked", title: "Locked" }]}
+                value={["locked"]}
+                multiple
+                disabled
+                accessibilityLabel="Locked combobox"
+              />
+            </StateCell>
+          </View>
         </View>
       );
     case "Command":
       return (
-        <Command
-          items={[
-            { id: "run", label: "Run build", shortcut: "mod+r", group: "Build" },
-            { id: "test", label: "Test components", shortcut: "mod+t", group: "Build" },
-            { id: "docs", label: "Open docs", group: "Reference", keywords: ["manual"] },
-          ]}
-          placeholder="Search commands..."
-          accessibilityLabel="Command palette"
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="COMMAND PALETTE" note="FILTER + KEYBOARD">
+            <Command
+              items={[
+                { id: "run", label: "Run build", shortcut: "mod+r", group: "Build" },
+                { id: "test", label: "Test components", shortcut: "mod+t", group: "Build" },
+                { id: "docs", label: "Open docs", group: "Reference", keywords: ["manual"] },
+              ]}
+              placeholder="Search commands..."
+              accessibilityLabel="Command palette"
+            />
+          </MatrixPanel>
+          <MatrixPanel title="NO RESULTS" note="CLEAR EMPTY STATE">
+            <Command
+              items={[
+                { id: "run", label: "Run build", group: "Build" },
+                { id: "test", label: "Test components", group: "Build" },
+              ]}
+              placeholder="Search commands..."
+              empty="No command matches."
+              accessibilityLabel="Empty command palette"
+            />
+          </MatrixPanel>
+        </View>
       );
     case "NavigationMenu":
       return (
@@ -1599,35 +2590,110 @@ function NavigationDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Accordion":
       return (
-        <Accordion defaultValue={["build"]} collapsible>
-          <AccordionItem value="build">
-            <AccordionTrigger label="Build pipeline" />
-            <AccordionContent>
-              <Mono>{"> cargo test -> nsh test -> nsh package --target web"}</Mono>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="render">
-            <AccordionTrigger label="Rendering" />
-            <AccordionContent>
-              <Mono>{"> one Rust implementation / native views / HTML on web"}</Mono>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <View class="w-full gap-4">
+          <MatrixPanel title="COLLAPSIBLE / SINGLE" note="ONE OPEN AT A TIME">
+            <Accordion defaultValue={["build"]} collapsible>
+              <AccordionItem value="build">
+                <AccordionTrigger label="Build pipeline" />
+                <AccordionContent>
+                  <Mono>{"> cargo test -> nsh test -> nsh package --target web"}</Mono>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="render">
+                <AccordionTrigger label="Rendering" />
+                <AccordionContent>
+                  <Mono>{"> one Rust implementation / native views / HTML on web"}</Mono>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="MULTIPLE" note="Several panels can stay open">
+              <Accordion multiple defaultValue={["a", "b"]}>
+                <AccordionItem value="a">
+                  <AccordionTrigger label="Input" />
+                  <AccordionContent>
+                    <Mono>Native keyboard and pointer events.</Mono>
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="b">
+                  <AccordionTrigger label="Output" />
+                  <AccordionContent>
+                    <Mono>One renderer per platform.</Mono>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </StateCell>
+            <StateCell label="DISABLED ITEM" note="Remaining rows stay live">
+              <Accordion collapsible>
+                <AccordionItem value="locked" disabled>
+                  <AccordionTrigger label="Locked section" />
+                  <AccordionContent>
+                    <Mono>Unavailable.</Mono>
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="open">
+                  <AccordionTrigger label="Available section" />
+                  <AccordionContent>
+                    <Mono>Open this section.</Mono>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </StateCell>
+          </View>
+        </View>
       );
     case "Calendar":
       return (
-        <Calendar
-          mode="single"
-          defaultSelected="2026-12-12"
-          showOutsideDays
-          previousAccessibilityLabel="Previous month"
-          nextAccessibilityLabel="Next month"
-          onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="DATE SELECTION" note="SWITCH MODE">
+            <View class="gap-4">
+              <View class="flex-row flex-wrap gap-2">
+                {(["single", "range", "outside"] as const).map((mode) => (
+                  <View
+                    class={`border-2 px-3 py-2 ${
+                      calendarPreview() === mode
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    }`}
+                    role="button"
+                    accessibilityLabel={`Calendar ${mode}`}
+                    accessibilityState={{ selected: calendarPreview() === mode }}
+                    onPress={() => calendarPreview.set(mode)}
+                  >
+                    <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+                      {mode === "single" ? "SINGLE DATE" : mode === "range" ? "RANGE" : "OUTSIDE DAYS"}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {calendarPreview() === "single" ? (
+                <Calendar
+                  mode="single"
+                  defaultSelected="2026-12-12"
+                  previousAccessibilityLabel="Previous month"
+                  nextAccessibilityLabel="Next month"
+                  onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
+                />
+              ) : calendarPreview() === "range" ? (
+                <View class="gap-2">
+                  <Calendar mode="range" defaultSelected={["2026-12-08", "2026-12-12"]} />
+                  <Text class="font-mono text-[10px] text-muted-foreground">Two endpoints / inclusive range</Text>
+                </View>
+              ) : (
+                <View class="gap-2">
+                  <Calendar mode="single" defaultSelected="2026-12-03" showOutsideDays />
+                  <Text class="font-mono text-[10px] text-muted-foreground">Adjacent month days keep context</Text>
+                </View>
+              )}
+            </View>
+          </MatrixPanel>
+        </View>
       );
     case "Carousel":
       return (
-        <Carousel accessibilityLabel="Release notes">
+        <View class="w-full overflow-hidden" testID="core-carousel">
+          <Carousel accessibilityLabel="Release notes">
           <CarouselContent>
             <CarouselItem accessibilityLabel="Release notes one">
               <Card eyebrow="SLIDE / 01" title="Foundations">
@@ -1664,20 +2730,43 @@ function NavigationDemo(props: { kind: string }) {
               <Text>{">"}</Text>
             </CarouselNext>
           </View>
-        </Carousel>
+          </Carousel>
+        </View>
       );
     case "Collapsible":
       return (
-        <Collapsible defaultOpen>
-          <CollapsibleTrigger label="Keyboard map" />
-          <CollapsibleContent>
-            <View class="gap-2">
-              <Mono>CTRL + K .... COMMAND</Mono>
-              <Mono>CTRL + R .... REBUILD</Mono>
-              <Mono>ESC ......... CLOSE</Mono>
-            </View>
-          </CollapsibleContent>
-        </Collapsible>
+        <View class="w-full gap-4">
+          <MatrixPanel title="OPEN BY DEFAULT" note="ONE INLINE DISCLOSURE">
+            <Collapsible defaultOpen>
+              <CollapsibleTrigger label="Keyboard map" />
+              <CollapsibleContent>
+                <View class="gap-2">
+                  <Mono>CTRL + K .... COMMAND</Mono>
+                  <Mono>CTRL + R .... REBUILD</Mono>
+                  <Mono>ESC ......... CLOSE</Mono>
+                </View>
+              </CollapsibleContent>
+            </Collapsible>
+          </MatrixPanel>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="CLOSED" note="Initial state">
+              <Collapsible>
+                <CollapsibleTrigger label="Advanced options" />
+                <CollapsibleContent>
+                  <Mono>Hidden until requested.</Mono>
+                </CollapsibleContent>
+              </Collapsible>
+            </StateCell>
+            <StateCell label="DISABLED" note="Trigger stays named">
+              <Collapsible>
+                <CollapsibleTrigger label="Managed by policy" disabled />
+                <CollapsibleContent>
+                  <Mono>Unavailable.</Mono>
+                </CollapsibleContent>
+              </Collapsible>
+            </StateCell>
+          </View>
+        </View>
       );
     case "Tabs":
       return (
@@ -1715,21 +2804,44 @@ function NavigationDemo(props: { kind: string }) {
       );
     case "Toolbar":
       return (
-        <Toolbar accessibilityLabel="Document actions">
-          <ToolbarGroup accessibilityLabel="History">
-            <Button label="Back" variant="outline" size="sm" />
-            <Button label="Forward" variant="outline" size="sm" />
-          </ToolbarGroup>
-          <ToolbarSeparator />
-          <ToolbarGroup accessibilityLabel="Document">
-            <Button label="Open" variant="ghost" size="sm" />
-            <Button label="Save" size="sm" />
-          </ToolbarGroup>
-          <ToolbarSeparator />
-          <ToolbarGroup accessibilityLabel="Publish">
-            <Button label="Ship" variant="ascii" size="sm" />
-          </ToolbarGroup>
-        </Toolbar>
+        <View class="w-full gap-4" testID="core-toolbar">
+          <MatrixPanel title="HORIZONTAL" note="KEYBOARD + POINTER TOOLBAR">
+            <Toolbar accessibilityLabel="Document actions">
+              <View class="w-full flex-row flex-wrap items-center gap-2">
+                <ToolbarGroup accessibilityLabel="History">
+                  <Button label="Back" variant="outline" size="sm" />
+                  <Button label="Forward" variant="outline" size="sm" />
+                </ToolbarGroup>
+                <ToolbarSeparator />
+                <ToolbarGroup accessibilityLabel="Document">
+                  <Button label="Open" variant="ghost" size="sm" />
+                  <Button label="Save" size="sm" />
+                </ToolbarGroup>
+              </View>
+            </Toolbar>
+          </MatrixPanel>
+          <MatrixPanel title="PUBLISH" note="ACCENT ACTION">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button label="Preview" variant="outline" size="sm" />
+              <Button label="Ship" variant="ascii" size="sm" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="VERTICAL" note="SIDE-RAIL">
+            <View class="w-fit">
+              <Toolbar orientation="vertical" accessibilityLabel="Vertical document actions">
+                <ToolbarGroup accessibilityLabel="History">
+                  <Button label="Back" variant="outline" size="sm" />
+                  <Button label="Forward" variant="outline" size="sm" />
+                </ToolbarGroup>
+                <ToolbarSeparator orientation="vertical" />
+                <ToolbarGroup accessibilityLabel="Document">
+                  <Button label="Open" variant="ghost" size="sm" />
+                  <Button label="Save" size="sm" />
+                </ToolbarGroup>
+              </Toolbar>
+            </View>
+          </MatrixPanel>
+        </View>
       );
     case "Resizable":
       return (
@@ -1763,7 +2875,9 @@ function NavigationDemo(props: { kind: string }) {
       );
     case "Sidebar":
       return (
-        <Sidebar class="h-[300px] max-w-[320px]">
+        <View class="w-full gap-4">
+          <MatrixPanel title="WORKSPACE RAIL" note="GROUPS + FOOTER">
+            <Sidebar class="h-[300px] max-w-[320px]">
           <SidebarHeader>
             <Text class="font-mono text-sm font-bold tracking-widest">NSH://</Text>
           </SidebarHeader>
@@ -1786,7 +2900,9 @@ function NavigationDemo(props: { kind: string }) {
           <SidebarFooter>
             <Text class="font-mono text-[10px] text-muted-foreground">BUILD 0001</Text>
           </SidebarFooter>
-        </Sidebar>
+            </Sidebar>
+          </MatrixPanel>
+        </View>
       );
     default:
       return null;
@@ -2052,34 +3168,82 @@ function ChatDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Attachment":
       return (
-        <View class="max-w-[520px] gap-3">
-          <Attachment name="nsh-ascii-web.zip" meta="5.9 MB / application/zip" status="ready" />
-          <Attachment name="build.log" meta="18 KB / text/plain" glyph="LOG" status="uploading" />
+        <View class="w-full gap-4">
+          <MatrixPanel title="FILE STATES" note="READY / UPLOADING">
+            <View class="w-full max-w-[560px] gap-3">
+              <Attachment name="nsh-ascii-web.zip" meta="5.9 MB / application/zip" status="ready" />
+              <Attachment name="build.log" meta="18 KB / text/plain" glyph="LOG" status="uploading" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="ERROR + ACTION" note="GLYPH / META / REMEDY">
+            <View class="w-full max-w-[560px] gap-3">
+              <Attachment name="screenshot.png" meta="1.2 MB / image/png" glyph="IMG" status="error">
+                <Button label="Retry" size="sm" variant="outline" />
+              </Attachment>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Bubble":
       return (
-        <Bubble direction="outgoing" tone="accent">
-          <BubbleContent>
-            <Text class="text-sm">Compiled and ready for review.</Text>
-          </BubbleContent>
-          <BubbleFooter>
-            <Text>12:06 / sent</Text>
-          </BubbleFooter>
-        </Bubble>
+        <View class="w-full gap-4">
+          <MatrixPanel title="OUTGOING" note="ACCENT TONE + DELIVERY">
+            <Bubble direction="outgoing" tone="accent">
+              <BubbleContent>
+                <Text class="text-sm">Compiled and ready for review.</Text>
+              </BubbleContent>
+              <BubbleFooter>
+                <Text>12:06 / sent</Text>
+              </BubbleFooter>
+            </Bubble>
+          </MatrixPanel>
+          <MatrixPanel title="INCOMING" note="NEUTRAL CONTEXT">
+            <Bubble direction="incoming">
+              <BubbleContent>
+                <Text class="text-sm">Run the mobile layout pass before shipping.</Text>
+              </BubbleContent>
+              <BubbleFooter>
+                <Text>12:07 / read</Text>
+              </BubbleFooter>
+            </Bubble>
+          </MatrixPanel>
+        </View>
       );
     case "Marker":
-      return <Marker label="TODAY" time="12:04" rule />;
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="LABELED RULE" note="TIME + SECTION">
+            <Marker label="TODAY" time="12:04" rule />
+          </MatrixPanel>
+          <MatrixPanel title="STATIC NOTE" note="WITHOUT RULE">
+            <Marker label="BUILD READY" time="12:06" />
+          </MatrixPanel>
+        </View>
+      );
     case "Message":
       return (
-        <Message direction="incoming">
-          <MessageAvatar label="OP" />
-          <MessageContent>
-            <MessageHeader name="operator" time="12:04" />
-            <Text class="text-sm">The web build is online. Native behavior is intact.</Text>
-            <MessageFooter status="delivered" />
-          </MessageContent>
-        </Message>
+        <View class="w-full gap-4">
+          <MatrixPanel title="INCOMING TURN" note="AVATAR / HEADER / FOOTER">
+            <Message direction="incoming">
+              <MessageAvatar label="OP" />
+              <MessageContent>
+                <MessageHeader name="operator" time="12:04" />
+                <Text class="text-sm">The web build is online. Native behavior is intact.</Text>
+                <MessageFooter status="delivered" />
+              </MessageContent>
+            </Message>
+          </MatrixPanel>
+          <MatrixPanel title="OUTGOING TURN" note="ACCENT AVATAR">
+            <Message direction="outgoing">
+              <MessageAvatar label="ME" accent />
+              <MessageContent>
+                <MessageHeader name="you" time="12:05" />
+                <Text class="text-sm">I am checking the compact navigation at 390 points.</Text>
+                <MessageFooter status="read" />
+              </MessageContent>
+            </Message>
+          </MatrixPanel>
+        </View>
       );
     case "MessageScroller":
       return (
@@ -2130,68 +3294,140 @@ function RecipeDemo(props: { kind: string }) {
   switch (props.kind) {
     case "TerminalWindow":
       return (
-        <TerminalWindow
-          title="nsh-ascii / build"
-          status="RUNNING"
-          prompt="> build --release"
-          actions={<Badge label="live" variant="accent" />}
-        >
-          <View class="gap-2">
-            <Mono>12:04:01 build native runtime ready</Mono>
-            <Mono>12:04:02 build rust components linked</Mono>
-            <Mono>12:04:03 emit tsx declarations generated</Mono>
-          </View>
-        </TerminalWindow>
+        <View class="w-full gap-4">
+          <MatrixPanel title="RUNNING" note="TITLE / STATUS / ACTIONS">
+            <TerminalWindow
+              title="nsh-ascii / build"
+              status="RUNNING"
+              prompt="> build --release"
+              actions={<Badge label="live" variant="accent" />}
+            >
+              <View class="gap-2">
+                <Mono>12:04:01 build native runtime ready</Mono>
+                <Mono>12:04:02 build rust components linked</Mono>
+                <Mono>12:04:03 emit tsx declarations generated</Mono>
+              </View>
+            </TerminalWindow>
+          </MatrixPanel>
+          <MatrixPanel title="FAILED" note="ERROR OUTPUT">
+            <TerminalWindow title="nsh-ascii / test" status="FAILED" prompt="> nsh test">
+              <View class="gap-2">
+                <Mono>12:05:01 3 tests passed</Mono>
+                <Mono>12:05:02 1 test failed / mobile toolbar overflow</Mono>
+                <Mono>12:05:03 exit 1</Mono>
+              </View>
+            </TerminalWindow>
+          </MatrixPanel>
+        </View>
       );
     case "BootSequence":
       return (
-        <BootSequence
-          progress={78}
-          lines={[
-            { label: "native", message: "runtime linked", state: "ok" },
-            { label: "rust", message: "components compiled", state: "ok" },
-            { label: "tsx", message: "declarations emitted", state: "active" },
-            { label: "web", message: "waiting for assets", state: "warning" },
-          ]}
-        />
+        <View class="w-full gap-4" testID="core-boot-sequence">
+          <MatrixPanel title="BOOT / RUNNING" note="ORDERED PHASES + PROGRESS">
+            <View class="w-full overflow-hidden">
+              <BootSequence
+                progress={78}
+                lines={[
+                  { label: "native", message: "ready", state: "ok" },
+                  { label: "rust", message: "linked", state: "ok" },
+                  { label: "tsx", message: "emitted", state: "active" },
+                  { label: "web", message: "waiting", state: "warning" },
+                ]}
+              />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="BOOT / FAILURE" note="ERROR + MUTED STATES">
+            <View class="w-full overflow-hidden">
+              <BootSequence
+                progress={12}
+                lines={[
+                  { label: "config", message: "loaded", state: "ok" },
+                  { label: "assets", message: "missing", state: "error" },
+                  { label: "network", message: "idle", state: "muted" },
+                ]}
+              />
+            </View>
+          </MatrixPanel>
+        </View>
       );
     case "LogViewer":
       return (
-        <LogViewer
-          maxRows={8}
-          entries={[
-            { time: "12:04:01", level: "info", message: "native runtime ready" },
-            { time: "12:04:02", level: "success", message: "rust components linked" },
-            { time: "12:04:03", level: "debug", message: "tsx declarations emitted" },
-            { time: "12:04:04", level: "warning", message: "docs screenshot missing" },
-            { time: "12:04:05", level: "info", message: "gallery listening" },
-          ]}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="LOG STREAM" note="INFO / SUCCESS / DEBUG / WARNING">
+            <LogViewer
+              maxRows={8}
+              entries={[
+                { time: "12:04:01", level: "info", message: "native runtime ready" },
+                { time: "12:04:02", level: "success", message: "rust components linked" },
+                { time: "12:04:03", level: "debug", message: "tsx declarations emitted" },
+                { time: "12:04:04", level: "warning", message: "docs screenshot missing" },
+                { time: "12:04:05", level: "info", message: "gallery listening" },
+              ]}
+            />
+          </MatrixPanel>
+          <MatrixPanel title="ERROR + MUTED" note="SEMANTIC LEVELS">
+            <LogViewer
+              maxRows={4}
+              entries={[
+                { time: "12:05:01", level: "error", message: "asset request failed" },
+                { time: "12:05:02", level: "warning", message: "retrying with fallback" },
+                { time: "12:05:03", level: "success", message: "fallback served" },
+              ]}
+            />
+          </MatrixPanel>
+        </View>
       );
     case "ProcessTable":
       return (
-        <ProcessTable
-          rows={[
-            { id: "001", name: "core", state: "running", progress: 82 },
-            { id: "002", name: "ascii", state: "ready", progress: 100 },
-            { id: "003", name: "forms", state: "review", progress: 64 },
-            { id: "004", name: "overlay", state: "queued", progress: 12 },
-          ]}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="ACTIVE BUILD" note="STATE + PROGRESS">
+            <ProcessTable
+              rows={[
+                { id: "001", name: "core", state: "running", progress: 82 },
+                { id: "002", name: "ascii", state: "ready", progress: 100 },
+                { id: "003", name: "forms", state: "review", progress: 64 },
+                { id: "004", name: "overlay", state: "queued", progress: 12 },
+              ]}
+            />
+          </MatrixPanel>
+          <MatrixPanel title="FAILURE" note="ERROR ROW">
+            <ProcessTable
+              rows={[
+                { id: "005", name: "assets", state: "error", progress: 0 },
+                { id: "006", name: "docs", state: "queued", progress: 0 },
+              ]}
+            />
+          </MatrixPanel>
+        </View>
       );
     case "StatusDashboard":
       return (
-        <StatusDashboard
-          eyebrow="SYSTEM / HEALTH"
-          title="Runtime"
-          progress={progress()}
-          metrics={[
-            { label: "CPU", value: "18%", tone: "success" },
-            { label: "MEMORY", value: "64 MB", tone: "success" },
-            { label: "QUEUE", value: "03", tone: "warning" },
-            { label: "ERRORS", value: "00", tone: "muted" },
-          ]}
-        />
+        <View class="w-full gap-4">
+          <MatrixPanel title="SYSTEM HEALTH" note="METRICS + PROGRESS">
+            <StatusDashboard
+              eyebrow="SYSTEM / HEALTH"
+              title="Runtime"
+              progress={progress()}
+              metrics={[
+                { label: "CPU", value: "18%", tone: "success" },
+                { label: "MEMORY", value: "64 MB", tone: "success" },
+                { label: "QUEUE", value: "03", tone: "warning" },
+                { label: "ERRORS", value: "00", tone: "muted" },
+              ]}
+            />
+          </MatrixPanel>
+          <MatrixPanel title="DEGRADED" note="DANGER METRIC">
+            <StatusDashboard
+              eyebrow="SYSTEM / ALERT"
+              title="Build runner"
+              metrics={[
+                { label: "CPU", value: "94%", tone: "danger" },
+                { label: "QUEUE", value: "12", tone: "warning" },
+                { label: "ERRORS", value: "03", tone: "danger" },
+              ]}
+            />
+          </MatrixPanel>
+        </View>
       );
     default:
       return null;
