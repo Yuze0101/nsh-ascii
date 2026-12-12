@@ -1108,8 +1108,6 @@ function App() {
 
   const selected = () =>
     componentGroups.find((item) => item.id === selectedId()) ?? componentGroups[0];
-  const selectedEntry = () =>
-    catalog.find((item) => item.id === selected().parent) ?? selected();
   const selectedPage = () =>
     catalogPages.find((item) => item.id === selected().parent) ??
     catalogPages.find((item) => item.id === selected().id) ??
