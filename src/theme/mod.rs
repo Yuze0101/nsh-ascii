@@ -56,6 +56,11 @@ fn tokens_of(theme: &ThemeInfo) -> Option<nsh_core::element::Tokens> {
 /// Draws the app with the built-in theme `id` (an id the catalogue does not
 /// name leaves the tokens as they are).
 pub fn select_theme(id: &str) {
+    // `default` (or empty) restores the app's own theme file; the crate cannot
+    // re-read it, so it leaves the current tokens as they are.
+    if id.is_empty() || id == "default" {
+        return;
+    }
     let Some(theme) = theme_of(id) else {
         log::warn!("theme `{id}` is not built in");
         return;

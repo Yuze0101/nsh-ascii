@@ -24,6 +24,15 @@ roles, focus movement, dismissal or value reporting.
   newest toast with Escape.
 - `Chart` exposes the Plot's native image semantics and label; its legend has a
   list role and the tooltip content mirrors the hovered row as text.
+- `IconButton` and `RoundButton` carry their glyph as decoration only: the
+  accessible name comes from `accessibilityLabel` and is required.
+- `Stat`'s label, value, unit and note are read together; a decorative tone is
+  never the only signal.
+- `Select`, `Popover` and the modal families put the expanded state and popup
+  role on their `Trigger` parts, and keep focus containment and dismissal in
+  `nsh/base`.
+- `Trace` marks a running step as busy and a failed one with the destructive
+  role; the chevron that opens its detail is decorative.
 - `DataTable`, `Terminal` and the native application menu bar preserve the
   focus, selection, keyboard and ref semantics of their `nsh/base`
   counterparts.

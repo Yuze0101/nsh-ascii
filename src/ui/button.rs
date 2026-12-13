@@ -428,9 +428,129 @@ impl IconButtonElement {
     }
 }
 
+// --- RoundButton ------------------------------------------------------------
+
+const ROUND_BASE: &str = "inline-flex shrink-0 select-none items-center justify-center \
+    rounded-none border-2 font-mono font-bold transition \
+    motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
+    disabled:pointer-events-none disabled:border-border disabled:bg-muted \
+    disabled:text-muted-foreground disabled:opacity-100 selected:bg-accent \
+    selected:text-accent-foreground";
+
+/// The visual treatment of a [`RoundButton`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum RoundButtonVariant {
+    /// The accent fill, the strongest glyph-only action.
+    #[default]
+    Default,
+    /// A quieter fill on the page surface.
+    Secondary,
+}
+
+impl RoundButtonVariant {
+    fn classes(self) -> &'static str {
+        match self {
+            RoundButtonVariant::Default => {
+                "border-primary bg-primary text-primary-foreground \
+                 hover:border-foreground hover:bg-foreground hover:text-background"
+            }
+            RoundButtonVariant::Secondary => {
+                "border-border bg-secondary text-secondary-foreground \
+                 hover:border-foreground hover:bg-background"
+            }
+        }
+    }
+}
+
+fn round_button_classes(variant: RoundButtonVariant, size: ButtonSize) -> SharedString {
+    cn([ROUND_BASE, round_size_classes(size), variant.classes()])
+}
+
+fn round_size_classes(size: ButtonSize) -> &'static str {
+    match size {
+        ButtonSize::Sm => "size-8 text-xs",
+        ButtonSize::Md => "size-10 text-sm",
+        ButtonSize::Lg => "size-12 text-base",
+    }
+}
+
+/// Props for [`RoundButton`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct RoundButtonProps {
+    /// The accessible name; a glyph alone has no text to derive one from, so
+    /// this is required in practice.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// A glyph drawn as the button's surface, in printable ASCII.
+    pub glyph: Prop<Option<SharedString>>,
+    /// The visual treatment.
+    #[prop(default)]
+    pub variant: Prop<RoundButtonVariant>,
+    /// The control size, reused from [`ButtonSize`].
+    #[prop(default)]
+    pub size: Prop<ButtonSize>,
+    /// Blocks presses and applies the muted disabled surface.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// It is the chosen one of a set.
+    #[prop(default)]
+    pub selected: Prop<bool>,
+    /// Additional content, drawn after the glyph.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`RoundButton`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum RoundButtonEvent {
+    /// The button was pressed.
+    Press,
+}
+
+/// A square, glyph-only round action that requires an accessible name. The
+/// reference draws a circle; in this square-cornered language it keeps
+/// `rounded-none` and reads as a compact glyph chip.
+#[component]
+pub fn RoundButton(props: RoundButtonProps, cx: Scope<RoundButtonEvent>) -> impl IntoElement {
+    let glyph = props.glyph;
+    view()
+        .role(AccessibilityRole::Button)
+        .disabled(props.disabled)
+        .cursor_pointer()
+        .optional_label(props.accessibility_label)
+        .app_class(move || Some(round_button_classes(props.variant.get(), props.size.get())))
+        .accessibility_state(move || AccessibilityState {
+            selected: props.selected.get(),
+            ..AccessibilityState::default()
+        })
+        .on_press(move || cx.emit(RoundButtonEvent::Press))
+        .child(dynamic(move || {
+            glyph.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+impl RoundButtonElement {
+    /// `.variant(RoundButtonVariant::Secondary)`.
+    pub fn secondary(self) -> Self {
+        self.variant(RoundButtonVariant::Secondary)
+    }
+
+    /// `.size(ButtonSize::Sm)`.
+    pub fn sm(self) -> Self {
+        self.size(ButtonSize::Sm)
+    }
+
+    /// `.size(ButtonSize::Lg)`.
+    pub fn lg(self) -> Self {
+        self.size(ButtonSize::Lg)
+    }
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Button>();
     registry.register::<IconButton>();
+    registry.register::<RoundButton>();
 }
 
 #[cfg(test)]
@@ -500,5 +620,33 @@ mod tests {
             Some("[....]")
         );
         assert_eq!(rendered_label(None, ButtonVariant::Default, false), None);
+    }
+
+    #[test]
+    fn round_button_classes_are_known_and_square() {
+        let variants = [RoundButtonVariant::Default, RoundButtonVariant::Secondary];
+        let sizes = [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg];
+        let unknown: Vec<String> = variants
+            .into_iter()
+            .flat_map(|variant| {
+                sizes
+                    .into_iter()
+                    .map(move |size| round_button_classes(variant, size))
+            })
+            .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
+            .collect();
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+        let classes = round_button_classes(RoundButtonVariant::Default, ButtonSize::Md);
+        let classes = classes.as_ref();
+        assert!(
+            classes
+                .split_whitespace()
+                .any(|class| class == "rounded-none"),
+            "a round button keeps square corners in this language: {classes}"
+        );
+        assert!(
+            classes.split_whitespace().any(|class| class == "size-10"),
+            "middle size is a 10-point square: {classes}"
+        );
     }
 }

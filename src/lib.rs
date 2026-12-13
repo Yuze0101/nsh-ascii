@@ -31,6 +31,7 @@ pub use ui::badge::{Badge, BadgeElement, BadgeProps, BadgeVariant};
 pub use ui::button::{
     Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant, IconButton,
     IconButtonElement, IconButtonEvent, IconButtonProps, IconButtonSize, IconButtonVariant,
+    RoundButton, RoundButtonElement, RoundButtonEvent, RoundButtonProps, RoundButtonVariant,
 };
 pub use ui::calendar::*;
 pub use ui::chat::core::*;

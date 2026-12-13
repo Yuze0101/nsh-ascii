@@ -59,6 +59,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "framed",
+      "type": "boolean",
+      "doc": "Draws the two-point frame, paper background and inner padding.",
+      "event": false
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "doc": "Content placed below the decorative grid.",
@@ -264,6 +270,143 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onPress",
       "type": "() => void",
       "doc": "The button was pressed.",
+      "event": true
+    }
+  ],
+  "IconButton": [
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "The accessible name; an icon alone has no text to derive one from.",
+      "event": false
+    },
+    {
+      "name": "glyph",
+      "type": "string | null",
+      "doc": "A glyph drawn as the button's surface, in printable ASCII.",
+      "event": false
+    },
+    {
+      "name": "variant",
+      "type": "IconButtonVariant",
+      "doc": "The visual treatment.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "IconButtonSize",
+      "doc": "The control size.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Blocks presses and applies the muted disabled surface.",
+      "event": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "doc": "Marks the action as running, blocks presses.",
+      "event": false
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "doc": "It is the chosen one of a set.",
+      "event": false
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "doc": "What it opens is open.",
+      "event": false
+    },
+    {
+      "name": "hasPopup",
+      "type": "boolean",
+      "doc": "It opens a popup the app shows itself.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Additional content, drawn after the glyph.",
+      "event": false
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "doc": "The button was pressed.",
+      "event": true
+    }
+  ],
+  "RoundButton": [],
+  "Pressable": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The region's visible content when it is a string, and its name for screen readers.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Blocks presses but keeps the content readable.",
+      "event": false
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "doc": "It is the chosen one of a set.",
+      "event": false
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "doc": "It is busy, and screen readers say so.",
+      "event": false
+    },
+    {
+      "name": "expanded",
+      "type": "boolean | null",
+      "doc": "What it opens is open.",
+      "event": false
+    },
+    {
+      "name": "hasPopup",
+      "type": "boolean",
+      "doc": "It opens a popup the app shows itself.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Overrides the spoken name when the content is not enough.",
+      "event": false
+    },
+    {
+      "name": "accessibilityHint",
+      "type": "string | null",
+      "doc": "What activating it does, for screen readers.",
+      "event": false
+    },
+    {
+      "name": "role",
+      "type": "AccessibilityRole | null",
+      "doc": "What it is for screen readers, when it is not a plain button.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Content drawn inside the region.",
+      "event": false
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "doc": "The region was pressed.",
       "event": true
     }
   ],
@@ -890,6 +1033,45 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "SpinnerSize",
       "doc": "The spinner size.",
+      "event": false
+    }
+  ],
+  "RefreshIndicator": [],
+  "Stat": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The small label above the value.",
+      "event": false
+    },
+    {
+      "name": "value",
+      "type": "string | null",
+      "doc": "The figure itself.",
+      "event": false
+    },
+    {
+      "name": "unit",
+      "type": "string | null",
+      "doc": "A unit drawn beside the value, such as `ms` or `%`.",
+      "event": false
+    },
+    {
+      "name": "note",
+      "type": "string | null",
+      "doc": "A quieter line under the value.",
+      "event": false
+    },
+    {
+      "name": "tone",
+      "type": "StatTone",
+      "doc": "The value's tone.",
+      "event": false
+    },
+    {
+      "name": "truncate",
+      "type": "boolean",
+      "doc": "Keeps a long value on one line, ending in an ellipsis.",
       "event": false
     }
   ],
@@ -2296,6 +2478,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "CollapsingHeader": [],
   "NavigationMenu": [
     {
       "name": "items",
@@ -2478,7 +2661,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "placement",
       "type": "Placement",
-      "doc": "The side of the trigger.",
+      "doc": "The side of the anchor.",
       "event": false
     },
     {
@@ -2490,7 +2673,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "offset",
       "type": "number",
-      "doc": "Gap from the trigger.",
+      "doc": "Gap from the anchor.",
       "event": false
     },
     {
@@ -2500,39 +2683,9 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "anchor",
-      "type": "ViewRef | null",
-      "doc": "An element rendered elsewhere to anchor the popup against.",
-      "event": false
-    },
-    {
-      "name": "contentClass",
-      "type": "string | null",
-      "doc": "Extra classes for the popup surface.",
-      "event": false
-    },
-    {
-      "name": "closeOnEscape",
-      "type": "boolean",
-      "doc": "Escape closes it.",
-      "event": false
-    },
-    {
-      "name": "closeOnPressOutside",
-      "type": "boolean",
-      "doc": "A press outside closes it.",
-      "event": false
-    },
-    {
-      "name": "trigger",
-      "type": "JSX.Element",
-      "doc": "The element that toggles the popover.",
-      "event": false
-    },
-    {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Popup content.",
+      "doc": "State shared with `PopoverTrigger` and `PopoverContent`.",
       "event": false
     },
     {
@@ -2690,6 +2843,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "ImageViewer": [],
   "Toast": [
     {
       "name": "title",
@@ -2906,12 +3060,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Select": [
     {
-      "name": "items",
-      "type": "(SelectItem)[]",
-      "doc": "Options.",
-      "event": false
-    },
-    {
       "name": "value",
       "type": "string | null",
       "doc": "Controlled value.",
@@ -2942,33 +3090,9 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "searchable",
+      "name": "disabled",
       "type": "boolean",
-      "doc": "Shows a search field above the options.",
-      "event": false
-    },
-    {
-      "name": "searchPlaceholder",
-      "type": "string | null",
-      "doc": "The search field's placeholder.",
-      "event": false
-    },
-    {
-      "name": "searchAccessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label for the search field.",
-      "event": false
-    },
-    {
-      "name": "query",
-      "type": "string | null",
-      "doc": "Controlled search query.",
-      "event": false
-    },
-    {
-      "name": "defaultQuery",
-      "type": "string | null",
-      "doc": "Initial query when uncontrolled.",
+      "doc": "Blocks opening.",
       "event": false
     },
     {
@@ -2978,75 +3102,9 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "size",
-      "type": "SelectSize",
-      "doc": "Trigger size.",
-      "event": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "doc": "Blocks opening.",
-      "event": false
-    },
-    {
-      "name": "invalid",
-      "type": "boolean",
-      "doc": "The selected value fails validation.",
-      "event": false
-    },
-    {
-      "name": "contentClass",
-      "type": "string | null",
-      "doc": "Extra popup classes.",
-      "event": false
-    },
-    {
-      "name": "placement",
-      "type": "Placement",
-      "doc": "Side of the trigger the list opens on.",
-      "event": false
-    },
-    {
-      "name": "align",
-      "type": "Align",
-      "doc": "Alignment along that side.",
-      "event": false
-    },
-    {
-      "name": "offset",
-      "type": "number",
-      "doc": "Gap between the trigger and the list.",
-      "event": false
-    },
-    {
-      "name": "margin",
-      "type": "number",
-      "doc": "Distance kept from the safe area's edges.",
-      "event": false
-    },
-    {
-      "name": "cover",
-      "type": "boolean | null",
-      "doc": "Open the list over the trigger rather than beside it.",
-      "event": false
-    },
-    {
-      "name": "empty",
+      "name": "children",
       "type": "JSX.Element",
-      "doc": "Shown while no option matches.",
-      "event": false
-    },
-    {
-      "name": "renderItem",
-      "type": "(value: SelectEntry) => JSX.Element",
-      "doc": "Draws an option row instead of the default ASCII row.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
+      "doc": "The `SelectTrigger` and `SelectContent` parts.",
       "event": false
     },
     {
@@ -3059,12 +3117,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onOpenChange",
       "type": "(event: { open: boolean }) => void",
       "doc": "The list opened or closed.",
-      "event": true
-    },
-    {
-      "name": "onQueryChange",
-      "type": "(event: { query: string }) => void",
-      "doc": "The search query changed.",
       "event": true
     }
   ],
@@ -3462,7 +3514,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "Visible trigger label, `MENU` by default.",
+      "doc": "Visible trigger label, `Menu` by default.",
       "event": false
     },
     {
@@ -4320,6 +4372,14 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "Trace": [
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The lines.",
+      "event": false
+    }
+  ],
   "DiffView": [
     {
       "name": "oldValue",
@@ -4520,6 +4580,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "CodeBlock": [],
   "Editor": [
     {
       "name": "value",

@@ -27,3 +27,5 @@ export const issueState = signal("draft");
 
 export type PageId = "overview" | "controls" | "forms" | "data" | "navigation" | "terminal";
 
+export const logPress = signal(0);
+export const viewer = signal(false);

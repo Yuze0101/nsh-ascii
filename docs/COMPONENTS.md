@@ -42,7 +42,10 @@ below remain the component-by-component implementation checklist.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `Button` | Default, outline, ghost, destructive, ASCII |
+| [x] | `Button` | Default, secondary, outline, ghost, destructive, link and ASCII |
+| [x] | `IconButton` | Glyph-only action with four variants and four sizes |
+| [x] | `RoundButton` | Glyph-only default/secondary action |
+| [x] | `Pressable` | Press region with its own content and no fill |
 | [x] | `ButtonGroup` | Joined action groups |
 | [x] | `Toggle` | Pressed state |
 | [x] | `ToggleGroup` | Single/multiple pressed group |
@@ -65,7 +68,9 @@ below remain the component-by-component implementation checklist.
 | [x] | `Separator` | Divider |
 | [x] | `Skeleton` | Loading block |
 | [x] | `Spinner` | Activity indicator |
+| [x] | `RefreshIndicator` | Pull-to-refresh ASCII chip |
 | [x] | `Table` | Table family |
+| [x] | `Stat` / `StatGroup` | Label over a value, with unit and note, on a wrapping row |
 | [x] | `StatusLine` | Dense status row |
 
 ### Forms
@@ -107,6 +112,7 @@ below remain the component-by-component implementation checklist.
 | [x] | `TitleBar` | Workspace/window title chrome |
 | [x] | `Scrollbar` | Square overlay scrollbar |
 | [x] | `SplitView` | Native multi-column navigation |
+| [x] | `CollapsingHeader` | Header that shrinks into a bar as the page scrolls |
 
 ### Overlays and feedback
 
@@ -116,10 +122,11 @@ below remain the component-by-component implementation checklist.
 | [x] | `AlertDialog` | Confirmation surface |
 | [x] | `Sheet` | Edge sheet |
 | [x] | `Drawer` | Bottom/edge drawer |
-| [x] | `Popover` | Anchored popup |
+| [x] | `Popover` | Anchored popup: `Popover`, `PopoverTrigger`, `PopoverContent` and its header, title, description and footer |
 | [x] | `Tooltip` | Short hint |
 | [x] | `HoverCard` | Rich hover content |
 | [x] | `Toast` | Controlled toasts and a global timed toaster |
+| [x] | `ImageViewer` | Full-screen image over the page ground |
 
 ### Menus and selection
 
@@ -129,7 +136,7 @@ below remain the component-by-component implementation checklist.
 | [x] | `ContextMenu` | Press/hold menu |
 | [x] | `Menubar` | Composable desktop menu bar |
 | [x] | `ApplicationMenuBar` | Native platform application menu bar |
-| [x] | `Select` | Option list field |
+| [x] | `Select` | Option list field: `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel` |
 | [x] | `Combobox` | Searchable select |
 | [x] | `Command` | Command palette |
 | [x] | `EmojiPicker` | Searchable grouped emoji panel with recents and skin tones |
@@ -159,12 +166,14 @@ counting as separate top-level catalog entries.
 | [x] | `ChartLegend` | Configured chart legend |
 | [x] | `ChartTooltip` | Complete chart tooltip content |
 | [x] | `Plot` | Native chart engine, 21 gallery scenarios and reusable chart recipes |
+| [x] | `Trace` | Step lines with status and collapsible detail |
 
 ### Documents and workspace
 
 | Status | Component | Notes |
 |---|---|---|
 | [x] | `DiffView` | Native split or unified diff review |
+| [x] | `CodeBlock` | Titled code block with copy, line numbers and diff line states |
 | [x] | `Editor` | Native code editor with highlighting and diagnostics |
 | [x] | `RichEditor` | Schema-driven rich text with plugins and tables |
 | [x] | `TextView` | Markdown and HTML document view |
@@ -196,6 +205,18 @@ reusable `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HeatmapChart` and
 | [x] | `Message` | Message family |
 | [x] | `MessageScroller` | Scrollable message transcript |
 | [x] | `Direction` | Incoming/outgoing direction |
+
+### Themes
+
+`nsh-ascii` reads the app's design tokens as `nsh/base` does, so the built-in
+themes are theme files read through `Theme` and switched at run time.
+
+| Status | Theme | Notes |
+|---|---|---|
+| [x] | `Theme` module | `themes()`, `currentThemeId()`, `selectTheme(id)` over `set_tokens` |
+| [x] | ASCII Terminal | Paper and near-black surfaces with an acid green accent |
+| [x] | Amber Phosphor | A warm amber terminal palette |
+| [x] | Monochrome | Pure black and white with no chromatic accent |
 
 ### Core NSH primitives
 
@@ -238,6 +259,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **102 top-level components** plus the exported compound parts
+The catalog has **111 top-level components** plus the exported compound parts
 listed above.
 

@@ -232,11 +232,29 @@ import {
   Slider,
   Sparkline,
   Spinner,
+  Stat,
+  StatGroup,
+  IconButton,
+  RoundButton,
+  CollapsingHeader,
+  CollapsingHeaderBar,
+  CollapsingHeaderTitle,
+  Pressable,
+  Trace,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+  TraceDescription,
+  CodeBlockView as CodeBlock,
+  CodeBlockContent,
+  CodeBlockHeader,
+  CodeBlockTitle,
   SplitView,
   StatusDashboard,
   StatusLine,
   Stepper,
   Switch,
+  Theme,
   Table,
   TableBody,
   TableCaption,
@@ -284,6 +302,8 @@ import {
   progress,
   radioChoice,
   selectValue,
+  logPress,
+  viewer,
   slider,
   step,
   switchOn,
@@ -345,6 +365,156 @@ function MatrixPanel(props: { title: string; note: string; children: JSX.Element
       {props.children}
     </View>
   );
+}
+
+
+function NewComponentDemo(props: { kind: string }) {
+  switch (props.kind) {
+    case "IconButton":
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="Variants" note="GHOST / OUTLINE / SECONDARY / DESTRUCTIVE">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <IconButton glyph="[+]" accessibilityLabel="Add file" variant="outline" />
+              <IconButton glyph="[x]" accessibilityLabel="Remove file" variant="destructive" />
+              <IconButton glyph="[v]" accessibilityLabel="Confirm" variant="secondary" />
+              <IconButton glyph="[?]" accessibilityLabel="Help" variant="ghost" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="Sizes" note="XS / SM / MD / LG">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <IconButton glyph=">" accessibilityLabel="Next" size="xs" />
+              <IconButton glyph=">" accessibilityLabel="Next" size="sm" />
+              <IconButton glyph=">" accessibilityLabel="Next" />
+              <IconButton glyph=">" accessibilityLabel="Next" size="lg" />
+            </View>
+          </MatrixPanel>
+        </View>
+      );
+    case "RoundButton":
+      return (
+        <MatrixPanel title="Default and secondary" note="GLYPH-ONLY ACTION">
+          <View class="flex-row flex-wrap items-center gap-3">
+            <RoundButton glyph=">" accessibilityLabel="Play" variant="default" />
+            <RoundButton glyph="||" accessibilityLabel="Pause" variant="secondary" />
+            <RoundButton glyph="[+]" accessibilityLabel="Add" variant="default" />
+          </View>
+        </MatrixPanel>
+      );
+    case "Pressable":
+      return (
+        <MatrixPanel title="A whole row takes a press" note="NO FILL OF ITS OWN">
+          <View class="max-w-[420px] flex-col gap-2">
+            <Pressable accessibilityLabel="Open build log" onPress={() => logPress.update((n) => n + 1)}>
+              <View class="flex-row items-center justify-between gap-3 border-2 border-foreground px-3 py-2">
+                <Text class="font-mono text-xs font-bold">BUILD.LOG</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">{`${logPress()}`}</Text>
+              </View>
+            </Pressable>
+            <Pressable accessibilityLabel="Open settings" onPress={() => logPress.update((n) => n + 1)}>
+              <View class="flex-row items-center justify-between gap-3 border-2 border-border px-3 py-2">
+                <Text class="font-mono text-xs font-bold">SETTINGS</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">NOW</Text>
+              </View>
+            </Pressable>
+          </View>
+        </MatrixPanel>
+      );
+    case "Stat":
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="Figures in a row" note="LABEL / VALUE / UNIT / NOTE">
+            <StatGroup>
+              <Stat label="BUILD" value="42" unit="s" note="last run" />
+              <Stat label="FILES" value="128" note="changed" tone="accent" />
+              <Stat label="ERRORS" value="0" note="clean" tone="muted" />
+            </StatGroup>
+          </MatrixPanel>
+          <MatrixPanel title="A failing figure" note="DANGER TONE">
+            <Stat label="FAILED" value="3" note="retry pending" tone="danger" />
+          </MatrixPanel>
+          <MatrixPanel title="Runtime themes" note="ASCII / AMBER / MONO">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button label="ASCII" size="sm" variant="outline" onPress={() => Theme.selectTheme("ascii")} />
+              <Button label="AMBER" size="sm" variant="outline" onPress={() => Theme.selectTheme("amber")} />
+              <Button label="MONO" size="sm" variant="outline" onPress={() => Theme.selectTheme("monochrome")} />
+              <Button label="DEFAULT" size="sm" variant="ghost" onPress={() => Theme.selectTheme("default")} />
+            </View>
+          </MatrixPanel>
+        </View>
+      );
+    case "CollapsingHeader":
+      return (
+        <MatrixPanel title="Full and collapsed" note="BACKDROP SHRINKS TO A BAR">
+          <View class="flex-col gap-4">
+            <CollapsingHeader collapsed={false}>
+              <View class="flex h-40 items-center justify-center border-2 border-foreground bg-muted">
+                <Text class="font-mono text-2xl font-bold tracking-widest">BACKDROP</Text>
+              </View>
+              <CollapsingHeaderBar>
+                <CollapsingHeaderTitle text="Recent" />
+              </CollapsingHeaderBar>
+            </CollapsingHeader>
+            <CollapsingHeader collapsed>
+              <CollapsingHeaderBar>
+                <CollapsingHeaderTitle text="Recent" />
+              </CollapsingHeaderBar>
+            </CollapsingHeader>
+          </View>
+        </MatrixPanel>
+      );
+    case "Trace":
+      return (
+        <MatrixPanel title="Agent steps" note="RUNNING / PENDING / ERROR / DONE">
+          <Trace>
+            <TraceLine status="done">
+              <TraceIcon>{"[v]"}</TraceIcon>
+              <TraceTitle text="Read the build log" />
+              <TraceDescription text="18 lines" />
+            </TraceLine>
+            <TraceLine status="running">
+              <TraceIcon>{"[ ]"}</TraceIcon>
+              <TraceTitle text="Compiling the crate" />
+              <TraceDescription text="2.4s" />
+            </TraceLine>
+            <TraceLine status="pending">
+              <TraceIcon>{"[ ]"}</TraceIcon>
+              <TraceTitle text="Packaging the app" />
+            </TraceLine>
+            <TraceLine status="error">
+              <TraceIcon>{"[!]"}</TraceIcon>
+              <TraceTitle text="Linker failed" />
+            </TraceLine>
+          </Trace>
+        </MatrixPanel>
+      );
+    case "CodeBlock":
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="Source" note="NUMBERED + COPY">
+            <CodeBlock>
+              <CodeBlockHeader>
+                <CodeBlockTitle title="main.rs" />
+              </CodeBlockHeader>
+              <CodeBlockContent
+                code={"fn main() {\n    run();\n}"}
+                lineNumbers
+              />
+            </CodeBlock>
+          </MatrixPanel>
+          <MatrixPanel title="Error output" note="DESTRUCTIVE">
+            <CodeBlock variant="destructive">
+              <CodeBlockHeader>
+                <CodeBlockTitle title="stderr" />
+              </CodeBlockHeader>
+              <CodeBlockContent code="error: linking failed" />
+            </CodeBlock>
+          </MatrixPanel>
+        </View>
+      );
+    default:
+      return <Muted>{`No demo registered for ${props.kind}.`}</Muted>;
+  }
 }
 
 function ButtonDemo() {
@@ -4637,6 +4807,14 @@ function renderDemo(name: string) {
       return <AsciiPrimitiveDemo kind="glyph" />;
     case "Button":
       return <ButtonDemo />;
+    case "IconButton":
+    case "RoundButton":
+    case "Pressable":
+    case "Stat":
+    case "CollapsingHeader":
+    case "Trace":
+    case "CodeBlock":
+      return <NewComponentDemo kind={name} />;
     case "ButtonGroup":
       return <ButtonGroupDemo />;
     case "Toggle":

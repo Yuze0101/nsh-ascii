@@ -42,10 +42,21 @@ light/dark gallery states and an interaction test.
 - ASCII data table, log viewer and progress system.
 - Optional 8-bit or paper presets if the base language proves stable.
 
-## Phase 5: distribution and docs (in progress)
+## Phase 5: parity with shadcn-nsh (in progress)
+
+- Split every compound control into flat parts (`Select`, `Popover`, the modal
+  family and their triggers), so the API matches the reference library.
+- Add the missing reference components: `Stat`, `IconButton`, `RoundButton`,
+  `Pressable`, `RefreshIndicator`, `ImageViewer`, `CodeBlock`, `Trace` and
+  `CollapsingHeader`.
+- Add a runtime theme module with built-in palettes, alongside the app's
+  `theme.json`, and switch between them with `selectTheme`.
+- Give every new component a catalog row, usage snippet, generated API and
+  gallery demo.
+
+## Phase 6: distribution and docs (planned)
 
 - Publish the Rust crate and verify `nsh add` installation.
-- Generate TSX declarations and API docs from the Rust public surface.
 - Publish a web gallery on GitHub Pages.
 - Add an agent skill with component selection and composition guidance.
 - Choose and add the project license.

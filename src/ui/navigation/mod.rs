@@ -3,6 +3,7 @@
 pub mod accordion;
 pub mod breadcrumb;
 pub mod collapsible;
+pub mod collapsing_header;
 pub mod nav;
 pub mod stepper;
 pub mod tabs;
@@ -27,6 +28,13 @@ pub use collapsible::{
     Collapsible, CollapsibleContent, CollapsibleContentElement, CollapsibleContentProps,
     CollapsibleElement, CollapsibleEvent, CollapsibleProps, CollapsibleTrigger,
     CollapsibleTriggerElement, CollapsibleTriggerProps,
+};
+pub use collapsing_header::{
+    CollapsingHeader, CollapsingHeaderBackdrop, CollapsingHeaderBackdropElement,
+    CollapsingHeaderBackdropProps, CollapsingHeaderBar, CollapsingHeaderBarElement,
+    CollapsingHeaderBarProps, CollapsingHeaderDescription, CollapsingHeaderDescriptionElement,
+    CollapsingHeaderDescriptionProps, CollapsingHeaderElement, CollapsingHeaderProps,
+    CollapsingHeaderTitle, CollapsingHeaderTitleElement, CollapsingHeaderTitleProps,
 };
 pub use nav::{NavPage, NavStack, nav_page, nav_stack};
 pub use stepper::{Stepper, StepperElement, StepperOrientation, StepperProps};
@@ -164,6 +172,7 @@ pub fn toolbar_separator() -> ToolbarSeparatorElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     collapsible::register(registry);
+    collapsing_header::register(registry);
     title_bar::register(registry);
     registry
         .register::<Tabs>()

@@ -1,6 +1,6 @@
 # Button
 
-Status: proof-of-concept.
+Status: stable.
 
 ## Usage
 
@@ -23,6 +23,10 @@ ui::button("Open log").ascii();
 - `ghost`: borderless until interaction.
 - `destructive`: destructive action.
 - `ascii`: text-only `> LABEL_` treatment for low-emphasis command actions.
+
+`IconButton` and `RoundButton` are the glyph-only forms: `IconButton` has
+`outline`, `ghost`, `secondary` and `destructive` variants in four sizes; `RoundButton`
+has `default` and `secondary`. Both require an accessible name.
 
 ## Sizes
 

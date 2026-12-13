@@ -31,6 +31,58 @@ const examples: Record<string, string> = {
   variant="ascii"
   onPress={runAudit}
 />`,
+
+  IconButton: `import { IconButton } from "nsh-ascii";
+
+<IconButton glyph="[+]" accessibilityLabel="Add file" variant="outline" />`,
+  RoundButton: `import { RoundButton } from "nsh-ascii";
+
+<RoundButton glyph=">" accessibilityLabel="Play" variant="default" />`,
+  Pressable: `import { Pressable } from "nsh-ascii";
+
+<Pressable accessibilityLabel="Open the log" onPress={openLog}>
+  <Text>Open the log</Text>
+</Pressable>`,
+  Stat: `import { Stat, StatGroup } from "nsh-ascii";
+
+<StatGroup>
+  <Stat label="BUILD" value="42" unit="s" note="last run" />
+  <Stat label="FILES" value="128" tone="accent" />
+</StatGroup>`,
+  RefreshIndicator: `import { RefreshIndicator } from "nsh-ascii";
+
+<RefreshIndicator refreshing={saving()} label="Syncing" />`,
+  CollapsingHeader: `import { CollapsingHeader, CollapsingHeaderBar, CollapsingHeaderTitle } from "nsh-ascii";
+
+<CollapsingHeader collapsed={collapsed()}>
+  <CollapsingHeaderBar>
+    <CollapsingHeaderTitle text="Recent" />
+  </CollapsingHeaderBar>
+</CollapsingHeader>`,
+  ImageViewer: `import { ImageViewer } from "nsh-ascii";
+
+<ImageViewer
+  open={viewer()}
+  src="asset:/cover.png"
+  alt="Cover"
+  onClose={() => viewer.set(false)}
+/>`,
+  Trace: `import { Trace, TraceIcon, TraceLine, TraceTitle } from "nsh-ascii";
+
+<Trace>
+  <TraceLine status="running">
+    <TraceIcon>...</TraceIcon>
+    <TraceTitle text="Reading the log" />
+  </TraceLine>
+</Trace>`,
+  CodeBlock: `import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from "nsh-ascii";
+
+<CodeBlock>
+  <CodeBlockHeader>
+    <CodeBlockTitle title="main.rs" />
+  </CodeBlockHeader>
+  <CodeBlockContent code={"fn main() {\n    run();\n}"} lineNumbers />
+</CodeBlock>`,
   ButtonGroup: `import { Button, ButtonGroup, ButtonGroupSeparator } from "nsh-ascii";
 
 <ButtonGroup accessibilityLabel="Document actions">
