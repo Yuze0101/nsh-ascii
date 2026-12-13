@@ -73,34 +73,68 @@ pub enum PopoverEvent {
 #[component]
 pub fn Popover(props: PopoverProps, cx: Scope<PopoverEvent>) -> impl IntoElement {
     let extra = props.content_class;
-    nsh_base::popover()
-        .open(props.open)
-        .default_open(props.default_open)
-        .placement(props.placement)
-        .align(props.align)
-        .offset(move || Points(props.offset.get()))
-        .margin(move || Points(props.margin.get()))
-        .anchor(props.anchor)
-        .close_on_escape(props.close_on_escape)
-        .close_on_press_outside(props.close_on_press_outside)
-        .popup_class(move || Some(cn([POPUP, extra.get().as_deref().unwrap_or("")])))
-        .popup_starting_class(Some(SharedString::from(STARTING)))
-        .popup_ending_class(Some(SharedString::from(ENDING)))
-        .on_open_change(move |event: &nsh_base::PopoverEvent| {
-            if let nsh_base::PopoverEvent::OpenChange(open, _) = event {
-                cx.emit(PopoverEvent::OpenChange(*open));
+    let anchor = element_ref();
+    let own = signal(props.default_open.get_untracked());
+    let open = move || props.open.get().unwrap_or_else(|| own.get());
+    let set = move |next: bool, emit: bool| {
+        if untracked(open) == next {
+            return;
+        }
+        if props.open.get_untracked().is_none() {
+            own.set(next);
+        }
+        if emit {
+            cx.emit(PopoverEvent::OpenChange(next));
+        }
+    };
+    view()
+        .child(props.trigger.place({
+            move |slot| {
+                let set = set;
+                let open = open;
+                slot.element_ref(&anchor)
+                    .accessibility_state(move || AccessibilityState {
+                        expanded: Some(open()),
+                        has_popup: true,
+                        ..AccessibilityState::default()
+                    })
+                    .on_press(move || set(!untracked(open), true))
             }
-        })
-        .on_open(move || cx.emit(PopoverEvent::Open))
-        .on_close(move || cx.emit(PopoverEvent::Close))
-        .on_cancel(move || cx.emit(PopoverEvent::Cancel))
-        .on_position(move |event: &nsh_base::PopoverEvent| {
-            if let nsh_base::PopoverEvent::Position(placement, bounds, available) = event {
-                cx.emit(PopoverEvent::Position(*placement, *bounds, *available));
-            }
-        })
-        .trigger(props.trigger.place(|trigger| trigger))
-        .child(props.children)
+        }))
+        .child(
+            nsh_base::popover()
+                .open(move || Some(open()))
+                .default_open(props.default_open)
+                .placement(props.placement)
+                .align(props.align)
+                .offset(move || Points(props.offset.get()))
+                .margin(move || Points(props.margin.get()))
+                .anchor(move || {
+                    props
+                        .anchor
+                        .get()
+                        .or_else(|| Option::<ElementTarget>::from(anchor))
+                })
+                .close_on_escape(props.close_on_escape)
+                .close_on_press_outside(props.close_on_press_outside)
+                .popup_class(move || Some(cn([POPUP, extra.get().as_deref().unwrap_or("")])))
+                .popup_starting_class(Some(SharedString::from(STARTING)))
+                .popup_ending_class(Some(SharedString::from(ENDING)))
+                .on_open_change(move |event: &nsh_base::PopoverEvent| {
+                    if let nsh_base::PopoverEvent::OpenChange(open, _) = event {
+                        set(*open, true);
+                    }
+                })
+                .on_open(move || cx.emit(PopoverEvent::Open))
+                .on_close(move || cx.emit(PopoverEvent::Close))
+                .on_cancel(move || cx.emit(PopoverEvent::Cancel))
+                .on_position(move |event: &nsh_base::PopoverEvent| {
+                    if let nsh_base::PopoverEvent::Position(placement, bounds, available) = event {
+                        cx.emit(PopoverEvent::Position(*placement, *bounds, *available));
+                    }
+                })
+                .child(props.children),
+        )
 }
 
 /// Props for content-only popover parts.
