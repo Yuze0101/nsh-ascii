@@ -9,7 +9,8 @@ const ROOT: &str = "flex h-10 w-full flex-row items-center border-2 border-foreg
     bg-background px-2 font-mono text-xs text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring";
 const INPUT: &str = "h-8 w-full flex-1 border-0 bg-transparent px-1 font-mono text-xs \
-    text-foreground outline-none placeholder:text-muted-foreground";
+    font-bold uppercase tracking-wider text-foreground outline-none \
+    placeholder:text-muted-foreground";
 const BUTTON: &str = "flex h-8 w-8 shrink-0 items-center justify-center border-0 \
     bg-transparent font-mono text-xs font-bold text-muted-foreground hover:text-foreground";
 const CONTENT: &str = "border-2 border-foreground bg-background font-mono";
@@ -25,6 +26,7 @@ const EMPTY: &str = "px-3 py-4 text-center font-mono text-xs uppercase tracking-
 const MARK: &str = "shrink-0 flex-row items-center whitespace-nowrap text-accent-foreground";
 const SELECTED: &str = "max-w-36 shrink-0 truncate font-mono text-[10px] font-bold \
     uppercase tracking-wider text-muted-foreground";
+const DISABLED: &str = "border-border bg-muted text-muted-foreground";
 
 /// Props for [`Combobox`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -89,11 +91,17 @@ pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvents>) -> impl IntoEle
     let empty = props.empty;
     let extra = props.content_class;
     nsh_base::combobox()
-        .app_class(Some(SharedString::from(ROOT)))
+        .app_class(move || Some(cn([ROOT, if props.disabled.get() { DISABLED } else { "" }])))
         .items(props.items)
         .multiple(props.multiple)
         .value(move || Some(current.get()))
-        .placeholder(props.placeholder)
+        .placeholder(move || {
+            if props.multiple.get() && !current.get().is_empty() {
+                None
+            } else {
+                props.placeholder.get()
+            }
+        })
         .query(props.query)
         .default_query(props.default_query)
         .disabled(props.disabled)
@@ -183,7 +191,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = [
-            ROOT, INPUT, BUTTON, CONTENT, LIST, ITEM, GROUP, EMPTY, MARK, SELECTED,
+            ROOT, INPUT, BUTTON, CONTENT, LIST, ITEM, GROUP, EMPTY, MARK, SELECTED, DISABLED,
         ]
         .join(" ");
         let unknown = crate::cn::unknown_classes(&all);
