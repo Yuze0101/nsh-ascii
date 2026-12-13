@@ -4,6 +4,7 @@ pub mod bubble;
 pub mod message;
 pub mod message_scroller;
 
+#[cfg(test)]
 use nsh_core::prelude::*;
 
 pub(super) const BUBBLE_MAX_WIDTH: &str = "max-w-[80%]";
@@ -42,6 +43,11 @@ pub fn message_scroller() -> MessageScrollerElement {
     message_scroller::message_scroller()
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     bubble::register(registry);
     message::register(registry);

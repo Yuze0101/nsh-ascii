@@ -6,8 +6,14 @@ pub mod terminal;
 pub use dock_area::*;
 pub use terminal::*;
 
+#[cfg(test)]
 use nsh_core::element::Registry;
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     dock_area::register(registry);
     terminal::register(registry);

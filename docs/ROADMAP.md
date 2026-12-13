@@ -44,15 +44,22 @@ light/dark gallery states and an interaction test.
 
 ## Phase 5: parity with shadcn-nsh (in progress)
 
-- Split every compound control into flat parts (`Select`, `Popover`, the modal
-  family and their triggers), so the API matches the reference library.
+- Split every compound control into flat parts (`Select`, `Combobox`,
+  `Command`, `Popover`, the modal family and their triggers), so the API
+  matches the reference library.
 - Add the missing reference components: `Stat`, `IconButton`, `RoundButton`,
-  `Pressable`, `RefreshIndicator`, `ImageViewer`, `CodeBlock`, `Trace` and
-  `CollapsingHeader`.
+  `Pressable`, `RefreshIndicator`, `ImageViewer`, `CodeBlock`, `Trace`,
+  `CollapsingHeader`, and the `Combobox`, `Command` and `Popup` parts.
 - Add a runtime theme module with built-in palettes, alongside the app's
   `theme.json`, and switch between them with `selectTheme`.
+- Register every component as its own statement of the `#[native_module]` set,
+  so a web build links only the components the app imports.
 - Give every new component a catalog row, usage snippet, generated API and
   gallery demo.
+
+Remaining gap: the reference's system-control wrappers (`SystemSwitch`,
+`SystemSegmentedControl`, `SystemDateTimePicker`), which stand in for the
+system's controls on iOS and Android and need `nsh-system-controls`.
 
 ## Phase 6: distribution and docs (planned)
 

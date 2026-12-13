@@ -219,7 +219,7 @@ pub fn color_eye_dropper() -> ColorEyeDropperElement {
     nsh_base::color_eye_dropper().app_class(Some(SharedString::from(EYEDROPPER)))
 }
 
-mod native {
+pub(crate) mod native {
     use super::*;
 
     base_component!(
@@ -268,6 +268,11 @@ mod native {
     );
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<ColorPicker>();
     registry.register::<native::ColorArea>();

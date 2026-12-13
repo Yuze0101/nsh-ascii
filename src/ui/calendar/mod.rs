@@ -3,6 +3,7 @@
 pub mod date_picker;
 pub mod view;
 
+#[cfg(test)]
 use nsh_core::prelude::*;
 
 pub use date_picker::{DatePicker, DatePickerElement, DatePickerEvent, DatePickerProps};
@@ -22,6 +23,11 @@ pub fn date_picker() -> DatePickerElement {
     date_picker::date_picker()
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     date_picker::register(registry);
     view::register(registry);

@@ -29,8 +29,17 @@ pub mod separator;
 pub mod status;
 pub mod workspace;
 
+#[cfg(test)]
 use nsh_core::prelude::*;
 
+/// The per-module registrations, kept whole for the tests that make a lone
+/// module's set; the crate root registers every component one statement at a
+/// time, so `#[native_module]` can split them.
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     button::register(registry);
     actions::register(registry);

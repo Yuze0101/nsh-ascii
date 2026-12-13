@@ -169,6 +169,11 @@ fn view_pagination_link(props: PaginationLinkProps, fallback: &'static str) -> V
         .child(props.children)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Pagination>();
     registry.register::<PaginationContent>();

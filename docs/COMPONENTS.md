@@ -137,8 +137,8 @@ below remain the component-by-component implementation checklist.
 | [x] | `Menubar` | Composable desktop menu bar |
 | [x] | `ApplicationMenuBar` | Native platform application menu bar |
 | [x] | `Select` | Option list field: `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel` |
-| [x] | `Combobox` | Searchable select |
-| [x] | `Command` | Command palette |
+| [x] | `Combobox` | Searchable multi-select: `Combobox`, `ComboboxTrigger`, `ComboboxChips`, `ComboboxChip`, `ComboboxContent`, `ComboboxItem`, `ComboboxGroup`, `ComboboxLabel`, `ComboboxEmpty`, `ComboboxOption`, `ComboboxGroupLabel` |
+| [x] | `Command` | Command palette, with `CommandRow`, `CommandHeading`, `CommandEmpty`, `CommandShortcut` and `CommandSeparator` |
 | [x] | `EmojiPicker` | Searchable grouped emoji panel with recents and skin tones |
 | [x] | `MenuButton` | Native system-menu trigger |
 | [x] | `Submenu` | Nested menu behavior |
@@ -259,6 +259,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **111 top-level components** plus the exported compound parts
+The catalog has **126 top-level components** plus the exported compound parts
 listed above.
 

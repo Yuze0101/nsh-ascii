@@ -7,6 +7,7 @@ pub(crate) mod open;
 pub(crate) use open::OpenContext;
 pub mod sheet;
 
+#[cfg(test)]
 use nsh_core::prelude::*;
 
 pub use alert_dialog::{
@@ -81,6 +82,11 @@ pub fn drawer_content() -> DrawerContentElement {
     drawer::drawer_content()
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry
         .register::<Dialog>()

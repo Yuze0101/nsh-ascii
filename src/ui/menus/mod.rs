@@ -17,12 +17,21 @@ use nsh_core::prelude::*;
 pub use application_menu_bar::{
     ApplicationMenuBar, ApplicationMenuBarElement, ApplicationMenuBarProps,
 };
-pub use combobox::{Combobox, ComboboxElement, ComboboxEvents, ComboboxProps};
+pub use combobox::{
+    Combobox, ComboboxChip, ComboboxChipElement, ComboboxChipProps, ComboboxChips,
+    ComboboxChipsElement, ComboboxChipsProps, ComboboxContent, ComboboxContentElement,
+    ComboboxContentEvents, ComboboxContentProps, ComboboxElement, ComboboxEmpty,
+    ComboboxEmptyElement, ComboboxEmptyProps, ComboboxEvents, ComboboxGroup, ComboboxGroupElement,
+    ComboboxGroupLabel, ComboboxGroupLabelElement, ComboboxGroupLabelProps, ComboboxGroupProps,
+    ComboboxItem, ComboboxItemElement, ComboboxItemProps, ComboboxLabel, ComboboxLabelElement,
+    ComboboxLabelProps, ComboboxOption, ComboboxOptionElement, ComboboxOptionProps, ComboboxProps,
+    ComboboxTrigger, ComboboxTriggerElement, ComboboxTriggerProps,
+};
 pub use command::{
-    Command, CommandElement, CommandEvents, CommandGroup, CommandGroupElement, CommandGroupProps,
-    CommandLabel, CommandLabelElement, CommandLabelProps, CommandProps, CommandSeparator,
-    CommandSeparatorElement, CommandSeparatorProps, CommandShortcut, CommandShortcutElement,
-    CommandShortcutProps,
+    Command, CommandElement, CommandEmpty, CommandEmptyElement, CommandEmptyProps, CommandEvents,
+    CommandHeading, CommandHeadingElement, CommandHeadingProps, CommandProps, CommandRow,
+    CommandRowElement, CommandRowProps, CommandSeparator, CommandSeparatorElement,
+    CommandSeparatorProps, CommandShortcut, CommandShortcutElement, CommandShortcutProps,
 };
 pub use common::MenuItemVariant;
 pub use context_menu::{
@@ -69,7 +78,7 @@ pub use navigation_menu::{
     NavigationMenuListElement, NavigationMenuListProps, NavigationMenuProps, NavigationMenuTrigger,
     NavigationMenuTriggerElement, NavigationMenuTriggerProps,
 };
-pub use nsh_base::{CommandItem, SelectItem};
+pub use nsh_base::{CommandGroup, CommandItem};
 pub use select::{Select, SelectElement, SelectProps};
 pub use select::{SelectEvents, SelectSize};
 pub use submenu::{Submenu, SubmenuElement, SubmenuEvent, SubmenuProps};
@@ -129,11 +138,6 @@ pub fn menubar_item(label: impl Into<SharedString>) -> MenubarItemElement {
     menubar::menubar_item().label(Some(label.into()))
 }
 
-/// A searchable combobox over `items`.
-pub fn combobox(items: Vec<SelectItem>) -> ComboboxElement {
-    combobox::combobox().items(items)
-}
-
 /// A command palette over `items`.
 pub fn command(items: Vec<CommandItem>) -> CommandElement {
     command::command().items(items)
@@ -144,6 +148,11 @@ pub fn navigation_menu(items: Vec<NavigationMenuEntry>) -> NavigationMenuElement
     navigation_menu::navigation_menu().items(items)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     application_menu_bar::register(registry);
     combobox::register(registry);

@@ -6,6 +6,7 @@ pub mod plot;
 pub mod recipes;
 pub mod tree;
 
+#[cfg(test)]
 use nsh_core::element::Registry;
 
 pub(crate) const MICRO_LABEL: &str =
@@ -87,6 +88,11 @@ pub fn tree(items: Vec<nsh_base::TreeItem>) -> TreeElement {
     tree::tree().items(items)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     chart::register(registry);
     data_table::register(registry);

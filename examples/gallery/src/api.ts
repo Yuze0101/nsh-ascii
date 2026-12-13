@@ -341,7 +341,56 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
-  "RoundButton": [],
+  "RoundButton": [
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "The accessible name; a glyph alone has no text to derive one from, so this is required in practice.",
+      "event": false
+    },
+    {
+      "name": "glyph",
+      "type": "string | null",
+      "doc": "A glyph drawn as the button's surface, in printable ASCII.",
+      "event": false
+    },
+    {
+      "name": "variant",
+      "type": "RoundButtonVariant",
+      "doc": "The visual treatment.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize",
+      "doc": "The control size, reused from `ButtonSize`.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Blocks presses and applies the muted disabled surface.",
+      "event": false
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "doc": "It is the chosen one of a set.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Additional content, drawn after the glyph.",
+      "event": false
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "doc": "The button was pressed.",
+      "event": true
+    }
+  ],
   "Pressable": [
     {
       "name": "label",
@@ -1036,7 +1085,26 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
-  "RefreshIndicator": [],
+  "RefreshIndicator": [
+    {
+      "name": "pulling",
+      "type": "boolean",
+      "doc": "The scroll view is being pulled past its top.",
+      "event": false
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean",
+      "doc": "A refresh is running: the chip shows a pulsing bracket.",
+      "event": false
+    },
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The spoken activity label, also drawn in the chip when given.",
+      "event": false
+    }
+  ],
   "Stat": [
     {
       "name": "label",
@@ -2478,7 +2546,20 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
-  "CollapsingHeader": [],
+  "CollapsingHeader": [
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "doc": "Collapses the backdrop to a bar and hides the description.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The backdrop, description and bar parts.",
+      "event": false
+    }
+  ],
   "NavigationMenu": [
     {
       "name": "items",
@@ -2533,13 +2614,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "trigger",
       "type": "JSX.Element",
-      "doc": "Optional content that toggles the dialog.",
+      "doc": "Optional content that toggles the dialog. Prefer a `DialogTrigger` child; this slot remains for backward compatibility.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Dialog content, made on each opening.",
+      "doc": "The `DialogTrigger` and `DialogContent` parts.",
       "event": false
     },
     {
@@ -2565,13 +2646,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "trigger",
       "type": "JSX.Element",
-      "doc": "Optional content that opens it.",
+      "doc": "Optional content that opens it. Prefer an `AlertDialogTrigger` child; this slot remains for backward compatibility.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Alert content, made on each opening.",
+      "doc": "The `AlertDialogTrigger` and `AlertDialogContent` parts.",
       "event": false
     },
     {
@@ -2597,13 +2678,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "trigger",
       "type": "JSX.Element",
-      "doc": "Optional content that opens the sheet.",
+      "doc": "Optional content that opens the sheet. Prefer a `SheetTrigger` child; this slot remains for backward compatibility.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Sheet content.",
+      "doc": "The `SheetTrigger` and `SheetContent` parts.",
       "event": false
     },
     {
@@ -2629,13 +2710,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "trigger",
       "type": "JSX.Element",
-      "doc": "Optional content that opens the drawer.",
+      "doc": "Optional content that opens the drawer. Prefer a `DrawerTrigger` child; this slot remains for backward compatibility.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Drawer content.",
+      "doc": "The `DrawerTrigger` and `DrawerContent` parts.",
       "event": false
     },
     {
@@ -2843,7 +2924,38 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
-  "ImageViewer": [],
+  "ImageViewer": [
+    {
+      "name": "open",
+      "type": "boolean | null",
+      "doc": "Controlled open state.",
+      "event": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "doc": "Open at first when uncontrolled.",
+      "event": false
+    },
+    {
+      "name": "src",
+      "type": "string | null",
+      "doc": "The image's address: a URL, a file path or an `asset:/` URI.",
+      "event": false
+    },
+    {
+      "name": "alt",
+      "type": "string | null",
+      "doc": "What the image shows: it names the image for screen readers and is the caption.",
+      "event": false
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "doc": "The viewer asked to close: the close control, Escape or the back button, or a press on the ground. The app closes it by making `open` false.",
+      "event": true
+    }
+  ],
   "Toast": [
     {
       "name": "title",
@@ -3122,57 +3234,129 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Combobox": [
     {
-      "name": "items",
-      "type": "(SelectItem)[]",
-      "doc": "Options.",
-      "event": false
-    },
-    {
       "name": "multiple",
       "type": "boolean",
-      "doc": "Allows more than one value.",
+      "doc": "Several values: a choice toggles an item and the list stays open.",
       "event": false
     },
     {
       "name": "value",
       "type": "(string)[] | null",
-      "doc": "Controlled selected values.",
+      "doc": "Controlled value: the chosen items' values.",
       "event": false
     },
     {
       "name": "defaultValue",
       "type": "(string)[]",
-      "doc": "Initial values when uncontrolled.",
+      "doc": "The value before the user changes it, while `value` is not set.",
+      "event": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | null",
+      "doc": "Controlled open state.",
+      "event": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "doc": "Open at first when `open` is not set.",
       "event": false
     },
     {
       "name": "placeholder",
       "type": "string | null",
-      "doc": "Placeholder while empty.",
-      "event": false
-    },
-    {
-      "name": "query",
-      "type": "string | null",
-      "doc": "Controlled query.",
-      "event": false
-    },
-    {
-      "name": "defaultQuery",
-      "type": "string | null",
-      "doc": "Initial query.",
-      "event": false
-    },
-    {
-      "name": "empty",
-      "type": "string | null",
-      "doc": "Text shown when no option matches.",
+      "doc": "The input's prompt while nothing is chosen.",
       "event": false
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "doc": "Blocks interaction.",
+      "doc": "It does not open.",
+      "event": false
+    },
+    {
+      "name": "cleanable",
+      "type": "boolean",
+      "doc": "A clear button while an item is chosen.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "The search field's name for screen readers.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The `ComboboxTrigger`, `ComboboxChips` and `ComboboxContent` parts.",
+      "event": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "(event: { value: (string)[] }) => void",
+      "doc": "The chosen values changed.",
+      "event": true
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(event: { open: boolean }) => void",
+      "doc": "The list opened or closed.",
+      "event": true
+    }
+  ],
+  "ComboboxChips": [
+    {
+      "name": "render",
+      "type": "(value: string) => JSX.Element",
+      "doc": "Draws each chosen value's chip instead of the default `ComboboxChip`.",
+      "event": false
+    }
+  ],
+  "ComboboxChip": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "doc": "The value it holds: its remove button takes it from the root's value.",
+      "event": false
+    },
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The chip's text; the item's title by default.",
+      "event": false
+    },
+    {
+      "name": "showRemove",
+      "type": "boolean",
+      "doc": "Shows the remove button.",
+      "event": false
+    }
+  ],
+  "ComboboxContent": [
+    {
+      "name": "items",
+      "type": "(SelectItem)[]",
+      "doc": "Rows given directly, instead of registered `ComboboxItem` parts.",
+      "event": false
+    },
+    {
+      "name": "query",
+      "type": "string | null",
+      "doc": "Controlled search query.",
+      "event": false
+    },
+    {
+      "name": "defaultQuery",
+      "type": "string | null",
+      "doc": "Initial query while `query` is not set.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the search field, when the root's is not enough.",
       "event": false
     },
     {
@@ -3182,28 +3366,144 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
+      "name": "placement",
+      "type": "Placement",
+      "doc": "Side of the field the list opens on.",
       "event": false
     },
     {
-      "name": "onValueChange",
-      "type": "(event: { value: (string)[] }) => void",
-      "doc": "The selected values changed.",
-      "event": true
+      "name": "align",
+      "type": "Align",
+      "doc": "Alignment along that side.",
+      "event": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "doc": "Gap between the field and the list.",
+      "event": false
+    },
+    {
+      "name": "margin",
+      "type": "number",
+      "doc": "Distance kept from the safe area's edges.",
+      "event": false
+    },
+    {
+      "name": "renderItem",
+      "type": "(value: SelectEntry) => JSX.Element",
+      "doc": "Draws a row instead of the default ASCII row.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The rows: `ComboboxGroup`, `ComboboxLabel`, `ComboboxItem` and `ComboboxEmpty` parts.",
+      "event": false
     },
     {
       "name": "onQueryChange",
       "type": "(event: { query: string }) => void",
-      "doc": "The query changed.",
+      "doc": "The search query changed.",
       "event": true
+    }
+  ],
+  "ComboboxItem": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "doc": "The value the list reports and the field shows.",
+      "event": false
     },
     {
-      "name": "onOpenChange",
-      "type": "(event: { open: boolean }) => void",
-      "doc": "The list opened or closed.",
-      "event": true
+      "name": "title",
+      "type": "string | null",
+      "doc": "The row's title; defaults to its value.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Not selectable.",
+      "event": false
+    },
+    {
+      "name": "group",
+      "type": "string | null",
+      "doc": "The section the row belongs to, when it is not in a `ComboboxGroup`.",
+      "event": false
+    }
+  ],
+  "ComboboxTrigger": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The mark drawn in the field's square, such as `v`; a chevron by default.",
+      "event": false
+    }
+  ],
+  "ComboboxGroup": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The section's name.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "`ComboboxLabel` and `ComboboxItem` parts.",
+      "event": false
+    }
+  ],
+  "ComboboxLabel": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The section's name.",
+      "event": false
+    }
+  ],
+  "ComboboxEmpty": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The message while no item matches.",
+      "event": false
+    }
+  ],
+  "ComboboxOption": [
+    {
+      "name": "item",
+      "type": "SelectEntry",
+      "doc": "The entry the list hands `renderItem`.",
+      "event": false
+    },
+    {
+      "name": "lead",
+      "type": "JSX.Element",
+      "doc": "Drawn before the title.",
+      "event": false
+    },
+    {
+      "name": "detail",
+      "type": "string | null",
+      "doc": "A second line under the title.",
+      "event": false
+    },
+    {
+      "name": "note",
+      "type": "string | null",
+      "doc": "A trailing note.",
+      "event": false
+    }
+  ],
+  "ComboboxGroupLabel": [
+    {
+      "name": "group",
+      "type": "SelectGroup",
+      "doc": "The group the list hands `renderGroup`.",
+      "event": false
     }
   ],
   "Command": [
@@ -3250,6 +3550,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "renderItem",
+      "type": "(value: CommandEntry) => JSX.Element",
+      "doc": "Draws a row instead of the default `CommandRow`.",
+      "event": false
+    },
+    {
+      "name": "renderGroup",
+      "type": "(value: CommandGroup) => JSX.Element",
+      "doc": "Draws a section heading instead of the default `CommandHeading`.",
+      "event": false
+    },
+    {
       "name": "onSelect",
       "type": "(event: { id: string }) => void",
       "doc": "A command was chosen.",
@@ -3268,6 +3580,57 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "CommandRow": [
+    {
+      "name": "entry",
+      "type": "CommandEntry",
+      "doc": "The entry the palette hands `renderItem`.",
+      "event": false
+    },
+    {
+      "name": "lead",
+      "type": "JSX.Element",
+      "doc": "Drawn before the label.",
+      "event": false
+    },
+    {
+      "name": "detail",
+      "type": "string | null",
+      "doc": "A second line under the label.",
+      "event": false
+    },
+    {
+      "name": "note",
+      "type": "string | null",
+      "doc": "A trailing note, left of the shortcut.",
+      "event": false
+    }
+  ],
+  "CommandHeading": [
+    {
+      "name": "group",
+      "type": "CommandGroup",
+      "doc": "The group the palette hands `renderGroup`.",
+      "event": false
+    }
+  ],
+  "CommandEmpty": [
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "The message while nothing matches.",
+      "event": false
+    }
+  ],
+  "CommandShortcut": [
+    {
+      "name": "keys",
+      "type": "string",
+      "doc": "Keystroke text.",
+      "event": false
+    }
+  ],
+  "CommandSeparator": [],
   "EmojiPicker": [
     {
       "name": "query",

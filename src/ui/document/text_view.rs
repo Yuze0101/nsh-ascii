@@ -1,6 +1,8 @@
 //! A square terminal text view on `nsh/base`.
 
-use nsh_core::element::{Component, Element, IntoElement, Registry, Scope, SharedString};
+#[cfg(test)]
+use nsh_core::element::Registry;
+use nsh_core::element::{Component, Element, IntoElement, Scope, SharedString};
 
 use crate::ui::base_component::base_component;
 
@@ -24,7 +26,7 @@ pub fn text_view() -> TextViewElement {
     nsh_base::text_view().app_class(Some(SharedString::from(ROOT)))
 }
 
-mod native {
+pub(crate) mod native {
     use super::*;
 
     base_component!(
@@ -38,6 +40,11 @@ mod native {
     );
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<native::TextView>();
 }

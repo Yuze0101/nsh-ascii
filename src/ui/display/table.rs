@@ -133,6 +133,11 @@ pub fn TableCaption(props: TablePartProps, _cx: Scope<NoEvent>) -> impl IntoElem
         .child(props.children)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Table>();
     registry.register::<TableHeader>();

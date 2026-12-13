@@ -47,6 +47,11 @@ pub fn marker(label: impl Into<SharedString>) -> MarkerElement {
     marker::marker().label(Some(label.into()))
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     attachment::register(registry);
     direction::register(registry);

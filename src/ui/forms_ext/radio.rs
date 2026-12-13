@@ -172,6 +172,11 @@ pub fn RadioGroupItem(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElem
     Radio::element(props).on_event(move |event: &RadioEvent| cx.emit(event.clone()))
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<RadioGroup>();
     registry.register::<Radio>();

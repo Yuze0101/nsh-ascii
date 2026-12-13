@@ -75,7 +75,15 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Combobox,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxTrigger,
   Command,
+  CommandEmpty,
+  CommandHeading,
+  CommandRow,
   ColorPicker,
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -2998,6 +3006,23 @@ function MenuDemo(props: { kind: string }) {
   const density = signal("COMFORTABLE");
 
   switch (props.kind) {
+    case "ComboboxChips":
+    case "ComboboxChip":
+    case "ComboboxContent":
+    case "ComboboxItem":
+    case "ComboboxTrigger":
+    case "ComboboxGroup":
+    case "ComboboxLabel":
+    case "ComboboxEmpty":
+    case "ComboboxOption":
+    case "ComboboxGroupLabel":
+      return renderDemo("Combobox");
+    case "CommandRow":
+    case "CommandHeading":
+    case "CommandEmpty":
+    case "CommandShortcut":
+    case "CommandSeparator":
+      return renderDemo("Command");
     case "DropdownMenu":
       return (
         <View class="w-full gap-4">
@@ -3277,40 +3302,42 @@ function MenuDemo(props: { kind: string }) {
           <MatrixPanel title="Multi-select" note={`${comboValue().length} SELECTED`}>
             <View class="w-full max-w-[420px]">
               <Combobox
-                items={[
-                  { value: "core", title: "Core" },
-                  { value: "forms", title: "Forms" },
-                  { value: "overlays", title: "Overlays" },
-                ]}
-                value={comboValue()}
                 multiple
+                value={comboValue()}
                 placeholder="Select families"
-                empty="No matching family"
                 accessibilityLabel="Families"
                 onValueChange={(event) => comboValue.set(event.value)}
-              />
+              >
+                <ComboboxChips />
+                <ComboboxTrigger />
+                <ComboboxContent>
+                  <ComboboxItem value="core" title="Core" />
+                  <ComboboxItem value="forms" title="Forms" />
+                  <ComboboxItem value="overlays" title="Overlays" />
+                  <ComboboxEmpty label="No matching family" />
+                </ComboboxContent>
+              </Combobox>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="SINGLE" note="One selection">
-              <Combobox
-                items={[
-                  { value: "paper", title: "Paper" },
-                  { value: "ink", title: "Ink" },
-                  { value: "acid", title: "Acid" },
-                ]}
-                placeholder="Select a theme"
-                accessibilityLabel="Theme tone"
-              />
+              <Combobox placeholder="Select a theme" accessibilityLabel="Theme tone">
+                <ComboboxTrigger />
+                <ComboboxContent>
+                  <ComboboxItem value="paper" title="Paper" />
+                  <ComboboxItem value="ink" title="Ink" />
+                  <ComboboxItem value="acid" title="Acid" />
+                </ComboboxContent>
+              </Combobox>
             </StateCell>
             <StateCell label="DISABLED" note="Readable value">
-              <Combobox
-                items={[{ value: "locked", title: "Locked" }]}
-                value={["locked"]}
-                multiple
-                disabled
-                accessibilityLabel="Locked combobox"
-              />
+              <Combobox value={["locked"]} multiple disabled accessibilityLabel="Locked combobox">
+                <ComboboxChips />
+                <ComboboxTrigger />
+                <ComboboxContent>
+                  <ComboboxItem value="locked" title="Locked" />
+                </ComboboxContent>
+              </Combobox>
             </StateCell>
           </View>
         </View>
@@ -3329,15 +3356,18 @@ function MenuDemo(props: { kind: string }) {
               accessibilityLabel="Command palette"
             />
           </MatrixPanel>
-          <MatrixPanel title="No results" note="CLEAR EMPTY STATE">
+          <MatrixPanel title="Parts" note="ROW, HEADING, EMPTY">
             <Command
               items={[
                 { id: "run", label: "Run build", group: "Build" },
                 { id: "test", label: "Test components", group: "Build" },
               ]}
               placeholder="Search commands..."
-              empty="No command matches."
-              accessibilityLabel="Empty command palette"
+              accessibilityLabel="Parts command palette"
+              renderItem={(entry) => <CommandRow entry={entry} />}
+              renderGroup={(group) => <CommandHeading group={group} />}
+              renderItem={(entry) => <CommandRow entry={entry} />}
+              renderGroup={(group) => <CommandHeading group={group} />}
             />
           </MatrixPanel>
         </View>
@@ -4929,6 +4959,21 @@ function renderDemo(name: string) {
     case "Combobox":
     case "Command":
     case "NavigationMenu":
+    case "ComboboxChips":
+    case "ComboboxChip":
+    case "ComboboxContent":
+    case "ComboboxItem":
+    case "ComboboxTrigger":
+    case "ComboboxGroup":
+    case "ComboboxLabel":
+    case "ComboboxEmpty":
+    case "ComboboxOption":
+    case "ComboboxGroupLabel":
+    case "CommandRow":
+    case "CommandHeading":
+    case "CommandEmpty":
+    case "CommandShortcut":
+    case "CommandSeparator":
       return <MenuDemo kind={name} />;
     case "MenuButton":
       return <MenuButtonDemo />;

@@ -1,8 +1,9 @@
 //! A square native terminal on `nsh/base`.
 
+#[cfg(test)]
+use nsh_core::element::Registry;
 use nsh_core::element::{
-    Component, ComponentElement, Element, IntoElement, Methods, Props, Registry, Scope,
-    SharedString,
+    Component, ComponentElement, Element, IntoElement, Methods, Props, Scope, SharedString,
 };
 use nsh_core::prelude::*;
 
@@ -46,6 +47,11 @@ pub fn terminal() -> TerminalElement {
     Terminal::element(TerminalProps::initial())
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Terminal>();
 }

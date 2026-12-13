@@ -107,6 +107,11 @@ fn current() -> Signal<ThemeCurrent> {
 #[derive(Debug, Clone, Default)]
 struct ThemeCurrent(String);
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.module::<Theme>();
 }

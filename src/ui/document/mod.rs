@@ -20,8 +20,14 @@ pub use editor::*;
 pub use rich_editor::*;
 pub use text_view::*;
 
+#[cfg(test)]
 use nsh_core::element::Registry;
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     code_block::register(registry);
     diff_view::register(registry);

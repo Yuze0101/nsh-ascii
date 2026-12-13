@@ -37,7 +37,9 @@
 //! `PlotAxis`, `PlotLabel`, `Sankey` and `Treemap`. [`Axis`] and [`Label`]
 //! are Rust-only aliases for the two `Plot`-prefixed names.
 
-use nsh_core::element::{Component, Element, IntoElement, NoEvent, Registry, Scope, SharedString};
+#[cfg(test)]
+use nsh_core::element::Registry;
+use nsh_core::element::{Component, Element, IntoElement, NoEvent, Scope, SharedString};
 
 use super::{MICRO_LABEL, MICRO_MARK};
 
@@ -199,7 +201,7 @@ macro_rules! native_component {
     };
 }
 
-mod native {
+pub(crate) mod native {
     use super::*;
 
     native_component!(
@@ -357,6 +359,11 @@ mod native {
     );
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry
         .register::<native::Plot>()

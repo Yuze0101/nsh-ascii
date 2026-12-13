@@ -1,7 +1,15 @@
-//! A searchable ASCII command palette on `nsh/base`.
+//! A searchable ASCII command palette on `nsh/base`, with the parts its rows and
+//! headings are drawn from.
+//!
+//! `Command` draws the palette, filtered and keyboard-driven by `nsh/base`. Its rows are
+//! the `renderItem` prop's or the default `CommandRow`; its section headings are
+//! `renderGroup`'s or `CommandHeading`; and `CommandEmpty` is what it shows while nothing
+//! matches.
 
-use nsh_base::{CommandEntry, CommandItem};
+use nsh_base::{CommandEntry, CommandGroup, CommandItem};
 use nsh_core::prelude::*;
+
+use crate::ui::kbd::kbd;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden border-2 border-foreground \
     bg-popover font-mono text-popover-foreground";
@@ -17,8 +25,7 @@ const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase track
     text-muted-foreground";
 const SEPARATOR: &str = "my-1 h-px bg-border";
 const SHORTCUT: &str = "ml-auto font-mono text-[11px] font-bold opacity-70";
-const EMPTY: &str = "px-3 py-8 text-center font-mono text-xs \
-    text-muted-foreground";
+const EMPTY: &str = "block px-3 py-8 text-center font-mono text-xs text-muted-foreground";
 
 /// Props for [`Command`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -39,6 +46,10 @@ pub struct CommandProps {
     pub auto_focus: Prop<bool>,
     /// Spoken label.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// Draws a row instead of the default [`CommandRow`].
+    pub render_item: Prop<Option<Renderer<CommandEntry>>>,
+    /// Draws a section heading instead of the default [`CommandHeading`].
+    pub render_group: Prop<Option<Renderer<CommandGroup>>>,
 }
 
 /// Events emitted by [`Command`].
@@ -59,6 +70,8 @@ pub enum CommandEvents {
 pub fn Command(props: CommandProps, cx: Scope<CommandEvents>) -> impl IntoElement {
     let items = props.items;
     let empty = props.empty;
+    let render_item = props.render_item;
+    let render_group = props.render_group;
     nsh_base::command()
         .app_class(Some(SharedString::from(ROOT)))
         .items(items)
@@ -77,30 +90,28 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvents>) -> impl IntoElemen
         .group_class(GROUP)
         .separator_class(SEPARATOR)
         .render_item(move |entry: &CommandEntry| {
-            let shortcut = items.with_untracked(|items| {
-                items
-                    .iter()
-                    .find(|item| item.id == entry.id)
-                    .and_then(|item| item.shortcut.clone())
-            });
-            view()
-                .flex_row()
-                .items_center()
-                .gap_2()
-                .child(text(">").app_class(Some(SharedString::from(
-                    "font-mono text-xs font-bold text-foreground",
-                ))))
-                .child(text(entry.label.clone()))
-                .child(dynamic(move || {
-                    shortcut
-                        .clone()
-                        .map(|keys| text(keys).app_class(Some(SharedString::from(SHORTCUT))))
-                }))
+            if let Some(render) = render_item.get() {
+                return render
+                    .render(entry.id.clone(), entry.clone())
+                    .into_element();
+            }
+            command_row_of(entry)
+        })
+        .render_group(move |group: &CommandGroup| {
+            if let Some(render) = render_group.get() {
+                return render
+                    .render(group.heading.clone(), group.clone())
+                    .into_element();
+            }
+            text(group.heading.clone())
+                .app_class(Some(SharedString::from(GROUP)))
+                .into_element()
         })
         .empty(dynamic(move || {
             empty.get().map(|value| {
-                text(value)
+                view()
                     .app_class(Some(SharedString::from(EMPTY)))
+                    .child(text(value))
                     .into_element()
             })
         }))
@@ -111,10 +122,111 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvents>) -> impl IntoElemen
         .on_cancel(move || cx.emit(CommandEvents::Cancel))
 }
 
-/// A presentational command shortcut.
+/// The default row of a [`Command`]: a `>` marker, the label, and the shortcut's
+/// keys.
+fn command_row_of(entry: &CommandEntry) -> AnyElement {
+    let label = entry.label.clone();
+    let shortcut = entry.shortcut_label.clone();
+    view()
+        .flex_row()
+        .items_center()
+        .gap_2()
+        .child(text(">").app_class(Some(SharedString::from(
+            "font-mono text-xs font-bold text-foreground",
+        ))))
+        .child(text(label))
+        .child(shortcut.map(|keys| {
+            text(keys)
+                .app_class(Some(SharedString::from(SHORTCUT)))
+                .into_element()
+        }))
+        .into_element()
+}
+
+/// Props for [`CommandRow`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CommandRowProps {
+    /// The entry the palette hands `renderItem`.
+    pub entry: Prop<CommandEntry>,
+    /// Drawn before the label.
+    pub lead: Prop<Option<Slot>>,
+    /// A second line under the label.
+    pub detail: Prop<Option<SharedString>>,
+    /// A trailing note, left of the shortcut.
+    pub note: Prop<Option<SharedString>>,
+}
+
+/// A row of the palette, as `renderItem` draws it by default: an optional
+/// `lead`, the label, a `detail` under it, a `note`, the shortcut's keys and
+/// a check for the item in effect.
 #[component]
-pub fn CommandShortcut(props: CommandShortcutProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    text(props.keys).app_class(Some(SharedString::from(SHORTCUT)))
+pub fn CommandRow(props: CommandRowProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let lead = props.lead;
+    let entry = props.entry;
+    let detail = props.detail;
+    let note = props.note;
+    let label = entry.with(|entry| entry.label.clone());
+    let shortcut = entry.with(|entry| entry.shortcut_label.clone());
+    let checked = entry.with(|entry| entry.checked);
+    view()
+        .flex_row()
+        .items_center()
+        .gap_2()
+        .slot(lead.get_untracked(), |lead| lead)
+        .child(
+            view()
+                .flex_col()
+                .flex_1()
+                .child(text(label))
+                .child(dynamic(move || {
+                    detail.get().map(|value| {
+                        text(value)
+                            .app_class(Some(SharedString::from("text-muted-foreground")))
+                            .into_element()
+                    })
+                })),
+        )
+        .child(dynamic(move || {
+            note.get().map(|value| {
+                text(value)
+                    .app_class(Some(SharedString::from("text-muted-foreground")))
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            shortcut
+                .clone()
+                .map(|keys| kbd().label(keys).into_element())
+        }))
+        .child(dynamic(move || checked.then(|| text("[x]").into_element())))
+}
+
+/// Props for [`CommandHeading`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CommandHeadingProps {
+    /// The group the palette hands `renderGroup`.
+    pub group: Prop<CommandGroup>,
+}
+
+/// A section's heading, in small capitals.
+#[component]
+pub fn CommandHeading(props: CommandHeadingProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let heading = props.group.with(|group| group.heading.clone());
+    text(move || heading.to_uppercase()).app_class(Some(SharedString::from(GROUP)))
+}
+
+/// Props for [`CommandEmpty`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CommandEmptyProps {
+    /// The message while nothing matches.
+    pub label: Prop<Option<SharedString>>,
+}
+
+/// What the palette shows while no item matches.
+#[component]
+pub fn CommandEmpty(props: CommandEmptyProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.label;
+    text(move || label.get().unwrap_or_default()).app_class(Some(SharedString::from(EMPTY)))
 }
 
 /// Props for [`CommandShortcut`].
@@ -124,58 +236,34 @@ pub struct CommandShortcutProps {
     pub keys: Prop<SharedString>,
 }
 
-/// A presentational command section heading.
+/// A presentational command shortcut: a key cap naming the keystroke.
 #[component]
-pub fn CommandGroup(props: CommandGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    view()
-        .flex_col()
-        .child(
-            props
-                .heading
-                .get()
-                .map(|heading| text(heading).app_class(Some(SharedString::from(GROUP)))),
-        )
-        .child(props.children)
+pub fn CommandShortcut(props: CommandShortcutProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    kbd().label(props.keys.get_untracked())
 }
 
-/// Props for [`CommandGroup`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct CommandGroupProps {
-    /// Optional heading.
-    pub heading: Prop<Option<SharedString>>,
-    /// Rows.
-    pub children: Prop<Children>,
-}
+/// Props for [`CommandSeparator`].
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
+pub struct CommandSeparatorProps {}
 
-/// A presentational command separator.
+/// A presentational rule between two sections.
 #[component]
 pub fn CommandSeparator(_props: CommandSeparatorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view().app_class(Some(SharedString::from(SEPARATOR)))
 }
 
-/// Props for [`CommandSeparator`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct CommandSeparatorProps {}
-
-/// A presentational command group label.
-#[component]
-pub fn CommandLabel(props: CommandLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    text(props.label).app_class(Some(SharedString::from(GROUP)))
-}
-
-/// Props for [`CommandLabel`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct CommandLabelProps {
-    /// Heading text.
-    pub label: Prop<SharedString>,
-}
-
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Command>();
+    registry.register::<CommandRow>();
+    registry.register::<CommandHeading>();
+    registry.register::<CommandEmpty>();
     registry.register::<CommandShortcut>();
-    registry.register::<CommandGroup>();
     registry.register::<CommandSeparator>();
-    registry.register::<CommandLabel>();
 }
 
 #[cfg(test)]

@@ -11,9 +11,10 @@
 //! replace their glyphs. This is an upstream rendering detail, not a
 //! missing data-table capability.
 
+#[cfg(test)]
+use nsh_core::element::Registry;
 use nsh_core::element::{
-    Component, ComponentElement, IntoElement, Length, Methods, Prop, Props, Registry, Scope,
-    SharedString,
+    Component, ComponentElement, IntoElement, Length, Methods, Prop, Props, Scope, SharedString,
 };
 use nsh_core::prelude::*;
 
@@ -162,6 +163,11 @@ pub fn data_table_with(columns: Vec<DataTableColumn>, data: DataTableRows) -> Da
     DataTable::element(props)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<DataTable>();
 }

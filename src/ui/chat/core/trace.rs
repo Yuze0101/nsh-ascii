@@ -156,9 +156,10 @@ pub fn TraceLine(props: TraceLineProps, cx: Scope<TraceLineEvent>) -> impl IntoE
 /// The icon slot of a line.
 #[component]
 pub fn TraceIcon(props: TracePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    // Its child is a `Text`'s content, never a view's.
     view()
         .app_class(Some(SharedString::from(ICON)))
-        .child(props.children)
+        .child(text("").child(props.children))
 }
 
 /// What a line says it is doing or did.
@@ -253,6 +254,11 @@ pub fn TraceCollapsibleContent(
     )
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Trace>();
     registry.register::<TraceLine>();

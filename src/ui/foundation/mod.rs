@@ -55,6 +55,11 @@ pub fn glyph_icon(name: GlyphName) -> GlyphIconElement {
     glyph_icon::glyph_icon().name(name)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     ascii_rule::register(registry);
     cursor::register(registry);

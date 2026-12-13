@@ -571,13 +571,57 @@ showToast("Update available", "Restart to apply.", "warning", 0, "RESTART", rest
   accessibilityLabel="Component family"
   onValueChange={(event) => family.set(event.value ?? "")}
 />`,
-  Combobox: `import { Combobox } from "nsh-ascii";
+  Combobox: `import {
+  Combobox,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxTrigger,
+} from "nsh-ascii";
 
-<Combobox
-  items={[{ value: "core", title: "core" }, { value: "forms", title: "forms" }]}
-  multiple
-  accessibilityLabel="Component families"
-/>`,
+<Combobox multiple accessibilityLabel="Component families">
+  <ComboboxChips />
+  <ComboboxTrigger />
+  <ComboboxContent>
+    <ComboboxItem value="core" title="Core" />
+    <ComboboxItem value="forms" title="Forms" />
+  </ComboboxContent>
+</Combobox>`,
+  ComboboxChips: `import { ComboboxChips } from "nsh-ascii";
+
+<ComboboxChips />`,
+  ComboboxChip: `import { ComboboxChip } from "nsh-ascii";
+
+<ComboboxChip value="core" />`,
+  ComboboxContent: `import { ComboboxContent } from "nsh-ascii";
+
+<ComboboxContent>
+  <ComboboxItem value="core" title="Core" />
+</ComboboxContent>`,
+  ComboboxItem: `import { ComboboxItem } from "nsh-ascii";
+
+<ComboboxItem value="core" title="Core" />`,
+  ComboboxTrigger: `import { ComboboxTrigger } from "nsh-ascii";
+
+<ComboboxTrigger />`,
+  ComboboxGroup: `import { ComboboxGroup } from "nsh-ascii";
+
+<ComboboxGroup label="Basics">
+  <ComboboxLabel label="Basics" />
+  <ComboboxItem value="badge" title="Badge" />
+</ComboboxGroup>`,
+  ComboboxLabel: `import { ComboboxLabel } from "nsh-ascii";
+
+<ComboboxLabel label="Basics" />`,
+  ComboboxEmpty: `import { ComboboxEmpty } from "nsh-ascii";
+
+<ComboboxEmpty label="No matching item" />`,
+  ComboboxOption: `import { ComboboxOption } from "nsh-ascii";
+
+<ComboboxContent renderItem={(item) => <ComboboxOption item={item} />} />`,
+  ComboboxGroupLabel: `import { ComboboxGroupLabel } from "nsh-ascii";
+
+<ComboboxContent renderGroup={(group) => <ComboboxGroupLabel group={group} />} />`,
   Command: `import { Command } from "nsh-ascii";
 
 <Command
@@ -588,6 +632,21 @@ showToast("Update available", "Restart to apply.", "warning", 0, "RESTART", rest
   placeholder="Search commands..."
   onSelect={(event) => runCommand(event.id)}
 />`,
+  CommandRow: `import { CommandRow } from "nsh-ascii";
+
+<Command renderItem={(entry) => <CommandRow entry={entry} />} />`,
+  CommandHeading: `import { CommandHeading } from "nsh-ascii";
+
+<Command renderGroup={(group) => <CommandHeading group={group} />} />`,
+  CommandEmpty: `import { CommandEmpty } from "nsh-ascii";
+
+<Command empty={<CommandEmpty label="No command matches." />} />`,
+  CommandShortcut: `import { CommandShortcut } from "nsh-ascii";
+
+<CommandShortcut keys="mod+r" />`,
+  CommandSeparator: `import { CommandSeparator } from "nsh-ascii";
+
+<CommandSeparator />`,
   MenuButton: `import { MenuButton } from "nsh-ascii";
 
 <MenuButton

@@ -122,6 +122,11 @@ pub fn time_field(default_value: TimeOfDay) -> TimeFieldElement {
     control::time_field().default_value(default_value)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<TimeField>();
 }

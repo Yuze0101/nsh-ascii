@@ -128,6 +128,11 @@ pub fn avatar_group_overlap(limit: u32, overlap: AvatarGroupOverlap) -> AvatarGr
     component::avatar_group().limit(limit).overlap(overlap)
 }
 
+#[cfg(test)]
+#[allow(
+    dead_code,
+    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
+)]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<AvatarGroup>();
     registry.register::<AvatarGroupCount>();
