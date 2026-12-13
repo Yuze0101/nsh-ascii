@@ -1,9 +1,11 @@
-//! Anchored popover surfaces.
+//! Anchored popover surfaces, composed of a root and its parts.
 
+use nsh_base::PopoverEvent as BasePopoverEvent;
 use nsh_core::element::ElementTarget;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::overlays::modal::OpenContext;
 
 const POPUP: &str = "z-50 w-72 border-2 border-foreground bg-popover \
     font-mono text-popover-foreground transition";
@@ -15,6 +17,20 @@ const FOOTER: &str = "flex flex-row items-center justify-end gap-2 border-t bord
 const STARTING: &str = "opacity-0 scale-95";
 const ENDING: &str = "opacity-0 scale-95";
 
+/// The state a popover's parts share.
+#[derive(Clone)]
+struct PopoverContext {
+    open: OpenContext,
+    anchor: ElementRef,
+    placement: Prop<Placement>,
+    align: Prop<Align>,
+    offset: Prop<f32>,
+    margin: Prop<f32>,
+    content_class: Prop<Option<SharedString>>,
+    close_on_escape: Prop<bool>,
+    close_on_press_outside: Prop<bool>,
+}
+
 /// Props for [`Popover`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct PopoverProps {
@@ -23,32 +39,19 @@ pub struct PopoverProps {
     /// Open at first when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// The side of the trigger.
+    /// The side of the anchor.
     #[prop(default)]
     pub placement: Prop<Placement>,
     /// Alignment along that side.
-    #[prop(default)]
+    #[prop(default = Align::Start)]
     pub align: Prop<Align>,
-    /// Gap from the trigger.
+    /// Gap from the anchor.
     #[prop(default = 4.0)]
     pub offset: Prop<f32>,
     /// Distance kept from the safe area's edges.
     #[prop(default)]
     pub margin: Prop<f32>,
-    /// An element rendered elsewhere to anchor the popup against.
-    pub anchor: Prop<Option<ElementTarget>>,
-    /// Extra classes for the popup surface.
-    pub content_class: Prop<Option<SharedString>>,
-    /// Escape closes it.
-    #[prop(default = true)]
-    pub close_on_escape: Prop<bool>,
-    /// A press outside closes it.
-    #[prop(default = true)]
-    pub close_on_press_outside: Prop<bool>,
-    /// The element that toggles the popover.
-    pub trigger: Prop<Option<Slot>>,
-    /// Popup content.
-    #[prop(lazy)]
+    /// State shared with [`PopoverTrigger`] and [`PopoverContent`].
     pub children: Prop<Children>,
 }
 
@@ -69,70 +72,139 @@ pub enum PopoverEvent {
     Position(Placement, Bounds<Points>, Size<Points>),
 }
 
-/// An ASCII-surfaced popover.
+/// An ASCII-surfaced popover: the root of a `PopoverTrigger` and `PopoverContent`.
 #[component]
 pub fn Popover(props: PopoverProps, cx: Scope<PopoverEvent>) -> impl IntoElement {
-    let extra = props.content_class;
     let anchor = element_ref();
-    let own = signal(props.default_open.get_untracked());
-    let open = move || props.open.get().unwrap_or_else(|| own.get());
-    let set = move |next: bool, emit: bool| {
-        if untracked(open) == next {
-            return;
-        }
-        if props.open.get_untracked().is_none() {
-            own.set(next);
-        }
-        if emit {
-            cx.emit(PopoverEvent::OpenChange(next));
-        }
+    let open = OpenContext::new(props.open, props.default_open, move |next| {
+        cx.emit(PopoverEvent::OpenChange(next))
+    });
+    provide_context(PopoverContext {
+        open: open.clone(),
+        anchor,
+        placement: props.placement,
+        align: props.align,
+        offset: props.offset,
+        margin: props.margin,
+        content_class: Prop::new(None),
+        close_on_escape: Prop::new(true),
+        close_on_press_outside: Prop::new(true),
+    });
+    open.provide();
+    view().child(props.children)
+}
+
+/// Props for [`PopoverTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct PopoverTriggerProps {
+    /// Visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Spoken name, when the label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Blocks toggling.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// The trigger's content.
+    pub children: Prop<Children>,
+}
+
+/// The element that opens and closes a [`Popover`].
+#[component]
+pub fn PopoverTrigger(props: PopoverTriggerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let context = use_context::<PopoverContext>().expect("PopoverTrigger must be inside a Popover");
+    let state = context.open.clone();
+    let disabled = props.disabled;
+    let expanded = {
+        let state = state.clone();
+        move || state.get()
+    };
+    let anchor = context.anchor;
+    let state = context.open.clone();
+    let toggle = {
+        let state = state.clone();
+        move || state.set(!state.get())
     };
     view()
-        .child(props.trigger.place({
-            move |slot| {
-                let set = set;
-                let open = open;
-                slot.element_ref(&anchor)
-                    .accessibility_state(move || AccessibilityState {
-                        expanded: Some(open()),
-                        has_popup: true,
-                        ..AccessibilityState::default()
-                    })
-                    .on_press(move || set(!untracked(open), true))
-            }
+        .role(AccessibilityRole::Button)
+        .optional_label(move || {
+            props
+                .accessibility_label
+                .get()
+                .or_else(|| props.label.get())
+        })
+        .disabled(disabled)
+        .accessibility_state(move || AccessibilityState {
+            expanded: Some(expanded()),
+            has_popup: true,
+            ..AccessibilityState::default()
+        })
+        .cursor_pointer()
+        .element_ref(&anchor)
+        .on_press(move |_: &()| toggle())
+        .child(dynamic(move || {
+            props.label.get().map(|value| text(value).into_element())
         }))
+        .child(props.children)
+}
+
+/// Props for [`PopoverContent`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct PopoverContentProps {
+    /// Extra classes for the popup surface.
+    pub content_class: Prop<Option<SharedString>>,
+    /// The panel's content.
+    pub children: Prop<Children>,
+}
+
+/// The padded content of a popover.
+#[component]
+pub fn PopoverContent(props: PopoverContentProps, cx: Scope<PopoverEvent>) -> impl IntoElement {
+    let context = use_context::<PopoverContext>().expect("PopoverContent must be inside a Popover");
+    let anchor = context.anchor;
+    let extra = props.content_class;
+    let trigger_context = context.clone();
+    let popup_class = move || {
+        Some(cn([
+            POPUP,
+            extra.get().as_deref().unwrap_or(""),
+            trigger_context.content_class.get().as_deref().unwrap_or(""),
+        ]))
+    };
+    nsh_base::popover()
+        .open({
+            let state = context.open.clone();
+            move || Some(state.get())
+        })
+        .default_open(false)
+        .placement(context.placement)
+        .align(context.align)
+        .offset(move || Points(context.offset.get()))
+        .margin(move || Points(context.margin.get()))
+        .anchor(move || Option::<ElementTarget>::from(anchor))
+        .close_on_escape(context.close_on_escape)
+        .close_on_press_outside(context.close_on_press_outside)
+        .popup_class(popup_class)
+        .popup_starting_class(Some(SharedString::from(STARTING)))
+        .popup_ending_class(Some(SharedString::from(ENDING)))
+        .on_open_change({
+            let state = context.open.clone();
+            move |event: &BasePopoverEvent| {
+                if let BasePopoverEvent::OpenChange(open, _) = event {
+                    state.set(*open);
+                }
+            }
+        })
+        .on_open(move || cx.emit(PopoverEvent::Open))
+        .on_close(move || cx.emit(PopoverEvent::Close))
+        .on_cancel(move || cx.emit(PopoverEvent::Cancel))
+        .on_position(move |event: &BasePopoverEvent| {
+            if let BasePopoverEvent::Position(placement, bounds, available) = event {
+                cx.emit(PopoverEvent::Position(*placement, *bounds, *available));
+            }
+        })
         .child(
-            nsh_base::popover()
-                .open(move || Some(open()))
-                .default_open(props.default_open)
-                .placement(props.placement)
-                .align(props.align)
-                .offset(move || Points(props.offset.get()))
-                .margin(move || Points(props.margin.get()))
-                .anchor(move || {
-                    props
-                        .anchor
-                        .get()
-                        .or_else(|| Option::<ElementTarget>::from(anchor))
-                })
-                .close_on_escape(props.close_on_escape)
-                .close_on_press_outside(props.close_on_press_outside)
-                .popup_class(move || Some(cn([POPUP, extra.get().as_deref().unwrap_or("")])))
-                .popup_starting_class(Some(SharedString::from(STARTING)))
-                .popup_ending_class(Some(SharedString::from(ENDING)))
-                .on_open_change(move |event: &nsh_base::PopoverEvent| {
-                    if let nsh_base::PopoverEvent::OpenChange(open, _) = event {
-                        set(*open, true);
-                    }
-                })
-                .on_open(move || cx.emit(PopoverEvent::Open))
-                .on_close(move || cx.emit(PopoverEvent::Close))
-                .on_cancel(move || cx.emit(PopoverEvent::Cancel))
-                .on_position(move |event: &nsh_base::PopoverEvent| {
-                    if let nsh_base::PopoverEvent::Position(placement, bounds, available) = event {
-                        cx.emit(PopoverEvent::Position(*placement, *bounds, *available));
-                    }
-                })
+            view()
+                .app_class(move || Some(cn([CONTENT, extra.get().as_deref().unwrap_or("")])))
                 .child(props.children),
         )
 }
@@ -140,35 +212,17 @@ pub fn Popover(props: PopoverProps, cx: Scope<PopoverEvent>) -> impl IntoElement
 /// Props for content-only popover parts.
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct PopoverPartProps {
-    /// Nested content.
+    /// The part's content.
     pub children: Prop<Children>,
 }
 
-/// Props for labeled popover parts.
+/// Props for [`PopoverTitle`] and [`PopoverDescription`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct PopoverTitleProps {
-    /// The text to show.
+    /// The text.
     pub text: Prop<Option<SharedString>>,
     /// Additional content.
     pub children: Prop<Children>,
-}
-
-/// Props for [`PopoverContent`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct PopoverContentProps {
-    /// Classes added to the content body.
-    pub content_class: Prop<Option<SharedString>>,
-    /// The content.
-    pub children: Prop<Children>,
-}
-
-/// The padded content of a popover.
-#[component]
-pub fn PopoverContent(props: PopoverContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let extra = props.content_class;
-    view()
-        .app_class(move || Some(cn([CONTENT, extra.get().as_deref().unwrap_or("")])))
-        .child(props.children)
 }
 
 /// A popover heading block.
@@ -185,7 +239,9 @@ pub fn PopoverTitle(props: PopoverTitleProps, _cx: Scope<NoEvent>) -> impl IntoE
     let title = props.text;
     view()
         .app_class(Some(SharedString::from(TITLE)))
-        .child(dynamic(move || title.get().map(|t| text(t).into_element())))
+        .child(dynamic(move || {
+            title.get().map(|value| text(value).into_element())
+        }))
         .child(props.children)
 }
 
@@ -196,7 +252,7 @@ pub fn PopoverDescription(props: PopoverTitleProps, _cx: Scope<NoEvent>) -> impl
     view()
         .app_class(Some(SharedString::from(DESCRIPTION)))
         .child(dynamic(move || {
-            description.get().map(|t| text(t).into_element())
+            description.get().map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -211,6 +267,7 @@ pub fn PopoverFooter(props: PopoverPartProps, _cx: Scope<NoEvent>) -> impl IntoE
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Popover>();
+    registry.register::<PopoverTrigger>();
     registry.register::<PopoverContent>();
     registry.register::<PopoverHeader>();
     registry.register::<PopoverTitle>();
@@ -220,21 +277,19 @@ pub(crate) fn register(registry: &mut Registry) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = cn([
-            POPUP,
-            CONTENT,
-            HEADER,
-            TITLE,
-            DESCRIPTION,
-            FOOTER,
-            STARTING,
-            ENDING,
+        let all = crate::cn::cn([
+            super::POPUP,
+            super::CONTENT,
+            super::HEADER,
+            super::TITLE,
+            super::DESCRIPTION,
+            super::FOOTER,
+            super::STARTING,
+            super::ENDING,
         ]);
-        let unknown = crate::cn::unknown_classes(&all);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

@@ -16,7 +16,8 @@ pub use popover::{
     Popover, PopoverContent, PopoverContentElement, PopoverContentProps, PopoverDescription,
     PopoverDescriptionElement, PopoverElement, PopoverEvent, PopoverFooter, PopoverFooterElement,
     PopoverHeader, PopoverHeaderElement, PopoverPartProps, PopoverProps, PopoverTitle,
-    PopoverTitleElement, PopoverTitleProps,
+    PopoverTitleElement, PopoverTitleProps, PopoverTrigger, PopoverTriggerElement,
+    PopoverTriggerProps,
 };
 pub use toast::{
     Toast, ToastElement, ToastEvent, ToastHost, ToastHostElement, ToastHostEvent, ToastHostProps,

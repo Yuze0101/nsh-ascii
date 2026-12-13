@@ -329,8 +329,10 @@ pub fn SelectContent(
         let look_context = context.clone();
         let class_context = context.clone();
         let text_context = context.clone();
+        let disabled_context = context.clone();
         view()
             .role(AccessibilityRole::Button)
+            .disabled(move || disabled_context.disabled.get())
             .optional_label(move || label_context.look.get().and_then(|look| look.label))
             .accessibility_state(move || AccessibilityState {
                 expanded: Some(state_context.open.get()),

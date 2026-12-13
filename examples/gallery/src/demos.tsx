@@ -187,6 +187,7 @@ import {
   Pagination,
   PixelGrid,
   Popover,
+  PopoverTrigger,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
@@ -2593,7 +2594,8 @@ function OverlayDemo(props: { kind: string }) {
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Dimensions" note="ANCHORED FORM / NON-MODAL">
-            <Popover trigger={<Button label="Open popover" variant="outline" />}>
+            <Popover>
+              <PopoverTrigger label="Open popover" />
               <PopoverContent>
                 <PopoverHeader>
                   <PopoverTitle text="Dimensions" />
@@ -2629,7 +2631,8 @@ function OverlayDemo(props: { kind: string }) {
             </Popover>
           </MatrixPanel>
           <MatrixPanel title="Compact popover" note="ONE ACTION">
-            <Popover trigger={<Button label="Build options" variant="outline" />}>
+            <Popover>
+              <PopoverTrigger label="Build options" />
               <PopoverContent>
                 <View class="gap-3">
                   <Text class="font-mono text-xs font-bold">Quick actions</Text>
