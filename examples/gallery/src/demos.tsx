@@ -201,6 +201,12 @@ import {
   ScrollArea,
   Scrollbar,
   Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
   Separator,
   Sheet,
   SheetClose,
@@ -3025,35 +3031,46 @@ function MenuDemo(props: { kind: string }) {
           <MatrixPanel title="Controlled" note={`VALUE / ${selectValue()}`}>
             <View class="w-full max-w-[420px]">
               <Select
-                items={[
-                  { value: "core", title: "Core" },
-                  { value: "forms", title: "Forms" },
-                  { value: "overlays", title: "Overlays" },
-                ]}
                 value={selectValue()}
-                accessibilityLabel="Component family"
+                placeholder="Choose a family"
                 onValueChange={(event) => selectValue.set(event.value ?? "")}
-              />
+              >
+                <SelectTrigger accessibilityLabel="Component family">
+                  <SelectValue placeholder="Choose a family" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel label="Families" />
+                    <SelectItem value="core" title="Core" />
+                    <SelectItem value="forms" title="Forms" />
+                    <SelectItem value="overlays" title="Overlays" />
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="DEFAULT" note="First option">
-              <Select
-                items={[
-                  { value: "day", title: "Day" },
-                  { value: "week", title: "Week" },
-                  { value: "month", title: "Month" },
-                ]}
-                accessibilityLabel="Period"
-              />
+              <Select defaultValue="day" placeholder="Period">
+                <SelectTrigger accessibilityLabel="Period">
+                  <SelectValue placeholder="Period" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day" title="Day" />
+                  <SelectItem value="week" title="Week" />
+                  <SelectItem value="month" title="Month" />
+                </SelectContent>
+              </Select>
             </StateCell>
             <StateCell label="DISABLED" note="Current value visible">
-              <Select
-                items={[{ value: "locked", title: "Locked" }]}
-                value="locked"
-                disabled
-                accessibilityLabel="Locked select"
-              />
+              <Select value="locked" disabled>
+                <SelectTrigger accessibilityLabel="Locked select">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="locked" title="Locked" />
+                </SelectContent>
+              </Select>
             </StateCell>
           </View>
         </View>

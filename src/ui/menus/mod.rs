@@ -129,11 +129,6 @@ pub fn menubar_item(label: impl Into<SharedString>) -> MenubarItemElement {
     menubar::menubar_item().label(Some(label.into()))
 }
 
-/// A select over `items`.
-pub fn select(items: Vec<SelectItem>) -> SelectElement {
-    select::select().items(items)
-}
-
 /// A searchable combobox over `items`.
 pub fn combobox(items: Vec<SelectItem>) -> ComboboxElement {
     combobox::combobox().items(items)
