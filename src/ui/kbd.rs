@@ -25,8 +25,26 @@ pub fn Kbd(props: KbdProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         }))
 }
 
+/// Props for [`KbdGroup`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct KbdGroupProps {
+    /// The keys, in order.
+    pub children: Prop<Children>,
+}
+
+/// A row of keys that form one shortcut.
+#[component]
+pub fn KbdGroup(props: KbdGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(
+            "inline-flex flex-row items-center gap-1",
+        )))
+        .child(props.children)
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Kbd>();
+    registry.register::<KbdGroup>();
 }
 
 #[cfg(test)]

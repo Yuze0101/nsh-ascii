@@ -23,6 +23,19 @@ pub struct MenubarProps {
     pub children: Prop<Children>,
 }
 
+/// The props of a nested menubar menu.
+pub use super::submenu::SubmenuProps as MenubarSubProps;
+
+/// A nested menu row inside a menubar.
+#[component]
+pub fn MenubarSub(
+    props: MenubarSubProps,
+    cx: Scope<super::submenu::SubmenuEvent>,
+) -> impl IntoElement {
+    super::submenu::Submenu::element(props)
+        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+}
+
 /// A row of menu titles.
 #[component]
 pub fn Menubar(props: MenubarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
@@ -265,6 +278,7 @@ pub fn MenubarShortcut(props: MenubarShortcutProps, _cx: Scope<NoEvent>) -> impl
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Menubar>();
+    registry.register::<MenubarSub>();
     registry.register::<MenubarMenu>();
     registry.register::<MenubarItem>();
     registry.register::<MenubarCheckboxItem>();

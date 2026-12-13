@@ -68,6 +68,19 @@ pub fn DropdownMenu(props: DropdownMenuProps, cx: Scope<DropdownMenuEvent>) -> i
         .child(common::items_view(props.children))
 }
 
+/// The props of a nested dropdown menu.
+pub use super::submenu::SubmenuProps as DropdownMenuSubProps;
+
+/// A nested menu row inside a dropdown.
+#[component]
+pub fn DropdownMenuSub(
+    props: DropdownMenuSubProps,
+    cx: Scope<super::submenu::SubmenuEvent>,
+) -> impl IntoElement {
+    super::submenu::Submenu::element(props)
+        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+}
+
 /// Props for [`DropdownMenuTrigger`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct DropdownMenuTriggerProps {
@@ -329,6 +342,7 @@ impl DropdownMenuItemElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<DropdownMenu>();
+    registry.register::<DropdownMenuSub>();
     registry.register::<DropdownMenuTrigger>();
     registry.register::<DropdownMenuItem>();
     registry.register::<DropdownMenuCheckboxItem>();

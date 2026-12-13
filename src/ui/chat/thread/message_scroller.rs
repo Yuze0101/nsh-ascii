@@ -57,8 +57,64 @@ pub fn MessageScroller(props: MessageScrollerProps, _cx: Scope<NoEvent>) -> impl
         }))
 }
 
+/// A grouping wrapper for a message scroller.
+#[component]
+pub fn MessageScrollerProvider(
+    props: MessageScrollerProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(
+            "flex h-full min-h-0 w-full flex-col",
+        )))
+        .child(props.children)
+}
+
+/// The native scrolling viewport of a transcript.
+#[component]
+pub fn MessageScrollerViewport(
+    props: MessageScrollerProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    scroll()
+        .flex_1()
+        .label(move || props.accessibility_label.get().unwrap_or_default())
+        .child(view().gap_3().p_3().child(props.children))
+}
+
+/// The content track inside a transcript viewport.
+#[component]
+pub fn MessageScrollerContent(
+    props: MessageScrollerProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from("flex w-full flex-col gap-3")))
+        .child(props.children)
+}
+
+/// One item in a custom transcript composition.
+#[component]
+pub fn MessageScrollerItem(props: MessageScrollerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view().child(props.children)
+}
+
+/// A control that scrolls the transcript toward one end.
+#[component]
+pub fn MessageScrollerButton(props: MessageScrollerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Button)
+        .app_class(Some(SharedString::from(JUMP)))
+        .child(props.children)
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<MessageScroller>();
+    registry.register::<MessageScrollerProvider>();
+    registry.register::<MessageScrollerViewport>();
+    registry.register::<MessageScrollerContent>();
+    registry.register::<MessageScrollerItem>();
+    registry.register::<MessageScrollerButton>();
 }
 
 #[cfg(test)]

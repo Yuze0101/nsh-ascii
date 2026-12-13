@@ -42,6 +42,9 @@ pub struct InputOtpProps {
     /// Uses compact cells for narrow layouts and longer codes.
     #[prop(default)]
     pub compact: Prop<bool>,
+    /// Draws a divider between groups.
+    #[prop(default)]
+    pub separators: Prop<bool>,
     /// Spoken label.
     pub accessibility_label: Prop<Option<SharedString>>,
 }
@@ -63,6 +66,7 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
     let controlled = props.value;
     let invalid = props.invalid;
     let compact = props.compact;
+    let separators = props.separators;
     let field = nsh_base::otp_input()
         .length(props.length)
         .groups(props.groups)
@@ -75,7 +79,16 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
             cx.emit(InputOtpEvent::Complete(done.value.clone()))
         })
         .app_class(Some(SharedString::from(ROOT)))
-        .group_class(Some(SharedString::from(GROUP)))
+        .group_class(move || {
+            if separators.get() {
+                Some(SharedString::from(
+                    "flex items-center gap-2 border-r-2 border-border pr-2 \
+                     last:border-r-0 last:pr-0",
+                ))
+            } else {
+                Some(SharedString::from(GROUP))
+            }
+        })
         .cell_class(move || {
             let cell = if compact.get() { COMPACT_CELL } else { CELL };
             Some(SharedString::from(if invalid.get() {
@@ -101,13 +114,14 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {} {}",
+            "{} {} {} {} {} {} {}",
             super::ROOT,
             super::GROUP,
             super::CELL,
             super::COMPACT_CELL,
             super::INVALID,
-            super::CARET
+            super::CARET,
+            "flex items-center gap-2 border-r-2 border-border pr-2 last:border-r-0 last:pr-0"
         );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

@@ -29,6 +29,19 @@ pub struct ContextMenuProps {
     pub children: Prop<Children>,
 }
 
+/// The props of a nested context menu.
+pub use super::submenu::SubmenuProps as ContextMenuSubProps;
+
+/// A nested menu row inside a context menu.
+#[component]
+pub fn ContextMenuSub(
+    props: ContextMenuSubProps,
+    cx: Scope<super::submenu::SubmenuEvent>,
+) -> impl IntoElement {
+    super::submenu::Submenu::element(props)
+        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+}
+
 /// Events emitted by [`ContextMenu`].
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum ContextMenuEvent {
@@ -273,6 +286,7 @@ pub fn ContextMenuShortcut(
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<ContextMenu>();
+    registry.register::<ContextMenuSub>();
     registry.register::<ContextMenuTrigger>();
     registry.register::<ContextMenuItem>();
     registry.register::<ContextMenuCheckboxItem>();

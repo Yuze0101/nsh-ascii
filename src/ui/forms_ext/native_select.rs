@@ -33,6 +33,20 @@ pub struct NativeSelectProps {
     pub invalid: Prop<bool>,
     /// Spoken label.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// Compact height and text.
+    #[prop(default)]
+    pub size: Prop<NativeSelectSize>,
+}
+
+/// The size of a [`NativeSelect`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum NativeSelectSize {
+    /// Standard.
+    #[default]
+    Md,
+    /// Compact.
+    Sm,
 }
 
 /// Events emitted by [`NativeSelect`].
@@ -76,6 +90,13 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
             } else {
                 TRIGGER.to_string()
             }))
+        })
+        .app_class(move || {
+            if props.size.get() == NativeSelectSize::Sm {
+                Some(SharedString::from("h-8 text-[10px]"))
+            } else {
+                None
+            }
         })
         .child(text(title))
         .child(text("v"));

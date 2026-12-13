@@ -8,6 +8,8 @@ const BASE: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center j
 const IDLE: &str = "border-foreground bg-background text-foreground hover:bg-foreground \
     hover:text-background";
 const PRESSED: &str = "border-foreground bg-foreground text-background";
+const OUTLINE_IDLE: &str = "border-border bg-background text-muted-foreground hover:border-foreground \
+    hover:text-foreground";
 
 /// Props for [`Toggle`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -24,6 +26,20 @@ pub struct ToggleProps {
     pub disabled: Prop<bool>,
     /// Spoken label, when different from the visible label.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// The visual treatment.
+    #[prop(default)]
+    pub variant: Prop<ToggleVariant>,
+}
+
+/// The visual treatment of a [`Toggle`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToggleVariant {
+    /// The default filled control.
+    #[default]
+    Default,
+    /// A bordered control on the page surface.
+    Outline,
 }
 
 /// Events emitted by [`Toggle`].
@@ -56,11 +72,14 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
             cx.emit(ToggleEvent::PressedChange(next));
         })
         .app_class(move || {
-            Some(SharedString::from(if shown.get() {
-                format!("{BASE} {PRESSED}")
+            let state = if shown.get() {
+                PRESSED
+            } else if props.variant.get() == ToggleVariant::Outline {
+                OUTLINE_IDLE
             } else {
-                format!("{BASE} {IDLE}")
-            }))
+                IDLE
+            };
+            Some(SharedString::from(format!("{BASE} {state}")))
         })
         .child(dynamic(move || {
             label.get().map(|label| {
@@ -82,7 +101,13 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{} {} {}", super::BASE, super::IDLE, super::PRESSED);
+        let all = format!(
+            "{} {} {} {}",
+            super::BASE,
+            super::IDLE,
+            super::PRESSED,
+            super::OUTLINE_IDLE
+        );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

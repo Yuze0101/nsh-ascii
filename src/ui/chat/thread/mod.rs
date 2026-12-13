@@ -11,15 +11,21 @@ pub(super) const META: &str = "flex flex-row flex-wrap items-center gap-2 font-m
     text-[10px] font-bold uppercase tracking-widest opacity-70";
 
 pub use bubble::{
-    Bubble, BubbleContent, BubbleDirection, BubbleElement, BubbleFooter, BubbleHeader,
-    BubblePartProps, BubbleProps, BubbleTone,
+    Bubble, BubbleContent, BubbleDirection, BubbleElement, BubbleFooter, BubbleGroup,
+    BubbleGroupElement, BubbleHeader, BubblePartProps, BubbleProps, BubbleReactions,
+    BubbleReactionsElement, BubbleTone,
 };
 pub use message::{
     Message, MessageAvatar, MessageAvatarProps, MessageContent, MessageContentProps,
-    MessageDirection, MessageElement, MessageFooter, MessageFooterProps, MessageHeader,
-    MessageHeaderProps, MessageProps,
+    MessageDirection, MessageElement, MessageFooter, MessageFooterProps, MessageGroup,
+    MessageGroupElement, MessageHeader, MessageHeaderProps, MessageProps,
 };
-pub use message_scroller::{MessageScroller, MessageScrollerElement, MessageScrollerProps};
+pub use message_scroller::{
+    MessageScroller, MessageScrollerButton, MessageScrollerButtonElement, MessageScrollerContent,
+    MessageScrollerContentElement, MessageScrollerElement, MessageScrollerItem,
+    MessageScrollerItemElement, MessageScrollerProps, MessageScrollerProvider,
+    MessageScrollerProviderElement, MessageScrollerViewport, MessageScrollerViewportElement,
+};
 
 /// An incoming chat bubble.
 pub fn bubble() -> BubbleElement {

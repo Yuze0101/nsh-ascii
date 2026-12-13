@@ -40,24 +40,27 @@ Rust component implementations.
 
 ## Current components
 
-- Foundation: ASCII rules, pixel grids, dither surfaces, cursors and glyph icons.
-- Actions: buttons, grouped actions, toggles and links.
-- Display/data: cards, items, labels, pagination, avatars, loading states,
-  tables, data tables, 21 gallery-grade chart scenarios, reusable waterfall,
-  funnel, candlestick, heatmap and radar recipes, and trees.
-- Forms: text fields, multiline fields, selects, comboboxes, OTP, sliders,
-  checkboxes, switches, radios, fields and grouped inputs.
-- Navigation/layout: tabs, accordions, collapsibles, breadcrumbs, steppers,
-  calendars, carousels, resizable panes, scroll areas and sidebars.
-- Overlays: dialogs, alert dialogs, sheets, drawers, popovers, tooltips,
-  hover cards, controlled toasts and a global toaster.
-- Menus: dropdown, context, composable menubar, native application menu bar,
-  select, combobox, command, shared-viewport navigation menus and an emoji
-  picker.
-- Documents/workspace: diff review, code editor, rich editor, text view,
-  dockable workspace and native terminal.
-- Chat: attachments, direction helpers, markers, bubbles, messages and
-  message scrollers.
+The showcase follows the reference `nsh-shadcn` families and page order:
+
+- Button: buttons, links and every button variant, size and state.
+- Basics: alert, aspect ratio, avatar, badge, breadcrumb, card, empty, item,
+  kbd, label, pagination, progress, separator, skeleton, spinner and table,
+  with their composable parts.
+- Forms: input, textarea, checkbox, radio group, switch, slider, toggle,
+  toggle group, button group, native select, input OTP, input group and field.
+- Overlays: dialog, alert dialog, sheet, drawer, popover, hover card, tooltip
+  and toast.
+- Menus: dropdown menu, context menu, menubar, select, combobox, command and
+  navigation menu, plus the platform application menu and emoji picker.
+- Layout: tabs, accordion, collapsible, scroll area, resizable, sidebar,
+  carousel, calendar and chart.
+- Chat: message, message scroller, bubble, attachment, marker and direction.
+
+The library also keeps its extended Data, Documents, Workspace, Recipes and
+ASCII families: the Plot-backed chart system and recipes, data table and tree,
+diff/editor/text/rich document surfaces, dockable workspace and terminal, the
+terminal/status recipes, and the dot-pixel primitives (rules, grids, dither,
+dot matrix, cursor and glyphs).
 - Recipes: terminal windows, boot sequences, log viewers, process tables and
   status dashboards.
 

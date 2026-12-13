@@ -22,7 +22,10 @@ mod ui;
 pub use nsh_base::plot::Curve;
 pub use nsh_base::{SelectItem, SliderValue};
 pub use ui::actions::*;
-pub use ui::alert::{Alert, AlertElement, AlertProps, AlertTone};
+pub use ui::alert::{
+    Alert, AlertDescription, AlertDescriptionProps, AlertElement, AlertProps, AlertTitle,
+    AlertTitleProps, AlertTone,
+};
 pub use ui::badge::{Badge, BadgeElement, BadgeProps, BadgeVariant};
 pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant};
 pub use ui::calendar::*;
@@ -37,7 +40,7 @@ pub use ui::forms_ext::*;
 pub use ui::foundation::*;
 pub use ui::frame::{AsciiFrame, AsciiFrameElement, AsciiFrameProps, AsciiFrameTone};
 pub use ui::input::{Input, InputAutoFill, InputElement, InputEvent, InputProps};
-pub use ui::kbd::{Kbd, KbdElement, KbdProps};
+pub use ui::kbd::{Kbd, KbdElement, KbdGroup, KbdGroupElement, KbdGroupProps, KbdProps};
 pub use ui::layout_adv::*;
 pub use ui::link::*;
 pub use ui::menus::context_menu::ContextMenuEvent;

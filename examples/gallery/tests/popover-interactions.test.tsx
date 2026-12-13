@@ -15,7 +15,7 @@ test("both popover triggers open and close their content", async () => {
   await app.waitFor("POPOVER / ANCHORED");
   expect(app.texts()).toContain("A small floating surface without modal blocking.");
   await app.keyboard.press("escape");
-  await app.waitFor("POPOVER / ANCHORED", { shown: "gone" });
+  await app.waitFor("POPOVER / ANCHORED", { state: "gone" });
 
   await app.press("Build options");
   await app.waitFor("QUICK ACTIONS");

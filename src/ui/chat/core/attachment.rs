@@ -131,6 +131,95 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         )
 }
 
+/// Props for content-only attachment parts.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AttachmentPartProps {
+    /// The part's content.
+    pub children: Prop<Children>,
+}
+
+/// Props for an attachment's text parts.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AttachmentTextProps {
+    /// Visible text.
+    pub text: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// A custom file glyph or preview at the attachment's start.
+#[component]
+pub fn AttachmentMedia(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(GLYPH)))
+        .child(props.children)
+}
+
+/// The attachment's name and metadata column.
+#[component]
+pub fn AttachmentContent(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(CONTENT)))
+        .child(props.children)
+}
+
+/// The attachment's primary name.
+#[component]
+pub fn AttachmentTitle(props: AttachmentTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let text_value = props.text;
+    view()
+        .app_class(Some(SharedString::from(NAME)))
+        .child(dynamic(move || {
+            text_value.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// The attachment's kind, size or upload state.
+#[component]
+pub fn AttachmentDescription(props: AttachmentTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let text_value = props.text;
+    view()
+        .app_class(Some(SharedString::from(META)))
+        .child(dynamic(move || {
+            text_value.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// Trailing attachment actions.
+#[component]
+pub fn AttachmentActions(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(ACTIONS)))
+        .child(props.children)
+}
+
+/// One action on an attachment.
+#[component]
+pub fn AttachmentAction(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view().role(AccessibilityRole::Button).child(props.children)
+}
+
+/// Makes the whole attachment pressable.
+#[component]
+pub fn AttachmentTrigger(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Button)
+        .cursor_pointer()
+        .child(props.children)
+}
+
+/// A row of attachments that scrolls sideways.
+#[component]
+pub fn AttachmentGroup(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    scroll()
+        .horizontal()
+        .scrollbar(false)
+        .app_class(Some(SharedString::from("flex w-full flex-row gap-2")))
+        .child(props.children)
+}
+
 impl AttachmentElement {
     /// `.status(AttachmentStatus::Uploading)`.
     pub fn uploading(self) -> Self {
@@ -145,6 +234,14 @@ impl AttachmentElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Attachment>();
+    registry.register::<AttachmentMedia>();
+    registry.register::<AttachmentContent>();
+    registry.register::<AttachmentTitle>();
+    registry.register::<AttachmentDescription>();
+    registry.register::<AttachmentActions>();
+    registry.register::<AttachmentAction>();
+    registry.register::<AttachmentTrigger>();
+    registry.register::<AttachmentGroup>();
 }
 
 #[cfg(test)]

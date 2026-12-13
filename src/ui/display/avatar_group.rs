@@ -96,6 +96,28 @@ mod component {
 
 pub use component::{AvatarGroup, AvatarGroupElement, AvatarGroupOverlap, AvatarGroupProps};
 
+/// Props for [`AvatarGroupCount`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarGroupCountProps {
+    /// The count or overflow label.
+    pub label: Prop<Option<SharedString>>,
+}
+
+/// The trailing count badge of an avatar group.
+#[component]
+pub fn AvatarGroupCount(props: AvatarGroupCountProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.label;
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(
+            "inline-flex size-10 shrink-0 items-center justify-center border-2 \
+             border-foreground bg-background px-1 font-mono text-xs font-bold text-foreground",
+        )))
+        .child(dynamic(move || {
+            label.get().map(|value| text(value).into_element())
+        }))
+}
+
 /// An avatar group showing at most `limit` avatars with medium overlap.
 pub fn avatar_group(limit: u32) -> AvatarGroupElement {
     component::avatar_group().limit(limit)
@@ -108,4 +130,5 @@ pub fn avatar_group_overlap(limit: u32, overlap: AvatarGroupOverlap) -> AvatarGr
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<AvatarGroup>();
+    registry.register::<AvatarGroupCount>();
 }

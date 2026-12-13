@@ -15,6 +15,9 @@ const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-wider text-f
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
 const SEPARATOR: &str = "h-px w-full bg-border";
+const HEADER: &str = "flex flex-row items-center gap-2 text-[10px] font-bold uppercase \
+    tracking-widest text-muted-foreground";
+const FOOTER: &str = "flex flex-row flex-wrap items-center gap-2 pt-1";
 
 /// Props for [`Item`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -133,6 +136,22 @@ pub fn ItemSeparator(_props: ItemPartProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .app_class(Some(SharedString::from(SEPARATOR)))
 }
 
+/// A heading above a row or group of rows.
+#[component]
+pub fn ItemHeader(props: ItemPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(HEADER)))
+        .child(props.children)
+}
+
+/// Secondary metadata below a row's content.
+#[component]
+pub fn ItemFooter(props: ItemPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(FOOTER)))
+        .child(props.children)
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<ItemGroup>();
     registry.register::<Item>();
@@ -142,6 +161,8 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<ItemDescription>();
     registry.register::<ItemActions>();
     registry.register::<ItemSeparator>();
+    registry.register::<ItemHeader>();
+    registry.register::<ItemFooter>();
 }
 
 #[cfg(test)]
@@ -151,7 +172,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{GROUP} {ITEM} {ITEM_SELECTED} {ITEM_DISABLED} {MEDIA} {CONTENT} {TITLE} {DESCRIPTION} {ACTIONS} {SEPARATOR}"
+            "{GROUP} {ITEM} {ITEM_SELECTED} {ITEM_DISABLED} {MEDIA} {CONTENT} {TITLE} {DESCRIPTION} {ACTIONS} {SEPARATOR} {HEADER} {FOOTER}"
         );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

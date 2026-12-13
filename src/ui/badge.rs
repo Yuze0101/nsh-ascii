@@ -6,6 +6,7 @@ use crate::cn::cn;
 
 const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center rounded-none border-2 \
     px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest";
+const INVALID: &str = "border-destructive text-destructive";
 
 /// The tone of a [`Badge`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -18,6 +19,12 @@ pub enum BadgeVariant {
     Accent,
     /// A border only.
     Outline,
+    /// A quiet surface between the background and ink.
+    Secondary,
+    /// No border and no fill until it is used in context.
+    Ghost,
+    /// Inline link styling.
+    Link,
     /// A destructive state.
     Danger,
 }
@@ -28,6 +35,11 @@ impl BadgeVariant {
             BadgeVariant::Default => "border-foreground bg-foreground text-background",
             BadgeVariant::Accent => "border-primary bg-primary text-primary-foreground",
             BadgeVariant::Outline => "border-foreground bg-background text-foreground",
+            BadgeVariant::Secondary => "border-border bg-muted text-foreground",
+            BadgeVariant::Ghost => "border-transparent bg-transparent text-foreground",
+            BadgeVariant::Link => {
+                "border-transparent bg-transparent text-accent-foreground underline"
+            }
             BadgeVariant::Danger => "border-destructive bg-destructive text-background",
         }
     }
@@ -45,6 +57,11 @@ pub struct BadgeProps {
     /// The badge tone.
     #[prop(default)]
     pub variant: Prop<BadgeVariant>,
+    /// Marks the badge as invalid.
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    /// Content after the label.
+    pub children: Prop<Children>,
 }
 
 /// A bracketed label such as `[ NEW ]`.
@@ -52,13 +69,19 @@ pub struct BadgeProps {
 pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     view()
-        .app_class(move || Some(badge_classes(props.variant.get())))
+        .app_class(move || {
+            Some(cn([
+                badge_classes(props.variant.get()).as_ref(),
+                if props.invalid.get() { INVALID } else { "" },
+            ]))
+        })
         .label(move || label.get().unwrap_or_default())
         .child(dynamic(move || {
             label
                 .get()
                 .map(|label| text(format!("[ {label} ]")).into_element())
         }))
+        .child(props.children)
 }
 
 impl BadgeElement {
@@ -70,6 +93,21 @@ impl BadgeElement {
     /// `.variant(BadgeVariant::Outline)`.
     pub fn outline(self) -> Self {
         self.variant(BadgeVariant::Outline)
+    }
+
+    /// `.variant(BadgeVariant::Secondary)`.
+    pub fn secondary(self) -> Self {
+        self.variant(BadgeVariant::Secondary)
+    }
+
+    /// `.variant(BadgeVariant::Ghost)`.
+    pub fn ghost(self) -> Self {
+        self.variant(BadgeVariant::Ghost)
+    }
+
+    /// `.variant(BadgeVariant::Link)`.
+    pub fn link(self) -> Self {
+        self.variant(BadgeVariant::Link)
     }
 
     /// `.variant(BadgeVariant::Danger)`.
@@ -92,10 +130,14 @@ mod tests {
             BadgeVariant::Default,
             BadgeVariant::Accent,
             BadgeVariant::Outline,
+            BadgeVariant::Secondary,
+            BadgeVariant::Ghost,
+            BadgeVariant::Link,
             BadgeVariant::Danger,
         ]
         .into_iter()
         .flat_map(|variant| crate::cn::unknown_classes(badge_classes(variant).as_ref()))
+        .chain(crate::cn::unknown_classes(INVALID))
         .collect();
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

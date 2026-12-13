@@ -23,6 +23,20 @@ pub struct SwitchProps {
     pub disabled: Prop<bool>,
     /// Spoken label, when different from the visible label.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// The thumb size.
+    #[prop(default)]
+    pub size: Prop<SwitchSize>,
+}
+
+/// The size of a [`Switch`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum SwitchSize {
+    /// A 24-point track.
+    #[default]
+    Md,
+    /// A 20-point track.
+    Sm,
 }
 
 /// Events emitted by [`Switch`].
@@ -54,7 +68,16 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
             own.set(next);
             cx.emit(SwitchEvent::CheckedChange(next));
         })
-        .app_class(Some(SharedString::from(ROOT)))
+        .app_class(move || {
+            Some(SharedString::from(format!(
+                "{ROOT} {}",
+                if props.size.get() == SwitchSize::Sm {
+                    "text-[10px]"
+                } else {
+                    "text-sm"
+                }
+            )))
+        })
         .track_class(Some(SharedString::from(TRACK)))
         .thumb_class(Some(SharedString::from(THUMB)))
         .child(dynamic(move || {

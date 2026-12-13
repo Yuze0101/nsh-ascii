@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
+  AlertDescription,
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -15,6 +16,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertTitle,
   ApplicationMenuBar,
   AsciiFrame,
   AsciiMeter,
@@ -22,6 +24,7 @@ import {
   AspectRatio,
   Attachment,
   Avatar,
+  AvatarBadge,
   AvatarGroup,
   Badge,
   BootSequence,
@@ -40,6 +43,12 @@ import {
   ButtonGroupText,
   Calendar,
   Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   Carousel,
   CarouselContent,
   CarouselItem,
@@ -97,7 +106,14 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
   EmptyState,
+  EmptyStateContent,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateMedia,
+  EmptyStateTitle,
   Field,
+  FieldGroup,
+  FieldSet,
   GlyphIcon,
   HoverCard,
   HoverCardContent,
@@ -120,6 +136,7 @@ import {
   ItemSeparator,
   ItemTitle,
   Kbd,
+  KbdGroup,
   Label,
   Link,
   LogViewer,
@@ -299,9 +316,11 @@ function ButtonDemo() {
       <MatrixPanel title="VARIANTS" note="CLICK TO COUNT">
         <View class="flex-row flex-wrap items-center gap-3">
           <Button label="Execute" onPress={() => presses.update((value) => value + 1)} />
+          <Button label="Secondary" variant="secondary" />
           <Button label="Outline" variant="outline" />
           <Button label="Ghost" variant="ghost" />
           <Button label="Delete" variant="destructive" />
+          <Button label="Link" variant="link" />
           <Button label="Open log" variant="ascii" />
         </View>
       </MatrixPanel>
@@ -321,6 +340,23 @@ function ButtonDemo() {
           </View>
         </MatrixPanel>
       </View>
+      <MatrixPanel title="WITH ICONS" note="GLYPH BEFORE THE LABEL">
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Button label="New branch" variant="outline" size="sm">
+            <GlyphIcon name="box" size="sm" />
+          </Button>
+          <Button label="Send">
+            <GlyphIcon name="arrowRight" size="sm" />
+          </Button>
+          <Button label="Add" variant="outline" accessibilityLabel="Add">
+            <GlyphIcon name="check" size="sm" />
+          </Button>
+          <Button label="Submit" variant="ghost" accessibilityLabel="Submit">
+            <GlyphIcon name="arrowUp" size="sm" />
+          </Button>
+          <Button label="Please wait" disabled loading />
+        </View>
+      </MatrixPanel>
       <View class="flex-row flex-wrap items-center gap-3 border-t-2 border-border pt-4">
         <Text class="font-mono text-xs uppercase tracking-widest text-muted-foreground">EVENT COUNTER</Text>
         <Text class="font-mono text-lg font-bold text-accent-foreground">{String(presses()).padStart(2, "0")}</Text>
@@ -1058,21 +1094,30 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Alert":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="SEMANTIC TONES" note="DEFAULT / SUCCESS / WARNING / DANGER">
+          <MatrixPanel title="TITLE AND DESCRIPTION" note="ICON / SEMANTIC TONE">
             <View class="gap-3">
               <Alert title="Build ready" tone="success">
-                <Mono>All native modules loaded. Input loop is listening.</Mono>
+                <AlertTitle title="Native runtime ready" />
+                <AlertDescription description="Every component compiled and the input loop is listening." />
               </Alert>
               <Alert title="Input required" tone="warning">
-                <Mono>A command needs one more argument before it can run.</Mono>
+                <AlertTitle title="A command needs one more argument" />
+                <AlertDescription description="Type a target after BUILD and press Return." />
               </Alert>
               <Alert title="Link down" tone="danger">
-                <Mono>ERR 0x2F / retry after the next render cycle.</Mono>
-              </Alert>
-              <Alert title="Local only">
-                <Mono>No remote services are configured for this workspace.</Mono>
+                <AlertTitle title="Unable to reach the build runner" />
+                <AlertDescription description="ERR 0x2F. Retry after the next render cycle.">
+                  <Mono>CHECK CARD</Mono>
+                  <Mono>CHECK FUNDS</Mono>
+                  <Mono>CHECK ADDRESS</Mono>
+                </AlertDescription>
               </Alert>
             </View>
+          </MatrixPanel>
+          <MatrixPanel title="PLAIN CALLOUT" note="NO ICON / NO DESCRIPTION">
+            <Alert title="Local only">
+              <Mono>No remote services are configured for this workspace.</Mono>
+            </Alert>
           </MatrixPanel>
         </View>
       );
@@ -1138,20 +1183,38 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Badge":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="VARIANTS" note="DEFAULT / ACCENT / OUTLINE / DANGER">
+          <MatrixPanel title="VARIANTS" note="DEFAULT / SECONDARY / OUTLINE / DANGER">
             <View class="flex-row flex-wrap items-center gap-4">
-              <Badge label="new" variant="accent" />
-              <Badge label="stable" />
-              <Badge label="draft" variant="outline" />
+              <Badge label="new" />
+              <Badge label="secondary" variant="secondary" />
+              <Badge label="outline" variant="outline" />
               <Badge label="error" variant="danger" />
+              <Badge label="ghost" variant="ghost" />
+              <Badge label="link" variant="link" />
             </View>
           </MatrixPanel>
-          <MatrixPanel title="IN CONTEXT" note="STATUS + METADATA">
+          <MatrixPanel title="WITH ICON AND COUNTS" note="LABEL + TRAILING CONTENT">
             <View class="flex-row flex-wrap items-center gap-3">
-              <Badge label="v0.1.0" variant="outline" />
-              <Badge label="3 jobs" />
-              <Badge label="web" variant="accent" />
-              <Badge label="offline" variant="danger" />
+              <Badge label="verified" variant="secondary">
+                <GlyphIcon name="check" size="sm" />
+              </Badge>
+              <Badge label="8" />
+              <Badge label="99" variant="danger" />
+              <Badge label="20+" variant="outline" />
+              <Badge label="invalid" variant="outline" invalid />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="WITH SPINNER" note="ASYNC STATUS">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Badge label="syncing">
+                <Spinner size="sm" />
+              </Badge>
+              <Badge label="updating" variant="secondary">
+                <Spinner size="sm" />
+              </Badge>
+              <Badge label="processing" variant="outline">
+                <Spinner size="sm" />
+              </Badge>
             </View>
           </MatrixPanel>
         </View>
@@ -1212,36 +1275,69 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Card":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="DEFAULT CARD" note="HEADER / BODY / ACTIONS">
-            <Card eyebrow="MODULE / CORE" title="Native runtime">
-              <View class="gap-4">
-                <Muted>One implementation renders through AppKit, Android, Win32 and the web runtime.</Muted>
-                <View class="flex-row flex-wrap items-center gap-3">
-                  <Badge label="native" variant="accent" />
-                  <Button label="Inspect" variant="outline" size="sm" />
+          <MatrixPanel title="DEFAULT" note="HEADER / CONTENT / FOOTER">
+            <Card class="w-full max-w-[480px]">
+              <CardHeader
+                action={
+                  <CardAction>
+                    <Button label="Sign up" variant="ghost" size="sm" />
+                  </CardAction>
+                }
+              >
+                <CardTitle text="Login to your account" />
+                <CardDescription text="Enter your email below to login to your account." />
+              </CardHeader>
+              <CardContent>
+                <View class="gap-4">
+                  <Field label="Email" description="Used for build notifications.">
+                    <Input placeholder="you@example.com" accessibilityLabel="Email" />
+                  </Field>
+                  <Field label="Password">
+                    <Input placeholder="password" masked accessibilityLabel="Password" />
+                  </Field>
                 </View>
-              </View>
+              </CardContent>
+              <CardFooter>
+                <Button label="Login" class="w-full" />
+                <Button label="Login with Google" variant="outline" />
+              </CardFooter>
             </Card>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="COMPACT" note="Metadata-first">
-              <Card eyebrow="BUILD / 042" title="Web bundle">
-                <View class="gap-2">
+            <StateCell label="TITLE / DESCRIPTION" note="Composable parts">
+              <Card class="w-full">
+                <CardHeader>
+                  <CardTitle text="Build 042" />
+                  <CardDescription text="Web bundle metadata and verification state." />
+                </CardHeader>
+                <CardContent>
                   <StatusLine label="SIZE" value="14.9 MB" tone="muted" />
                   <StatusLine label="STATE" value="READY" tone="success" />
+                </CardContent>
+                <CardFooter>
                   <Button label="Open log" variant="ascii" size="sm" />
-                </View>
+                </CardFooter>
               </Card>
             </StateCell>
-            <StateCell label="ACTIONABLE" note="Status + next step">
-              <Card eyebrow="QUEUE / 03" title="Pending checks">
-                <View class="gap-3">
+            <StateCell label="ACTIONABLE" note="Header action + footer">
+              <Card class="w-full">
+                <CardHeader
+                  action={
+                    <CardAction>
+                      <Badge label="3" variant="danger" />
+                    </CardAction>
+                  }
+                >
+                  <CardTitle text="Pending checks" />
+                  <CardDescription text="Three components changed since the last verified build." />
+                </CardHeader>
+                <CardContent>
                   <Muted>Three components changed since the last verified build.</Muted>
-                  <View class="flex-row flex-wrap gap-2">
-                    <Button label="Run checks" size="sm" />
-                    <Button label="Review" variant="outline" size="sm" />
-                  </View>
-                </View>
+                </CardContent>
+                <CardFooter>
+                  <Button label="Run checks" size="sm" />
+                  <Button label="Review" variant="outline" size="sm" />
+                </CardFooter>
               </Card>
             </StateCell>
           </View>
@@ -1250,22 +1346,33 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "EmptyState":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="ZERO STATE" note="ONE NEXT ACTION">
-            <EmptyState
-              glyph="[ ]"
-              title="No errors"
-              description="The current run has no warnings or failed modules."
-            >
-              <Badge label="clean run" variant="accent" />
+          <MatrixPanel title="DEFAULT" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
+            <EmptyState class="w-full">
+              <EmptyStateHeader>
+                <EmptyStateMedia>
+                  <GlyphIcon name="box" size="lg" tone="accent" />
+                </EmptyStateMedia>
+                <EmptyStateTitle text="No errors" />
+                <EmptyStateDescription text="The current run has no warnings or failed modules." />
+              </EmptyStateHeader>
+              <EmptyStateContent>
+                <Button label="View log" variant="outline" size="sm" />
+                <Badge label="clean run" variant="accent" />
+              </EmptyStateContent>
             </EmptyState>
           </MatrixPanel>
-          <MatrixPanel title="EMPTY COLLECTION" note="GLYPH + ACTION">
-            <EmptyState
-              glyph="//"
-              title="No documents"
-              description="Create a document to start editing this workspace."
-            >
-              <Button label="New document" size="sm" />
+          <MatrixPanel title="OUTLINED" note="EMPTY COLLECTION">
+            <EmptyState class="w-full border-solid">
+              <EmptyStateHeader>
+                <EmptyStateMedia>
+                  <GlyphIcon name="slash" size="lg" />
+                </EmptyStateMedia>
+                <EmptyStateTitle text="No documents" />
+                <EmptyStateDescription text="Create a document to start editing this workspace." />
+              </EmptyStateHeader>
+              <EmptyStateContent>
+                <Button label="New document" size="sm" />
+              </EmptyStateContent>
             </EmptyState>
           </MatrixPanel>
         </View>
@@ -1348,42 +1455,41 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Kbd":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="SHORTCUT SEQUENCES" note="WRAP ON NARROW SCREENS">
-            <View class="flex-col gap-3 md:flex-row md:flex-wrap md:gap-6">
-              <View class="flex-row items-center gap-2">
+          <MatrixPanel title="DEMO" note="GROUPED KEYS">
+            <View class="gap-4">
+              <KbdGroup>
+                <Kbd label="CMD" />
+                <Kbd label="SHIFT" />
+                <Kbd label="OPT" />
+                <Kbd label="CTRL" />
+              </KbdGroup>
+              <KbdGroup>
                 <Kbd label="CTRL" />
                 <Text class="text-xs text-muted-foreground">+</Text>
-                <Kbd label="K" />
-              </View>
-              <View class="flex-row items-center gap-2">
-                <Kbd label="SHIFT" />
-                <Text class="text-xs text-muted-foreground">+</Text>
-                <Kbd label="ENTER" />
-              </View>
-              <View class="flex-row items-center gap-2">
-                <Kbd label="ESC" />
-                <Text class="text-xs text-muted-foreground">CLOSE</Text>
-              </View>
+                <Kbd label="B" />
+              </KbdGroup>
             </View>
           </MatrixPanel>
-          <StateCell label="INLINE HINTS" note="Keys beside a command">
-            <View class="gap-2">
-              <View class="flex-row flex-wrap items-center justify-between gap-2">
-                <Text class="font-mono text-xs">Command palette</Text>
-                <View class="flex-row items-center gap-1">
-                  <Kbd label="CMD" />
-                  <Kbd label="K" />
-                </View>
-              </View>
-              <View class="flex-row flex-wrap items-center justify-between gap-2">
-                <Text class="font-mono text-xs">Rebuild</Text>
-                <View class="flex-row items-center gap-1">
-                  <Kbd label="CMD" />
-                  <Kbd label="R" />
-                </View>
-              </View>
+          <MatrixPanel title="GROUP" note="INLINE SHORTCUT">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Text class="text-sm text-muted-foreground">Use</Text>
+              <KbdGroup>
+                <Kbd label="CTRL + B" />
+                <Kbd label="CTRL + K" />
+              </KbdGroup>
+              <Text class="text-sm text-muted-foreground">to open the command palette</Text>
             </View>
-          </StateCell>
+          </MatrixPanel>
+          <MatrixPanel title="BUTTONS" note="KEYS INSIDE ACTIONS">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Button label="Accept" variant="outline" size="sm">
+                <Kbd label="ENTER" />
+              </Button>
+              <Button label="Cancel" variant="outline" size="sm">
+                <Kbd label="ESC" />
+              </Button>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Label":
@@ -1735,12 +1841,26 @@ function ToggleDemo(props: { group: boolean }) {
             </ToggleGroup>
           </StateCell>
         </View>
+        <View class="w-full flex-col gap-4 md:flex-row">
+          <StateCell label="SMALL" note="Compact items">
+            <ToggleGroup type="multiple" size="sm" defaultValue={["bold"]}>
+              <ToggleGroupItem value="bold" label="Bold" />
+              <ToggleGroupItem value="italic" label="Italic" />
+            </ToggleGroup>
+          </StateCell>
+          <StateCell label="LARGE + SPACING" note="Prominent, roomier items">
+            <ToggleGroup type="multiple" size="lg" spacing="spaced" defaultValue={["left"]}>
+              <ToggleGroupItem value="left" label="Left" />
+              <ToggleGroupItem value="right" label="Right" />
+            </ToggleGroup>
+          </StateCell>
+        </View>
       </View>
     );
   }
   return (
     <View class="w-full gap-4">
-      <MatrixPanel title="CONTROLLED" note="PRESS TO TOGGLE">
+      <MatrixPanel title="DEMO" note="PRESS TO TOGGLE">
         <Toggle
           label="Compact mode"
           pressed={toggleOn()}
@@ -1758,6 +1878,18 @@ function ToggleDemo(props: { group: boolean }) {
           <Toggle label="Remote sync" disabled />
         </StateCell>
       </View>
+      <MatrixPanel title="OUTLINE" note="BORDERED TREATMENT">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Toggle label="Bold" variant="outline" />
+          <Toggle label="Italic" variant="outline" defaultPressed />
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="WITH TEXT" note="LABEL BESIDE THE CONTROL">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Toggle label="Snap" />
+          <Text class="text-sm text-muted-foreground">Aligns the pixel grid.</Text>
+        </View>
+      </MatrixPanel>
     </View>
   );
 }
@@ -1767,7 +1899,7 @@ function FormDemo(props: { kind: string }) {
     case "Checkbox":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="CONTROLLED SETTINGS" note="PRESS TO CHANGE">
+          <MatrixPanel title="DEMO" note="PRESS TO CHANGE">
             <View class="gap-4">
               <Checkbox
                 label="Compile Rust components"
@@ -1787,17 +1919,16 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="STATES" note="Empty / checked / mixed">
+            <StateCell label="WITH TEXT" note="Label and supporting copy">
               <View class="gap-3">
-                <Checkbox label="Empty" />
-                <Checkbox label="Checked" defaultChecked />
-                <Checkbox label="Mixed" indeterminate />
+                <Checkbox label="Accept terms and conditions" defaultChecked />
+                <Muted>You agree to our terms of service and privacy policy.</Muted>
               </View>
             </StateCell>
-            <StateCell label="INVALID + DISABLED" note="Legible at rest">
+            <StateCell label="INVALID" note="Legible at rest">
               <View class="gap-3">
-                <Checkbox label="Missing signature" invalid />
-                <Checkbox label="Locked by policy" disabled />
+                <Checkbox label="Accept terms and conditions" invalid />
+                <Checkbox label="Enable notifications" disabled />
               </View>
             </StateCell>
           </View>
@@ -1806,26 +1937,37 @@ function FormDemo(props: { kind: string }) {
     case "Field":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="FORM COMPOSITION" note="LABEL / HELP / ERROR">
-            <View class="w-full max-w-[620px] gap-5">
-              <Field label="Summary" description="One sentence that survives a terminal width." required>
-                <Input value={command()} placeholder="What changed?" onChange={(event) => command.set(event.value)} />
-              </Field>
-              <Field label="Notes" error={notes().length < 8 ? "Keep at least 8 characters." : null}>
-                <Textarea value={notes()} placeholder="Add implementation notes" onChange={(event) => notes.set(event.value)} />
-              </Field>
-            </View>
+          <MatrixPanel title="INPUT" note="FIELD SET / LABEL / DESCRIPTION">
+            <FieldSet class="w-full max-w-[520px]">
+              <FieldGroup>
+                <Field label="Username" description="Choose a unique username for your account.">
+                  <Input defaultValue="max-leiter" accessibilityLabel="Username" />
+                </Field>
+                <Field label="Password" description="Must be at least 8 characters long.">
+                  <Input defaultValue="12345678" masked accessibilityLabel="Password" />
+                </Field>
+              </FieldGroup>
+            </FieldSet>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="HELP TEXT" note="Quiet supporting copy">
-              <Field label="Target" description="Machine or route label.">
-                <Input defaultValue="web" accessibilityLabel="Target" />
+            <StateCell label="SWITCH" note="Horizontal field">
+              <Field
+                orientation="horizontal"
+                label="Multi-factor authentication"
+                description="Enable an additional verification step."
+              >
+                <Switch label="MFA" defaultChecked />
               </Field>
             </StateCell>
-            <StateCell label="ERROR" note="Does not rely on color alone">
-              <Field label="Token" error="A token is required.">
-                <Input invalid accessibilityLabel="Token" />
-              </Field>
+            <StateCell label="CHECKBOX AND ERROR" note="Validation stays visible">
+              <View class="gap-4">
+                <Field orientation="horizontal" label="Same as shipping address">
+                  <Checkbox label="Use shipping address" defaultChecked />
+                </Field>
+                <Field label="Email" error="Enter a valid email address.">
+                  <Input defaultValue="max@" invalid accessibilityLabel="Email" />
+                </Field>
+              </View>
             </StateCell>
           </View>
         </View>
@@ -1833,7 +1975,7 @@ function FormDemo(props: { kind: string }) {
     case "Input":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="TEXT INPUT" note="LIVE VALUE">
+          <MatrixPanel title="DEFAULT" note="LIVE VALUE">
             <View class="w-full max-w-[560px] gap-3">
               <Input
                 value={command()}
@@ -1845,17 +1987,38 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="STATES" note="Invalid / disabled / readonly">
-              <View class="gap-3">
-                <Input defaultValue="missing target" invalid accessibilityLabel="Invalid command" />
-                <Input defaultValue="locked" disabled accessibilityLabel="Disabled command" />
-                <Input defaultValue="read only" readonly accessibilityLabel="Read only command" />
+            <StateCell label="DISABLED" note="No focus, no edit">
+              <Input defaultValue="locked" disabled accessibilityLabel="Disabled command" />
+            </StateCell>
+            <StateCell label="INVALID" note="App check failed">
+              <Input defaultValue="missing target" invalid accessibilityLabel="Invalid command" />
+            </StateCell>
+            <StateCell label="WITH LABEL" note="Associated field">
+              <Field label="Email">
+                <Input defaultValue="m@example.com" accessibilityLabel="Email" />
+              </Field>
+            </StateCell>
+          </View>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="WITH BUTTON" note="Field plus action">
+              <View class="flex-row gap-2">
+                <View class="min-w-0 flex-1">
+                  <Input defaultValue="m@example.com" accessibilityLabel="Subscribe email" />
+                </View>
+                <Button label="Subscribe" variant="outline" size="sm" />
               </View>
             </StateCell>
-            <StateCell label="TEXT TYPES" note="Masked / numeric">
+            <StateCell label="WITH TEXT" note="Help copy">
+              <View class="gap-2">
+                <Input defaultValue="m@example.com" accessibilityLabel="Contact email" />
+                <Muted>Enter your email address.</Muted>
+              </View>
+            </StateCell>
+            <StateCell label="TEXT TYPES" note="Masked / numeric / read only">
               <View class="gap-3">
                 <Input defaultValue="secret" masked accessibilityLabel="Masked secret" />
                 <Input defaultValue="42" keyboardType="number-pad" accessibilityLabel="Numeric value" />
+                <Input defaultValue="read only" readonly accessibilityLabel="Read only command" />
               </View>
             </StateCell>
           </View>
@@ -1864,7 +2027,7 @@ function FormDemo(props: { kind: string }) {
     case "InputGroup":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="ADDON / FIELD / ACTION" note="ONE SHARED BORDER">
+          <MatrixPanel title="DEMO" note="ADDON / FIELD / ACTION">
             <View class="w-full max-w-[560px] gap-3">
               <InputGroup>
                 <InputGroupAddon>
@@ -1878,7 +2041,7 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="PREFIX + SUFFIX" note="Units around a value">
+            <StateCell label="TEXT" note="Units around a value">
               <InputGroup>
                 <InputGroupAddon>
                   <InputGroupText label="$" />
@@ -1889,7 +2052,7 @@ function FormDemo(props: { kind: string }) {
                 </InputGroupAddon>
               </InputGroup>
             </StateCell>
-            <StateCell label="WITH BUTTON" note="Copy action">
+            <StateCell label="BUTTON" note="Copy action">
               <InputGroup>
                 <InputGroupInput defaultValue="nsh-7f3a" readonly accessibilityLabel="Build key" />
                 <InputGroupAddon align="inlineEnd">
@@ -1903,7 +2066,7 @@ function FormDemo(props: { kind: string }) {
     case "InputOtp":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="SIX-DIGIT CODE" note={otp().length === 6 ? "READY" : `${otp().length} / 6 CELLS`}>
+          <MatrixPanel title="DEMO" note={otp().length === 6 ? "READY" : `${otp().length} / 6 CELLS`}>
             <InputOtp
               length={6}
               groups={3}
@@ -1913,10 +2076,13 @@ function FormDemo(props: { kind: string }) {
             />
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="FOUR DIGITS" note="Compact group">
-              <InputOtp length={4} groups={2} accessibilityLabel="PIN" />
+            <StateCell label="SINGLE GROUP" note="One visual group">
+              <InputOtp length={4} groups={1} accessibilityLabel="PIN" />
             </StateCell>
-            <StateCell label="EIGHT DIGITS" note="No grouping">
+            <StateCell label="SEPARATORS" note="Divider between groups">
+              <InputOtp length={8} groups={2} separators accessibilityLabel="Recovery groups" />
+            </StateCell>
+            <StateCell label="COMPACT / EIGHT" note="Long code">
               <InputOtp length={8} groups={4} compact accessibilityLabel="Backup code" />
             </StateCell>
           </View>
@@ -1925,7 +2091,7 @@ function FormDemo(props: { kind: string }) {
     case "NativeSelect":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="CONTROLLED" note={`SELECTED / ${nativeSelect()}`}>
+          <MatrixPanel title="DEMO" note={`SELECTED / ${nativeSelect()}`}>
             <View class="w-full max-w-[420px]">
               <NativeSelect
                 value={nativeSelect()}
@@ -1940,13 +2106,25 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="DEFAULT" note="Placeholder state">
+            <StateCell label="GROUPS" note="Two option groups">
               <NativeSelect
+                options={[
+                  { value: "day", title: "Day", group: "Period" },
+                  { value: "week", title: "Week", group: "Period" },
+                  { value: "core", title: "core", group: "Module" },
+                  { value: "forms", title: "forms", group: "Module" },
+                ]}
+                accessibilityLabel="Period"
+              />
+            </StateCell>
+            <StateCell label="SMALL" note="Compact trigger">
+              <NativeSelect
+                size="sm"
                 options={[
                   { value: "day", title: "Day" },
                   { value: "week", title: "Week" },
                 ]}
-                accessibilityLabel="Period"
+                accessibilityLabel="Small period"
               />
             </StateCell>
             <StateCell label="DISABLED" note="Current value visible">
@@ -1955,6 +2133,13 @@ function FormDemo(props: { kind: string }) {
                 disabled
                 options={[{ value: "locked", title: "Locked" }]}
                 accessibilityLabel="Locked module"
+              />
+            </StateCell>
+            <StateCell label="INVALID" note="Destructive border">
+              <NativeSelect
+                invalid
+                options={[{ value: "required", title: "Select a target" }]}
+                accessibilityLabel="Invalid target"
               />
             </StateCell>
           </View>
@@ -2001,7 +2186,7 @@ function FormDemo(props: { kind: string }) {
     case "Slider":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title={`CONTROLLED / ${slider()}`} note="STEP 4">
+          <MatrixPanel title="DEMO" note={`VALUE ${slider()} / STEP 4`}>
             <View class="w-full max-w-[560px] gap-3">
               <Slider
                 value={slider()}
@@ -2016,19 +2201,23 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="DEFAULT" note="Uncontrolled">
-              <Slider defaultValue={24} accessibilityLabel="Margin" />
+            <StateCell label="RANGE" note="Two thumbs">
+              <Slider defaultValue={[25, 75]} accessibilityLabel="Range" />
             </StateCell>
             <StateCell label="DISABLED" note="Value stays visible">
               <Slider defaultValue={66} disabled accessibilityLabel="Locked density" />
             </StateCell>
+          </View>
+          <View class="h-48 flex-row items-end gap-8 border-t-2 border-border pt-4">
+            <Slider orientation="vertical" defaultValue={50} accessibilityLabel="Vertical volume" />
+            <Slider orientation="vertical" defaultValue={[20, 80]} accessibilityLabel="Vertical range" />
           </View>
         </View>
       );
     case "Switch":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="CONTROLLED" note="PRESS TO CHANGE">
+          <MatrixPanel title="DEMO" note="PRESS TO CHANGE">
             <Switch
               label="Cursor blink"
               checked={switchOn()}
@@ -2036,10 +2225,11 @@ function FormDemo(props: { kind: string }) {
             />
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="ON / OFF" note="Square thumb">
+            <StateCell label="SIZES" note="SM / MD">
               <View class="gap-3">
-                <Switch label="Grid snap" defaultChecked />
-                <Switch label="Remote sync" />
+                <Switch label="Small off" size="sm" />
+                <Switch label="Small on" size="sm" defaultChecked />
+                <Switch label="Airplane mode" />
               </View>
             </StateCell>
             <StateCell label="DISABLED" note="Still readable">
@@ -2051,7 +2241,7 @@ function FormDemo(props: { kind: string }) {
     case "Textarea":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="MULTILINE FIELD" note={`${notes().length} CHARS`}>
+          <MatrixPanel title="DEFAULT" note={`${notes().length} CHARS`}>
             <View class="w-full max-w-[560px]">
               <Textarea
                 value={notes()}
@@ -2061,8 +2251,24 @@ function FormDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="DISABLED" note="Still readable">
+              <Textarea defaultValue="Locked by policy" disabled accessibilityLabel="Disabled notes" />
+            </StateCell>
             <StateCell label="INVALID" note="Error styling">
               <Textarea defaultValue="Draft without owner" invalid accessibilityLabel="Invalid notes" />
+            </StateCell>
+          </View>
+          <View class="w-full flex-col gap-4 md:flex-row">
+            <StateCell label="WITH LABEL" note="Associated field">
+              <Field label="Notes">
+                <Textarea defaultValue="Release approved." accessibilityLabel="Release notes" />
+              </Field>
+            </StateCell>
+            <StateCell label="WITH TEXT" note="Help copy">
+              <View class="gap-2">
+                <Textarea defaultValue="Build report" accessibilityLabel="Build report" />
+                <Muted>Your message will be copied to the support team.</Muted>
+              </View>
             </StateCell>
             <StateCell label="READ ONLY" note="Selectable text">
               <Textarea defaultValue={"Release approved.\nNo further changes."} readonly accessibilityLabel="Read only notes" />

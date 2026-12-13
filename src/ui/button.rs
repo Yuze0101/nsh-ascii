@@ -25,6 +25,10 @@ pub enum ButtonVariant {
     Ghost,
     /// A destructive action.
     Destructive,
+    /// A quieter fill.
+    Secondary,
+    /// Inline link styling.
+    Link,
     /// Text-only ASCII chrome: `> LABEL_`.
     Ascii,
 }
@@ -44,6 +48,14 @@ impl ButtonVariant {
             ButtonVariant::Destructive => {
                 "border-destructive bg-destructive text-background \
                  hover:bg-background hover:text-destructive"
+            }
+            ButtonVariant::Secondary => {
+                "border-border bg-muted text-foreground hover:border-foreground \
+                 hover:bg-background"
+            }
+            ButtonVariant::Link => {
+                "border-transparent bg-transparent px-0 text-accent-foreground underline \
+                 underline-offset-4 hover:text-foreground"
             }
             ButtonVariant::Ascii => {
                 "border-transparent bg-transparent px-0 text-foreground hover:bg-foreground hover:text-background"
@@ -204,6 +216,16 @@ impl ButtonElement {
         self.variant(ButtonVariant::Destructive)
     }
 
+    /// `.variant(ButtonVariant::Secondary)`.
+    pub fn secondary(self) -> Self {
+        self.variant(ButtonVariant::Secondary)
+    }
+
+    /// `.variant(ButtonVariant::Link)`.
+    pub fn link(self) -> Self {
+        self.variant(ButtonVariant::Link)
+    }
+
     /// `.variant(ButtonVariant::Ascii)`.
     pub fn ascii(self) -> Self {
         self.variant(ButtonVariant::Ascii)
@@ -235,6 +257,8 @@ mod tests {
             ButtonVariant::Outline,
             ButtonVariant::Ghost,
             ButtonVariant::Destructive,
+            ButtonVariant::Secondary,
+            ButtonVariant::Link,
             ButtonVariant::Ascii,
         ];
         let sizes = [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg];

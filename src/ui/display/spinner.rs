@@ -43,11 +43,13 @@ pub struct SpinnerProps {
 #[component]
 pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
-    view()
+    let explicit = label.get_untracked();
+    let root = view()
         .role(AccessibilityRole::Progressbar)
         .label(move || label.get().unwrap_or_else(|| SharedString::from("Loading")))
-        .app_class(move || Some(crate::cn::cn([BASE, props.size.get().classes()])))
-        .child(dynamic(move || {
+        .app_class(move || Some(crate::cn::cn([BASE, props.size.get().classes()])));
+    if explicit.is_some() {
+        root.child(dynamic(move || {
             text(format!(
                 "[ {} ]",
                 label
@@ -57,6 +59,9 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             ))
             .into_element()
         }))
+    } else {
+        root.child(text("[ | ]"))
+    }
 }
 
 impl SpinnerElement {

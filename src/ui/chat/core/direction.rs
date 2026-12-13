@@ -77,6 +77,14 @@ pub fn Direction(props: DirectionProps, _cx: Scope<NoEvent>) -> impl IntoElement
         .child(props.children)
 }
 
+/// A provider carrying direction for nested transcript content.
+#[component]
+pub fn DirectionProvider(props: DirectionProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(move || Some(SharedString::from(props.direction.get().classes())))
+        .child(props.children)
+}
+
 impl DirectionElement {
     /// `.direction(ChatDirection::Outgoing)`.
     pub fn outgoing(self) -> Self {
@@ -91,6 +99,7 @@ impl DirectionElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Direction>();
+    registry.register::<DirectionProvider>();
 }
 
 #[cfg(test)]

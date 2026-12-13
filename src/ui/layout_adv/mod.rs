@@ -26,14 +26,16 @@ pub use resizable::{
     ResizablePanelGroupEvent, ResizablePanelGroupProps, ResizablePanelProps,
 };
 pub use scroll_area::{ScrollArea, ScrollAreaElement, ScrollAreaOrientation, ScrollAreaProps};
-pub use scrollbar::{Scrollbar, ScrollbarElement, ScrollbarOrientation, ScrollbarProps};
+pub use scrollbar::{ScrollBar, Scrollbar, ScrollbarElement, ScrollbarOrientation, ScrollbarProps};
 pub use sidebar::{
     Sidebar, SidebarContent, SidebarContentElement, SidebarElement, SidebarFooter,
-    SidebarFooterElement, SidebarGroup, SidebarGroupElement, SidebarGroupLabel,
-    SidebarGroupLabelElement, SidebarGroupLabelProps, SidebarHeader, SidebarHeaderElement,
-    SidebarMenu, SidebarMenuButton, SidebarMenuButtonElement, SidebarMenuButtonEvent,
-    SidebarMenuButtonProps, SidebarMenuElement, SidebarMenuItem, SidebarMenuItemElement,
-    SidebarPartProps,
+    SidebarFooterElement, SidebarGroup, SidebarGroupContent, SidebarGroupContentElement,
+    SidebarGroupElement, SidebarGroupLabel, SidebarGroupLabelElement, SidebarGroupLabelProps,
+    SidebarHeader, SidebarHeaderElement, SidebarInset, SidebarInsetElement, SidebarMenu,
+    SidebarMenuButton, SidebarMenuButtonElement, SidebarMenuButtonEvent, SidebarMenuButtonProps,
+    SidebarMenuElement, SidebarMenuItem, SidebarMenuItemElement, SidebarPartProps, SidebarProvider,
+    SidebarProviderElement, SidebarSeparator, SidebarSeparatorElement, SidebarTrigger,
+    SidebarTriggerElement,
 };
 pub use split_view::{SplitView, SplitViewElement, SplitViewEvent, SplitViewProps};
 

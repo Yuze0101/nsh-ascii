@@ -32,6 +32,7 @@ import {
   families,
   familyMembers,
   previewArt,
+  shownPages,
   type CatalogEntry,
   type Family,
 } from "./src/catalog";
@@ -139,8 +140,8 @@ const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "Termina
 const componentById = new Map(componentGroups.map((item) => [item.id, item]));
 const componentByName = new Map(componentGroups.map((item) => [item.name, item]));
 const componentTitleById = new Map(componentGroups.map((item) => [item.id, item.title]));
-const pageById = new Map(catalogPages.map((item) => [item.id, item]));
-const pageIndexById = new Map(catalogPages.map((item, index) => [item.id, index]));
+const pageById = new Map(shownPages.map((item) => [item.id, item]));
+const pageIndexById = new Map(shownPages.map((item, index) => [item.id, index]));
 
 function pageBody(id: PageId) {
   switch (id) {
@@ -168,7 +169,7 @@ function familyCount(family: Family) {
 }
 
 const pagesByFamily = new Map(
-  families.map((family) => [family, catalogPages.filter((item) => item.family === family)]),
+  families.map((family) => [family, shownPages.filter((item) => item.family === family)]),
 );
 
 function CodeBlock(props: { label: string; children: string }) {
@@ -319,7 +320,7 @@ function Sidebar(props: {
                 <Eyebrow>{family.toUpperCase()}</Eyebrow>
                 <Text class="font-mono text-[9px] text-muted-foreground">{String(familyCount(family))}</Text>
               </View>
-              {catalogPages
+              {shownPages
                 .filter((item) => item.family === family)
                 .map((item) => (
                   <SideItem
@@ -721,7 +722,7 @@ function ComponentsPage(props: {
       </View>
 
       <View class="flex-row flex-wrap gap-4">
-        {catalogPages.map((item) => (
+        {shownPages.map((item) => (
           <ComponentCard
             item={item}
             hidden={props.filter() !== "All" && props.filter() !== item.family}
@@ -797,11 +798,11 @@ function ComponentPage(props: {
     componentById.get(item().parent ?? "") ?? componentGroups[0];
   const previous = () => {
     const index = pageIndexById.get(family().id) ?? -1;
-    return index > 0 ? catalogPages[index - 1] : undefined;
+    return index > 0 ? shownPages[index - 1] : undefined;
   };
   const next = () => {
     const index = pageIndexById.get(family().id) ?? -1;
-    return index >= 0 && index < catalogPages.length - 1 ? catalogPages[index + 1] : undefined;
+    return index >= 0 && index < shownPages.length - 1 ? shownPages[index + 1] : undefined;
   };
   const variants = () => familyMembers(family());
   const activeVariant = () => item().id;
@@ -1136,7 +1137,7 @@ function App() {
   const selectedPage = () =>
     pageById.get(selected().parent ?? "") ??
     pageById.get(selected().id) ??
-    catalogPages[0];
+    shownPages[0];
 
   const showIntro = () => {
     remember("#/");

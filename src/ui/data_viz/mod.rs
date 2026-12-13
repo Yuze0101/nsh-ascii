@@ -15,11 +15,12 @@ pub(crate) const MICRO_MARK: &str =
 
 pub use chart::{
     Chart, ChartArea, ChartAreaElement, ChartAreaProps, ChartBar, ChartBarElement, ChartBarProps,
-    ChartConfigItem, ChartElement, ChartEvent, ChartLegend, ChartLegendAlign, ChartLegendElement,
-    ChartLegendProps, ChartLine, ChartLineElement, ChartLineProps, ChartProps, ChartSeries,
-    ChartTone, ChartTooltip, ChartTooltipAlign, ChartTooltipElement, ChartTooltipIndicator,
-    ChartTooltipItem, ChartTooltipProps, Sparkline, SparklineElement, SparklineProps, chart_area,
-    chart_band_scale, chart_bar, chart_line, chart_linear_scale, format_value,
+    ChartConfigItem, ChartContainer, ChartElement, ChartEvent, ChartLegend, ChartLegendAlign,
+    ChartLegendContent, ChartLegendElement, ChartLegendProps, ChartLine, ChartLineElement,
+    ChartLineProps, ChartProps, ChartSeries, ChartTone, ChartTooltip, ChartTooltipAlign,
+    ChartTooltipContent, ChartTooltipElement, ChartTooltipIndicator, ChartTooltipItem,
+    ChartTooltipProps, Sparkline, SparklineElement, SparklineProps, chart_area, chart_band_scale,
+    chart_bar, chart_line, chart_linear_scale, format_value,
 };
 pub use data_table::{
     ColumnFixed, DataTable, DataTableAlign, DataTableApi, DataTableCell, DataTableCellClass,

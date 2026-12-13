@@ -6,9 +6,22 @@ pub mod marker;
 
 use nsh_core::prelude::*;
 
-pub use attachment::{Attachment, AttachmentElement, AttachmentProps, AttachmentStatus};
-pub use direction::{ChatDirection, Direction, DirectionElement, DirectionProps};
-pub use marker::{Marker, MarkerElement, MarkerProps, MarkerTone};
+pub use attachment::{
+    Attachment, AttachmentAction, AttachmentActionElement, AttachmentActions,
+    AttachmentActionsElement, AttachmentContent, AttachmentContentElement, AttachmentDescription,
+    AttachmentDescriptionElement, AttachmentElement, AttachmentGroup, AttachmentGroupElement,
+    AttachmentMedia, AttachmentMediaElement, AttachmentPartProps, AttachmentProps,
+    AttachmentStatus, AttachmentTextProps, AttachmentTitle, AttachmentTitleElement,
+    AttachmentTrigger, AttachmentTriggerElement,
+};
+pub use direction::{
+    ChatDirection, Direction, DirectionElement, DirectionProps, DirectionProvider,
+    DirectionProviderElement,
+};
+pub use marker::{
+    Marker, MarkerContent, MarkerContentElement, MarkerContentProps, MarkerElement, MarkerIcon,
+    MarkerIconElement, MarkerIconProps, MarkerProps, MarkerTone,
+};
 
 /// A file attachment card.
 pub fn attachment(name: impl Into<SharedString>) -> AttachmentElement {

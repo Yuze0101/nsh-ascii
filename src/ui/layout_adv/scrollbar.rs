@@ -75,6 +75,13 @@ pub fn Scrollbar(props: ScrollbarProps, _cx: Scope<NoEvent>) -> impl IntoElement
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Scrollbar>();
+    registry.register::<ScrollBar>();
+}
+
+/// The reference library's name for the scroll bar.
+#[component]
+pub fn ScrollBar(props: ScrollbarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    Scrollbar::element(props)
 }
 
 #[cfg(test)]

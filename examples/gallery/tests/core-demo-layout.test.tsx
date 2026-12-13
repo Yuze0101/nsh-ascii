@@ -36,7 +36,7 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
   expect(app.texts()).toContain("SPARSE");
 
   await openComponent(app, "input otp", "INPUT OTP");
-  expect(app.texts()).toContain("EIGHT DIGITS");
+  expect(app.texts()).toContain("COMPACT / EIGHT");
   expect(app.count("label:Backup code")).toBe(1);
 
   await openComponent(app, "carousel", "CAROUSEL");
@@ -51,31 +51,31 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
   expect(app.texts()).toContain("BOOT / FAILURE");
 }, 60000);
 
-test("core demos expose state matrices instead of single rows", async () => {
+test("core demos follow the reference state groups", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 1200);
 
   await openComponent(app, "button", "BUTTON");
   expect(app.texts()).toContain("VARIANTS");
   expect(app.texts()).toContain("SIZES");
-  expect(app.texts()).toContain("STATES");
+  expect(app.texts()).toContain("WITH ICONS");
   expect(app.texts()).toContain("[....] LOADING");
 
   await openComponent(app, "badge", "BADGE");
   expect(app.texts()).toContain("VARIANTS");
-  expect(app.texts()).toContain("IN CONTEXT");
+  expect(app.texts()).toContain("WITH ICON AND COUNTS");
 
   await openComponent(app, "Progress", "PROGRESS");
   expect(app.texts()).toContain("INDETERMINATE");
 
   await openComponent(app, "input", "INPUT");
-  expect(app.texts()).toContain("TEXT INPUT");
-  expect(app.texts()).toContain("STATES");
+  expect(app.texts()).toContain("DEFAULT");
+  expect(app.texts()).toContain("WITH LABEL");
   expect(app.texts()).toContain("TEXT TYPES");
 
   await openComponent(app, "checkbox", "CHECKBOX");
-  expect(app.texts()).toContain("CONTROLLED SETTINGS");
-  expect(app.texts()).toContain("INVALID + DISABLED");
+  expect(app.texts()).toContain("WITH TEXT");
+  expect(app.texts()).toContain("INVALID");
 
   await openComponent(app, "dialog", "DIALOG");
   expect(app.texts()).toContain("STANDARD MODAL");

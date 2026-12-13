@@ -162,9 +162,16 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
         )
 }
 
+/// The reference library's name for one radio option.
+#[component]
+pub fn RadioGroupItem(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
+    Radio::element(props).on_event(move |event: &RadioEvent| cx.emit(event.clone()))
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<RadioGroup>();
     registry.register::<Radio>();
+    registry.register::<RadioGroupItem>();
 }
 
 #[cfg(test)]

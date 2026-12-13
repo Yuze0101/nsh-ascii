@@ -22,6 +22,11 @@ A component or family is complete only when all of these exist:
 
 Legend: `[x]` complete, `[ ]` missing.
 
+The showcase catalogs these components in the reference `nsh-shadcn` order:
+Button, Basics, Forms, Overlays, Menus, Layout and Chat, followed by the
+extended Data, Documents, Workspace, Recipes and ASCII families. The sections
+below remain the component-by-component implementation checklist.
+
 ### Foundation primitives
 
 | Status | Component | Notes |

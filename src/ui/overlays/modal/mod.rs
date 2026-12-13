@@ -13,9 +13,9 @@ pub use alert_dialog::{
     AlertDialogActionProps, AlertDialogCancel, AlertDialogCancelElement, AlertDialogContent,
     AlertDialogContentElement, AlertDialogContentProps, AlertDialogDescription,
     AlertDialogDescriptionElement, AlertDialogElement, AlertDialogEvent, AlertDialogFooter,
-    AlertDialogFooterElement, AlertDialogHeader, AlertDialogHeaderElement, AlertDialogPartProps,
-    AlertDialogProps, AlertDialogSize, AlertDialogTextProps, AlertDialogTitle,
-    AlertDialogTitleElement,
+    AlertDialogFooterElement, AlertDialogHeader, AlertDialogHeaderElement, AlertDialogMedia,
+    AlertDialogMediaElement, AlertDialogMediaProps, AlertDialogPartProps, AlertDialogProps,
+    AlertDialogSize, AlertDialogTextProps, AlertDialogTitle, AlertDialogTitleElement,
 };
 pub use dialog::{
     Dialog, DialogClose, DialogCloseElement, DialogCloseProps, DialogContent, DialogContentElement,
@@ -91,6 +91,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<AlertDialogHeader>()
         .register::<AlertDialogFooter>()
         .register::<AlertDialogTitle>()
+        .register::<AlertDialogMedia>()
         .register::<AlertDialogDescription>()
         .register::<AlertDialogAction>()
         .register::<AlertDialogCancel>()

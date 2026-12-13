@@ -33,8 +33,8 @@ pub use context_menu::{
     ContextMenuRadioItem, ContextMenuRadioItemElement, ContextMenuRadioItemEvent,
     ContextMenuRadioItemProps, ContextMenuSeparator, ContextMenuSeparatorElement,
     ContextMenuSeparatorProps, ContextMenuShortcut, ContextMenuShortcutElement,
-    ContextMenuShortcutProps, ContextMenuTrigger, ContextMenuTriggerElement,
-    ContextMenuTriggerProps,
+    ContextMenuShortcutProps, ContextMenuSub, ContextMenuSubProps, ContextMenuTrigger,
+    ContextMenuTriggerElement, ContextMenuTriggerProps,
 };
 pub use dropdown_menu::{
     DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuCheckboxItemElement,
@@ -45,8 +45,9 @@ pub use dropdown_menu::{
     DropdownMenuLabelElement, DropdownMenuLabelProps, DropdownMenuProps, DropdownMenuRadioItem,
     DropdownMenuRadioItemElement, DropdownMenuRadioItemEvent, DropdownMenuRadioItemProps,
     DropdownMenuSeparator, DropdownMenuSeparatorElement, DropdownMenuSeparatorProps,
-    DropdownMenuShortcut, DropdownMenuShortcutElement, DropdownMenuShortcutProps,
-    DropdownMenuTrigger, DropdownMenuTriggerElement, DropdownMenuTriggerProps,
+    DropdownMenuShortcut, DropdownMenuShortcutElement, DropdownMenuShortcutProps, DropdownMenuSub,
+    DropdownMenuSubProps, DropdownMenuTrigger, DropdownMenuTriggerElement,
+    DropdownMenuTriggerProps,
 };
 pub use menu_button::{
     MenuButton, MenuButtonElement, MenuButtonEvent, MenuButtonItem, MenuButtonProps,
@@ -58,7 +59,7 @@ pub use menubar::{
     MenubarMenuElement, MenubarMenuEvent, MenubarMenuProps, MenubarProps, MenubarRadioItem,
     MenubarRadioItemElement, MenubarRadioItemEvent, MenubarRadioItemProps, MenubarSeparator,
     MenubarSeparatorElement, MenubarSeparatorProps, MenubarShortcut, MenubarShortcutElement,
-    MenubarShortcutProps,
+    MenubarShortcutProps, MenubarSub, MenubarSubProps,
 };
 pub use navigation_menu::{
     NavigationMenu, NavigationMenuContent, NavigationMenuContentElement,

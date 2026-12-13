@@ -107,11 +107,32 @@ pub fn BubbleFooter(props: BubblePartProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .child(props.children)
 }
 
+/// A sequence of bubbles aligned as one group.
+#[component]
+pub fn BubbleGroup(props: BubblePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from("flex min-w-0 flex-col gap-2")))
+        .child(props.children)
+}
+
+/// A compact reaction row attached to a bubble.
+#[component]
+pub fn BubbleReactions(props: BubblePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(
+            "flex flex-row flex-wrap items-center gap-1 self-start border border-border \
+             bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground",
+        )))
+        .child(props.children)
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Bubble>();
     registry.register::<BubbleContent>();
     registry.register::<BubbleHeader>();
     registry.register::<BubbleFooter>();
+    registry.register::<BubbleGroup>();
+    registry.register::<BubbleReactions>();
 }
 
 #[cfg(test)]

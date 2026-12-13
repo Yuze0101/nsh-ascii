@@ -12,7 +12,8 @@ pub use button_group::{
 };
 pub use toggle_group::{
     ToggleGroup, ToggleGroupElement, ToggleGroupEvent, ToggleGroupItem, ToggleGroupItemElement,
-    ToggleGroupItemProps, ToggleGroupOrientation, ToggleGroupProps, ToggleGroupType,
+    ToggleGroupItemProps, ToggleGroupOrientation, ToggleGroupProps, ToggleGroupSize,
+    ToggleGroupSpacing, ToggleGroupType,
 };
 
 /// A horizontal button group.

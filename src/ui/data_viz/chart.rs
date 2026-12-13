@@ -521,6 +521,14 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         }))
 }
 
+/// The reference library's name for the chart container.
+#[component]
+pub fn ChartContainer(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from("flex w-full flex-col gap-3")))
+        .child(Chart::element(props).on_event(move |event: &ChartEvent| cx.emit(event.clone())))
+}
+
 fn band_cursor(
     scale: Prop<Option<Scale>>,
     cursor: Prop<bool>,
@@ -848,6 +856,60 @@ pub fn ChartLegend(props: ChartLegendProps, _cx: Scope<NoEvent>) -> impl IntoEle
         }))
 }
 
+/// The reference library's name for the configured legend.
+#[component]
+pub fn ChartLegendContent(props: ChartLegendProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let config = props.config;
+    let items = props.items;
+    let series = props.series;
+    let align = props.align;
+    let hide_indicator = props.hide_indicator;
+    let label = props.accessibility_label;
+    let chart = use_context::<ChartContext>();
+    view()
+        .role(AccessibilityRole::List)
+        .label(move || label.get().unwrap_or_default())
+        .app_class(move || Some(cn([LEGEND, align.get().classes()])))
+        .child(dynamic(move || {
+            let mut rows = items.get();
+            if rows.is_empty() {
+                rows = config.get();
+            }
+            if rows.is_empty()
+                && let Some(chart) = &chart
+            {
+                rows = chart.config.get();
+            }
+            if rows.is_empty() {
+                rows = series
+                    .get()
+                    .into_iter()
+                    .map(|value| ChartConfigItem {
+                        key: value.label.clone(),
+                        label: value.label,
+                        color: SharedString::default(),
+                        tone: value.tone,
+                    })
+                    .collect();
+            }
+            let hide = hide_indicator.get();
+            rows.into_iter()
+                .map(|item| {
+                    let mut row = view()
+                        .role(AccessibilityRole::Group)
+                        .app_class(Some(SharedString::from(LEGEND_ITEM)));
+                    if !hide {
+                        row = row.child(view().app_class(Some(cn([
+                            LEGEND_SWATCH,
+                            &color_class("bg", &item.resolved_color()),
+                        ]))));
+                    }
+                    row.child(text(item.display_label())).into_element()
+                })
+                .collect::<Vec<_>>()
+        }))
+}
+
 /// Props for [`ChartTooltip`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct ChartTooltipProps {
@@ -993,6 +1055,76 @@ pub fn ChartTooltip(props: ChartTooltipProps, _cx: Scope<NoEvent>) -> impl IntoE
         }))
 }
 
+/// The reference library's name for the configured tooltip.
+#[component]
+pub fn ChartTooltipContent(props: ChartTooltipProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let chart = use_context::<ChartContext>();
+    let config = props.config;
+    let items = props.items;
+    let label = props.label;
+    let indicator = props.indicator;
+    let align = props.align;
+    let hide_label = props.hide_label;
+    let hide_indicator = props.hide_indicator;
+    let title = props.title;
+    let value = props.value;
+    let description = props.description;
+    let tone = props.tone;
+    view()
+        .app_class(move || Some(cn([TOOLTIP, align.get().classes()])))
+        .child(dynamic(move || {
+            let mut rows = items.get();
+            if rows.is_empty()
+                && let Some(chart) = &chart
+            {
+                let _ = chart;
+            }
+            let configured = config.get();
+            let mut body = view().gap_1();
+            if let Some(label) = label.get().filter(|_| !hide_label.get()) {
+                body = body.child(text(label).app_class(Some(SharedString::from(
+                    "text-[10px] font-bold uppercase tracking-widest text-muted-foreground",
+                ))));
+            }
+            if rows.is_empty() {
+                if let Some(title) = title.get() {
+                    body = body.child(text(title).app_class(Some(SharedString::from(
+                        "text-[10px] font-bold uppercase tracking-widest",
+                    ))));
+                }
+                if let Some(value) = value.get() {
+                    body = body.child(
+                        text(value)
+                            .app_class(Some(cn(["text-lg font-bold", tone.get().text_class()]))),
+                    );
+                }
+                if let Some(description) = description.get() {
+                    body = body.child(text(description).app_class(Some(SharedString::from(
+                        "text-[10px] leading-relaxed text-muted-foreground",
+                    ))));
+                }
+                return body.into_element();
+            }
+            for item in rows.drain(..) {
+                let color = item_color(&item, &configured);
+                let mut row = view()
+                    .flex_row()
+                    .items_center()
+                    .gap_2()
+                    .child(view().app_class(Some(indicator_classes(indicator.get(), &color))));
+                row = row.child(text(item.name.clone()).app_class(Some(SharedString::from(
+                    "text-[10px] text-muted-foreground",
+                ))));
+                row = row.child(
+                    text(format_value(item.value))
+                        .app_class(Some(SharedString::from("ml-auto text-xs font-bold"))),
+                );
+                body = body.child(row);
+            }
+            body.into_element()
+        }))
+}
+
 /// Props for [`Sparkline`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct SparklineProps {
@@ -1057,11 +1189,14 @@ pub fn Sparkline(props: SparklineProps, _cx: Scope<NoEvent>) -> impl IntoElement
 pub(crate) fn register(registry: &mut Registry) {
     registry
         .register::<Chart>()
+        .register::<ChartContainer>()
         .register::<ChartArea>()
         .register::<ChartBar>()
         .register::<ChartLegend>()
+        .register::<ChartLegendContent>()
         .register::<ChartLine>()
         .register::<ChartTooltip>()
+        .register::<ChartTooltipContent>()
         .register::<Sparkline>();
 }
 
@@ -1181,9 +1316,12 @@ mod tests {
                 "Chart",
                 "ChartArea",
                 "ChartBar",
+                "ChartContainer",
                 "ChartLegend",
+                "ChartLegendContent",
                 "ChartLine",
                 "ChartTooltip",
+                "ChartTooltipContent",
                 "Sparkline",
             ]
         );

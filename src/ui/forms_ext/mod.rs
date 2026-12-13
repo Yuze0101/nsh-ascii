@@ -21,29 +21,38 @@ pub use color_picker::{
     ColorPickerEvent, ColorPickerProps, ColorSliderElement, ColorSliderProps, ColorSwatchElement,
     ColorSwatchEvent, ColorSwatchProps,
 };
-pub use field::{Field, FieldElement, FieldProps};
+pub use field::{
+    Field, FieldContent, FieldContentElement, FieldDescription, FieldDescriptionElement,
+    FieldElement, FieldError, FieldErrorElement, FieldGroup, FieldGroupElement, FieldGroupProps,
+    FieldLabel, FieldLabelElement, FieldLegend, FieldLegendElement, FieldOrientation,
+    FieldPartProps, FieldProps, FieldSeparator, FieldSeparatorElement, FieldSet, FieldSetElement,
+    FieldTextProps, FieldTitle, FieldTitleElement,
+};
 pub use input_group::{
     InputGroup, InputGroupAddon, InputGroupAddonAlign, InputGroupAddonElement,
     InputGroupAddonProps, InputGroupButton, InputGroupButtonElement, InputGroupButtonEvent,
     InputGroupButtonProps, InputGroupElement, InputGroupInput, InputGroupInputElement,
     InputGroupProps, InputGroupText, InputGroupTextElement, InputGroupTextProps,
+    InputGroupTextarea, InputGroupTextareaElement,
 };
 pub use input_otp::{InputOtp, InputOtpElement, InputOtpEvent, InputOtpProps};
-pub use native_select::{NativeSelect, NativeSelectElement, NativeSelectEvent, NativeSelectProps};
+pub use native_select::{
+    NativeSelect, NativeSelectElement, NativeSelectEvent, NativeSelectProps, NativeSelectSize,
+};
 pub use nsh_base::{ColorChannel, ColorFormat, ColorSpace};
 pub use number_input::{NumberInput, NumberInputElement, NumberInputEvent, NumberInputProps};
 pub use radio::{
     Radio, RadioElement, RadioEvent, RadioGroup, RadioGroupElement, RadioGroupEvent,
-    RadioGroupOrientation, RadioGroupProps, RadioProps,
+    RadioGroupItem, RadioGroupOrientation, RadioGroupProps, RadioProps,
 };
 pub use slider::{Slider, SliderElement, SliderEvent, SliderOrientation, SliderProps};
-pub use switch::{Switch, SwitchElement, SwitchEvent, SwitchProps};
+pub use switch::{Switch, SwitchElement, SwitchEvent, SwitchProps, SwitchSize};
 pub use textarea::{Textarea, TextareaElement, TextareaEvent, TextareaProps};
 pub use time_field::{
     HourCycle, TimeField, TimeFieldElement, TimeFieldEvent, TimeFieldProps, TimeFieldSegmentEntry,
     TimeOfDay, TimePrecision, TimeSegment,
 };
-pub use toggle::{Toggle, ToggleElement, ToggleEvent, ToggleProps};
+pub use toggle::{Toggle, ToggleElement, ToggleEvent, ToggleProps, ToggleVariant};
 
 /// A labelled switch.
 pub fn switch(label: impl Into<SharedString>) -> SwitchElement {

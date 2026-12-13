@@ -54,10 +54,11 @@ const examples: Record<string, string> = {
   Link: `import { Link } from "nsh-ascii";
 
 <Link label="Open the docs" href="https://nsh.dev" openWith="system" />`,
-  Alert: `import { Alert } from "nsh-ascii";
+  Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-ascii";
 
 <Alert title="Build failed" tone="danger">
-  Retry after the missing module is restored.
+  <AlertTitle title="Unable to process the build" />
+  <AlertDescription description="Retry after the missing module is restored." />
 </Alert>`,
   AspectRatio: `import { AspectRatio } from "nsh-ascii";
 
@@ -100,15 +101,48 @@ import { Text } from "nsh";
     <BreadcrumbItem><BreadcrumbPage label="badge" /></BreadcrumbItem>
   </BreadcrumbList>
 </Breadcrumb>`,
-  Card: `import { Card } from "nsh-ascii";
+  Card: `import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "nsh-ascii";
 
-<Card eyebrow="MODULE / CORE" title="Native runtime">
-  One renderer for every supported platform.
+<Card>
+  <CardHeader>
+    <CardTitle text="Build 042" />
+    <CardDescription text="Web bundle verification state." />
+  </CardHeader>
+  <CardContent>
+    <Text>One renderer for every supported platform.</Text>
+  </CardContent>
+  <CardFooter>
+    <Button label="Open log" variant="outline" size="sm" />
+  </CardFooter>
 </Card>`,
-  EmptyState: `import { EmptyState, Button } from "nsh-ascii";
+  EmptyState: `import {
+  Button,
+  EmptyState,
+  EmptyStateContent,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateMedia,
+  EmptyStateTitle,
+  GlyphIcon,
+} from "nsh-ascii";
 
-<EmptyState glyph="[ ]" title="No failures" description="The current run is clean.">
-  <Button label="View log" variant="outline" size="sm" />
+<EmptyState>
+  <EmptyStateHeader>
+    <EmptyStateMedia><GlyphIcon name="box" size="lg" /></EmptyStateMedia>
+    <EmptyStateTitle text="No failures" />
+    <EmptyStateDescription text="The current run is clean." />
+  </EmptyStateHeader>
+  <EmptyStateContent>
+    <Button label="View log" variant="outline" size="sm" />
+  </EmptyStateContent>
 </EmptyState>`,
   Item: `import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-ascii";
 
@@ -120,9 +154,12 @@ import { Text } from "nsh";
     </ItemContent>
   </Item>
 </ItemGroup>`,
-  Kbd: `import { Kbd } from "nsh-ascii";
+  Kbd: `import { Kbd, KbdGroup } from "nsh-ascii";
 
-<Kbd label="CMD" />`,
+<KbdGroup>
+  <Kbd label="CMD" />
+  <Kbd label="K" />
+</KbdGroup>`,
   Label: `import { Input, Label } from "nsh-ascii";
 
 <Label label="PROJECT NAME" required />
@@ -192,7 +229,7 @@ import { Text } from "nsh";
 </InputGroup>`,
   InputOtp: `import { InputOtp } from "nsh-ascii";
 
-<InputOtp length={6} groups={3} accessibilityLabel="Recovery code" />`,
+<InputOtp length={6} groups={3} compact accessibilityLabel="Recovery code" />`,
   NativeSelect: `import { NativeSelect } from "nsh-ascii";
 
 <NativeSelect

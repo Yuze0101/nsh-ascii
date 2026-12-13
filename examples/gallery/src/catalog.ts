@@ -1,16 +1,16 @@
 export const families = [
-  "Foundation",
-  "Actions",
-  "Display",
+  "Button",
+  "Basics",
   "Forms",
-  "Navigation",
   "Overlays",
   "Menus",
+  "Layout",
+  "Chat",
   "Data",
   "Documents",
   "Workspace",
-  "Chat",
   "Recipes",
+  "ASCII",
 ] as const;
 
 export type Family = (typeof families)[number];
@@ -30,12 +30,12 @@ export interface CatalogEntry {
 
 const entry = (
   name: string,
-  family: Family,
+  family: string,
   description: string,
   demo: DemoPage,
   sections: string[],
   partial?: string,
-): CatalogEntry => ({
+): Omit<CatalogEntry, "family"> & { family: string } => ({
   id: name
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
@@ -53,7 +53,7 @@ const entry = (
   partial,
 });
 
-export const catalog: CatalogEntry[] = [
+const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("AsciiRule", "Foundation", "Labeled rules and repeated printable-ASCII dividers.", "controls", ["06"]),
   entry("PixelGrid", "Foundation", "A fixed-cell grid for dot-pixel texture and spacing.", "controls", ["06"]),
   entry("DitherSurface", "Foundation", "An optional dithered or scanline surface for callouts.", "controls", ["06"]),
@@ -80,7 +80,13 @@ export const catalog: CatalogEntry[] = [
   entry("Badge", "Display", "Bracketed labels for state, provenance and counts.", "controls", ["02"]),
   entry("Breadcrumb", "Display", "A compact path with printable-ASCII separators.", "navigation", ["01"]),
   entry("Card", "Display", "A terminal-header surface for grouped content.", "data", ["06"]),
-  entry("EmptyState", "Display", "An intentional zero state with one next action.", "data", ["06"]),
+  entry(
+    "EmptyState",
+    "Display",
+    "A composable zero state with media, title, description and actions.",
+    "data",
+    ["06"],
+  ),
   entry("Item", "Display", "Structured rows with media, title, metadata and actions.", "data", ["04"]),
   entry("Kbd", "Display", "A hard-edged key cap for shortcuts and sequences.", "controls", ["02"]),
   entry("Label", "Display", "A standalone label with native association support.", "forms", ["06"]),
@@ -274,12 +280,189 @@ const groups: string[][] = [
   ["message", "message-scroller", "direction"],
 ];
 
+const referenceFamily: Record<string, Family> = {
+  AsciiRule: "ASCII",
+  PixelGrid: "ASCII",
+  DitherSurface: "ASCII",
+  DotMatrix: "ASCII",
+  Cursor: "ASCII",
+  GlyphIcon: "ASCII",
+  Button: "Button",
+  Link: "Button",
+  ButtonGroup: "Forms",
+  Toggle: "Forms",
+  ToggleGroup: "Forms",
+  Alert: "Basics",
+  AspectRatio: "Basics",
+  Avatar: "Basics",
+  AvatarGroup: "Basics",
+  Badge: "Basics",
+  Breadcrumb: "Basics",
+  Card: "Basics",
+  EmptyState: "Basics",
+  Item: "Basics",
+  Kbd: "Basics",
+  Label: "Basics",
+  Pagination: "Basics",
+  Progress: "Basics",
+  Separator: "Basics",
+  Skeleton: "Basics",
+  Spinner: "Basics",
+  Table: "Basics",
+  Accordion: "Layout",
+  Calendar: "Layout",
+  Carousel: "Layout",
+  Collapsible: "Layout",
+  Tabs: "Layout",
+  Resizable: "Layout",
+  ScrollArea: "Layout",
+  Sidebar: "Layout",
+  Scrollbar: "Layout",
+  NavigationMenu: "Menus",
+  Dialog: "Overlays",
+  AlertDialog: "Overlays",
+  Sheet: "Overlays",
+  Drawer: "Overlays",
+  Popover: "Overlays",
+  Tooltip: "Overlays",
+  HoverCard: "Overlays",
+  Toast: "Overlays",
+  DropdownMenu: "Menus",
+  ContextMenu: "Menus",
+  Menubar: "Menus",
+  ApplicationMenuBar: "Menus",
+  Select: "Menus",
+  Combobox: "Menus",
+  Command: "Menus",
+  EmojiPicker: "Menus",
+  MenuButton: "Menus",
+  Submenu: "Menus",
+  Chart: "Data",
+  Plot: "Data",
+  ChartLegend: "Data",
+  ChartTooltip: "Data",
+  DataTable: "Data",
+  Tree: "Data",
+  DiffView: "Documents",
+  Editor: "Documents",
+  TextView: "Documents",
+  RichEditor: "Documents",
+  DockArea: "Workspace",
+  Terminal: "Workspace",
+  Attachment: "Chat",
+  Bubble: "Chat",
+  Marker: "Chat",
+  Message: "Chat",
+  MessageScroller: "Chat",
+  Direction: "Chat",
+  TerminalWindow: "Recipes",
+  BootSequence: "Recipes",
+  LogViewer: "Recipes",
+  ProcessTable: "Recipes",
+  StatusDashboard: "Recipes",
+  NavStack: "Layout",
+  NavPage: "Layout",
+  Stepper: "Layout",
+  Toolbar: "Layout",
+  TitleBar: "Layout",
+  SplitView: "Layout",
+  AsciiMeter: "Basics",
+  StatusLine: "Basics",
+  NumberInput: "Forms",
+  DatePicker: "Forms",
+  TimeField: "Forms",
+  ColorPicker: "Forms",
+};
+
+export const catalog: CatalogEntry[] = sourceCatalog.map((item) => ({
+  ...item,
+  family: referenceFamily[item.name] ?? "Basics",
+}));
+
 export const componentGroups: CatalogEntry[] = catalog.map((item) => ({
   ...item,
   parent: groups.flat().includes(item.id)
     ? groups.find((group) => group.includes(item.id))?.[0]
     : item.id,
 }));
+
+export const referenceFamilyOrder: Family[] = [
+  "Button",
+  "Basics",
+  "Forms",
+  "Overlays",
+  "Menus",
+  "Layout",
+  "Chat",
+];
+
+export const referencePageOrder: string[] = [
+  "button",
+  "badge",
+  "card",
+  "separator",
+  "label",
+  "kbd",
+  "skeleton",
+  "spinner",
+  "alert",
+  "avatar",
+  "aspect-ratio",
+  "empty-state",
+  "item",
+  "breadcrumb",
+  "pagination",
+  "progress",
+  "table",
+  "input",
+  "textarea",
+  "checkbox",
+  "radio-group",
+  "switch",
+  "slider",
+  "toggle",
+  "toggle-group",
+  "button-group",
+  "native-select",
+  "input-otp",
+  "input-group",
+  "field",
+  "dialog",
+  "alert-dialog",
+  "sheet",
+  "drawer",
+  "popover",
+  "hover-card",
+  "tooltip",
+  "toast",
+  "dropdown-menu",
+  "context-menu",
+  "menubar",
+  "select",
+  "combobox",
+  "command",
+  "navigation-menu",
+  "tabs",
+  "accordion",
+  "collapsible",
+  "scroll-area",
+  "resizable",
+  "sidebar",
+  "carousel",
+  "calendar",
+  "chart",
+  "message",
+  "message-scroller",
+  "bubble",
+  "attachment",
+  "marker",
+  "direction",
+];
+
+export function referencePage(parent: string): number {
+  const index = referencePageOrder.indexOf(parent);
+  return index < 0 ? referencePageOrder.length : index;
+}
 
 export const familyMembers = (group: CatalogEntry): CatalogEntry[] => {
   const ids = groups.find((members) => members.includes(group.parent ?? group.id));
@@ -290,9 +473,25 @@ export const familyMembers = (group: CatalogEntry): CatalogEntry[] => {
     : [group];
 };
 
-export const catalogPages: CatalogEntry[] = componentGroups.filter(
-  (item) => item.parent === item.id,
-);
+const allPages: CatalogEntry[] = componentGroups
+  .filter((item) => item.parent === item.id)
+  .sort((left, right) => {
+    const extra = (family: Family) => !referenceFamilyOrder.includes(family);
+    if (extra(left.family) !== extra(right.family)) {
+      return extra(left.family) ? 1 : -1;
+    }
+    const familyIndex = (family: Family) => {
+      const index = referenceFamilyOrder.indexOf(family);
+      return index < 0 ? referenceFamilyOrder.length : index;
+    };
+    const leftFamily = familyIndex(left.family);
+    const rightFamily = familyIndex(right.family);
+    if (leftFamily !== rightFamily) return leftFamily - rightFamily;
+    return referencePage(left.id) - referencePage(right.id);
+  });
+
+export const catalogPages: CatalogEntry[] = allPages;
+export const shownPages: CatalogEntry[] = allPages;
 
 export const variantCount = catalogPages.reduce(
   (count, item) => count + familyMembers(item).length,
@@ -306,22 +505,16 @@ export function resolveComponent(id: string): CatalogEntry | undefined {
 }
 
 export const familyArt: Record<Family, string> = {
-  Foundation: ` .  .  .  .  .
- +--[##]--+
- | GLYPH  |
- +--------+`,
-  Actions: `> ready_
+  Button: `> ready_
 [ EXECUTE ]
 [ CANCEL  ]`,
-  Display: `+----------+
+  Basics: `+----------+
 |  CARD    |
 |  [OPEN]  |
 +----------+`,
   Forms: `[x] BUILD
 [ ] TEST
 > value_____`,
-  Navigation: `ROOT / DOCS / [HERE]
-> TAB | TAB | TAB`,
   Overlays: `+-- MODAL --+
 |  focus    |
 |  [ENTER]  |
@@ -348,6 +541,12 @@ export const familyArt: Record<Family, string> = {
   Recipes: `12:04:01 INFO
 12:04:02 OK
 [###.......]`,
+  Layout: `ROOT / DOCS / [HERE]
+> TAB | TAB | TAB`,
+  ASCII: ` .  .  .  .  .
+ +--[##]--+
+ | GLYPH  |
+ +--------+`,
 };
 
 const componentArt: Record<string, string> = {

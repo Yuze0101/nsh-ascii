@@ -17,10 +17,11 @@ pub use accordion::{
     AccordionTrigger, AccordionTriggerElement, AccordionTriggerProps,
 };
 pub use breadcrumb::{
-    Breadcrumb, BreadcrumbElement, BreadcrumbItem, BreadcrumbItemElement, BreadcrumbLink,
-    BreadcrumbLinkElement, BreadcrumbLinkEvent, BreadcrumbLinkProps, BreadcrumbList,
-    BreadcrumbListElement, BreadcrumbPage, BreadcrumbPageElement, BreadcrumbPageProps,
-    BreadcrumbPartProps, BreadcrumbSeparator, BreadcrumbSeparatorElement, BreadcrumbSeparatorProps,
+    Breadcrumb, BreadcrumbElement, BreadcrumbEllipsis, BreadcrumbEllipsisElement, BreadcrumbItem,
+    BreadcrumbItemElement, BreadcrumbLink, BreadcrumbLinkElement, BreadcrumbLinkEvent,
+    BreadcrumbLinkProps, BreadcrumbList, BreadcrumbListElement, BreadcrumbPage,
+    BreadcrumbPageElement, BreadcrumbPageProps, BreadcrumbPartProps, BreadcrumbSeparator,
+    BreadcrumbSeparatorElement, BreadcrumbSeparatorProps,
 };
 pub use collapsible::{
     Collapsible, CollapsibleContent, CollapsibleContentElement, CollapsibleContentProps,
@@ -179,6 +180,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<BreadcrumbLink>()
         .register::<BreadcrumbPage>()
         .register::<BreadcrumbSeparator>()
+        .register::<BreadcrumbEllipsis>()
         .register::<Stepper>()
         .register::<Toolbar>()
         .register::<ToolbarGroup>()

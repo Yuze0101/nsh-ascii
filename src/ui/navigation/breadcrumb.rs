@@ -10,6 +10,7 @@ const LINK: &str = "cursor-pointer font-mono text-xs text-muted-foreground trans
     focus-visible:ring-2 focus-visible:ring-ring";
 const PAGE: &str = "font-mono text-xs font-bold text-foreground";
 const SEPARATOR: &str = "font-mono text-xs text-muted-foreground";
+const ELLIPSIS: &str = "font-mono text-xs text-muted-foreground";
 
 /// Props shared by breadcrumb containers.
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -140,6 +141,15 @@ impl BreadcrumbSeparatorElement {
     }
 }
 
+/// A collapsed middle segment in a long breadcrumb trail.
+#[component]
+pub fn BreadcrumbEllipsis(_props: BreadcrumbPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(ELLIPSIS)))
+        .child(text("..."))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,7 +157,8 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown = crate::cn::unknown_classes(&cn([ROOT, LIST, ITEM, LINK, PAGE, SEPARATOR]));
+        let unknown =
+            crate::cn::unknown_classes(&cn([ROOT, LIST, ITEM, LINK, PAGE, SEPARATOR, ELLIPSIS]));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

@@ -49,6 +49,9 @@ pub struct ButtonGroupProps {
     pub accessibility_label: Prop<Option<SharedString>>,
     /// The joined items.
     pub children: Prop<Children>,
+    /// The control size shared by the group.
+    #[prop(default)]
+    pub size: Prop<crate::ButtonSize>,
 }
 
 /// A group of buttons, inputs and text sharing a border.
@@ -57,7 +60,16 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
     view()
         .role(AccessibilityRole::Group)
         .optional_label(props.accessibility_label)
-        .app_class(move || Some(group_classes(props.orientation.get())))
+        .app_class(move || {
+            Some(cn([
+                group_classes(props.orientation.get()).as_ref(),
+                match props.size.get() {
+                    crate::ButtonSize::Sm => "text-xs",
+                    crate::ButtonSize::Md => "",
+                    crate::ButtonSize::Lg => "text-base",
+                },
+            ]))
+        })
         .child(props.children)
 }
 

@@ -196,12 +196,33 @@ pub fn InputGroupInput(props: InputProps, cx: Scope<InputEvent>) -> impl IntoEle
         .on_submit(move |value: &SharedString| cx.emit(InputEvent::Submit(value.clone())))
 }
 
+/// A multiline control inside the group's border.
+#[component]
+pub fn InputGroupTextarea(
+    props: super::textarea::TextareaProps,
+    cx: Scope<super::textarea::TextareaEvent>,
+) -> impl IntoElement {
+    super::textarea::textarea()
+        .value(props.value)
+        .default_value(props.default_value)
+        .placeholder(props.placeholder)
+        .disabled(props.disabled)
+        .readonly(props.readonly)
+        .invalid(props.invalid)
+        .accessibility_label(props.accessibility_label)
+        .app_class(Some(SharedString::from(CONTROL)))
+        .on_change(move |value: &SharedString| {
+            cx.emit(super::textarea::TextareaEvent::Change(value.clone()))
+        })
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<InputGroup>();
     registry.register::<InputGroupAddon>();
     registry.register::<InputGroupText>();
     registry.register::<InputGroupButton>();
     registry.register::<InputGroupInput>();
+    registry.register::<InputGroupTextarea>();
 }
 
 #[cfg(test)]

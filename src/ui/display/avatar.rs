@@ -145,6 +145,24 @@ pub fn Avatar(props: AvatarProps, cx: Scope<AvatarEvent>) -> impl IntoElement {
     }
 }
 
+/// Props for [`AvatarBadge`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarBadgeProps {
+    /// The dot or short mark.
+    pub children: Prop<Children>,
+}
+
+/// A presence dot anchored at the avatar's lower-right corner.
+#[component]
+pub fn AvatarBadge(props: AvatarBadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(
+            "absolute right-0 bottom-0 size-3 border-2 border-background bg-primary",
+        )))
+        .accessibility_elements_hidden(true)
+        .child(props.children)
+}
+
 impl AvatarElement {
     /// `.size(AvatarSize::Sm)`.
     pub fn sm(self) -> Self {
@@ -169,6 +187,7 @@ impl AvatarElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Avatar>();
+    registry.register::<AvatarBadge>();
 }
 
 #[cfg(test)]

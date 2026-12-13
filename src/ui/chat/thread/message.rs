@@ -66,6 +66,17 @@ pub fn Message(props: MessageProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .child(props.children)
 }
 
+/// A group of messages from the same turn.
+#[component]
+pub fn MessageGroup(
+    props: super::bubble::BubblePartProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from("flex w-full flex-col gap-2")))
+        .child(props.children)
+}
+
 /// Props for [`MessageAvatar`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageAvatarProps {
@@ -182,6 +193,7 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<MessageContent>();
     registry.register::<MessageHeader>();
     registry.register::<MessageFooter>();
+    registry.register::<MessageGroup>();
 }
 
 #[cfg(test)]

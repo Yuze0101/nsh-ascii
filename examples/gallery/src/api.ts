@@ -319,6 +319,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "variant",
+      "type": "ToggleVariant",
+      "doc": "The visual treatment.",
+      "event": false
+    },
+    {
       "name": "onPressedChange",
       "type": "(event: { pressed: boolean }) => void",
       "doc": "The requested next value.",
@@ -330,6 +336,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "type",
       "type": "ToggleGroupType",
       "doc": "Single or multiple selection.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "ToggleGroupSize",
+      "doc": "Item size.",
+      "event": false
+    },
+    {
+      "name": "spacing",
+      "type": "ToggleGroupSpacing",
+      "doc": "Space between items.",
       "event": false
     },
     {
@@ -442,6 +460,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "title",
       "type": "string | null",
       "doc": "The title line.",
+      "event": false
+    },
+    {
+      "name": "icon",
+      "type": "JSX.Element",
+      "doc": "Content before the title.",
       "event": false
     },
     {
@@ -594,6 +618,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "BadgeVariant",
       "doc": "The badge tone.",
+      "event": false
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "doc": "Marks the badge as invalid.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Content after the label.",
       "event": false
     }
   ],
@@ -1193,6 +1229,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "size",
+      "type": "NativeSelectSize",
+      "doc": "Compact height and text.",
+      "event": false
+    },
+    {
       "name": "onChange",
       "type": "(event: { value: string }) => void",
       "doc": "The code changed.",
@@ -1378,6 +1420,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label, when different from the visible label.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "SwitchSize",
+      "doc": "The thumb size.",
       "event": false
     },
     {

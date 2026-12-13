@@ -88,6 +88,25 @@ pub fn AlertDialogContent(props: AlertDialogContentProps) -> impl IntoElement {
         .child(props.children)
 }
 
+/// Props for [`AlertDialogMedia`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertDialogMediaProps {
+    /// The icon or glyph.
+    pub children: Prop<Children>,
+}
+
+/// The leading icon area of a confirmation.
+#[component]
+pub fn AlertDialogMedia(props: AlertDialogMediaProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(
+            "flex size-10 shrink-0 items-center justify-center border-2 border-foreground \
+             bg-background font-mono text-sm font-bold text-accent-foreground",
+        )))
+        .child(props.children)
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct AlertDialogPartProps {
     /// Nested content.

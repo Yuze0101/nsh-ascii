@@ -6,6 +6,9 @@ import {
   componentCount,
   componentGroups,
   familyMembers,
+  referenceFamilyOrder,
+  referencePageOrder,
+  shownPages,
   variantCount,
 } from "../src/catalog";
 import { hasUsage } from "../src/usage";
@@ -54,4 +57,23 @@ test("variant families share one route and keep every member reachable", () => {
     "drawer",
   ]);
   expect(catalogPages.some((item) => item.id === "alert-dialog")).toBe(false);
+});
+
+test("the visible pages follow the reference gallery order", () => {
+  const indexed = new Set(referencePageOrder);
+  const groups = new Map<string, number[]>();
+  for (const item of shownPages) {
+    if (!indexed.has(item.id)) continue;
+    const values = groups.get(item.family) ?? [];
+    values.push(referencePageOrder.indexOf(item.id));
+    groups.set(item.family, values);
+  }
+  for (const values of groups.values()) {
+    expect([...values].sort((a, b) => a - b)).toEqual(values);
+  }
+
+  const families = shownPages
+    .map((item) => referenceFamilyOrder.indexOf(item.family))
+    .filter((index) => index >= 0);
+  expect([...families].sort((a, b) => a - b)).toEqual(families);
 });

@@ -94,6 +94,43 @@ pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         )
 }
 
+/// Props for a marker's descriptive content.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MarkerContentProps {
+    /// Visible text.
+    pub text: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// Props for a marker's icon.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MarkerIconProps {
+    /// The icon's content.
+    pub children: Prop<Children>,
+}
+
+/// The explanatory text of a marker.
+#[component]
+pub fn MarkerContent(props: MarkerContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let label = props.text;
+    view()
+        .app_class(Some(SharedString::from(LABEL)))
+        .child(dynamic(move || {
+            label.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// The icon or glyph of a marker.
+#[component]
+pub fn MarkerIcon(props: MarkerIconProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(LABEL)))
+        .accessibility_elements_hidden(true)
+        .child(props.children)
+}
+
 impl MarkerElement {
     /// `.tone(MarkerTone::Accent)`.
     pub fn accent(self) -> Self {
@@ -113,6 +150,8 @@ impl MarkerElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Marker>();
+    registry.register::<MarkerContent>();
+    registry.register::<MarkerIcon>();
 }
 
 #[cfg(test)]

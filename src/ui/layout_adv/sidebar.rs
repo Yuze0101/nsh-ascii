@@ -17,6 +17,9 @@ const BUTTON: &str = "flex h-8 w-full cursor-pointer flex-row items-center gap-2
     focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-40";
 const BUTTON_SELECTED: &str = "bg-sidebar-primary text-sidebar-primary-foreground";
 const FOOTER: &str = "border-t-2 border-sidebar-border p-3";
+const GROUP_CONTENT: &str = "flex flex-col gap-2";
+const SEPARATOR: &str = "h-px w-full bg-sidebar-border";
+const INSET: &str = "flex min-w-0 flex-1 flex-col";
 
 /// Props shared by sidebar containers.
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -157,6 +160,49 @@ pub fn SidebarFooter(props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoE
         .child(props.children)
 }
 
+/// The content column inside a sidebar group.
+#[component]
+pub fn SidebarGroupContent(props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(GROUP_CONTENT)))
+        .child(props.children)
+}
+
+/// A divider between sidebar groups.
+#[component]
+pub fn SidebarSeparator(_props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(SEPARATOR)))
+}
+
+/// The main content area beside a sidebar.
+#[component]
+pub fn SidebarInset(props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(INSET)))
+        .child(props.children)
+}
+
+/// A context wrapper for the sidebar.
+#[component]
+pub fn SidebarProvider(props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(
+            "flex h-full min-h-0 w-full flex-row",
+        )))
+        .child(props.children)
+}
+
+/// The control that shows or hides the sidebar.
+#[component]
+pub fn SidebarTrigger(props: SidebarPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Button)
+        .app_class(Some(SharedString::from(BUTTON)))
+        .child(props.children)
+}
+
 pub(crate) fn register(registry: &mut Registry) {
     registry
         .register::<Sidebar>()
@@ -168,6 +214,12 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<SidebarMenuItem>()
         .register::<SidebarMenuButton>()
         .register::<SidebarFooter>();
+    registry
+        .register::<SidebarGroupContent>()
+        .register::<SidebarSeparator>()
+        .register::<SidebarInset>()
+        .register::<SidebarProvider>()
+        .register::<SidebarTrigger>();
 }
 
 #[cfg(test)]

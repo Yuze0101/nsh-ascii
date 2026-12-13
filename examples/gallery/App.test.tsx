@@ -11,7 +11,7 @@ test("navigates the component docs and runs live demos", async () => {
   expect(app.texts()).toContain(
     "Every planned family is implemented, registered and demonstrated. Filter by family, then open a live component page.",
   );
-  await app.press("Filter Actions");
+  await app.press("Filter Button");
   await app.press("Open Button");
   expect(app.texts()).toContain(":: BUTTON / LIVE DEMO");
   await app.press("Execute");

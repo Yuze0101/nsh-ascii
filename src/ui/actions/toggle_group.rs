@@ -8,6 +8,7 @@ use crate::cn::cn;
 const GROUP: &str = "flex w-fit items-center";
 const GROUP_HORIZONTAL: &str = "flex-row gap-1";
 const GROUP_VERTICAL: &str = "flex-col gap-1";
+const GROUP_SPACED: &str = "gap-2";
 const ITEM: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 \
     rounded-none border-2 px-3 font-mono text-xs font-bold uppercase tracking-wider \
     transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
@@ -55,6 +56,7 @@ impl ToggleGroupOrientation {
 #[derive(Clone)]
 struct ToggleGroupContext {
     kind: Prop<ToggleGroupType>,
+    size: Prop<ToggleGroupSize>,
     value: Memo<Vec<SharedString>>,
     set: std::rc::Rc<dyn Fn(Vec<SharedString>)>,
 }
@@ -76,8 +78,38 @@ pub struct ToggleGroupProps {
     /// Blocks all items.
     #[prop(default)]
     pub disabled: Prop<bool>,
+    /// Item size.
+    #[prop(default)]
+    pub size: Prop<ToggleGroupSize>,
+    /// Space between items.
+    #[prop(default)]
+    pub spacing: Prop<ToggleGroupSpacing>,
     /// The items.
     pub children: Prop<Children>,
+}
+
+/// The size of a [`ToggleGroup`] item.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToggleGroupSize {
+    /// Compact.
+    Sm,
+    /// Standard.
+    #[default]
+    Md,
+    /// Prominent.
+    Lg,
+}
+
+/// The spacing between [`ToggleGroup`] items.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToggleGroupSpacing {
+    /// Tight.
+    #[default]
+    Tight,
+    /// Spaced.
+    Spaced,
 }
 
 /// Events emitted by [`ToggleGroup`].
@@ -95,6 +127,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
     let value = computed(move || props.value.get().unwrap_or_else(|| own.get()));
     provide_context(ToggleGroupContext {
         kind: props.r#type,
+        size: props.size,
         value,
         set: std::rc::Rc::new(move |next: Vec<SharedString>| {
             own.set(next.clone());
@@ -104,7 +137,17 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
     nsh_base::toggle_group()
         .axis(Some(props.orientation.get_untracked().axis()))
         .disabled(props.disabled)
-        .app_class(move || Some(cn([GROUP, props.orientation.get().classes()])))
+        .app_class(move || {
+            Some(cn([
+                GROUP,
+                props.orientation.get().classes(),
+                if props.spacing.get() == ToggleGroupSpacing::Spaced {
+                    GROUP_SPACED
+                } else {
+                    ""
+                },
+            ]))
+        })
         .child(props.children)
 }
 
@@ -137,6 +180,7 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
         })
     };
     let label = props.label;
+    let size = group.as_ref().map(|value| value.size);
     nsh_base::toggle()
         .pressed(move || pressed.get())
         .disabled(props.disabled)
@@ -160,7 +204,14 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
             }
             (group.set)(values);
         })
-        .app_class(Some(SharedString::from(ITEM)))
+        .app_class(move || {
+            let size = match size.map(|value| value.get()) {
+                Some(ToggleGroupSize::Sm) => "h-7 text-[10px]",
+                Some(ToggleGroupSize::Lg) => "h-11 text-sm",
+                _ => "",
+            };
+            Some(SharedString::from(format!("{ITEM} {size}")))
+        })
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
         }))

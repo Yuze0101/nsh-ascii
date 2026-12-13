@@ -7,6 +7,7 @@ use crate::cn::cn;
 const BASE: &str = "flex flex-col gap-2 rounded-none border-2 bg-background p-3 font-mono";
 const TITLE_BASE: &str =
     "flex flex-row items-center gap-2 text-xs font-bold uppercase tracking-widest";
+const DESCRIPTION: &str = "flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground";
 
 /// The semantic tone of an [`Alert`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -39,10 +40,30 @@ impl AlertTone {
 pub struct AlertProps {
     /// The title line.
     pub title: Prop<Option<SharedString>>,
+    /// Content before the title.
+    pub icon: Prop<Option<Slot>>,
     /// The alert tone.
     #[prop(default)]
     pub tone: Prop<AlertTone>,
     /// The body.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`AlertTitle`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertTitleProps {
+    /// The title line.
+    pub title: Prop<Option<SharedString>>,
+    /// Content after the title.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`AlertDescription`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertDescriptionProps {
+    /// The description.
+    pub description: Prop<Option<SharedString>>,
+    /// Content after the description.
     pub children: Prop<Children>,
 }
 
@@ -55,6 +76,7 @@ pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             let (border, _, _) = props.tone.get().classes();
             Some(cn([BASE, border]))
         })
+        .child(props.icon.place(|slot| slot))
         .child(dynamic(move || {
             let (_, color, mark) = props.tone.get().classes();
             title.get().map(|title| {
@@ -64,7 +86,35 @@ pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                     .into_element()
             })
         }))
-        .child(view().text_sm().child(props.children))
+        .child(
+            view()
+                .app_class(Some(SharedString::from(DESCRIPTION)))
+                .child(props.children),
+        )
+}
+
+/// A plain-language alert title, usable beside other callout content.
+#[component]
+pub fn AlertTitle(props: AlertTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let title = props.title;
+    view()
+        .app_class(Some(SharedString::from(TITLE_BASE)))
+        .child(dynamic(move || {
+            title.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// Muted supporting text for an alert or callout.
+#[component]
+pub fn AlertDescription(props: AlertDescriptionProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let description = props.description;
+    view()
+        .app_class(Some(SharedString::from(DESCRIPTION)))
+        .child(dynamic(move || {
+            description.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
 }
 
 impl AlertElement {
@@ -86,6 +136,8 @@ impl AlertElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Alert>();
+    registry.register::<AlertTitle>();
+    registry.register::<AlertDescription>();
 }
 
 #[cfg(test)]
@@ -103,7 +155,7 @@ mod tests {
         .into_iter()
         .flat_map(|tone| {
             let (border, color, _) = tone.classes();
-            let all = format!("{BASE} {border} {TITLE_BASE} {color}");
+            let all = format!("{BASE} {border} {TITLE_BASE} {DESCRIPTION} {color}");
             crate::cn::unknown_classes(&all)
         })
         .collect();
