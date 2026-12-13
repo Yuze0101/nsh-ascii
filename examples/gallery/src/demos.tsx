@@ -1917,7 +1917,7 @@ function FormDemo(props: { kind: string }) {
               <InputOtp length={4} groups={2} accessibilityLabel="PIN" />
             </StateCell>
             <StateCell label="EIGHT DIGITS" note="No grouping">
-              <InputOtp length={8} groups={1} accessibilityLabel="Backup code" />
+              <InputOtp length={8} groups={4} compact accessibilityLabel="Backup code" />
             </StateCell>
           </View>
         </View>

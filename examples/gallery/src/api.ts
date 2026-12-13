@@ -1181,6 +1181,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "compact",
+      "type": "boolean",
+      "doc": "Uses compact cells for narrow layouts and longer codes.",
+      "event": false
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label.",

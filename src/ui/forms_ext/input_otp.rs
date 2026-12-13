@@ -2,14 +2,19 @@
 
 use nsh_core::prelude::*;
 
-const ROOT: &str = "flex w-fit items-center gap-2";
-const GROUP: &str = "flex items-center gap-2";
+const ROOT: &str = "flex w-fit max-w-full flex-wrap items-center gap-1 sm:gap-2";
+const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
 const CELL: &str = "flex h-10 w-10 items-center justify-center border-2 border-foreground \
     bg-background font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
     disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
     disabled:opacity-100";
 const INVALID: &str = "border-destructive";
+const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border-2 border-foreground \
+    bg-background font-mono text-sm font-bold text-foreground focus:border-primary \
+    focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
+    disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
+    disabled:opacity-100";
 const CARET: &str = "h-4 w-0.5 bg-primary";
 
 /// Props for [`InputOtp`].
@@ -34,6 +39,9 @@ pub struct InputOtpProps {
     /// Invalid code state.
     #[prop(default)]
     pub invalid: Prop<bool>,
+    /// Uses compact cells for narrow layouts and longer codes.
+    #[prop(default)]
+    pub compact: Prop<bool>,
     /// Spoken label.
     pub accessibility_label: Prop<Option<SharedString>>,
 }
@@ -54,6 +62,7 @@ pub enum InputOtpEvent {
 pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElement {
     let controlled = props.value;
     let invalid = props.invalid;
+    let compact = props.compact;
     let field = nsh_base::otp_input()
         .length(props.length)
         .groups(props.groups)
@@ -68,10 +77,11 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
         .app_class(Some(SharedString::from(ROOT)))
         .group_class(Some(SharedString::from(GROUP)))
         .cell_class(move || {
+            let cell = if compact.get() { COMPACT_CELL } else { CELL };
             Some(SharedString::from(if invalid.get() {
-                format!("{CELL} {INVALID}")
+                format!("{cell} {INVALID}")
             } else {
-                CELL.to_string()
+                cell.to_string()
             }))
         })
         .caret_class(Some(SharedString::from(CARET)));
@@ -91,10 +101,11 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {}",
+            "{} {} {} {} {} {}",
             super::ROOT,
             super::GROUP,
             super::CELL,
+            super::COMPACT_CELL,
             super::INVALID,
             super::CARET
         );

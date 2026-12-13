@@ -35,6 +35,10 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
   expectInsideViewport(app, "core-pixel-grid");
   expect(app.texts()).toContain("SPARSE");
 
+  await openComponent(app, "input otp", "INPUT OTP");
+  expect(app.texts()).toContain("EIGHT DIGITS");
+  expect(app.count("label:Backup code")).toBe(1);
+
   await openComponent(app, "carousel", "CAROUSEL");
   expectInsideViewport(app, "core-carousel");
 
