@@ -55,6 +55,7 @@ below remain the component-by-component implementation checklist.
 | [x] | `Breadcrumb` | ASCII path |
 | [x] | `Card` | Terminal-header surface |
 | [x] | `EmptyState` | ASCII empty state |
+| [x] | `Empty` | Reference Empty composition with media, content and dashed variant |
 | [x] | `Item` | Structured list row family |
 | [x] | `Kbd` | Key cap |
 | [x] | `Label` | Standalone form label |
@@ -237,6 +238,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **101 top-level components** plus the exported compound parts
+The catalog has **102 top-level components** plus the exported compound parts
 listed above.
 

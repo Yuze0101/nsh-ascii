@@ -15,7 +15,7 @@ runtime's `rust-lld` needs.
 The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
 
 - an introduction page with install snippets, feature cards and a component grid;
-- a searchable sidebar and command palette across all 101 components;
+- a searchable sidebar and command palette across all 102 components;
 - a component index with the reference gallery's family filters and page order:
   Button, Basics, Forms, Overlays, Menus, Layout and Chat, followed by the
   extended Data, Documents, Workspace, Recipes and ASCII families;

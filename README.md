@@ -4,7 +4,7 @@ A dot-pixel component library for [NSH (Native Shell)](https://nsh.dev), with
 ASCII art as part of the visual and interaction language.
 
 Status: **planned catalog complete**. The Rust nshm and TSX web showcase cover
-all 101 top-level components; the API is still allowed to evolve.
+all 102 top-level components; the API is still allowed to evolve.
 
 ## Direction
 
@@ -64,7 +64,7 @@ dot matrix, cursor and glyphs).
 - Recipes: terminal windows, boot sequences, log viewers, process tables and
   status dashboards.
 
-The completion checklist contains **101 top-level components** plus exported
+The completion checklist contains **102 top-level components** plus exported
 compound parts such as menu checkbox rows, table captions and the individual
 color-picker controls. The Plot catalog entry exposes the native NSH plot
 engine with line, area, bar, rule, dot, cell, grid, axis, label, pie, arc,
