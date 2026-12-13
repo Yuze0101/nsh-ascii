@@ -9,7 +9,7 @@ use crate::cn::cn;
 const ROOT: &str = "flex flex-col";
 const TRIGGER: &str = "flex flex-row cursor-pointer items-center justify-between gap-3 \
     border-b-2 border-border bg-background py-3 text-left font-mono text-xs font-bold \
-    uppercase tracking-widest text-foreground transition hover:bg-accent \
+    text-foreground transition hover:bg-accent \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-40";
 const CONTENT: &str = "overflow-hidden text-sm";

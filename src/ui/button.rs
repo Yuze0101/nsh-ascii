@@ -21,7 +21,7 @@ pub enum ButtonVariant {
     Default,
     /// A bordered button on the page background.
     Outline,
-    /// Bare until hovered.
+    /// A dashed quiet frame, inverted on hover.
     Ghost,
     /// A destructive action.
     Destructive,
@@ -43,15 +43,16 @@ impl ButtonVariant {
                 "border-foreground bg-background text-foreground hover:bg-foreground hover:text-background"
             }
             ButtonVariant::Ghost => {
-                "border-transparent bg-transparent text-foreground hover:bg-foreground hover:text-background"
+                "border-dashed border-border bg-transparent text-foreground \
+                 hover:bg-foreground hover:text-background"
             }
             ButtonVariant::Destructive => {
                 "border-destructive bg-destructive text-background \
                  hover:bg-background hover:text-destructive"
             }
             ButtonVariant::Secondary => {
-                "border-border bg-muted text-foreground hover:border-foreground \
-                 hover:bg-background"
+                "border-border bg-secondary text-secondary-foreground \
+                 hover:border-foreground hover:bg-background"
             }
             ButtonVariant::Link => {
                 "border-transparent bg-transparent px-0 text-accent-foreground underline \
@@ -272,6 +273,25 @@ mod tests {
             .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
             .collect();
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn ghost_rests_on_a_dashed_quiet_frame() {
+        let ghost = button_classes(ButtonVariant::Ghost, ButtonSize::Md);
+        let classes = ghost.as_ref();
+        for required in [
+            "border-dashed",
+            "border-border",
+            "bg-transparent",
+            "text-foreground",
+            "hover:bg-foreground",
+            "hover:text-background",
+        ] {
+            assert!(
+                classes.split_whitespace().any(|class| class == required),
+                "a ghost button keeps {required}: {classes}"
+            );
+        }
     }
 
     #[test]

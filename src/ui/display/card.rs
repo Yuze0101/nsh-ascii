@@ -4,17 +4,16 @@ use nsh_core::prelude::*;
 
 const BASE: &str = "flex flex-col overflow-hidden rounded-none border-2 border-foreground \
     bg-card font-mono text-card-foreground";
-const HEADER: &str = "flex flex-col gap-1 border-b-2 border-foreground bg-background px-4 py-3";
+const HEADER: &str = "flex flex-col gap-1 border-b border-border bg-background px-4 py-3";
 const PARTS_HEADER: &str =
-    "flex flex-row items-start gap-3 border-b-2 border-foreground bg-background px-4 py-3";
-const EYEBROW: &str = "font-mono text-[10px] font-bold uppercase tracking-widest \
+    "flex flex-row items-start gap-3 border-b border-border bg-background px-4 py-3";
+const EYEBROW: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
-const TITLE: &str = "font-mono text-sm font-bold uppercase tracking-wider";
+const TITLE: &str = "font-mono text-sm font-bold";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto shrink-0";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
-const FOOTER: &str =
-    "flex flex-row flex-wrap items-center gap-2 border-t-2 border-foreground px-4 py-3";
+const FOOTER: &str = "flex flex-row flex-wrap items-center gap-2 border-t border-border px-4 py-3";
 
 /// Props for [`Card`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -174,5 +173,16 @@ mod tests {
         );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn inner_dividers_are_one_point_of_muted_ink() {
+        for part in [super::HEADER, super::PARTS_HEADER, super::FOOTER] {
+            assert!(
+                part.contains("border-b border-border") || part.contains("border-t border-border"),
+                "an inner divider is one point of muted ink: {part}"
+            );
+        }
+        assert!(super::BASE.contains("border-2 border-foreground"));
     }
 }

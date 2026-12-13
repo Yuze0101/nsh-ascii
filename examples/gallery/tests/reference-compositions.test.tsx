@@ -22,12 +22,12 @@ test("chat, layout and overlay compositions expose their reference states", asyn
   expect(app.texts()).toContain("Ghost bubble for assistant text without a frame.");
 
   await openComponent(app, "attachment", "ATTACHMENT");
-  expect(app.texts()).toContain("MEDIA GROUP");
-  expect(app.texts()).toContain("WORKSPACE.PNG");
-  expect(app.texts()).toContain("DESK-REFERENCE.JPG");
+  expect(app.texts()).toContain("Media group");
+  expect(app.texts()).toContain("workspace.png");
+  expect(app.texts()).toContain("desk-reference.jpg");
 
   await openComponent(app, "message scroller", "MESSAGE SCROLLER");
-  expect(app.texts()).toContain("NEW CHAT");
+  expect(app.texts()).toContain("New chat");
   expect(app.texts()).toContain("STREAM / ANCHOR / SCROLL");
 
   await app.press("Components >> nth=0");
@@ -38,16 +38,16 @@ test("chat, layout and overlay compositions expose their reference states", asyn
   expect(app.texts()).toContain("OVERVIEW / SUMMARY PANEL");
 
   await openComponent(app, "carousel", "CAROUSEL");
-  expect(app.texts()).toContain("VERTICAL");
+  expect(app.texts()).toContain("Vertical");
   expect(app.texts()).toContain("ALPHA");
 
   await openComponent(app, "popover", "POPOVER");
   await app.press("Open popover");
-  await app.waitFor("DIMENSIONS");
+  await app.waitFor("Dimensions");
   expect(app.texts()).toContain("Max. width");
 
   await openComponent(app, "dialog", "DIALOG");
   await app.press("Open dialog");
-  await app.waitFor("EDIT PROFILE");
+  await app.waitFor("Edit profile");
   expect(app.texts()).toContain("SAVE CHANGES");
 }, 60000);

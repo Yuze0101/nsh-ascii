@@ -56,9 +56,7 @@ pub fn Stepper(props: StepperProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                 } else {
                     "[ ]"
                 };
-                let color = if index < current {
-                    "text-accent-foreground"
-                } else if index == current {
+                let color = if index <= current {
                     "text-foreground"
                 } else {
                     "text-muted-foreground"
@@ -70,10 +68,9 @@ pub fn Stepper(props: StepperProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                         .gap_2()
                         .label(format!("Step {}: {label}", index + 1))
                         .child(text(marker).app_class(Some(SharedString::from(color))))
-                        .child(text(label).app_class(Some(cn([
-                            "font-mono text-xs font-bold uppercase tracking-wider",
-                            color,
-                        ])))),
+                        .child(
+                            text(label).app_class(Some(cn(["font-mono text-xs font-bold", color]))),
+                        ),
                 );
                 if index < last {
                     content = content.child(
@@ -105,10 +102,9 @@ mod tests {
         let all = cn([
             root_classes(StepperOrientation::Horizontal),
             root_classes(StepperOrientation::Vertical),
-            "text-accent-foreground",
             "text-foreground",
             "text-muted-foreground",
-            "font-mono text-xs font-bold uppercase tracking-wider",
+            "font-mono text-xs font-bold",
         ]);
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

@@ -21,7 +21,7 @@ const CLOSE: &str = "absolute right-4 top-4 h-8 w-8 cursor-pointer items-center 
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const HEADER: &str = "flex flex-col gap-1 pr-10";
 const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
-const TITLE: &str = "font-mono text-base font-bold uppercase tracking-wider";
+const TITLE: &str = "font-mono text-base font-bold";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 
 pub(crate) fn modal(

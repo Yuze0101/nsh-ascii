@@ -13,17 +13,17 @@ test("combobox selection is visible in the field, list and app state", async () 
   await openComboboxPage(app);
 
   await app.press("Families");
-  await app.waitFor("OVERLAYS");
-  await app.press("FORMS");
+  await app.waitFor("Overlays");
+  await app.press("Forms");
   await app.waitFor("1 SELECTED");
 
-  await app.press("FORMS");
+  await app.press("Forms");
   await app.waitFor("0 SELECTED");
 
   await app.keyboard.press("escape");
   await app.press("Theme tone");
-  await app.waitFor("PAPER");
-  await app.press("PAPER");
-  await app.waitFor("PAPER", { state: "gone" });
+  await app.waitFor("Paper");
+  await app.press("Paper");
+  await app.waitFor("Ink", { state: "gone" });
   expect(app.accessibility("role:combobox[Theme tone]")?.value).toContain("Paper");
 }, 30000);

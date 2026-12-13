@@ -5,27 +5,27 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const ROOT: &str = "flex h-10 w-full flex-row items-center border-2 border-foreground \
+const ROOT: &str = "flex h-10 w-full flex-row items-center border-2 border-input \
     bg-background px-2 font-mono text-xs text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring";
 const INPUT: &str = "h-8 w-full flex-1 border-0 bg-transparent px-1 font-mono text-xs \
-    font-bold uppercase tracking-wider text-foreground outline-none \
+    font-bold text-foreground outline-none \
     placeholder:text-muted-foreground";
 const BUTTON: &str = "flex h-8 w-8 shrink-0 items-center justify-center border-0 \
     bg-transparent font-mono text-xs font-bold text-muted-foreground hover:text-foreground";
-const CONTENT: &str = "border-2 border-foreground bg-background font-mono";
+const CONTENT: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground \
+    font-mono text-xs font-bold hover:bg-foreground \
     hover:text-background focus:bg-foreground focus:text-background selected:bg-accent \
     disabled:opacity-40";
-const GROUP: &str = "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
-const EMPTY: &str = "px-3 py-4 text-center font-mono text-xs uppercase tracking-wider \
+const EMPTY: &str = "px-3 py-4 text-center font-mono text-xs \
     text-muted-foreground";
 const MARK: &str = "shrink-0 flex-row items-center whitespace-nowrap text-accent-foreground";
-const SELECTED: &str = "max-w-36 shrink-0 truncate font-mono text-[10px] font-bold \
-    uppercase tracking-wider text-muted-foreground";
+const SELECTED: &str = "max-w-36 shrink-0 truncate font-mono text-[11px] font-bold \
+    text-muted-foreground";
 const DISABLED: &str = "border-border bg-muted text-muted-foreground";
 
 /// Props for [`Combobox`].

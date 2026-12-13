@@ -39,11 +39,11 @@ const TOAST: &str = "flex w-full flex-row items-start gap-2 border-2 bg-popover 
     font-mono text-popover-foreground transition";
 const MARK: &str = "shrink-0 font-mono text-xs font-bold";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-widest";
+const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const ACTION: &str = "cursor-pointer border-2 border-foreground bg-foreground px-2 py-1 \
-    font-mono text-[10px] font-bold uppercase tracking-widest text-background transition \
+    font-mono text-[11px] font-bold uppercase tracking-widest text-background transition \
     hover:bg-background hover:text-foreground";
 const CLOSE: &str = "shrink-0 cursor-pointer font-mono text-xs font-bold uppercase \
     tracking-widest text-muted-foreground transition hover:text-foreground";

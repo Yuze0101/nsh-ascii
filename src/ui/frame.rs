@@ -10,13 +10,17 @@ const HEADER_BASE: &str = "border-b-2 px-3 py-2 font-mono text-xs font-bold uppe
     tracking-widest";
 
 /// The semantic tone of a frame.
+///
+/// A tone never mixes hues: `Default` is reverse video, `Danger` is the
+/// destructive slab, and `Accent` marks a live surface with a line rather than
+/// a fill.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum AsciiFrameTone {
     /// The regular foreground and background.
     #[default]
     Default,
-    /// The theme's primary color.
+    /// A live surface, marked by a primary rule instead of a filled slab.
     Accent,
     /// The theme's destructive color.
     Danger,
@@ -34,7 +38,7 @@ impl AsciiFrameTone {
     fn header(self) -> &'static str {
         match self {
             AsciiFrameTone::Default => "border-foreground bg-foreground text-background",
-            AsciiFrameTone::Accent => "border-primary bg-primary text-primary-foreground",
+            AsciiFrameTone::Accent => "border-b-2 border-primary bg-background text-foreground",
             AsciiFrameTone::Danger => "border-destructive bg-destructive text-background",
         }
     }
@@ -112,5 +116,18 @@ mod tests {
         })
         .collect();
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn accent_is_a_line_and_not_a_fill() {
+        let header = cn([HEADER_BASE, AsciiFrameTone::Accent.header()]);
+        let classes = header.as_ref();
+        assert!(classes.contains("border-b-2"));
+        assert!(classes.contains("border-primary"));
+        assert!(classes.contains("bg-background"));
+        assert!(
+            !classes.contains("bg-primary"),
+            "the accent header is a rule, not a slab: {classes}"
+        );
     }
 }

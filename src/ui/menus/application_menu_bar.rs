@@ -7,12 +7,12 @@ use crate::cn::cn;
 const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider \
     text-foreground hover:bg-foreground hover:text-background aria-expanded:bg-foreground \
     aria-expanded:text-background";
-const POPUP: &str = "border-2 border-foreground bg-background font-mono text-foreground";
+const POPUP: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 pl-6 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground hover:text-background \
+    font-mono text-xs font-bold hover:bg-foreground hover:text-background \
     focus:bg-foreground focus:text-background disabled:pointer-events-none disabled:opacity-40";
 const SHORTCUT: &str =
-    "ml-auto font-mono text-[10px] font-bold tracking-wider text-muted-foreground";
+    "ml-auto font-mono text-[11px] font-bold tracking-wider text-muted-foreground";
 const CHECK: &str = "w-5 shrink-0 whitespace-nowrap";
 const SEPARATOR: &str = "my-1 h-px bg-border";
 

@@ -9,7 +9,7 @@ use crate::ui::display::table::{
 use crate::ui::progress::progress;
 
 const ROOT: &str = "flex w-full flex-col gap-2";
-const META: &str = "flex flex-row items-center justify-between px-1 font-mono text-[10px] \
+const META: &str = "flex flex-row items-center justify-between px-1 font-mono text-[11px] \
     font-bold uppercase tracking-widest text-muted-foreground";
 const PID: &str = "flex-none w-14";
 const NAME: &str = "flex-1 min-w-0 truncate";

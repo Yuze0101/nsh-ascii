@@ -74,11 +74,11 @@ test("the forms and navigation playgrounds mount completely", async () => {
   expect(app.texts()).toContain(":: COMMAND INPUT");
   expect(app.texts()).toContain(":: PROJECT SETTINGS");
   expect(app.texts()).toContain("SEARCH MODULE");
-  expect(app.texts()).toContain("CALENDAR");
+  expect(app.texts()).toContain("Calendar");
   await app.press("Playground Navigation");
   await app.waitFor(":: PATH / CURRENT");
   expect(app.texts()).toContain(":: PATH / CURRENT");
-  expect(app.texts()).toContain("TABS");
+  expect(app.texts()).toContain("Tabs");
 });
 
 test("the navigation host demos render their pages", async () => {

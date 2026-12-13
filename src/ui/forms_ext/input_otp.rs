@@ -4,13 +4,13 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-fit max-w-full flex-wrap items-center gap-1 sm:gap-2";
 const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
-const CELL: &str = "flex h-10 w-10 items-center justify-center border-2 border-foreground \
+const CELL: &str = "flex h-10 w-10 items-center justify-center border-2 border-input \
     bg-background font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
     disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
     disabled:opacity-100";
 const INVALID: &str = "border-destructive";
-const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border-2 border-foreground \
+const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border-2 border-input \
     bg-background font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
     disabled:border-border disabled:bg-muted disabled:text-muted-foreground \

@@ -9,7 +9,7 @@ const TRIGGER: &str = "inline-flex h-9 w-fit cursor-pointer items-center justify
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
     disabled:text-muted-foreground disabled:opacity-100";
-const MARK: &str = "text-[10px] text-muted-foreground";
+const MARK: &str = "text-[11px] text-muted-foreground";
 
 pub use nsh_base::MenuButtonItem;
 

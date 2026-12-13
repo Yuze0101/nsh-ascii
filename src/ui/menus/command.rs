@@ -4,20 +4,20 @@ use nsh_base::{CommandEntry, CommandItem};
 use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden border-2 border-foreground \
-    bg-background font-mono text-foreground";
-const SEARCH_BAR: &str = "flex h-11 flex-row items-center gap-2 border-b-2 border-foreground px-3";
+    bg-popover font-mono text-popover-foreground";
+const SEARCH_BAR: &str = "flex h-11 flex-row items-center gap-2 border-b border-border px-3";
 const SEARCH: &str = "h-9 flex-1 border-0 bg-transparent font-mono text-sm text-foreground \
     outline-none placeholder:text-muted-foreground";
 const LIST: &str = "max-h-[320px] p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-2 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground \
+    font-mono text-xs font-bold hover:bg-foreground \
     hover:text-background focus:bg-foreground focus:text-background checked:bg-accent \
     disabled:opacity-40";
-const GROUP: &str = "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const SEPARATOR: &str = "my-1 h-px bg-border";
-const SHORTCUT: &str = "ml-auto font-mono text-[10px] font-bold opacity-70";
-const EMPTY: &str = "px-3 py-8 text-center font-mono text-xs uppercase tracking-wider \
+const SHORTCUT: &str = "ml-auto font-mono text-[11px] font-bold opacity-70";
+const EMPTY: &str = "px-3 py-8 text-center font-mono text-xs \
     text-muted-foreground";
 
 /// Props for [`Command`].

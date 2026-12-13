@@ -14,25 +14,25 @@ test("the dropdown triggers open their menu", async () => {
 
   await app.press("Open account menu");
   await app.waitFor("MY ACCOUNT");
-  expect(app.texts()).toContain("PROFILE");
-  expect(app.texts()).toContain("INVITE USERS");
+  expect(app.texts()).toContain("Profile");
+  expect(app.texts()).toContain("Invite users");
   expect(app.texts()).toContain("MENU / OPEN");
 
-  await app.press("PROFILE");
+  await app.press("Profile");
   await app.waitFor("SELECTED / PROFILE");
 
   await app.keyboard.press("escape");
   await app.waitFor("MY ACCOUNT", { state: "gone" });
 
   await app.press("More");
-  await app.waitFor("SHOW GRID");
-  expect(app.texts()).toContain("SNAP TO PIXELS");
-  expect(app.texts()).toContain("DELETE");
+  await app.waitFor("Show grid");
+  expect(app.texts()).toContain("Snap to pixels");
+  expect(app.texts()).toContain("Delete");
 
-  await app.press("SHOW GRID");
+  await app.press("Show grid");
   await app.waitFor("GRID / OFF");
   await app.press("More");
-  await app.waitFor("SHOW GRID");
-  await app.press("COMPACT");
+  await app.waitFor("Show grid");
+  await app.press("Compact");
   await app.waitFor("DENSITY / COMPACT");
 }, 30000);

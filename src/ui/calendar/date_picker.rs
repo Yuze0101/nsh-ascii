@@ -11,21 +11,21 @@ use super::view::{CalendarCaptionLayout, render_entry};
 
 const ROOT: &str = "flex w-fit flex-row items-stretch font-mono text-foreground";
 const TRIGGER: &str = "inline-flex h-9 min-w-44 cursor-pointer items-center justify-between gap-3 \
-    border-2 border-foreground bg-background px-3 font-mono text-xs font-bold uppercase \
-    tracking-wider text-foreground hover:bg-foreground hover:text-background \
+    border-2 border-input bg-background px-3 font-mono text-xs font-bold \
+    text-foreground hover:bg-foreground hover:text-background \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     focus-visible:ring-offset-2 focus-visible:ring-offset-background \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
     disabled:text-muted-foreground disabled:opacity-100";
-const TRIGGER_META: &str = "text-[10px] text-muted-foreground";
-const POPUP: &str = "border-2 border-foreground bg-background p-2 font-mono text-foreground";
+const TRIGGER_META: &str = "text-[11px] text-muted-foreground";
+const POPUP: &str = "border-2 border-foreground bg-popover p-2 font-mono text-popover-foreground";
 const CONTENT: &str = "flex flex-col gap-2";
 const PRESETS: &str = "flex flex-col gap-1";
 const PRESET: &str = "flex min-h-8 items-center border border-border bg-background px-2 py-1 \
-    text-left font-mono text-xs font-bold uppercase tracking-wider text-foreground \
+    text-left font-mono text-xs font-bold text-foreground \
     hover:bg-foreground hover:text-background focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring";
-const PRESET_DESCRIPTION: &str = "font-mono text-[10px] text-muted-foreground";
+const PRESET_DESCRIPTION: &str = "font-mono text-[11px] text-muted-foreground";
 const CALENDAR: &str = "border-t border-border pt-2";
 const MONTH: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const ITEM: &str = "flex h-8 min-w-8 items-center justify-center border border-border p-0 \
@@ -35,7 +35,7 @@ const ITEM: &str = "flex h-8 min-w-8 items-center justify-center border border-b
     disabled:text-muted-foreground disabled:opacity-100 data-today:border-primary \
     data-today:font-bold data-range-middle:bg-accent data-outside:text-muted-foreground";
 const TIME: &str = "flex flex-row items-center justify-between gap-3 border-t border-border pt-2";
-const TIME_LABEL: &str = "font-mono text-[10px] font-bold uppercase tracking-widest \
+const TIME_LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const TIME_FIELD: &str = "flex flex-row items-center border border-border bg-background px-2 py-1";
 const SEGMENT: &str = "font-mono text-xs text-foreground focus:bg-foreground \

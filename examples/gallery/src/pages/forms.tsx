@@ -97,7 +97,7 @@ export function Forms() {
                 <Input defaultValue="./dist" accessibilityLabel="Output directory" />
               </View>
             </View>
-            <View class="gap-3 border-t-2 border-border pt-4">
+            <View class="gap-3 border-t border-border pt-4">
               <Checkbox
                 label="Build Rust components"
                 checked={checkBuild()}
@@ -109,7 +109,7 @@ export function Forms() {
                 onCheckedChange={(e) => checkAscii.set(e.checked)}
               />
             </View>
-            <View class="flex-row items-center justify-between gap-3 border-t-2 border-border pt-4">
+            <View class="flex-row items-center justify-between gap-3 border-t border-border pt-4">
               <View class="flex-row items-center gap-2">
                 <Badge
                   label={settingsState()}

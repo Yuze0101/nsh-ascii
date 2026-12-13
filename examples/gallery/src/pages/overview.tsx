@@ -38,8 +38,8 @@ export function Overview() {
         <AsciiFrame title="SYSTEM BOOT" tone="accent" class="w-[430px]">
           <View class="gap-4">
             <View class="gap-1">
-              <Text class="font-mono text-3xl font-bold tracking-[0.24em] text-accent-foreground">N S H</Text>
-              <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+              <Text class="font-mono text-3xl font-bold tracking-[0.24em] text-foreground">N S H</Text>
+              <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
                 ASCII / PIXEL SYSTEM
               </Text>
             </View>
@@ -119,7 +119,7 @@ export function Overview() {
             <View class="gap-2">
               <Mono>{"[####......]"}</Mono>
               <Mono>{"[=>        ]"}</Mono>
-              <Text class="font-mono text-xs font-bold text-accent-foreground">
+              <Text class="font-mono text-xs font-bold text-foreground">
                 {`ACK ${String(presses()).padStart(2, "0")}`}
               </Text>
             </View>

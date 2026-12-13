@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border-2 border-foreground \
+const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border-2 border-input \
     bg-background font-mono text-foreground focus-within:border-ring focus-within:ring-2 \
     focus-within:ring-ring disabled:opacity-40";
 const INPUT: &str = "h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-2 text-center \

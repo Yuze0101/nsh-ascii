@@ -21,13 +21,13 @@ use super::plot::{bar, cell, grid, plot, plot_axis, radial_grid, radial_line, ru
 
 const CROSS_BAND: &str = "w-full bg-muted/40";
 const FUNNEL_BAR: &str = "stroke-none fill-chart-1";
-const FUNNEL_VALUE: &str = "font-mono text-[10px] font-bold text-foreground";
+const FUNNEL_VALUE: &str = "font-mono text-[11px] font-bold text-foreground";
 const HEAT_LABEL: &str =
-    "font-mono text-[10px] font-bold text-foreground data-dark:text-background";
+    "font-mono text-[11px] font-bold text-foreground data-dark:text-background";
 const HEAT_HOVER: &str = "outline outline-1 outline-foreground";
-const RADAR_LABEL: &str = "bg-background px-1 py-0.5 font-mono text-[10px] font-bold \
+const RADAR_LABEL: &str = "bg-background px-1 py-0.5 font-mono text-[11px] font-bold \
     uppercase tracking-wider text-muted-foreground";
-const RADAR_LEGEND: &str = "font-mono text-[10px] font-bold uppercase tracking-wider \
+const RADAR_LEGEND: &str = "font-mono text-[11px] font-bold uppercase tracking-wider \
     text-muted-foreground";
 const RADAR_SWATCH: &str = "h-2 w-3 border border-foreground";
 

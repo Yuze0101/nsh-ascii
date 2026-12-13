@@ -97,8 +97,8 @@ export function Controls() {
             <Button label="Disabled" disabled />
           </View>
           <View class="flex-row items-center gap-3 border-t-2 border-border pt-4">
-            <Text class="font-mono text-xs uppercase tracking-widest text-muted-foreground">EVENT COUNTER</Text>
-            <Text class="font-mono text-lg font-bold text-accent-foreground">{String(presses()).padStart(2, "0")}</Text>
+            <Text class="font-mono text-xs text-muted-foreground">Event counter</Text>
+            <Text class="font-mono text-lg font-bold text-foreground">{String(presses()).padStart(2, "0")}</Text>
             <View class="flex-1" />
             <Badge label="controlled" variant="outline" />
           </View>
@@ -150,7 +150,7 @@ export function Controls() {
               checked={checkMotion()}
               onCheckedChange={(event) => checkMotion.set(event.checked)}
             />
-            <View class="mt-1 flex-row items-center gap-2 border-t-2 border-border pt-3">
+            <View class="mt-1 flex-row items-center gap-2 border-t border-border pt-3">
               <Badge label={checkBuild() && checkAscii() ? "ready" : "pending"} variant="accent" />
               <Text class="font-mono text-xs text-muted-foreground">
                 {`${[checkBuild(), checkAscii(), checkMotion()].filter(Boolean).length}/3 checks`}
@@ -221,7 +221,7 @@ export function Controls() {
           </Card>
           <DitherSurface pattern="dots" tone="accent" class="min-w-[260px] flex-1">
             <View class="gap-2 p-4">
-              <Text class="font-mono text-xs font-bold uppercase tracking-widest">DITHER SURFACE</Text>
+              <Text class="font-mono text-xs font-bold">Dither surface</Text>
               <Text class="font-mono text-xs text-muted-foreground">
                 Optional texture for callouts and terminal summaries.
               </Text>
@@ -270,7 +270,7 @@ export function Controls() {
           <Dialog trigger={<Button label="Open dialog" />}>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle text="DIALOG / NATIVE MODAL" />
+                <DialogTitle text="Dialog / native modal" />
                 <DialogDescription text="Focus stays inside until the layer closes." />
               </DialogHeader>
               <View class="gap-3">
@@ -286,7 +286,7 @@ export function Controls() {
           <AlertDialog trigger={<Button label="Delete build" variant="destructive" />}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle text="CONFIRM DELETE" />
+                <AlertDialogTitle text="Confirm delete" />
                 <AlertDialogDescription text="This action keeps the alert semantics of the platform." />
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -299,7 +299,7 @@ export function Controls() {
           <Sheet trigger={<Button label="Open sheet" variant="outline" />}>
             <SheetContent side="right">
               <SheetHeader>
-                <SheetTitle text="SHEET / RIGHT" />
+                <SheetTitle text="Sheet / right" />
                 <SheetDescription text="An edge surface with native focus and dismissal." />
               </SheetHeader>
               <View class="gap-2">
@@ -316,7 +316,7 @@ export function Controls() {
           <Drawer trigger={<Button label="Open drawer" variant="outline" />}>
             <DrawerContent direction="bottom">
               <DrawerHeader>
-                <DrawerTitle text="DRAWER / BOTTOM" />
+                <DrawerTitle text="Drawer / bottom" />
                 <DrawerDescription text="Drag or press close to dismiss." />
               </DrawerHeader>
               <View class="gap-2">
@@ -332,7 +332,7 @@ export function Controls() {
           <Popover trigger={<Button label="Open popover" variant="outline" />}>
             <PopoverContent>
               <PopoverHeader>
-                <PopoverTitle text="POPOVER / ANCHORED" />
+                <PopoverTitle text="Popover / anchored" />
                 <PopoverDescription text="A small floating surface without modal blocking." />
               </PopoverHeader>
               <Badge label="non-modal" variant="accent" />
@@ -346,7 +346,7 @@ export function Controls() {
           <HoverCard trigger={<Button label="Hover card" variant="ghost" />}>
             <HoverCardContent>
               <HoverCardHeader>
-                <HoverCardTitle text="RICH PREVIEW" />
+                <HoverCardTitle text="Rich preview" />
                 <HoverCardDescription text="Hover or focus to reveal a richer callout." />
               </HoverCardHeader>
             </HoverCardContent>
@@ -357,14 +357,14 @@ export function Controls() {
             label="Show success toast"
             variant="ascii"
             size="sm"
-            onPress={() => showToast("BUILD COMPLETE", "The web bundle is ready.", "success")}
+            onPress={() => showToast("Build complete", "The web bundle is ready.", "success")}
           />
           <Button label="Dismiss all" variant="ghost" size="sm" onPress={() => dismissAllToasts()} />
         </View>
         {toastOpen() ? (
           <ToastHost placement="bottomRight">
             <Toast
-              title="BUILD COMPLETE"
+              title="Build complete"
               description="The web bundle is ready."
               tone="success"
               duration={4000}

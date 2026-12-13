@@ -15,24 +15,24 @@ pub use nsh_base::{
     ColorSwatchElement, ColorSwatchEvent, ColorSwatchProps,
 };
 
-const ROOT: &str = "flex w-72 flex-col gap-2 border-2 border-foreground bg-background p-3 \
+const ROOT: &str = "flex w-72 flex-col gap-2 border-2 border-input bg-background p-3 \
     font-mono text-foreground";
 const HEADER: &str = "flex flex-row items-center justify-between gap-3 border-b \
     border-border pb-2";
 const LABEL: &str =
-    "font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground";
+    "font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground";
 const VALUE: &str = "font-mono text-xs font-bold uppercase tracking-wider text-foreground";
 const AREA: &str = "h-24 w-full border border-border";
 const AREA_PANEL: &str = "absolute inset-0";
 const AREA_THUMB: &str = "size-3 border-2 border-foreground bg-background";
 const ROW: &str = "flex flex-row items-center gap-2";
-const CHANNEL: &str = "w-12 shrink-0 whitespace-nowrap font-mono text-[10px] font-bold uppercase \
+const CHANNEL: &str = "w-12 shrink-0 whitespace-nowrap font-mono text-[11px] font-bold uppercase \
     tracking-widest text-muted-foreground";
 const SLIDER: &str = "relative flex h-6 flex-1 flex-row items-center px-2";
 const TRACK: &str = "h-2 w-full border border-border";
 const THUMB: &str = "size-3 border-2 border-foreground bg-background";
-const FIELD: &str = "h-8 w-full border border-border bg-background px-2 font-mono text-xs \
-    uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 \
+const FIELD: &str = "h-8 w-full border border-input bg-background px-2 font-mono text-xs \
+    text-foreground focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-ring";
 const SWATCH: &str = "size-8 shrink-0 border-2 border-foreground bg-background";
 const EYEDROPPER: &str = "inline-flex h-8 w-8 items-center justify-center border-2 \

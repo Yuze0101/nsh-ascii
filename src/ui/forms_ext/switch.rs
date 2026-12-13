@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-3 border-0 bg-transparent p-0 \
-    font-mono text-sm font-bold uppercase tracking-wider text-foreground disabled:opacity-40";
+    font-mono text-sm font-bold text-foreground disabled:opacity-40";
 const TRACK: &str = "h-6 w-12 shrink-0 border-2 border-foreground bg-background p-0.5 \
     checked:bg-accent";
 const THUMB: &str = "block h-4 w-4 bg-foreground checked:translate-x-6 checked:bg-primary";
@@ -72,7 +72,7 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
             Some(SharedString::from(format!(
                 "{ROOT} {}",
                 if props.size.get() == SwitchSize::Sm {
-                    "text-[10px]"
+                    "text-[11px]"
                 } else {
                     "text-sm"
                 }

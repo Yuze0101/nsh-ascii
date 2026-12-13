@@ -12,13 +12,13 @@ test("both popover triggers open and close their content", async () => {
   await openPopoverPage(app);
 
   await app.press("Open popover");
-  await app.waitFor("DIMENSIONS");
+  await app.waitFor("Dimensions");
   expect(app.texts()).toContain("Set the dimensions for the layer.");
   await app.keyboard.press("escape");
   await app.waitFor("Set the dimensions for the layer.", { state: "gone" });
 
   await app.press("Build options");
-  await app.waitFor("QUICK ACTIONS");
+  await app.waitFor("Quick actions");
   expect(app.texts()).toContain("REBUILD");
 }, 30000);
 
@@ -28,7 +28,7 @@ test("the popover trigger exposes its expanded state", async () => {
   const trigger = app.accessibility("role:button[Open popover]");
   expect(trigger?.expanded).toBe(false);
   await app.press("Open popover");
-  await app.waitFor("DIMENSIONS");
+  await app.waitFor("Dimensions");
   expect(app.accessibility("role:button[Open popover]")?.expanded).toBe(true);
 }, 30000);
 
@@ -41,7 +41,7 @@ test("the tooltip and hover card still open from their triggers", async () => {
   await app.press("Variant Tooltip");
   await app.waitFor(":: TOOLTIP / LIVE DEMO");
   await app.hover("Hover tooltip");
-  await app.waitFor("SHORT NATIVE HINT");
+  await app.waitFor("Short native hint");
 
   await app.press("Variant Hover Card");
   await app.waitFor(":: HOVER CARD / LIVE DEMO");

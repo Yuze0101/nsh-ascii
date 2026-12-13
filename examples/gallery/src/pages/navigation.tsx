@@ -222,7 +222,7 @@ export function Navigation() {
           </Panel>
           <Card class="min-w-[220px] flex-1">
             <CodeLabel>CURRENT STEP</CodeLabel>
-            <Text class="font-mono text-3xl font-bold text-accent-foreground">{String(step()).padStart(2, "0")}</Text>
+            <Text class="font-mono text-3xl font-bold text-foreground">{String(step()).padStart(2, "0")}</Text>
             <Muted>Zero-based index, clamped by the app.</Muted>
           </Card>
         </View>
@@ -302,8 +302,8 @@ export function Navigation() {
 
           <Panel title="APPLICATION MENU BAR" class="min-w-[300px]">
             <ApplicationMenuBar titleClass="px-3" />
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              PLATFORM MENU / ASCII FALLBACK WHERE THE OS DRAWS NONE
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              Platform menu / ASCII fallback where the OS draws none
             </Text>
           </Panel>
 
@@ -384,21 +384,21 @@ export function Navigation() {
                 <CarouselItem accessibilityLabel="Release notes one">
                   <Card>
                     <Eyebrow>SLIDE / 01</Eyebrow>
-                    <Text class="font-mono text-lg font-bold">FOUNDATIONS</Text>
+                    <Text class="font-mono text-lg font-bold">Foundations</Text>
                     <Muted>Pixel primitives, dense controls and native form behavior.</Muted>
                   </Card>
                 </CarouselItem>
                 <CarouselItem accessibilityLabel="Release notes two">
                   <Card>
                     <Eyebrow>SLIDE / 02</Eyebrow>
-                    <Text class="font-mono text-lg font-bold">OVERLAYS</Text>
+                    <Text class="font-mono text-lg font-bold">Overlays</Text>
                     <Muted>Modal shells, popovers and transient feedback.</Muted>
                   </Card>
                 </CarouselItem>
                 <CarouselItem accessibilityLabel="Release notes three">
                   <Card>
                     <Eyebrow>SLIDE / 03</Eyebrow>
-                    <Text class="font-mono text-lg font-bold">DATA</Text>
+                    <Text class="font-mono text-lg font-bold">Data</Text>
                     <Muted>Tables, charts, trees and terminal recipes.</Muted>
                   </Card>
                 </CarouselItem>
@@ -447,7 +447,7 @@ export function Navigation() {
                 </SidebarGroup>
               </SidebarContent>
               <SidebarFooter>
-                <Text class="font-mono text-[10px] text-muted-foreground">BUILD 0001</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">BUILD 0001</Text>
               </SidebarFooter>
             </Sidebar>
           </Panel>

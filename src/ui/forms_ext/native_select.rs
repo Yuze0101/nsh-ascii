@@ -4,15 +4,15 @@ use nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
-const TRIGGER: &str = "flex h-10 w-full items-center justify-between border-2 border-foreground \
+const TRIGGER: &str = "flex h-10 w-full items-center justify-between border-2 border-input \
     bg-background px-3 font-mono text-xs font-bold uppercase tracking-wider text-foreground \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const INVALID: &str = "border-destructive focus-within:ring-destructive";
 const POPUP: &str = "min-w-48 border-2 border-foreground bg-popover p-1 font-mono text-xs \
     text-popover-foreground";
-const OPTION: &str = "flex w-full items-center px-2 py-1.5 text-xs uppercase tracking-wider \
+const OPTION: &str = "flex w-full items-center px-2 py-1.5 text-xs \
     focus:bg-accent focus:text-accent-foreground disabled:opacity-40";
-const GROUP: &str = "px-2 py-1 text-[10px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1 text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 
 /// Props for [`NativeSelect`].
@@ -88,7 +88,7 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
             Some(crate::cn::cn([
                 TRIGGER,
                 if props.size.get() == NativeSelectSize::Sm {
-                    "h-8 text-[10px]"
+                    "h-8 text-[11px]"
                 } else {
                     ""
                 },

@@ -16,7 +16,7 @@ const CONTROL: &str = "flex h-8 min-w-8 cursor-pointer items-center justify-cent
     disabled:text-muted-foreground disabled:opacity-100";
 const PAGINATION: &str = "flex flex-row items-center justify-center gap-1";
 const PAGINATION_ITEM: &str = "flex h-6 w-6 cursor-pointer items-center justify-center \
-    rounded-none border-2 border-foreground bg-background font-mono text-[10px] font-bold \
+    rounded-none border-2 border-foreground bg-background font-mono text-[11px] font-bold \
     text-foreground hover:bg-foreground hover:text-background selected:bg-primary \
     selected:text-primary-foreground disabled:pointer-events-none disabled:border-border \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";

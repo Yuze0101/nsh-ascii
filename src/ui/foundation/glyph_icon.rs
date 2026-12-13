@@ -76,7 +76,7 @@ pub enum GlyphSize {
 impl GlyphSize {
     fn classes(self) -> &'static str {
         match self {
-            GlyphSize::Sm => "text-[10px]",
+            GlyphSize::Sm => "text-[11px]",
             GlyphSize::Md => "text-xs",
             GlyphSize::Lg => "text-sm",
         }

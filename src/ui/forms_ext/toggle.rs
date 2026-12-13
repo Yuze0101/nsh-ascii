@@ -61,7 +61,7 @@ pub enum ToggleSize {
 impl ToggleSize {
     fn classes(self) -> &'static str {
         match self {
-            ToggleSize::Sm => "h-8 px-2 text-[10px]",
+            ToggleSize::Sm => "h-8 px-2 text-[11px]",
             ToggleSize::Md => "",
             ToggleSize::Lg => "h-10 px-4 text-sm",
         }

@@ -6,17 +6,17 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 pub(crate) const CONTENT: &str =
-    "border-2 border-foreground bg-background font-mono text-foreground";
+    "border-2 border-foreground bg-popover font-mono text-popover-foreground";
 pub(crate) const ITEMS: &str = "flex flex-col p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 rounded-none px-2 py-1.5 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground hover:text-background \
+    font-mono text-xs font-bold hover:bg-foreground hover:text-background \
     focus:bg-foreground focus:text-background disabled:pointer-events-none disabled:opacity-40";
 const DESTRUCTIVE: &str = "text-destructive hover:bg-destructive hover:text-background \
     focus:bg-destructive focus:text-background";
 const INSET: &str = "pl-6";
 const SEPARATOR: &str = "my-1 h-px bg-border";
 const SHORTCUT: &str =
-    "ml-auto font-mono text-[10px] font-bold tracking-wider text-muted-foreground";
+    "ml-auto font-mono text-[11px] font-bold tracking-wider text-muted-foreground";
 
 /// How a menu action looks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

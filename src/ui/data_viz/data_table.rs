@@ -38,15 +38,13 @@ const MIN_HEIGHT: f32 = 68.0;
 const MAX_HEIGHT: f32 = 320.0;
 
 const HEADER: &str = "bg-foreground text-background";
-const GROUP_CELL: &str =
-    "border-r border-b border-border px-2 py-1 text-[10px] font-bold uppercase tracking-wider";
-const HEADER_CELL: &str =
-    "border-r border-b-2 border-border px-2 py-1 text-[10px] font-bold uppercase tracking-widest";
+const GROUP_CELL: &str = "border-r border-b border-border px-2 py-1 text-[11px] font-bold";
+const HEADER_CELL: &str = "border-r border-b border-border px-2 py-1 text-[11px] font-bold";
 const HEADER_CONTENT: &str = "flex flex-row items-center justify-between gap-2";
 const HEADER_DRAGGING: &str = "opacity-50";
 const HEADER_SORTED: &str = "bg-accent text-accent-foreground";
 const HEADER_SELECTED: &str = "bg-primary text-primary-foreground";
-const SORT_INDICATOR: &str = "shrink-0 font-mono text-[10px] font-bold";
+const SORT_INDICATOR: &str = "shrink-0 font-mono text-[11px] font-bold";
 const SORT_ASCENDING: &str = "text-primary";
 const SORT_DESCENDING: &str = "text-primary";
 const RESIZE_HANDLE: &str = "bg-border";

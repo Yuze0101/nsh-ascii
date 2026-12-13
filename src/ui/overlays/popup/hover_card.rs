@@ -6,9 +6,9 @@ const POPUP: &str = "z-50 w-72 border-2 border-foreground bg-popover \
     font-mono text-popover-foreground transition";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
 const HEADER: &str = "flex flex-col gap-1";
-const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-widest";
+const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
-const FOOTER: &str = "flex flex-row items-center justify-end gap-2 border-t-2 border-border pt-3";
+const FOOTER: &str = "flex flex-row items-center justify-end gap-2 border-t border-border pt-3";
 const STARTING: &str = "opacity-0 scale-95";
 const ENDING: &str = "opacity-0 scale-95";
 

@@ -206,7 +206,7 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
         })
         .app_class(move || {
             let size = match size.map(|value| value.get()) {
-                Some(ToggleGroupSize::Sm) => "h-7 text-[10px]",
+                Some(ToggleGroupSize::Sm) => "h-7 text-[11px]",
                 Some(ToggleGroupSize::Lg) => "h-11 text-sm",
                 _ => "",
             };
