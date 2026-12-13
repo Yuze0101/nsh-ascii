@@ -1,0 +1,287 @@
+//! A trace: the steps an agent took, one line each, and lines that open onto what they did.
+
+use nsh_core::prelude::*;
+
+use crate::ui::overlays::modal::OpenContext;
+
+const ROOT: &str = "flex w-full min-w-0 flex-col items-stretch";
+const LINE: &str = "flex min-h-10 max-w-full min-w-0 flex-row items-center gap-2 \
+    self-start text-xs text-muted-foreground";
+const LINE_PENDING: &str = "opacity-60";
+const LINE_RUNNING: &str = "animate-pulse motion-reduce:animate-none";
+const LINE_ERROR: &str = "text-destructive";
+const ICON: &str = "flex size-4 shrink-0 items-center justify-center";
+const TITLE: &str = "min-w-0 shrink font-mono text-xs";
+const DESCRIPTION: &str = "shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground";
+const TRIGGER: &str = "flex max-w-full min-w-0 flex-row items-center gap-2 self-start \
+    rounded-none cursor-pointer hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+const CHEVRON: &str = "flex size-4 shrink-0 items-center justify-center font-mono text-xs \
+    text-muted-foreground";
+const CONTENT: &str = "flex flex-col items-stretch gap-1 pt-1 pl-6 text-xs text-muted-foreground";
+
+/// The state of a trace line.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum TraceStatus {
+    /// A step that is done.
+    #[default]
+    Done,
+    /// Spins its icon and pulses its title.
+    Running,
+    /// Dimmed, queued.
+    Pending,
+    /// Takes the destructive role.
+    Error,
+}
+
+impl TraceStatus {
+    fn line(self) -> &'static str {
+        match self {
+            TraceStatus::Done => "",
+            TraceStatus::Running => LINE_RUNNING,
+            TraceStatus::Pending => LINE_PENDING,
+            TraceStatus::Error => LINE_ERROR,
+        }
+    }
+}
+
+/// Props for [`Trace`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceProps {
+    /// The lines.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`TraceLine`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum TraceLineEvent {
+    /// The line was pressed.
+    Press,
+}
+
+/// Props for [`TraceLine`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceLineProps {
+    /// The line's state.
+    #[prop(default)]
+    pub status: Prop<TraceStatus>,
+    /// A line that is not a [`TraceCollapsibleTrigger`] becomes a pressable: the app answers its
+    /// press in `on_press`.
+    #[prop(default)]
+    pub pressable: Prop<bool>,
+    /// A spoken name when the content is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// The line's content.
+    pub children: Prop<Children>,
+}
+
+/// Props for content-only parts.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TracePartProps {
+    /// The part's content.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`TraceTitle`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceTitleProps {
+    /// The title.
+    pub title: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`TraceCollapsible`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceCollapsibleProps {
+    /// Controlled open state.
+    pub open: Prop<Option<bool>>,
+    /// Open initially.
+    #[prop(default)]
+    pub default_open: Prop<bool>,
+    /// The trigger and the content.
+    pub children: Prop<Children>,
+}
+
+/// Events emitted by [`TraceCollapsible`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum TraceCollapsibleEvent {
+    /// The requested open state.
+    #[args(open)]
+    OpenChange(bool),
+}
+
+/// Props for [`TraceCollapsibleTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceCollapsibleTriggerProps {
+    /// The line that opens the content.
+    pub children: Prop<Children>,
+    /// Blocks presses.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// A spoken name.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Props for [`TraceCollapsibleContent`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TraceCollapsibleContentProps {
+    /// Content shown while open; a string is drawn as muted text.
+    pub children: Prop<Children>,
+}
+
+/// A column of trace lines.
+#[component]
+pub fn Trace(props: TraceProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(ROOT)))
+        .child(props.children)
+}
+
+/// One step of a trace.
+#[component]
+pub fn TraceLine(props: TraceLineProps, cx: Scope<TraceLineEvent>) -> impl IntoElement {
+    let pressable = props.pressable;
+    let role = pressable
+        .get_untracked()
+        .then_some(AccessibilityRole::Button);
+    view()
+        .role(move || role.unwrap_or(AccessibilityRole::Group))
+        .optional_label(props.accessibility_label)
+        .app_class(move || Some(crate::cn::cn([LINE, props.status.get().line()])))
+        .on_press(move |_: &()| cx.emit(TraceLineEvent::Press))
+        .child(props.children)
+}
+
+/// The icon slot of a line.
+#[component]
+pub fn TraceIcon(props: TracePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(ICON)))
+        .child(props.children)
+}
+
+/// What a line says it is doing or did.
+#[component]
+pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let title = props.title;
+    view()
+        .app_class(Some(SharedString::from(TITLE)))
+        .child(dynamic(move || {
+            title.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// A quieter note after the title: a duration, a count.
+#[component]
+pub fn TraceDescription(props: TracePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(DESCRIPTION)))
+        .child(props.children)
+}
+
+/// A line and the content it opens onto.
+#[component]
+pub fn TraceCollapsible(
+    props: TraceCollapsibleProps,
+    cx: Scope<TraceCollapsibleEvent>,
+) -> impl IntoElement {
+    let state = OpenContext::new(props.open, props.default_open, move |open| {
+        cx.emit(TraceCollapsibleEvent::OpenChange(open))
+    })
+    .provide();
+    view().flex_col().child(props.children).into_element()
+}
+
+/// Props for [`TraceTriggerRow`] used inside [`TraceCollapsible`].
+pub type TraceTriggerRowProps = TraceCollapsibleTriggerProps;
+
+/// The pressable row that opens a collapsible line.
+#[component]
+pub fn TraceCollapsibleTrigger(
+    props: TraceCollapsibleTriggerProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    let state = OpenContext::of("TraceCollapsibleTrigger");
+    let read = {
+        let state = state.clone();
+        move || state.get()
+    };
+    let toggle = {
+        let state = state.clone();
+        move || state.set(!state.get())
+    };
+    let marker = {
+        let state = state.clone();
+        move || {
+            if state.get() {
+                SharedString::from("[v]")
+            } else {
+                SharedString::from("[>]")
+            }
+        }
+    };
+    view()
+        .role(AccessibilityRole::Button)
+        .disabled(props.disabled)
+        .optional_label(props.accessibility_label)
+        .accessibility_state(move || AccessibilityState {
+            expanded: Some(read()),
+            ..AccessibilityState::default()
+        })
+        .app_class(Some(SharedString::from(TRIGGER)))
+        .on_press(move |_: &()| toggle())
+        .child(props.children)
+        .child(text(marker).app_class(Some(SharedString::from(CHEVRON))))
+}
+
+/// The panel under the line; a string child is muted text.
+#[component]
+pub fn TraceCollapsibleContent(
+    props: TraceCollapsibleContentProps,
+    _cx: Scope<NoEvent>,
+) -> impl IntoElement {
+    let state = OpenContext::of("TraceCollapsibleContent");
+    when(
+        move || state.get(),
+        move || {
+            view()
+                .app_class(Some(SharedString::from(CONTENT)))
+                .child(props.children)
+        },
+    )
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<Trace>();
+    registry.register::<TraceLine>();
+    registry.register::<TraceIcon>();
+    registry.register::<TraceTitle>();
+    registry.register::<TraceDescription>();
+    registry.register::<TraceCollapsible>();
+    registry.register::<TraceCollapsibleTrigger>();
+    registry.register::<TraceCollapsibleContent>();
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = crate::cn::cn([
+            super::ROOT,
+            super::LINE,
+            super::LINE_PENDING,
+            super::LINE_RUNNING,
+            super::LINE_ERROR,
+            super::ICON,
+            super::TITLE,
+            super::DESCRIPTION,
+            super::TRIGGER,
+            super::CHEVRON,
+            super::CONTENT,
+        ]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

@@ -52,6 +52,7 @@ pub use ui::menus::*;
 pub use ui::navigation::*;
 pub use ui::overlays::modal::*;
 pub use ui::overlays::popup::*;
+pub use ui::pressable::*;
 pub use ui::progress::{
     AsciiMeter, AsciiMeterElement, AsciiMeterProps, Progress, ProgressElement, ProgressProps,
 };

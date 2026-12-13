@@ -1,0 +1,455 @@
+//! A titled block of code or output, with a copy button and optional line numbers.
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+const ROOT: &str = "flex min-w-0 flex-col overflow-hidden rounded-none border-2 border-foreground \
+    bg-card font-mono text-card-foreground";
+const ROOT_DESTRUCTIVE: &str = "border-destructive";
+const HEADER: &str = "flex flex-row items-center justify-between gap-2 border-b border-border \
+    bg-background px-3 py-2";
+const TITLE: &str = "min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-widest \
+    text-muted-foreground";
+const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-1";
+const CONTENT: &str = "min-w-0 flex-col overflow-hidden p-3";
+const CONTENT_SM: &str = "p-2";
+const CODE: &str = "font-mono text-xs leading-relaxed text-foreground";
+const CODE_SM: &str = "text-[11px]";
+const LINE: &str = "flex w-full flex-row items-baseline gap-3";
+const LINE_HIGHLIGHTED: &str = "bg-muted";
+const LINE_ADDED: &str = "bg-accent text-accent-foreground";
+const LINE_REMOVED: &str = "text-muted-foreground line-through";
+const GUTTER: &str = "w-8 shrink-0 select-none text-right font-mono text-[11px] \
+    tabular-nums text-muted-foreground";
+const MARKER: &str = "w-4 shrink-0 select-none font-mono text-[11px] font-bold";
+const TEXT: &str = "min-w-0 flex-1 font-mono text-xs leading-relaxed";
+const FOOTER: &str = "flex flex-row items-center gap-2 border-t border-border bg-background \
+    px-3 py-2 font-mono text-[11px] text-muted-foreground";
+
+/// The variant of a [`CodeBlock`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum CodeBlockVariant {
+    /// The inset well.
+    #[default]
+    Default,
+    /// The danger tone's, for errors and failed output.
+    Destructive,
+}
+
+/// The size of a [`CodeBlock`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum CodeBlockSize {
+    /// Tight padding and smaller code, for a tool's output.
+    Sm,
+    /// The block's own.
+    #[default]
+    Md,
+}
+
+impl CodeBlockSize {
+    fn content(self) -> &'static str {
+        match self {
+            CodeBlockSize::Sm => CONTENT_SM,
+            CodeBlockSize::Md => CONTENT,
+        }
+    }
+
+    fn code(self) -> &'static str {
+        match self {
+            CodeBlockSize::Sm => CODE_SM,
+            CodeBlockSize::Md => CODE,
+        }
+    }
+}
+
+/// The variant of a single [`CodeBlockLine`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum CodeBlockLineVariant {
+    /// A plain line.
+    #[default]
+    Default,
+    /// A line called out.
+    Highlighted,
+    /// An added line, marked with `+`.
+    Added,
+    /// A removed line, marked with `-`.
+    Removed,
+}
+
+impl CodeBlockLineVariant {
+    fn classes(self) -> &'static str {
+        match self {
+            CodeBlockLineVariant::Default => "",
+            CodeBlockLineVariant::Highlighted => LINE_HIGHLIGHTED,
+            CodeBlockLineVariant::Added => LINE_ADDED,
+            CodeBlockLineVariant::Removed => LINE_REMOVED,
+        }
+    }
+
+    fn marker(self) -> &'static str {
+        match self {
+            CodeBlockLineVariant::Added => "+",
+            CodeBlockLineVariant::Removed => "-",
+            _ => "",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct CodeBlockContext {
+    size: CodeBlockSize,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct CodeBlockLinesContext {
+    numbered: bool,
+}
+
+/// Props for [`CodeBlock`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockProps {
+    /// The visual treatment.
+    #[prop(default)]
+    pub variant: Prop<CodeBlockVariant>,
+    /// The block's density.
+    #[prop(default)]
+    pub size: Prop<CodeBlockSize>,
+    /// The variant nesting context supplied by the parent, when it has one.
+    pub children: Prop<Children>,
+}
+
+/// Props for a [`CodeBlockHeader`] or a [`CodeBlockFooter`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockPartProps {
+    /// The row's content.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`CodeBlockTitle`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockTitleProps {
+    /// The title.
+    pub title: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`CodeBlockContent`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockContentProps {
+    /// The code, line by line, or as one string split at its newlines.
+    pub code: Prop<Option<SharedString>>,
+    /// Numbers each line.
+    #[prop(default)]
+    pub line_numbers: Prop<bool>,
+    /// The first line's number, with `line_numbers`.
+    #[prop(default = 1)]
+    pub start_line: Prop<u32>,
+    /// A language to highlight the code in (the syntax is only shown when
+    /// it is set, and only a string `code` can be highlighted).
+    pub language: Prop<Option<SharedString>>,
+    /// Rows drawn by the app; used when `code` is not set.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`CodeBlockLine`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockLineProps {
+    /// The line's state.
+    #[prop(default)]
+    pub variant: Prop<CodeBlockLineVariant>,
+    /// The line's number; the block numbers it when it can.
+    pub line_number: Prop<Option<u32>>,
+    /// The line's text.
+    pub text: Prop<Option<SharedString>>,
+    /// Additional content.
+    pub children: Prop<Children>,
+}
+
+/// Props for [`CodeBlockCopyButton`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CodeBlockCopyButtonProps {
+    /// The text copied on press.
+    pub value: Prop<SharedString>,
+    /// The accessible name.
+    pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Events emitted by [`CodeBlockCopyButton`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum CodeBlockCopyButtonEvent {
+    /// It was pressed, and the copy attempted.
+    Press,
+}
+
+/// The block surface with a header, content and optional footer.
+#[component]
+pub fn CodeBlockView(props: CodeBlockProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    provide_context(CodeBlockContext {
+        size: props.size.get_untracked(),
+    });
+    view()
+        .role(AccessibilityRole::Group)
+        .app_class(move || {
+            Some(cn([
+                ROOT,
+                if props.variant.get() == CodeBlockVariant::Destructive {
+                    ROOT_DESTRUCTIVE
+                } else {
+                    ""
+                },
+            ]))
+        })
+        .child(props.children)
+}
+
+/// A row above the code.
+#[component]
+pub fn CodeBlockHeader(props: CodeBlockPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(HEADER)))
+        .child(props.children)
+}
+
+/// The title in the header.
+#[component]
+pub fn CodeBlockTitle(props: CodeBlockTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let title = props.title;
+    view()
+        .app_class(Some(SharedString::from(TITLE)))
+        .child(dynamic(move || {
+            title.get().map(|value| text(value).into_element())
+        }))
+        .child(props.children)
+}
+
+/// The buttons at the header's end.
+#[component]
+pub fn CodeBlockActions(props: CodeBlockPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(ACTIONS)))
+        .child(props.children)
+}
+
+/// A copy button that names the code it copies.
+#[component]
+pub fn CodeBlockCopyButton(
+    props: CodeBlockCopyButtonProps,
+    cx: Scope<CodeBlockCopyButtonEvent>,
+) -> impl IntoElement {
+    let value = props.value;
+    view()
+        .role(AccessibilityRole::Button)
+        .optional_label(props.accessibility_label)
+        .label("Copy")
+        .cursor_pointer()
+        .app_class(Some(SharedString::from(
+            "inline-flex h-7 items-center justify-center gap-1 border-2 border-foreground \
+             bg-background px-2 font-mono text-[11px] font-bold text-foreground \
+             hover:bg-foreground hover:text-background active:translate-y-px",
+        )))
+        .on_press(move |_: &()| {
+            let answer = nsh_core::element::set_clipboard_text(value.get_untracked().to_string());
+            drop(answer);
+            cx.emit(CodeBlockCopyButtonEvent::Press);
+        })
+        .child(text("[ copy ]"))
+}
+
+/// The selectable code, numbered as asked.
+#[component]
+pub fn CodeBlockContent(props: CodeBlockContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let block = use_context::<CodeBlockContext>().unwrap_or(CodeBlockContext {
+        size: CodeBlockSize::Md,
+    });
+    let code = props.code;
+    let numbered = props.line_numbers.get_untracked();
+    let start_line = props.start_line.get_untracked();
+    let language = props.language;
+    let content_class = move || {
+        Some(cn([
+            block.size.content(),
+            if language.get().is_some() { "p-0" } else { "" },
+        ]))
+    };
+    if numbered {
+        provide_context(CodeBlockLinesContext { numbered: true });
+        return view()
+            .app_class(content_class)
+            .child(dynamic(move || {
+                code.get()
+                    .map(|code| numbered_lines(code.as_ref(), block.size, start_line))
+            }))
+            .child(props.children)
+            .into_element();
+    }
+    view()
+        .app_class(content_class)
+        .role(AccessibilityRole::Group)
+        .child(dynamic(move || {
+            code.get().map(|code| {
+                text(code)
+                    .app_class(move || Some(cn([TEXT, block.size.code()])))
+                    .into_element()
+            })
+        }))
+        .child(props.children)
+        .into_element()
+}
+
+/// The numbered lines, with their gutter and the block's own `[ code ]` label.
+fn numbered_lines(code: &str, size: CodeBlockSize, start_line: u32) -> AnyElement {
+    let lines = lines_of(code);
+    let digits = format!("{}", start_line as usize + lines.len().saturating_sub(1))
+        .len()
+        .max(2);
+    view()
+        .flex_col()
+        .child(
+            view()
+                .app_class(Some(SharedString::from(
+                    "flex flex-row items-baseline gap-3 p-2",
+                )))
+                .child(
+                    text(format!("{:digits$}", start_line, digits = digits))
+                        .app_class(Some(SharedString::from(GUTTER))),
+                )
+                .child(text("[ code ]").app_class(Some(SharedString::from(
+                    "font-mono text-[11px] font-bold uppercase tracking-widest \
+                         text-muted-foreground",
+                )))),
+        )
+        .child(
+            view()
+                .flex_col()
+                .app_class(Some(SharedString::from("p-2")))
+                .children(lines.iter().enumerate().map(|(index, line)| {
+                    let number = start_line as usize + index;
+                    view()
+                        .app_class(Some(SharedString::from(LINE)))
+                        .child(
+                            text(format!("{:digits$}", number, digits = digits))
+                                .app_class(Some(SharedString::from(GUTTER))),
+                        )
+                        .child(
+                            text(SharedString::from(line.clone()))
+                                .app_class(Some(SharedString::from(size.code()))),
+                        )
+                        .into_element()
+                })),
+        )
+        .into_element()
+}
+
+/// One line of code, for the lines the app draws itself.
+#[component]
+pub fn CodeBlockLine(props: CodeBlockLineProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let block = use_context::<CodeBlockContext>().unwrap_or(CodeBlockContext {
+        size: CodeBlockSize::Md,
+    });
+    let lines = use_context::<CodeBlockLinesContext>();
+    let variant = props.variant.get_untracked();
+    let marker = variant.marker();
+    let line_number = props.line_number;
+    let label = props.text;
+    view()
+        .app_class(move || {
+            Some(cn([
+                LINE,
+                if props.variant.get() == CodeBlockLineVariant::Default {
+                    ""
+                } else {
+                    props.variant.get().classes()
+                },
+            ]))
+        })
+        .child(dynamic(move || {
+            let numbered = lines.map(|context| context.numbered).unwrap_or(false);
+            let number = line_number
+                .get()
+                .map(|number| format!("{number}"))
+                .unwrap_or_default();
+            numbered.then_some(
+                text(number)
+                    .app_class(Some(SharedString::from(GUTTER)))
+                    .into_element(),
+            )
+        }))
+        .child(text(SharedString::from(marker)).app_class(Some(SharedString::from(MARKER))))
+        .child(dynamic(move || {
+            label.get().map(|value| {
+                text(value)
+                    .app_class(Some(SharedString::from(block.size.code())))
+                    .into_element()
+            })
+        }))
+        .child(props.children)
+}
+
+/// A row below the code, under a hairline.
+#[component]
+pub fn CodeBlockFooter(props: CodeBlockPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(FOOTER)))
+        .child(props.children)
+}
+
+fn lines_of(code: &str) -> Vec<String> {
+    let mut lines: Vec<String> = code.split('\n').map(str::to_owned).collect();
+    if lines.last().is_some_and(|line| line.is_empty()) {
+        lines.pop();
+    }
+    lines
+}
+
+pub(crate) fn register(registry: &mut Registry) {
+    registry.register::<CodeBlockView>();
+    registry.register::<CodeBlockHeader>();
+    registry.register::<CodeBlockTitle>();
+    registry.register::<CodeBlockActions>();
+    registry.register::<CodeBlockCopyButton>();
+    registry.register::<CodeBlockContent>();
+    registry.register::<CodeBlockLine>();
+    registry.register::<CodeBlockFooter>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = cn([
+            ROOT,
+            ROOT_DESTRUCTIVE,
+            HEADER,
+            TITLE,
+            ACTIONS,
+            CONTENT,
+            CONTENT_SM,
+            CODE,
+            CODE_SM,
+            LINE,
+            LINE_HIGHLIGHTED,
+            LINE_ADDED,
+            LINE_REMOVED,
+            GUTTER,
+            MARKER,
+            TEXT,
+            FOOTER,
+        ]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn a_trailing_newline_does_not_add_a_line() {
+        assert_eq!(lines_of("a\nb\n"), vec!["a", "b"]);
+        assert_eq!(lines_of("a\nb"), vec!["a", "b"]);
+        assert_eq!(lines_of(""), Vec::<String>::new());
+    }
+}

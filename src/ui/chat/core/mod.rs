@@ -3,6 +3,7 @@
 pub mod attachment;
 pub mod direction;
 pub mod marker;
+pub mod trace;
 
 use nsh_core::prelude::*;
 
@@ -21,6 +22,14 @@ pub use direction::{
 pub use marker::{
     Marker, MarkerContent, MarkerContentElement, MarkerContentProps, MarkerElement, MarkerIcon,
     MarkerIconElement, MarkerIconProps, MarkerProps, MarkerTone,
+};
+pub use trace::{
+    Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleContentElement,
+    TraceCollapsibleContentProps, TraceCollapsibleElement, TraceCollapsibleEvent,
+    TraceCollapsibleProps, TraceCollapsibleTrigger, TraceCollapsibleTriggerElement,
+    TraceCollapsibleTriggerProps, TraceDescription, TraceDescriptionElement, TraceElement,
+    TraceIcon, TraceIconElement, TraceLine, TraceLineElement, TraceLineProps, TracePartProps,
+    TraceProps, TraceStatus, TraceTitle, TraceTitleElement, TraceTitleProps, TraceTriggerRowProps,
 };
 
 /// A file attachment card.
@@ -42,4 +51,5 @@ pub(crate) fn register(registry: &mut Registry) {
     attachment::register(registry);
     direction::register(registry);
     marker::register(registry);
+    trace::register(registry);
 }

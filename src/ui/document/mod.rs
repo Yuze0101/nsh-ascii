@@ -1,10 +1,20 @@
 //! Document editors, diffs and rich text on `nsh/base`.
 
+pub mod code_block;
 pub mod diff_view;
 pub mod editor;
 pub mod rich_editor;
 pub mod text_view;
 
+pub use code_block::{
+    CodeBlockActions, CodeBlockActionsElement, CodeBlockContent, CodeBlockContentElement,
+    CodeBlockContentProps, CodeBlockCopyButton, CodeBlockCopyButtonElement,
+    CodeBlockCopyButtonEvent, CodeBlockCopyButtonProps, CodeBlockFooter, CodeBlockFooterElement,
+    CodeBlockHeader, CodeBlockHeaderElement, CodeBlockLine, CodeBlockLineElement,
+    CodeBlockLineProps, CodeBlockLineVariant, CodeBlockPartProps, CodeBlockProps, CodeBlockSize,
+    CodeBlockTitle, CodeBlockTitleElement, CodeBlockTitleProps, CodeBlockVariant, CodeBlockView,
+    CodeBlockViewElement,
+};
 pub use diff_view::*;
 pub use editor::*;
 pub use rich_editor::*;
@@ -13,6 +23,7 @@ pub use text_view::*;
 use nsh_core::element::Registry;
 
 pub(crate) fn register(registry: &mut Registry) {
+    code_block::register(registry);
     diff_view::register(registry);
     editor::register(registry);
     rich_editor::register(registry);
@@ -57,7 +68,23 @@ mod tests {
             .map(|spec| spec.export.clone())
             .collect();
         names.sort();
-        assert_eq!(names, ["DiffView", "Editor", "RichEditor", "TextView"]);
+        assert_eq!(
+            names,
+            [
+                "CodeBlockActions",
+                "CodeBlockContent",
+                "CodeBlockCopyButton",
+                "CodeBlockFooter",
+                "CodeBlockHeader",
+                "CodeBlockLine",
+                "CodeBlockTitle",
+                "CodeBlockView",
+                "DiffView",
+                "Editor",
+                "RichEditor",
+                "TextView",
+            ]
+        );
     }
 
     #[test]

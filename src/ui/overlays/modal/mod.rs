@@ -3,7 +3,8 @@
 pub mod alert_dialog;
 pub mod dialog;
 pub mod drawer;
-mod open;
+pub(crate) mod open;
+pub(crate) use open::OpenContext;
 pub mod sheet;
 
 use nsh_core::prelude::*;

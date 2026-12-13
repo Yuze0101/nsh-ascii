@@ -22,6 +22,7 @@ pub mod link;
 pub mod menus;
 pub mod navigation;
 pub mod overlays;
+pub mod pressable;
 pub mod progress;
 pub mod recipes;
 pub mod separator;
@@ -52,6 +53,7 @@ pub(crate) fn register(registry: &mut Registry) {
     menus::register(registry);
     navigation::register(registry);
     overlays::register(registry);
+    pressable::register(registry);
     progress::register(registry);
     recipes::register(registry);
     separator::register(registry);
