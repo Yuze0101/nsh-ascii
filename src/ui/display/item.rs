@@ -11,11 +11,11 @@ const ITEM_SELECTED: &str = "bg-muted";
 const ITEM_DISABLED: &str = "opacity-40";
 const MEDIA: &str = "flex size-9 shrink-0 items-center justify-center border-2 border-foreground bg-background font-mono text-xs font-bold";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-wider text-foreground";
+const TITLE: &str = "font-mono text-xs font-bold text-foreground";
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
 const SEPARATOR: &str = "h-px w-full bg-border";
-const HEADER: &str = "flex flex-row items-center gap-2 text-[10px] font-bold uppercase \
+const HEADER: &str = "flex flex-row items-center gap-2 text-[11px] font-bold uppercase \
     tracking-widest text-muted-foreground";
 const FOOTER: &str = "flex flex-row flex-wrap items-center gap-2 pt-1";
 

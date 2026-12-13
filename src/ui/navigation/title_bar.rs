@@ -13,7 +13,7 @@ mod component {
     const TITLE_ROW: &str = "flex min-w-0 flex-1 flex-row items-center gap-2";
     const TITLE_WRAP: &str = "flex min-w-0 flex-1 overflow-hidden";
     const MARKER: &str = "font-mono text-xs font-bold text-muted-foreground";
-    const TITLE: &str = "min-w-0 truncate font-mono text-xs font-bold uppercase tracking-widest \
+    const TITLE: &str = "min-w-0 truncate font-mono text-xs font-bold \
         text-foreground";
     const STATUS: &str = "inline-flex shrink-0 flex-row items-center border-2 border-foreground \
         bg-foreground px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider \

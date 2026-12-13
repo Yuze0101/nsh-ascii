@@ -97,23 +97,23 @@ export function PlotDemo() {
       <View class="hidden w-full min-w-0 flex-col gap-3 border-2 border-foreground bg-card p-4 sm:flex">
         <View class="flex-row flex-wrap items-start justify-between gap-3">
           <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[480px]">
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-accent-foreground">NSH / PLOT + CHART SYSTEM</Text>
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-accent-foreground">NSH / PLOT + CHART SYSTEM</Text>
             <Text role="header" accessibilityLevel={1} class="font-mono text-lg font-bold tracking-tight sm:text-3xl">21 chart scenarios.</Text>
             <Muted class="hidden max-w-[760px] sm:flex">
               One native scenario mounts at a time. Choose from 21 market, structure and analysis charts.
             </Muted>
           </View>
           <View class="items-end gap-1">
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{`VIEWING / ${current().code} OF 21`}</Text>
-            <Text class="font-mono text-[9px] uppercase tracking-widest text-accent-foreground">{`${group().index} / ${group().title}`}</Text>
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{`VIEWING / ${current().code} OF 21`}</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-widest text-accent-foreground">{`${group().index} / ${group().title}`}</Text>
           </View>
         </View>
       </View>
 
       <View class="w-full min-w-0 flex-col gap-2">
         <View class="flex-row flex-wrap items-center justify-between gap-2">
-          <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-foreground sm:text-muted-foreground">NSH / PLOT / 21 SCENARIOS</Text>
-          <Text class="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">{`${current().code} / ${current().title}`}</Text>
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground sm:text-muted-foreground">NSH / PLOT / 21 SCENARIOS</Text>
+          <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{`${current().code} / ${current().title}`}</Text>
         </View>
         <ScrollArea orientation="horizontal" class="w-full">
           <View class="flex-row flex-nowrap gap-1 pb-1">
@@ -131,7 +131,7 @@ export function PlotDemo() {
                   }`}
                   onPress={() => active.set(scenario.id)}
                 >
-                  <Text class="font-mono text-[10px] font-bold uppercase tracking-wider">{`${scenario.code} ${scenario.title}`}</Text>
+                  <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">{`${scenario.code} ${scenario.title}`}</Text>
                 </View>
               );
             })}
@@ -141,10 +141,10 @@ export function PlotDemo() {
 
       <View class="w-full min-w-0 flex-col gap-3">
         <View class="hidden flex-row flex-wrap items-start justify-between gap-2 border-y-2 border-border py-2 sm:flex">
-          <Text class="min-w-0 flex-[1] basis-[220px] font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent-foreground">{`SCENARIO ${current().code} / ${current().title.toUpperCase()}`}</Text>
-          <Text class="hidden min-w-0 flex-[2] basis-[260px] text-[10px] leading-relaxed text-muted-foreground sm:flex">{current().note}</Text>
+          <Text class="min-w-0 flex-[1] basis-[220px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-accent-foreground">{`SCENARIO ${current().code} / ${current().title.toUpperCase()}`}</Text>
+          <Text class="hidden min-w-0 flex-[2] basis-[260px] text-[11px] leading-relaxed text-muted-foreground sm:flex">{current().note}</Text>
         </View>
-        <Text class="text-[10px] leading-relaxed text-muted-foreground sm:hidden">{current().note}</Text>
+        <Text class="text-[11px] leading-relaxed text-muted-foreground sm:hidden">{current().note}</Text>
         <View class="w-full min-w-0">
           {ready() ? (
             mounted().render()
@@ -166,7 +166,7 @@ export function PlotDemo() {
             class="min-w-[220px] flex-1 gap-1 border-2 border-border bg-card p-4 hover:border-primary"
             onPress={() => move(-1)}
           >
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{"<- PREVIOUS"}</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{"<- PREVIOUS"}</Text>
             <Text class="font-mono text-sm font-bold uppercase">{SCENARIOS[(index() - 1 + SCENARIOS.length) % SCENARIOS.length].title}</Text>
           </View>
           <View
@@ -175,23 +175,23 @@ export function PlotDemo() {
             class="min-w-[220px] flex-1 items-end gap-1 border-2 border-border bg-card p-4 hover:border-primary"
             onPress={() => move(1)}
           >
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{"NEXT ->"}</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{"NEXT ->"}</Text>
             <Text class="font-mono text-sm font-bold uppercase">{SCENARIOS[(index() + 1) % SCENARIOS.length].title}</Text>
           </View>
         </View>
       </View>
 
       <View class="w-full min-w-0 flex-col gap-2 border-2 border-border bg-card p-3">
-        <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-foreground">SCENARIO INDEX / 21</Text>
+        <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground">SCENARIO INDEX / 21</Text>
         {GROUPS.map((entry) => (
           <View class="w-full flex-col gap-1.5 border-t border-border pt-2">
             <View class="flex-row flex-wrap items-baseline justify-between gap-2">
-              <Text class="font-mono text-[9px] font-bold uppercase tracking-widest text-muted-foreground">{`${entry.index} / ${entry.title}`}</Text>
-              <Text class="font-mono text-[9px] text-muted-foreground">{`${SCENARIOS.filter((scenario) => scenario.group === entry.title).length} CHARTS`}</Text>
+              <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{`${entry.index} / ${entry.title}`}</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">{`${SCENARIOS.filter((scenario) => scenario.group === entry.title).length} CHARTS`}</Text>
             </View>
             <View class="flex-row flex-wrap gap-x-2 gap-y-1">
               {SCENARIOS.filter((scenario) => scenario.group === entry.title).map((scenario) => (
-                <Text class="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{`${scenario.code} ${scenario.title}`}</Text>
+                <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{`${scenario.code} ${scenario.title}`}</Text>
               ))}
             </View>
           </View>

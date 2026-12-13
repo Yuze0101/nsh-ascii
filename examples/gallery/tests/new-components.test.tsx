@@ -19,10 +19,10 @@ test("new component demos keep their documented interactions", async () => {
   await openComponent(app, "nav stack", "NAV STACK");
   expect(app.shows("Push")).toBe(true);
   await app.press("Push");
-  await app.waitFor("SETTINGS");
+  await app.waitFor("Settings");
   expect(app.texts()).toContain("3 PAGES");
   await app.press("< BACK");
-  await app.waitFor("RELEASE NOTES");
+  await app.waitFor("Release notes");
   expect(app.texts()).toContain("2 PAGES");
 
   await openComponent(app, "nav page", "NAV PAGE");
@@ -35,8 +35,8 @@ test("new component demos keep their documented interactions", async () => {
 
   await openComponent(app, "submenu", "SUBMENU");
   await app.press("Export menu");
-  await app.waitFor("QUICK EXPORT");
-  await app.press("EXPORT AS");
+  await app.waitFor("Quick export");
+  await app.press("Export as");
   await app.waitFor("JSON");
   expect(app.texts()).toContain("CSV");
 
@@ -130,9 +130,9 @@ test("completed partials expose their full interactive surfaces", async () => {
   await app.waitFor("VIEWPORT / CLOSED / SELECT / tokens");
 
   await openComponent(app, "menubar", "MENUBAR");
-  await app.press("text:FILE");
-  await app.waitFor("NEW TAB");
-  await app.press("text:NEW TAB");
+  await app.press("text:File");
+  await app.waitFor("New Tab");
+  await app.press("text:New Tab");
   await app.waitFor("MENU / CLOSED / ACTION / NEW TAB");
 
   await openComponent(app, "chart", "CHART");

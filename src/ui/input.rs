@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const INPUT: &str = "h-10 w-full shrink rounded-none border-2 border-foreground bg-background \
+const INPUT: &str = "h-10 w-full shrink rounded-none border-2 border-input bg-background \
     px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
     focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 const INVALID: &str =

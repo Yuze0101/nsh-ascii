@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-2 border-0 bg-transparent p-0 \
-    font-mono text-sm font-bold uppercase tracking-wider text-foreground \
+    font-mono text-sm font-bold text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const INDICATOR: &str =

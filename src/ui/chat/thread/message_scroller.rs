@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "relative flex flex-1 flex-col";
 const JUMP: &str = "mt-2 self-end border-2 border-foreground bg-background px-2 py-1 \
-    font-mono text-[10px] font-bold uppercase tracking-widest text-foreground \
+    font-mono text-[11px] font-bold uppercase tracking-widest text-foreground \
     hover:bg-foreground hover:text-background";
 
 /// Props for [`MessageScroller`].

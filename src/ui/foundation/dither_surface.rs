@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const BASE: &str = "flex flex-col gap-3 border-2 bg-background p-3 font-mono";
-const PATTERN: &str = "shrink-0 text-[10px] leading-none tracking-[0.35em]";
+const PATTERN: &str = "shrink-0 text-[11px] leading-none tracking-[0.35em]";
 
 /// The printable-ASCII dither pattern.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

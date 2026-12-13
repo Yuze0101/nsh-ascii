@@ -4,13 +4,13 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden rounded-none border-2 \
     border-foreground bg-background font-mono text-foreground";
-const BAR: &str = "flex flex-row items-center justify-between gap-3 border-b-2 \
-    border-foreground bg-foreground px-3 py-2 text-background";
+const BAR: &str = "flex flex-row items-center justify-between gap-3 border-b \
+    border-border bg-foreground px-3 py-2 text-background";
 const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-widest";
-const STATUS: &str = "font-mono text-[10px] font-bold uppercase tracking-wider text-background";
+const STATUS: &str = "font-mono text-[11px] font-bold uppercase tracking-wider text-background";
 const CONTENT: &str = "flex min-h-32 flex-col gap-3 p-4";
-const FOOTER: &str = "flex flex-row items-center justify-between gap-3 border-t-2 \
-    border-foreground bg-card px-3 py-2";
+const FOOTER: &str = "flex flex-row items-center justify-between gap-3 border-t \
+    border-border bg-card px-3 py-2";
 const PROMPT: &str = "font-mono text-xs font-bold text-foreground";
 
 /// Props for [`TerminalWindow`].

@@ -8,7 +8,7 @@ use nsh_core::prelude::*;
 
 pub(super) const BUBBLE_MAX_WIDTH: &str = "max-w-[80%]";
 pub(super) const META: &str = "flex flex-row flex-wrap items-center gap-2 font-mono \
-    text-[10px] font-bold uppercase tracking-widest opacity-70";
+    text-[11px] font-bold uppercase tracking-widest opacity-70";
 
 pub use bubble::{
     Bubble, BubbleContent, BubbleDirection, BubbleElement, BubbleFooter, BubbleGroup,

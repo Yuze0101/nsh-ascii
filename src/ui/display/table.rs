@@ -6,16 +6,15 @@ use crate::cn::cn;
 
 const TABLE: &str = "flex w-full flex-col overflow-hidden rounded-none border-2 \
     border-foreground bg-background font-mono text-foreground";
-const HEADER: &str = "border-b-2 border-foreground bg-foreground text-background";
+const HEADER: &str = "border-b border-border bg-foreground text-background";
 const BODY: &str = "flex flex-col";
-const FOOTER: &str = "border-t-2 border-foreground bg-muted/50";
+const FOOTER: &str = "border-t border-border bg-muted/50";
 const ROW: &str = "flex flex-row border-b border-border";
 const ROW_SELECTED: &str = "bg-accent text-accent-foreground";
 const HEAD: &str = "flex-1 items-center justify-start border-r border-border px-3 py-2 \
-    text-[10px] font-bold uppercase tracking-widest";
+    text-[11px] font-bold";
 const CELL: &str = "flex-1 items-center justify-start border-r border-border px-3 py-2 text-xs";
-const CAPTION: &str =
-    "border-t border-border px-3 py-2 text-[10px] uppercase tracking-widest text-muted-foreground";
+const CAPTION: &str = "border-t border-border px-3 py-2 text-[11px] text-muted-foreground";
 
 /// Props for [`Table`].
 #[derive(Debug, Clone, PartialEq, Props)]

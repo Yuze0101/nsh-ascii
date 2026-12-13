@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 const HORIZONTAL: &str = "flex flex-row items-center gap-2";
 const VERTICAL: &str = "flex flex-col items-center gap-1";
 const LINE: &str = "shrink-0 font-mono text-xs tracking-[0.35em] text-muted-foreground";
-const LABEL: &str = "font-mono text-[10px] font-bold uppercase tracking-widest text-foreground";
+const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest text-foreground";
 
 /// The direction of an [`AsciiRule`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

@@ -9,7 +9,7 @@ use crate::cn::cn;
 const TOAST: &str = "flex w-full flex-row items-start gap-2 border-2 bg-popover p-3 \
     font-mono text-popover-foreground transition";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const TITLE: &str = "font-mono text-xs font-bold uppercase tracking-widest";
+const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const HOST: &str = "fixed z-50 flex w-80 flex-col gap-2";
@@ -49,7 +49,7 @@ impl ToastTone {
             ToastTone::Default => "border-foreground",
             ToastTone::Success => "border-primary",
             ToastTone::Info => "border-foreground",
-            ToastTone::Warning => "border-yellow-500",
+            ToastTone::Warning => "border-foreground",
             ToastTone::Danger => "border-destructive",
         }
     }

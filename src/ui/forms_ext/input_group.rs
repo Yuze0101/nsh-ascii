@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use super::super::button::{ButtonVariant, button};
 use super::super::input::{InputEvent, InputProps, input};
 
-const GROUP: &str = "flex w-full min-w-0 items-center border-2 border-foreground bg-background \
+const GROUP: &str = "flex w-full min-w-0 items-center border-2 border-input bg-background \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring";
 const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
 const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
@@ -13,7 +13,7 @@ const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outli
 const ADDON: &str = "flex shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase \
     tracking-wider text-muted-foreground";
 const TEXT: &str = "flex items-center gap-2 font-mono text-xs text-muted-foreground";
-const BUTTON: &str = "h-7 px-2 text-[10px]";
+const BUTTON: &str = "h-7 px-2 text-[11px]";
 
 /// Where an addon sits in a [`InputGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

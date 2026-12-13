@@ -6,7 +6,7 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 const RADIO: &str = "flex cursor-pointer flex-row items-center gap-2 border-0 bg-transparent p-0 \
-    font-mono text-sm font-bold uppercase tracking-wider text-foreground disabled:opacity-40";
+    font-mono text-sm font-bold text-foreground disabled:opacity-40";
 const MARK: &str = "w-8 shrink-0 whitespace-nowrap font-mono text-sm font-bold text-foreground";
 const GROUP_VERTICAL: &str = "flex flex-col gap-2";
 const GROUP_HORIZONTAL: &str = "flex flex-row flex-wrap items-center gap-4";

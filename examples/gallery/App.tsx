@@ -22,6 +22,7 @@ import {
   Dialog,
   DialogContent,
   Kbd,
+  PixelGrid,
   StatusLine,
   Toaster,
 } from "nsh-ascii";
@@ -176,8 +177,8 @@ function CodeBlock(props: { label: string; children: string }) {
   const copied = signal(false);
   return (
     <View class="w-full overflow-hidden border-2 border-border bg-card">
-      <View class="h-8 flex-row items-center justify-between border-b-2 border-border bg-muted px-3">
-        <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <View class="h-8 flex-row items-center justify-between border-b border-border bg-muted px-3">
+        <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
           {props.label}
         </Text>
         <Button
@@ -200,9 +201,9 @@ function Feature(props: { glyph: string; title: string; children: string }) {
   return (
     <View class="min-w-[220px] flex-1 gap-3 border-2 border-border bg-card p-5">
       <View class="h-9 w-9 items-center justify-center border-2 border-foreground bg-background">
-        <Text class="font-mono text-xs font-bold text-accent-foreground">{props.glyph}</Text>
+        <Text class="font-mono text-xs font-bold text-foreground">{props.glyph}</Text>
       </View>
-      <Text class="font-mono text-sm font-bold uppercase tracking-wide">{props.title}</Text>
+      <Text class="font-mono text-sm font-bold">{props.title}</Text>
       <Muted>{props.children}</Muted>
     </View>
   );
@@ -216,14 +217,17 @@ function ComponentCard(props: { item: CatalogEntry; hidden?: boolean; onOpen: ()
       accessibilityLabel={`Open ${props.item.title}`}
       onPress={props.onOpen}
     >
-      <View class="h-[156px] items-center justify-center border-b-2 border-border bg-muted px-5 py-4">
-        <Text class="text-center font-mono text-[11px] leading-relaxed text-muted-foreground">
+      <View class="relative h-[156px] overflow-hidden border-b border-border bg-muted p-4">
+        <View class="absolute inset-0 p-4 opacity-40">
+          <PixelGrid framed={false} columns={12} rows={9} />
+        </View>
+        <Text class="relative font-mono text-xs leading-none text-muted-foreground">
           {previewArt(props.item)}
         </Text>
       </View>
       <View class="gap-2 p-4">
         <View class="flex-row items-center justify-between gap-3">
-          <Text class="font-mono text-sm font-bold uppercase tracking-wide">{props.item.title}</Text>
+          <Text class="font-mono text-sm font-bold">{props.item.title}</Text>
           <View class="flex-row items-center gap-1">
             <Badge label={props.item.family} variant={props.item.partial ? "outline" : "accent"} />
             {props.item.partial ? <Badge label="partial" variant="danger" /> : null}
@@ -260,8 +264,8 @@ function SideItem(props: {
     <View
       class={`flex-row items-center gap-2 px-3 py-2 ${
         props.active
-          ? "border-l-2 border-primary bg-accent text-accent-foreground"
-          : "border-l-2 border-transparent hover:bg-muted"
+          ? "border-l-2 border-sidebar-foreground bg-sidebar-accent text-sidebar-accent-foreground"
+          : "border-l-2 border-transparent hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
       }`}
       role="button"
       accessibilityLabel={`${props.label}${props.partial ? " (partial)" : ""}`}
@@ -271,12 +275,12 @@ function SideItem(props: {
       }}
       onPress={props.onChange}
     >
-      <Text class="flex-1 font-mono text-xs font-bold uppercase tracking-wider">{props.label}</Text>
+      <Text class="flex-1 font-mono text-xs font-bold">{props.label}</Text>
       {props.partial ? (
-        <Text class="font-mono text-[8px] font-bold tracking-widest text-accent-foreground">PART</Text>
+        <Text class="font-mono text-[11px] font-bold tracking-widest text-muted-foreground">PART</Text>
       ) : null}
       {props.count !== undefined ? (
-        <Text class="font-mono text-[10px] text-muted-foreground">{String(props.count)}</Text>
+        <Text class="font-mono text-[11px] text-muted-foreground">{String(props.count)}</Text>
       ) : null}
     </View>
   );
@@ -299,7 +303,7 @@ function Sidebar(props: {
         props.mobile
           ? "flex h-[460px] w-full min-h-0"
           : "hidden xl:flex w-[248px] flex-none border-r-2"
-      } flex-col border-border bg-sidebar`}
+      } flex-col border-sidebar-border bg-sidebar text-sidebar-foreground`}
     >
       <Scroll class="flex-1">
         <View class="gap-5 p-4">
@@ -318,7 +322,7 @@ function Sidebar(props: {
             <View class="gap-1">
               <View class="flex-row items-center justify-between px-3 py-1">
                 <Eyebrow>{family.toUpperCase()}</Eyebrow>
-                <Text class="font-mono text-[9px] text-muted-foreground">{String(familyCount(family))}</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">{String(familyCount(family))}</Text>
               </View>
               {shownPages
                 .filter((item) => item.family === family)
@@ -345,12 +349,12 @@ function Sidebar(props: {
           </View>
         </View>
       </Scroll>
-      <View class="gap-2 border-t-2 border-border bg-card p-4">
+      <View class="gap-2 border-t-2 border-sidebar-border bg-sidebar p-4">
         <View class="flex-row items-center gap-2">
           <View class="h-2 w-2 bg-primary" />
-          <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-accent-foreground">ENGINE READY</Text>
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">ENGINE READY</Text>
         </View>
-        <Text class="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+        <Text class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
           RUST NSHM / TSX SHOWCASE
         </Text>
       </View>
@@ -384,7 +388,7 @@ function Header(props: {
         </View>
         <View class="hidden sm:flex flex-row items-end gap-2">
           <Text class="font-mono text-base font-bold tracking-tight">NSH</Text>
-          <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-foreground">ASCII</Text>
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground">ASCII</Text>
         </View>
       </View>
 
@@ -396,7 +400,7 @@ function Header(props: {
           accessibilityState={{ selected: activeDocs() }}
           onPress={props.onIntro}
         >
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">Docs</Text>
+          <Text class="font-mono text-xs font-bold">Docs</Text>
         </View>
         <View
           class={`px-3 py-2 ${
@@ -407,7 +411,7 @@ function Header(props: {
           accessibilityState={{ selected: props.route() === "components" }}
           onPress={props.onComponents}
         >
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">Components</Text>
+          <Text class="font-mono text-xs font-bold">Components</Text>
         </View>
         <View
           class={`px-3 py-2 ${
@@ -418,7 +422,7 @@ function Header(props: {
           accessibilityState={{ selected: props.route() === "playground" }}
           onPress={props.onPlaygrounds}
         >
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">Playgrounds</Text>
+          <Text class="font-mono text-xs font-bold">Playgrounds</Text>
         </View>
       </View>
 
@@ -430,7 +434,7 @@ function Header(props: {
         accessibilityLabel="Search components"
         onPress={props.onSearch}
       >
-        <Text class="font-mono text-[10px] font-bold text-muted-foreground">SEARCH</Text>
+        <Text class="font-mono text-[11px] font-bold text-muted-foreground">SEARCH</Text>
         <View class="flex-1" />
         <Kbd label="CMD" />
         <Kbd label="K" />
@@ -441,7 +445,7 @@ function Header(props: {
         accessibilityLabel="Search components"
         onPress={props.onSearch}
       >
-        <Text class="font-mono text-[9px] font-bold tracking-widest">SEARCH</Text>
+        <Text class="font-mono text-[11px] font-bold tracking-widest">SEARCH</Text>
       </View>
 
       <View class="hidden xl:flex">
@@ -524,10 +528,10 @@ function IntroPage(props: {
               onPress={props.onComponents}
             >
               <Badge label="NEW" variant="accent" />
-              <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+              <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
                 {`${catalog.length} components on NSH 0.9`}
               </Text>
-              <Text class="font-mono text-xs text-accent-foreground">-&gt;</Text>
+              <Text class="font-mono text-xs text-foreground">-&gt;</Text>
             </View>
 
             <Text
@@ -558,12 +562,12 @@ function IntroPage(props: {
             </View>
           </View>
 
-          <AsciiFrame title="LIVE SPECIMEN / 001" tone="accent" class="min-w-0 w-full xl:w-auto xl:flex-1">
+          <AsciiFrame title="LIVE SPECIMEN / 001" class="min-w-0 w-full xl:min-w-[360px] xl:max-w-[360px] xl:flex-1">
             <View class="gap-4">
               <View class="flex-row flex-wrap items-center justify-between gap-2">
                 <View class="flex-row items-center gap-2">
                   <View class="h-2 w-2 bg-primary" />
-                  <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <Text class="min-w-0 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     RUST NSHM / TSX SURFACE
                   </Text>
                 </View>
@@ -574,7 +578,7 @@ function IntroPage(props: {
               <StatusLine label="FAMILIES" value={String(families.length)} tone="active" />
               <StatusLine label="ASCII" value="7-BIT" tone="muted" />
 
-              <View class="gap-3 border-t-2 border-border pt-4">
+              <View class="gap-3 border-t border-border pt-4">
                 <CodeLabel>{`BUILD COVERAGE / ${sample()}%`}</CodeLabel>
                 <AsciiMeter value={sample()} width={22} accessibilityLabel="Showcase build coverage" />
                 <Button
@@ -585,10 +589,10 @@ function IntroPage(props: {
                 />
               </View>
 
-              <View class="flex-row items-center gap-2 border-t-2 border-border pt-4">
+              <View class="flex-row flex-wrap items-center gap-2 border-t border-border pt-4">
                 <Kbd label="CMD" />
                 <Kbd label="K" />
-                <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <Text class="min-w-0 flex-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                   {`SEARCH ${catalog.length} COMPONENTS`}
                 </Text>
               </View>
@@ -714,7 +718,7 @@ function ComponentsPage(props: {
             accessibilityState={{ selected: props.filter() === family }}
             onPress={() => props.onFilter(family)}
           >
-            <Text class="font-mono text-[9px] font-bold uppercase tracking-widest">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
               {family === "All" ? `ALL ${catalog.length}` : `${family} ${familyCount(family as Family)}`}
             </Text>
           </View>
@@ -741,12 +745,12 @@ function ApiPanel(props: { name: string }) {
   const list = (entries: typeof propsAndEvents, empty: string) =>
     entries.length ? (
       entries.map((entry) => (
-        <View class="gap-1 border-t-2 border-border p-3">
+        <View class="gap-1 border-t border-border p-3">
           <View class="flex-row flex-wrap items-center justify-between gap-2">
-            <Text class="font-mono text-xs font-bold uppercase tracking-wider">{entry.name}</Text>
+            <Text class="font-mono text-xs font-bold">{entry.name}</Text>
             <Badge label={entry.event ? "event" : "prop"} variant="outline" />
           </View>
-          <Text class="font-mono text-[10px] text-accent-foreground">{entry.type}</Text>
+          <Text class="font-mono text-[11px] text-muted-foreground">{entry.type}</Text>
           {entry.doc ? <Muted>{entry.doc}</Muted> : null}
         </View>
       ))
@@ -773,7 +777,7 @@ function ApiPanel(props: { name: string }) {
           {list(events, "No component-specific events in the generated declarations.")}
         </View>
         <View class="border-2 border-border bg-card p-4">
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">ACCESSIBILITY</Text>
+          <Text class="font-mono text-xs font-bold">Accessibility</Text>
           <Muted class="mt-2">
             Roles, names, focus and keyboard behavior come from NSH. Decorative ASCII stays out of
             the reading order, and every interactive state also has a text or glyph signal.
@@ -809,7 +813,7 @@ function ComponentPage(props: {
   return (
     <View class="mx-auto w-full max-w-[1180px] gap-5 px-4 py-5 sm:px-6 sm:py-7 lg:gap-6 lg:px-8">
       <View
-        class="min-h-8 flex-row flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+        class="min-h-8 flex-row flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
         testID="component-breadcrumb"
       >
         <Text
@@ -858,7 +862,7 @@ function ComponentPage(props: {
                   if (next) props.onComponent(next);
                 }}
               >
-                <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+                <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
                   {variant.title}
                 </Text>
               </View>
@@ -886,14 +890,14 @@ function ComponentPage(props: {
               : `${family().description} / ${item().title}: ${item().description}`}
           </Muted>
           <View
-            class="flex-row flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+            class="flex-row flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
             testID="component-specs"
           >
-            <Text class="font-mono text-[10px] uppercase tracking-wider text-accent-foreground">
+            <Text class="font-mono text-[11px] uppercase tracking-wider text-foreground">
               {item().partial ? "PARTIAL" : "COMPLETE"}
             </Text>
-            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">RUST + TSX</Text>
-            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">RUST + TSX</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {`PLAYGROUND / ${item().demo.toUpperCase()}`}
             </Text>
           </View>
@@ -949,7 +953,7 @@ function ComponentPage(props: {
           <View class="min-w-0 flex-[2] basis-full gap-3 lg:basis-[340px]">
             <CodeBlock label={`${item().name}.tsx`}>{usageFor(item().name)}</CodeBlock>
             <View class="border-2 border-border bg-card p-4">
-              <Text class="font-mono text-xs font-bold uppercase tracking-widest">BEHAVIOR</Text>
+              <Text class="font-mono text-xs font-bold">Behavior</Text>
               <Muted class="mt-2">
                 The demo above is mounted from the Rust native module. Its props, events, focus and dismissal
                 follow the same implementation used by Rust and TSX apps.
@@ -962,16 +966,12 @@ function ComponentPage(props: {
 nsh add nsh-ascii`}</CodeBlock>
             {item().partial ? (
               <View class="border-2 border-destructive bg-card p-4">
-                <Text class="font-mono text-xs font-bold uppercase tracking-widest text-destructive">
-                  WHERE NSH DIFFERS
-                </Text>
+                <Text class="font-mono text-xs font-bold text-destructive">Where NSH differs</Text>
                 <Muted class="mt-2">{item().partial ?? ""}</Muted>
               </View>
             ) : (
               <View class="border-2 border-border bg-card p-4">
-                <Text class="font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground">
-                  CHECKLIST COMPLETE
-                </Text>
+                <Text class="font-mono text-xs font-bold text-foreground">Checklist complete</Text>
                 <Muted class="mt-2">
                   Exported, registered, class-tested, documented and demonstrated in the TSX showcase.
                 </Muted>
@@ -994,11 +994,11 @@ nsh add nsh-ascii`}</CodeBlock>
               if (target) props.onComponent(target);
             }}
           >
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
               {"<- PREVIOUS"}
             </Text>
-            <Text class="font-mono text-sm font-bold uppercase">{previous()!.title}</Text>
-            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <Text class="font-mono text-sm font-bold">{previous()!.title}</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {previous()!.family}
             </Text>
           </View>
@@ -1015,11 +1015,11 @@ nsh add nsh-ascii`}</CodeBlock>
               if (target) props.onComponent(target);
             }}
           >
-            <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
               {"NEXT ->"}
             </Text>
-            <Text class="font-mono text-sm font-bold uppercase">{next()!.title}</Text>
-            <Text class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <Text class="font-mono text-sm font-bold">{next()!.title}</Text>
+            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {next()!.family}
             </Text>
           </View>
@@ -1075,7 +1075,7 @@ function PlaygroundPage(props: {
             accessibilityState={{ selected: entry.id === page().id }}
             onPress={() => props.onPlayground(entry.id)}
           >
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
               {`${entry.marker} / ${entry.title}`}
             </Text>
           </View>
@@ -1085,7 +1085,7 @@ function PlaygroundPage(props: {
         <View class="flex-row flex-wrap items-center justify-between gap-3 border-2 border-primary bg-card p-3">
           <View class="flex-row items-center gap-2">
             <Badge label="focused" variant="accent" />
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
               {`SECTION ${props.focus()} / RELEVANT DEMO`}
             </Text>
           </View>
@@ -1100,10 +1100,10 @@ function PlaygroundPage(props: {
 function Footer() {
   return (
     <View class="min-h-8 flex-none flex-row flex-wrap items-center justify-between gap-1 border-t-2 border-border bg-card px-3 py-1 sm:px-4">
-      <Text class="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+      <Text class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
         {`NSH ASCII / ${catalog.length} COMPONENTS / ASCII 7-BIT`}
       </Text>
-      <Text class="hidden sm:flex font-mono text-[9px] uppercase tracking-[0.18em] text-accent-foreground">
+      <Text class="hidden sm:flex font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
         NSH 0.9 / WEB READY
       </Text>
     </View>

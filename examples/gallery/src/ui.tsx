@@ -5,7 +5,7 @@ import { playgroundFocus } from "./state";
 
 export function Eyebrow(props: { children: string; class?: string }) {
   return (
-    <Text class={`font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground ${props.class ?? ""}`}>
+    <Text class={`font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground ${props.class ?? ""}`}>
       {props.children}
     </Text>
   );
@@ -54,7 +54,7 @@ export function Section(props: {
     <View class={`gap-4 ${hidden() ? "hidden" : ""}`}>
       <View class="gap-1">
         <Eyebrow>{`${props.index} / ${props.title}`}</Eyebrow>
-        <Text role="header" accessibilityLevel={2} class="font-mono text-xl font-bold uppercase tracking-tight">
+        <Text role="header" accessibilityLevel={2} class="font-mono text-xl font-bold tracking-tight">
           {props.title}
         </Text>
         <Muted>{props.description}</Muted>
@@ -68,7 +68,7 @@ export function Metric(props: { label: string; value: string; note: string }) {
   return (
     <Card class="min-w-[150px] flex-1">
       <Eyebrow>{props.label}</Eyebrow>
-      <Text class="font-mono text-3xl font-bold tracking-tight text-accent-foreground">{props.value}</Text>
+      <Text class="font-mono text-3xl font-bold tracking-tight text-foreground">{props.value}</Text>
       <Muted>{props.note}</Muted>
     </Card>
   );
@@ -78,7 +78,7 @@ export function CodeLabel(props: { children: string }) {
   return (
     <View class="flex-row items-center gap-2">
       <View class="h-2 w-2 bg-primary" />
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
         {props.children}
       </Text>
     </View>

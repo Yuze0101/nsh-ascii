@@ -160,7 +160,7 @@ pub fn BubbleReactions(props: BubblePartProps, _cx: Scope<NoEvent>) -> impl Into
     view()
         .app_class(Some(SharedString::from(
             "flex flex-row flex-wrap items-center gap-1 self-start border border-border \
-             bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground",
+             bg-background px-1.5 py-0.5 font-mono text-[11px] text-foreground",
         )))
         .child(props.children)
 }

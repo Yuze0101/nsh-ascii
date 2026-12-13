@@ -6,11 +6,11 @@ use nsh_core::prelude::*;
 use super::common::{self, MenuItemVariant};
 
 const ROOT: &str = "flex flex-row items-center gap-1 border-2 border-foreground bg-background p-1";
-const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider \
-    text-foreground hover:bg-foreground hover:text-background aria-expanded:bg-foreground \
+const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold text-foreground \
+    hover:bg-foreground hover:text-background aria-expanded:bg-foreground \
     aria-expanded:text-background";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground hover:text-background \
+    font-mono text-xs font-bold hover:bg-foreground hover:text-background \
     focus:bg-foreground focus:text-background checked:bg-accent disabled:opacity-40";
 const MARK: &str = "w-5 shrink-0 whitespace-nowrap";
 
@@ -253,7 +253,7 @@ pub struct MenubarLabelProps {
 #[component]
 pub fn MenubarLabel(props: MenubarLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     text(props.label).app_class(Some(SharedString::from(
-        "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground",
+        "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
     )))
 }
 
@@ -306,7 +306,7 @@ mod tests {
             TITLE,
             CHECKABLE,
             MARK,
-            "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground",
+            "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

@@ -11,7 +11,7 @@ pub enum StatusTone {
     Active,
     /// Successful.
     Success,
-    /// Waiting.
+    /// Waiting, shown as a hollow dot rather than a third hue.
     Warning,
     /// Failed.
     Danger,
@@ -24,7 +24,7 @@ impl StatusTone {
         match self {
             StatusTone::Active => "bg-foreground",
             StatusTone::Success => "bg-primary",
-            StatusTone::Warning => "bg-yellow-500",
+            StatusTone::Warning => "border-2 border-foreground bg-background",
             StatusTone::Danger => "bg-destructive",
             StatusTone::Muted => "bg-muted-foreground",
         }
@@ -130,5 +130,17 @@ mod tests {
         .join(" ");
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn warning_is_a_hollow_dot_instead_of_a_third_hue() {
+        let dot = StatusTone::Warning.dot();
+        for required in ["border-2", "border-foreground", "bg-background"] {
+            assert!(
+                dot.split_whitespace().any(|class| class == required),
+                "a warning dot keeps {required}: {dot}"
+            );
+        }
+        assert!(crate::cn::unknown_classes(dot).is_empty());
     }
 }

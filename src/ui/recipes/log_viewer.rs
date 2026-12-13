@@ -4,12 +4,12 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden border-2 border-foreground \
     bg-background font-mono text-foreground";
-const HEADER: &str = "flex flex-row items-center justify-between border-b-2 \
-    border-foreground bg-foreground px-3 py-2 text-background";
-const HEADER_TITLE: &str = "font-mono text-[10px] font-bold uppercase tracking-widest";
+const HEADER: &str = "flex flex-row items-center justify-between border-b \
+    border-border bg-foreground px-3 py-2 text-background";
+const HEADER_TITLE: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
 const ROW: &str = "flex flex-row items-start gap-3 border-b border-border px-3 py-1.5";
-const TIME: &str = "w-20 shrink-0 font-mono text-[10px] text-muted-foreground";
-const LEVEL: &str = "w-14 shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider";
+const TIME: &str = "w-20 shrink-0 font-mono text-[11px] text-muted-foreground";
+const LEVEL: &str = "w-14 shrink-0 font-mono text-[11px] font-bold uppercase tracking-wider";
 const MESSAGE: &str = "min-w-0 flex-1 font-mono text-xs";
 const EMPTY: &str = "p-5 font-mono text-xs uppercase tracking-widest text-muted-foreground";
 

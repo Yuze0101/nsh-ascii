@@ -10,11 +10,11 @@ const BASE: &str =
 const BASE_VERTICAL: &str = "flex w-28 flex-col items-start gap-2 rounded-none border-2 \
     bg-background p-2 font-mono";
 const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border-2 \
-    font-mono text-[10px] font-bold uppercase tracking-widest";
+    font-mono text-[11px] font-bold uppercase tracking-widest";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const NAME: &str = "truncate font-mono text-xs font-bold uppercase tracking-wider";
-const META: &str = "truncate font-mono text-[10px] text-muted-foreground";
-const STATUS: &str = "font-mono text-[10px] font-bold uppercase tracking-widest";
+const NAME: &str = "truncate font-mono text-xs font-bold";
+const META: &str = "truncate font-mono text-[11px] text-muted-foreground";
+const STATUS: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
 
 /// The lifecycle state of an [`Attachment`].
@@ -138,7 +138,7 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                 match props.size.get() {
                     AttachmentSize::Default => "",
                     AttachmentSize::Sm => "gap-2 p-2 text-xs",
-                    AttachmentSize::Xs => "gap-1.5 p-1.5 text-[10px]",
+                    AttachmentSize::Xs => "gap-1.5 p-1.5 text-[11px]",
                 },
             ]))
         })
@@ -371,7 +371,7 @@ mod tests {
                 glyph,
                 label,
                 "gap-2 p-2 text-xs",
-                "gap-1.5 p-1.5 text-[10px]",
+                "gap-1.5 p-1.5 text-[11px]",
             ]);
             unknown.extend(crate::cn::unknown_classes(all.as_ref()));
         }

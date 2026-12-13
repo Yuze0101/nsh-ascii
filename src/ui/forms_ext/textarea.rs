@@ -2,7 +2,7 @@
 
 use nsh_core::prelude::*;
 
-const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border-2 border-foreground \
+const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border-2 border-input \
     bg-background p-3 font-mono text-sm leading-relaxed text-foreground outline-none \
     placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:opacity-40";

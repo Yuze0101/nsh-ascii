@@ -6,20 +6,20 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const TRIGGER: &str = "flex h-10 w-full items-center justify-between gap-2 border-2 \
-    border-foreground bg-background px-3 font-mono text-xs font-bold uppercase tracking-wider \
+    border-input bg-background px-3 font-mono text-xs font-bold \
     text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:border-border \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
 const PLACEHOLDER: &str = "text-muted-foreground";
-const CONTENT: &str = "border-2 border-foreground bg-background font-mono";
+const CONTENT: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground \
+    font-mono text-xs font-bold hover:bg-foreground \
     hover:text-background focus:bg-foreground focus:text-background selected:bg-accent \
     disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground \
     disabled:opacity-100";
-const GROUP: &str = "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const MARK: &str = "w-4 shrink-0 whitespace-nowrap";
 

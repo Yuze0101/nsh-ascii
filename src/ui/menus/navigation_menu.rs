@@ -12,17 +12,18 @@ const ROOT: &str = "relative flex max-w-full flex-row flex-wrap items-center gap
 const LIST: &str = "flex flex-row flex-wrap items-center gap-1";
 const ITEM: &str = "flex";
 const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 border-transparent \
-    px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-foreground \
+    px-3 py-1.5 font-mono text-xs font-bold text-foreground \
     transition-colors duration-150 ease-out hover:bg-foreground hover:text-background \
     focus-visible:bg-foreground focus-visible:text-background disabled:pointer-events-none \
     disabled:opacity-40";
 const TRIGGER_OPEN: &str = "border-foreground bg-foreground text-background";
-const CONTENT: &str = "w-72 border-2 border-foreground bg-background p-1 font-mono";
-const HEADING: &str = "px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest \
+const CONTENT: &str =
+    "w-72 border-2 border-foreground bg-popover p-1 font-mono text-popover-foreground";
+const HEADING: &str = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const PANEL: &str = "flex w-full flex-col gap-0.5";
 const LINK: &str = "flex w-full cursor-pointer flex-row items-center px-2 py-1.5 font-mono \
-    text-xs font-bold uppercase tracking-wider text-foreground hover:bg-foreground \
+    text-xs font-bold text-foreground hover:bg-foreground \
     hover:text-background focus-visible:bg-foreground focus-visible:text-background \
     disabled:pointer-events-none disabled:opacity-40";
 

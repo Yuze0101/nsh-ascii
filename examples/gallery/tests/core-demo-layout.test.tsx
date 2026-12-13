@@ -29,7 +29,7 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
 
   await openComponent(app, "ascii rule", "ASCII RULE");
   expectInsideViewport(app, "core-ascii-rule");
-  expect(app.texts()).toContain("LABELED / UNLABELED");
+  expect(app.texts()).toContain("Labeled / unlabeled");
 
   await openComponent(app, "pixel grid", "PIXEL GRID");
   expectInsideViewport(app, "core-pixel-grid");
@@ -44,11 +44,11 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
 
   await openComponent(app, "toolbar", "TOOLBAR");
   expectInsideViewport(app, "core-toolbar");
-  expect(app.texts()).toContain("VERTICAL");
+  expect(app.texts()).toContain("Vertical");
 
   await openComponent(app, "boot sequence", "BOOT SEQUENCE");
   expectInsideViewport(app, "core-boot-sequence");
-  expect(app.texts()).toContain("BOOT / FAILURE");
+  expect(app.texts()).toContain("Boot / failure");
 }, 60000);
 
 test("core demos follow the reference state groups", async () => {
@@ -56,20 +56,20 @@ test("core demos follow the reference state groups", async () => {
   await app.setViewport(1440, 1200);
 
   await openComponent(app, "button", "BUTTON");
-  expect(app.texts()).toContain("VARIANTS");
-  expect(app.texts()).toContain("SIZES");
-  expect(app.texts()).toContain("WITH ICONS");
+  expect(app.texts()).toContain("Variants");
+  expect(app.texts()).toContain("Sizes");
+  expect(app.texts()).toContain("With icons");
   expect(app.texts()).toContain("[....] LOADING");
 
   await openComponent(app, "badge", "BADGE");
-  expect(app.texts()).toContain("VARIANTS");
-  expect(app.texts()).toContain("WITH ICON AND COUNTS");
+  expect(app.texts()).toContain("Variants");
+  expect(app.texts()).toContain("With icon and counts");
 
   await openComponent(app, "Progress", "PROGRESS");
-  expect(app.texts()).toContain("INDETERMINATE");
+  expect(app.texts()).toContain("Indeterminate");
 
   await openComponent(app, "input", "INPUT");
-  expect(app.texts()).toContain("DEFAULT");
+  expect(app.texts()).toContain("Default");
   expect(app.texts()).toContain("WITH LABEL");
   expect(app.texts()).toContain("TEXT TYPES");
 
@@ -78,10 +78,10 @@ test("core demos follow the reference state groups", async () => {
   expect(app.texts()).toContain("INVALID");
 
   await openComponent(app, "dialog", "DIALOG");
-  expect(app.texts()).toContain("EDIT PROFILE");
-  expect(app.texts()).toContain("CONFIRMATION");
+  expect(app.texts()).toContain("Edit profile");
+  expect(app.texts()).toContain("Confirmation");
 
   await openComponent(app, "attachment", "ATTACHMENT");
-  expect(app.texts()).toContain("FILE STATES");
-  expect(app.texts()).toContain("STRUCTURED FILE");
+  expect(app.texts()).toContain("File states");
+  expect(app.texts()).toContain("Structured file");
 }, 60000);

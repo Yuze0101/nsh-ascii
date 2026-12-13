@@ -59,19 +59,19 @@ export function Data() {
           <TableHeader>
             <TableRow>
               <TableHead text="ID" />
-              <TableHead text="MODULE" />
-              <TableHead text="STATE" />
-              <TableHead text="PROGRESS" />
+              <TableHead text="Module" />
+              <TableHead text="State" />
+              <TableHead text="Progress" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
               <TableRow>
                 <TableCell>
-                  <Text class="font-mono text-xs font-bold text-accent-foreground">{row[0]}</Text>
+                  <Text class="font-mono text-xs font-bold text-foreground">{row[0]}</Text>
                 </TableCell>
                 <TableCell>
-                  <Text class="font-mono text-xs font-bold uppercase">{row[1]}</Text>
+                  <Text class="font-mono text-xs font-bold">{row[1]}</Text>
                 </TableCell>
                 <TableCell>
                   <Badge label={String(row[2]).toLowerCase()} variant={row[2] === "READY" ? "accent" : "outline"} />
@@ -158,7 +158,7 @@ export function Data() {
                   <GlyphIcon name="box" size="md" tone="accent" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle text="core runtime" />
+                  <ItemTitle text="Core runtime" />
                   <ItemDescription text="native renderer / input / platform adapters" />
                 </ItemContent>
                 <ItemActions>
@@ -171,7 +171,7 @@ export function Data() {
                   <GlyphIcon name="slash" size="md" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle text="ascii components" />
+                  <ItemTitle text="ASCII components" />
                   <ItemDescription text="display / forms / navigation" />
                 </ItemContent>
                 <ItemActions>
@@ -184,7 +184,7 @@ export function Data() {
                   <GlyphIcon name="dot" size="md" tone="muted" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle text="overlay batch" />
+                  <ItemTitle text="Overlay batch" />
                   <ItemDescription text="in progress by the next agent wave" />
                 </ItemContent>
                 <ItemActions>
@@ -197,7 +197,7 @@ export function Data() {
             <CodeLabel>MEDIA / 4:3</CodeLabel>
             <AspectRatio ratio={4 / 3}>
               <View class="h-full w-full items-center justify-center border-2 border-foreground bg-background">
-                <Text class="font-mono text-2xl font-bold tracking-widest text-accent-foreground">[4:3]</Text>
+                <Text class="font-mono text-2xl font-bold tracking-widest text-foreground">[4:3]</Text>
               </View>
             </AspectRatio>
           </Card>
@@ -358,10 +358,10 @@ export function Data() {
             rowSelectable
             horizontalScrollbar
             columns={[
-              { key: "component", title: "COMPONENT", width: 190, minWidth: 140, fixed: "left", sortable: true },
-              { key: "family", title: "FAMILY", width: 130, sortable: true },
-              { key: "state", title: "STATE", width: 120 },
-              { key: "coverage", title: "COVERAGE", width: 100, align: "end", grow: 1 },
+              { key: "component", title: "Component", width: 190, minWidth: 140, fixed: "left", sortable: true },
+              { key: "family", title: "Family", width: 130, sortable: true },
+              { key: "state", title: "State", width: 120 },
+              { key: "coverage", title: "Coverage", width: 100, align: "end", grow: 1 },
             ]}
             data={[
               { component: "Button", family: "actions", state: "ready", coverage: "100%" },

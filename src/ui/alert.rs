@@ -5,8 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const BASE: &str = "flex flex-col gap-2 rounded-none border-2 bg-background p-3 font-mono";
-const TITLE_BASE: &str =
-    "flex flex-row items-center gap-2 text-xs font-bold uppercase tracking-widest";
+const TITLE_BASE: &str = "flex flex-row items-center gap-2 text-xs font-bold";
 const DESCRIPTION: &str = "flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground";
 
 /// The semantic tone of an [`Alert`].
@@ -29,7 +28,7 @@ impl AlertTone {
         match self {
             AlertTone::Info => ("border-foreground", "text-foreground", "::"),
             AlertTone::Success => ("border-primary", "text-foreground", "OK"),
-            AlertTone::Warning => ("border-yellow-500", "text-foreground", "!!"),
+            AlertTone::Warning => ("border-foreground", "text-foreground", "!!"),
             AlertTone::Danger => ("border-destructive", "text-foreground", "ERR"),
         }
     }

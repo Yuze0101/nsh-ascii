@@ -2,10 +2,17 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "flex flex-col gap-1 border-2 border-border bg-background p-3 \
-    font-mono text-xs leading-none text-muted-foreground";
+use crate::cn::cn;
+
+const BASE: &str = "flex flex-col gap-1 font-mono leading-none";
+const FRAMED: &str = "border-2 border-border bg-background p-3 text-xs text-muted-foreground";
+const UNFRAMED: &str = "text-[11px] text-border";
 const ROW: &str = "flex flex-row gap-2";
 const CELL: &str = "w-3 text-center";
+
+fn grid_classes(framed: bool) -> SharedString {
+    cn([BASE, if framed { FRAMED } else { UNFRAMED }])
+}
 
 /// Props for [`PixelGrid`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -18,15 +25,21 @@ pub struct PixelGridProps {
     pub rows: Prop<u32>,
     /// One cell glyph.
     pub glyph: Prop<Option<SharedString>>,
+    /// Draws the two-point frame, paper background and inner padding.
+    #[prop(default = true)]
+    pub framed: Prop<bool>,
     /// Content placed below the decorative grid.
     pub children: Prop<Children>,
 }
 
 /// A printable-ASCII dot grid.
+///
+/// Framed by default. Use `.unframed()` for a quiet graph-paper background
+/// texture that carries no border, background or padding.
 #[component]
 pub fn PixelGrid(props: PixelGridProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
-        .app_class(Some(SharedString::from(BASE)))
+        .app_class(move || Some(grid_classes(props.framed.get())))
         .child(
             view()
                 .accessibility_elements_hidden(true)
@@ -57,6 +70,11 @@ impl PixelGridElement {
     pub fn with_glyph(self, glyph: impl Into<SharedString>) -> Self {
         self.glyph(Some(glyph.into()))
     }
+
+    /// `.framed(false)` — a background texture without frame, padding or fill.
+    pub fn unframed(self) -> Self {
+        self.framed(false)
+    }
 }
 
 pub(crate) fn register(registry: &mut Registry) {
@@ -69,8 +87,36 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{BASE} {ROW} {CELL}");
-        let unknown = crate::cn::unknown_classes(&all);
+        let framed = grid_classes(true);
+        let unframed = grid_classes(false);
+        let all = cn([framed.as_ref(), unframed.as_ref(), ROW, CELL]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn the_frame_is_the_default() {
+        let framed = grid_classes(true);
+        for framed_only in ["border-2", "border-border", "bg-background", "p-3"] {
+            assert!(
+                framed.split_whitespace().any(|class| class == framed_only),
+                "the framed grid keeps {framed_only}: {framed}"
+            );
+        }
+    }
+
+    #[test]
+    fn unframed_drops_the_frame_for_a_quiet_texture() {
+        let unframed = grid_classes(false);
+        for framed_only in ["border-2", "bg-background", "p-3"] {
+            assert!(
+                !unframed
+                    .split_whitespace()
+                    .any(|class| class == framed_only),
+                "the unframed grid has no {framed_only}: {unframed}"
+            );
+        }
+        assert!(unframed.contains("text-border"));
+        assert!(unframed.contains("leading-none"));
     }
 }

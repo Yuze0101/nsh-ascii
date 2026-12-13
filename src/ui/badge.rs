@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center rounded-none border-2 \
-    px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest";
+    px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider";
 const INVALID: &str = "border-destructive text-destructive";
 
 /// The tone of a [`Badge`].
@@ -35,7 +35,7 @@ impl BadgeVariant {
             BadgeVariant::Default => "border-foreground bg-foreground text-background",
             BadgeVariant::Accent => "border-primary bg-primary text-primary-foreground",
             BadgeVariant::Outline => "border-foreground bg-background text-foreground",
-            BadgeVariant::Secondary => "border-border bg-muted text-foreground",
+            BadgeVariant::Secondary => "border-border bg-secondary text-secondary-foreground",
             BadgeVariant::Ghost => "border-transparent bg-transparent text-foreground",
             BadgeVariant::Link => {
                 "border-transparent bg-transparent text-accent-foreground underline"

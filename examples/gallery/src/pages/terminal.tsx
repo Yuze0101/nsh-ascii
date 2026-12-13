@@ -27,11 +27,11 @@ import {
 import { command, lastCommand, presses, progress } from "../state";
 import { Card, CodeLabel, Eyebrow, Mono, Panel, Section } from "../ui";
 
-const banner = `+--------------------------------------------------+
-|  N S H  /  A S C I I                             |
-|  DOT-PIXEL COMPONENT SYSTEM                      |
-|  build 0001 / rust nshm / tsx showcase           |
---------------------------------------------------+`;
+const banner = `+--------------------------------------------+
+|  N S H  /  A S C I I                       |
+|  DOT-PIXEL COMPONENT SYSTEM                |
+|  build 0001 / rust nshm / tsx showcase     |
++--------------------------------------------+`;
 
 export function Terminal() {
   return (
@@ -44,7 +44,7 @@ export function Terminal() {
         <View class="flex-row flex-wrap items-stretch gap-4">
           <AsciiFrame title="SESSION / 001" tone="accent" class="min-w-0 basis-full flex-[2] lg:basis-[560px]">
             <View class="gap-4">
-              <Text class="font-mono text-[10px] font-bold leading-tight text-accent-foreground">{banner}</Text>
+              <Text class="font-mono text-[11px] font-bold leading-tight text-foreground">{banner}</Text>
               <View class="gap-1.5">
                 <Text class="font-mono text-xs text-muted-foreground">12:04:01  boot    native runtime ready</Text>
                 <Text class="font-mono text-xs text-muted-foreground">12:04:02  build   rust components linked</Text>
@@ -74,7 +74,7 @@ export function Terminal() {
               <View class="flex-row items-center gap-2">
                 <Text class="font-mono text-xs text-muted-foreground">{`LAST / ${lastCommand()}`}</Text>
                 <View class="flex-1" />
-                <Text class="font-mono text-xs text-accent-foreground">{`EXEC ${String(presses()).padStart(2, "0")}`}</Text>
+                <Text class="font-mono text-xs text-foreground">{`EXEC ${String(presses()).padStart(2, "0")}`}</Text>
               </View>
               <Text class="font-mono text-xs text-accent-foreground">_</Text>
             </View>
@@ -84,7 +84,7 @@ export function Terminal() {
             <View class="gap-4">
               <View class="flex-row items-center gap-2">
                 <Badge label="live" variant="accent" />
-                <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">local</Text>
+                <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">local</Text>
               </View>
               <View class="gap-3">
                 <StatusLine label="RENDER" value="60 FPS" tone="success" />
@@ -115,7 +115,7 @@ export function Terminal() {
             <Eyebrow>HISTORY</Eyebrow>
             <View class="gap-2">
               <Mono>{"> status --watch"}</Mono>
-              <Mono class="text-accent-foreground">{"> build --release"}</Mono>
+              <Mono class="text-foreground">{"> build --release"}</Mono>
               <Mono>{"> test controls"}</Mono>
               <Mono>{"> docs --open"}</Mono>
             </View>

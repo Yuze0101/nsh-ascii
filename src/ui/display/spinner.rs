@@ -22,7 +22,7 @@ pub enum SpinnerSize {
 impl SpinnerSize {
     fn classes(self) -> &'static str {
         match self {
-            SpinnerSize::Sm => "text-[10px]",
+            SpinnerSize::Sm => "text-[11px]",
             SpinnerSize::Md => "text-xs",
             SpinnerSize::Lg => "text-sm",
         }

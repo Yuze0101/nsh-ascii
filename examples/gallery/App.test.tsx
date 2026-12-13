@@ -15,7 +15,7 @@ test("navigates the component docs and runs live demos", async () => {
   await app.press("Open Button");
   expect(app.texts()).toContain(":: BUTTON / LIVE DEMO");
   await app.press("Execute");
-  expect(app.texts()).toContain("EVENT COUNTER");
+  expect(app.texts()).toContain("Event counter");
 
   await app.press("API tab");
   expect(app.texts()).toContain("PROPS");
@@ -26,11 +26,11 @@ test("navigates the component docs and runs live demos", async () => {
   expect(app.texts()).toContain("Five visual treatments, three sizes and a visible press count.");
   expect(app.texts()).toContain("SECTION 01 / RELEVANT DEMO");
   await app.press("Show full playground");
-  expect(app.texts()).toContain("OVERLAYS");
+  expect(app.texts()).toContain("Overlays");
   await app.press("Open dialog");
-  await app.waitFor("DIALOG / NATIVE MODAL");
+  await app.waitFor("Dialog / native modal");
   await app.keyboard.press("escape");
-  await app.waitFor("DIALOG / NATIVE MODAL", { state: "gone" });
+  await app.waitFor("Dialog / native modal", { state: "gone" });
 
   await app.keyboard.press("mod+k");
   await app.type("Search components, docs or playgrounds...", "calendar");

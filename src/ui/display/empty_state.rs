@@ -4,8 +4,8 @@ use nsh_core::prelude::*;
 
 const BASE: &str = "flex flex-col items-center justify-center gap-3 border-2 border-dashed \
     border-border bg-background p-8 text-center";
-const GLYPH: &str = "font-mono text-3xl font-bold tracking-widest text-accent-foreground";
-const TITLE: &str = "font-mono text-sm font-bold uppercase tracking-widest";
+const GLYPH: &str = "font-mono text-3xl font-bold tracking-widest text-foreground";
+const TITLE: &str = "font-mono text-sm font-bold";
 const DESCRIPTION: &str = "max-w-md text-sm leading-relaxed text-muted-foreground";
 const HEADER: &str = "flex flex-col items-center gap-2";
 const MEDIA: &str = "flex items-center justify-center";

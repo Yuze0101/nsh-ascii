@@ -6,8 +6,8 @@ use crate::cn::cn;
 
 const ROOT: &str = "flex w-full flex-row items-center gap-2 font-mono";
 const RULE: &str = "h-px min-w-4 flex-1 bg-border";
-const LABEL: &str = "font-mono text-[10px] font-bold uppercase tracking-widest";
-const TIME: &str = "font-mono text-[10px] text-muted-foreground";
+const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
+const TIME: &str = "font-mono text-[11px] text-muted-foreground";
 
 /// The semantic tone of a [`Marker`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

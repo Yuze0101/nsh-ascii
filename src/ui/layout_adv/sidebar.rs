@@ -7,12 +7,12 @@ const ROOT: &str = "flex h-full w-60 shrink-0 flex-col border-r-2 border-sidebar
 const HEADER: &str = "flex flex-col gap-1 border-b-2 border-sidebar-border p-4";
 const CONTENT: &str = "flex-1 overflow-hidden";
 const GROUP: &str = "flex flex-col gap-1 p-2";
-const GROUP_LABEL: &str = "px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest \
+const GROUP_LABEL: &str = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const MENU: &str = "flex flex-col gap-0.5";
 const MENU_ITEM: &str = "flex";
 const BUTTON: &str = "flex h-8 w-full cursor-pointer flex-row items-center gap-2 px-2 \
-    font-mono text-xs font-bold uppercase tracking-wider text-sidebar-foreground \
+    font-mono text-xs font-bold text-sidebar-foreground \
     hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-40";
 const BUTTON_SELECTED: &str = "bg-sidebar-primary text-sidebar-primary-foreground";

@@ -10,7 +10,7 @@ const CONTENT: &str = "fixed z-50 flex flex-col gap-3 border-2 border-foreground
     p-4 font-mono text-foreground";
 const HEADER: &str = "flex flex-col gap-1 pr-8";
 const FOOTER: &str = "mt-auto flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
-const TITLE: &str = "font-mono text-base font-bold uppercase tracking-wider";
+const TITLE: &str = "font-mono text-base font-bold";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

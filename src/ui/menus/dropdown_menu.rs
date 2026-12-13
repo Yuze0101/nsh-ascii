@@ -7,10 +7,10 @@ use super::common::{self, MenuItemVariant};
 use crate::cn::cn;
 
 const TRIGGER: &str = "inline-flex h-9 cursor-pointer items-center justify-center gap-2 \
-    border-2 border-foreground bg-background px-3 font-mono text-xs font-bold uppercase \
-    tracking-wider text-foreground hover:bg-foreground hover:text-background";
+    border-2 border-foreground bg-background px-3 font-mono text-xs font-bold \
+    text-foreground hover:bg-foreground hover:text-background";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold uppercase tracking-wider hover:bg-foreground hover:text-background \
+    font-mono text-xs font-bold hover:bg-foreground hover:text-background \
     focus:bg-foreground focus:text-background checked:bg-accent disabled:opacity-40";
 const MARK: &str = "w-5 shrink-0 whitespace-nowrap";
 
@@ -266,7 +266,7 @@ pub struct DropdownMenuLabelProps {
 #[component]
 pub fn DropdownMenuLabel(props: DropdownMenuLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     text(props.label).app_class(Some(SharedString::from(
-        "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground",
+        "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
     )))
 }
 
@@ -365,7 +365,7 @@ mod tests {
             TRIGGER,
             CHECKABLE,
             MARK,
-            "px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground",
+            "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
