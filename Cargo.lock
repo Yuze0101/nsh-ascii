@@ -926,6 +926,7 @@ dependencies = [
 name = "nsh-ascii"
 version = "0.1.0"
 dependencies = [
+ "log",
  "nsh-base",
  "nsh-core",
  "nsh-engine",

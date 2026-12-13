@@ -11,6 +11,7 @@ categories = ["gui"]
 name = "nsh_ascii"
 
 [dependencies]
+log = "0.4"
 nsh-core = "0.9.0"
 nsh-base = { version = "0.9.0", default-features = false, features = [
     "editor",

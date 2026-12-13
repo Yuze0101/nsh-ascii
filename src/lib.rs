@@ -17,6 +17,7 @@
 //! ```
 
 mod cn;
+pub mod theme;
 mod ui;
 
 pub use nsh_base::plot::Curve;
@@ -27,7 +28,10 @@ pub use ui::alert::{
     AlertTitleProps, AlertTone,
 };
 pub use ui::badge::{Badge, BadgeElement, BadgeProps, BadgeVariant};
-pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant};
+pub use ui::button::{
+    Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant, IconButton,
+    IconButtonElement, IconButtonEvent, IconButtonProps, IconButtonSize, IconButtonVariant,
+};
 pub use ui::calendar::*;
 pub use ui::chat::core::*;
 pub use ui::chat::thread::*;
@@ -107,4 +111,5 @@ pub fn status_line(
 #[native_module("nsh-ascii")]
 fn native(registry: &mut Registry) {
     ui::register(registry);
+    theme::register(registry);
 }

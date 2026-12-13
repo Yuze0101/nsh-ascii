@@ -10,6 +10,7 @@ pub mod label;
 pub mod pagination;
 pub mod skeleton;
 pub mod spinner;
+pub mod stat;
 pub mod table;
 
 pub use aspect_ratio::{AspectRatio, AspectRatioElement, AspectRatioProps};
@@ -51,6 +52,9 @@ pub use pagination::{
 };
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps};
 pub use spinner::{Spinner, SpinnerElement, SpinnerProps, SpinnerSize};
+pub use stat::{
+    Stat, StatElement, StatGroup, StatGroupElement, StatGroupProps, StatProps, StatTone,
+};
 pub use table::{
     Table, TableBody, TableBodyElement, TableCaption, TableCaptionElement, TableCell,
     TableCellElement, TableCellProps, TableElement, TableFooter, TableFooterElement, TableHead,
@@ -173,5 +177,6 @@ pub(crate) fn register(registry: &mut Registry) {
     pagination::register(registry);
     skeleton::register(registry);
     spinner::register(registry);
+    stat::register(registry);
     table::register(registry);
 }
