@@ -2785,6 +2785,13 @@ function OverlayDemo(props: { kind: string }) {
 }
 
 function MenuDemo(props: { kind: string }) {
+  const accountOpen = signal(false);
+  const accountSelection = signal("NONE");
+  const viewOpen = signal(false);
+  const showGrid = signal(true);
+  const snapToPixels = signal(false);
+  const density = signal("COMFORTABLE");
+
   switch (props.kind) {
     case "DropdownMenu":
       return (
@@ -2792,22 +2799,44 @@ function MenuDemo(props: { kind: string }) {
           <MatrixPanel title="ACCOUNT MENU" note="LABELS / SHORTCUTS / SUBMENU">
             <View class="flex-row flex-wrap items-start gap-4">
               <DropdownMenu
-                trigger={<Button label="Open account menu" variant="outline" size="sm" />}
+                open={accountOpen()}
+                onOpenChange={(event) => accountOpen.set(event.open)}
+                trigger={<DropdownMenuTrigger label="Open account menu" />}
               >
                 <DropdownMenuLabel label="My Account" />
-                <DropdownMenuItem label="Profile" shortcut="SHIFT+CMD+P" />
-                <DropdownMenuItem label="Billing" shortcut="CMD+B" />
-                <DropdownMenuItem label="Settings" shortcut="CMD+S" />
-                <DropdownMenuItem label="Keyboard shortcuts" shortcut="CMD+K" />
+                <DropdownMenuItem
+                  label="Profile"
+                  shortcut="SHIFT+CMD+P"
+                  onSelect={() => accountSelection.set("PROFILE")}
+                />
+                <DropdownMenuItem
+                  label="Billing"
+                  shortcut="CMD+B"
+                  onSelect={() => accountSelection.set("BILLING")}
+                />
+                <DropdownMenuItem
+                  label="Settings"
+                  shortcut="CMD+S"
+                  onSelect={() => accountSelection.set("SETTINGS")}
+                />
+                <DropdownMenuItem
+                  label="Keyboard shortcuts"
+                  shortcut="CMD+K"
+                  onSelect={() => accountSelection.set("KEYBOARD SHORTCUTS")}
+                />
                 <DropdownMenuSeparator />
-                <DropdownMenuItem label="Team" />
+                <DropdownMenuItem label="Team" onSelect={() => accountSelection.set("TEAM")} />
                 <DropdownMenuSub label="Invite users">
                   <DropdownMenuItem label="Email" />
                   <DropdownMenuItem label="Message" />
                   <DropdownMenuSeparator />
                   <DropdownMenuItem label="More..." />
                 </DropdownMenuSub>
-                <DropdownMenuItem label="New Team" shortcut="CMD+T" />
+                <DropdownMenuItem
+                  label="New Team"
+                  shortcut="CMD+T"
+                  onSelect={() => accountSelection.set("NEW TEAM")}
+                />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem label="GitHub" />
                 <DropdownMenuItem label="Support" />
@@ -2817,19 +2846,40 @@ function MenuDemo(props: { kind: string }) {
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
                 <Eyebrow>STATE</Eyebrow>
-                <Mono>CHECKBOX AND RADIO ROWS STAY LIVE.</Mono>
+                <Mono>SELECTED / {accountSelection()}</Mono>
+                <Mono>MENU / {accountOpen() ? "OPEN" : "CLOSED"}</Mono>
               </View>
             </View>
           </MatrixPanel>
           <MatrixPanel title="STATES" note="CHECKS / RADIO / DESTRUCTIVE">
             <View class="flex-row flex-wrap items-start gap-4">
-              <DropdownMenu trigger={<Button label="More" size="sm" variant="outline" />}>
+              <DropdownMenu
+                open={viewOpen()}
+                onOpenChange={(event) => viewOpen.set(event.open)}
+                trigger={<DropdownMenuTrigger label="More" />}
+              >
                 <DropdownMenuLabel label="VIEW" />
-                <DropdownMenuCheckboxItem label="Show grid" checked />
-                <DropdownMenuCheckboxItem label="Snap to pixels" />
+                <DropdownMenuCheckboxItem
+                  label="Show grid"
+                  checked={showGrid()}
+                  onCheckedChange={(event) => showGrid.set(event.checked)}
+                />
+                <DropdownMenuCheckboxItem
+                  label="Snap to pixels"
+                  checked={snapToPixels()}
+                  onCheckedChange={(event) => snapToPixels.set(event.checked)}
+                />
                 <DropdownMenuSeparator />
-                <DropdownMenuRadioItem label="Comfortable" checked />
-                <DropdownMenuRadioItem label="Compact" />
+                <DropdownMenuRadioItem
+                  label="Comfortable"
+                  checked={density() === "COMFORTABLE"}
+                  onSelect={() => density.set("COMFORTABLE")}
+                />
+                <DropdownMenuRadioItem
+                  label="Compact"
+                  checked={density() === "COMPACT"}
+                  onSelect={() => density.set("COMPACT")}
+                />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem label="Duplicate" />
                 <DropdownMenuItem label="Export" />
@@ -2839,7 +2889,9 @@ function MenuDemo(props: { kind: string }) {
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
                 <Eyebrow>TRIGGER</Eyebrow>
-                <Mono>ANCHORED / KEYBOARD / FOCUS RESTORATION</Mono>
+                <Mono>GRID / {showGrid() ? "ON" : "OFF"}</Mono>
+                <Mono>SNAP / {snapToPixels() ? "ON" : "OFF"}</Mono>
+                <Mono>DENSITY / {density()}</Mono>
               </View>
             </View>
           </MatrixPanel>

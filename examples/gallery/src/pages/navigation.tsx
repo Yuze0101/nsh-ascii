@@ -37,6 +37,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuTrigger,
   Menubar,
   MenubarItem,
   MenubarLabel,
@@ -256,7 +257,7 @@ export function Navigation() {
       >
         <View class="flex-row flex-wrap items-start gap-4">
           <Panel title="DROPDOWN" class="min-w-[240px]">
-            <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
+            <DropdownMenu trigger={<DropdownMenuTrigger label="Actions" />}>
               <DropdownMenuLabel label="BUILD" />
               <DropdownMenuItem label="Run" shortcut="CTRL+R" />
               <DropdownMenuItem label="Open log" shortcut="CTRL+L" />
