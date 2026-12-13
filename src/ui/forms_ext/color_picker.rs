@@ -15,8 +15,8 @@ pub use nsh_base::{
     ColorSwatchElement, ColorSwatchEvent, ColorSwatchProps,
 };
 
-const ROOT: &str = "flex w-72 flex-col gap-2 border-2 border-input bg-background p-3 \
-    font-mono text-foreground";
+const ROOT: &str = "flex w-72 flex-col gap-2 border-2 border-foreground bg-popover p-3 \
+    font-mono text-popover-foreground";
 const HEADER: &str = "flex flex-row items-center justify-between gap-3 border-b \
     border-border pb-2";
 const LABEL: &str =

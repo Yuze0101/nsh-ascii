@@ -177,7 +177,7 @@ export function StructureCapacityRings() {
               >
                 {`${fixed(average() * 100, 0)}%`}
               </Text>
-              <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 AVG LOAD
               </Text>
             </View>
@@ -336,7 +336,7 @@ export function StructureRevenueShare() {
                   pointerEvents: "none",
                 }}
               >
-                <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                   {(shown()?.name ?? "TOTAL").toUpperCase()}
                 </Text>
                 <Text
@@ -1615,7 +1615,7 @@ export function StructureAllocationMap() {
           tooltipOffset={12}
           tooltipContent={
             <View class="flex flex-col gap-1 border-2 border-border bg-popover p-2">
-              <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 {shown().parent == null
                   ? `${shown().name.toUpperCase()} / ${positionsIn(
                       shown(),

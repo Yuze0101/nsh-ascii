@@ -198,7 +198,7 @@ export function AnalysisRiskReturn() {
         <ChartLegendKey color={colors.text} label="S&P 500" hollow />
       </LegendRow>
       <View class="w-full">
-        <Text class="self-end font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <Text class="self-end font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
           RETURN, ANNUALIZED
         </Text>
         <Plot
@@ -279,7 +279,7 @@ export function AnalysisRiskReturn() {
           />
         </Plot>
         <Text
-          class="self-end font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground"
+          class="self-end font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"
           style={{ marginRight: 46, marginTop: 2 }}
         >
           {"VOLATILITY ->"}
@@ -616,7 +616,7 @@ export function AnalysisCorrelationMatrix() {
             stagger={0.4}
             inactiveOpacity={0.38}
             label={compact() ? undefined : (cell: CorrelationCell) => coefficient(cell.r)}
-            labelClass="font-mono text-[9px] font-bold text-primary-foreground"
+            labelClass="font-mono text-[11px] font-bold text-primary-foreground"
             hoverCellClass="rounded-[2px]"
             hoverCellStyle={{ outlineWidth: 1.5, outlineOffset: 1.5, outlineColor: colors.text }}
           />
@@ -785,7 +785,7 @@ export function AnalysisMonthlyReturns() {
             stagger={0.45}
             inactiveOpacity={0.4}
             label={compact() ? undefined : (row: MonthReturn) => tenths(row.ret)}
-            labelClass="font-mono text-[9px] font-bold text-primary-foreground"
+            labelClass="font-mono text-[11px] font-bold text-primary-foreground"
             hoverCellClass="rounded-[2px]"
             hoverCellStyle={{ outlineWidth: 1.5, outlineOffset: 1.5, outlineColor: colors.text }}
           />
@@ -1237,7 +1237,7 @@ export function AnalysisWatchlist() {
                 <View class="flex-row items-center gap-3 border-b border-border py-2">
                   <View class="w-[92px] flex-col gap-0.5">
                     <Text class="font-mono text-xs font-bold text-foreground">{row.symbol}</Text>
-                    <Text class="text-[10px] leading-tight text-muted-foreground" style={{ numberOfLines: 1 }}>
+                    <Text class="text-[11px] leading-tight text-muted-foreground" style={{ numberOfLines: 1 }}>
                       {row.name}
                     </Text>
                   </View>
@@ -1260,7 +1260,7 @@ export function AnalysisWatchlist() {
                   </View>
                   <View class="w-[68px] flex-col items-end gap-0.5">
                     <Text class="font-mono text-xs font-bold text-foreground">${fixed(last)}</Text>
-                    <Text style={{ color: tone }} class="font-mono text-[10px] font-bold">
+                    <Text style={{ color: tone }} class="font-mono text-[11px] font-bold">
                       {pct(move)}
                     </Text>
                   </View>

@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
 const TRIGGER: &str = "flex h-10 w-full items-center justify-between border-2 border-input \
-    bg-background px-3 font-mono text-xs font-bold uppercase tracking-wider text-foreground \
+    bg-background px-3 font-mono text-xs font-bold text-foreground \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const INVALID: &str = "border-destructive focus-within:ring-destructive";
 const POPUP: &str = "min-w-48 border-2 border-foreground bg-popover p-1 font-mono text-xs \

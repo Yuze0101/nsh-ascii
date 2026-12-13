@@ -105,7 +105,7 @@ export function ChartCard(props: {
     <View class="flex w-full min-w-0 flex-col gap-4 border-2 border-border bg-card p-4">
       <View class="flex w-full min-w-0 flex-col gap-1">
         {eyebrow ? (
-          <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
             {eyebrow}
           </Text>
         ) : null}
@@ -156,7 +156,7 @@ export function ChartChoice<T extends string>(props: {
   if (props.variant === "plain") return tabs;
   return (
     <View class="flex w-full flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
         {props.label}
       </Text>
       {tabs}
@@ -172,7 +172,7 @@ export function ChartReadout(props: {
 }) {
   return (
     <View class="flex w-full flex-col gap-1 border-t border-border pt-3">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
         {props.label}
       </Text>
       <View class="flex w-full flex-row flex-wrap items-baseline gap-2">
@@ -212,7 +212,7 @@ export function ChartFigure(props: {
 }) {
   return (
     <View class="min-w-[96px] flex-1 flex-col gap-1">
-      <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
         {props.label}
       </Text>
       <Text
@@ -227,7 +227,7 @@ export function ChartFigure(props: {
         {props.value}
       </Text>
       {props.note ? (
-        <Text class="font-mono text-[10px] text-muted-foreground">{props.note}</Text>
+        <Text class="font-mono text-[11px] text-muted-foreground">{props.note}</Text>
       ) : null}
     </View>
   );
@@ -274,7 +274,7 @@ export function ChartLegendKey(props: {
           }}
         />
       )}
-      <Text class="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+      <Text class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
         {props.label}
       </Text>
       {props.value ? (
@@ -298,7 +298,7 @@ export function ChartRamp(props: { colors: string[]; labels: string[] }) {
       </View>
       <View class="flex flex-row justify-between gap-2">
         {props.labels.map((label) => (
-          <Text class="font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+          <Text class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
             {label}
           </Text>
         ))}

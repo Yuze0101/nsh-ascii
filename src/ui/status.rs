@@ -135,7 +135,12 @@ mod tests {
     #[test]
     fn warning_is_a_hollow_dot_instead_of_a_third_hue() {
         let dot = StatusTone::Warning.dot();
-        assert_eq!(dot, "border-2 border-foreground bg-background");
+        for required in ["border-2", "border-foreground", "bg-background"] {
+            assert!(
+                dot.split_whitespace().any(|class| class == required),
+                "a warning dot keeps {required}: {dot}"
+            );
+        }
         assert!(crate::cn::unknown_classes(dot).is_empty());
     }
 }

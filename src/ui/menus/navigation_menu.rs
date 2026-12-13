@@ -12,7 +12,7 @@ const ROOT: &str = "relative flex max-w-full flex-row flex-wrap items-center gap
 const LIST: &str = "flex flex-row flex-wrap items-center gap-1";
 const ITEM: &str = "flex";
 const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 border-transparent \
-    px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-foreground \
+    px-3 py-1.5 font-mono text-xs font-bold text-foreground \
     transition-colors duration-150 ease-out hover:bg-foreground hover:text-background \
     focus-visible:bg-foreground focus-visible:text-background disabled:pointer-events-none \
     disabled:opacity-40";

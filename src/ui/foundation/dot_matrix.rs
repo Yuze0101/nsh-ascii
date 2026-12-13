@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 const BASE: &str = "inline-flex flex-col border-2 border-border bg-background p-2 \
-    font-mono text-[11px] leading-none text-foreground";
+    font-mono text-[9px] leading-none text-foreground";
 const ROW: &str = "flex flex-row";
 const CELL: &str = "w-[6px] text-center";
 

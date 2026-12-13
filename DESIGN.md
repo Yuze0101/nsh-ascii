@@ -20,7 +20,7 @@ states and component structure all participate in the same pixel language.
 | Layout grid | 4 points |
 | Corners | Square by default |
 | Borders | 2 points of ink for frames, cards and page chrome; 1 point of muted ink for dividers inside a frame |
-| Type | System monospace first; uppercase for controls and micro-labels, sentence case for content |
+| Type | System monospace first; uppercase for control chrome and micro-labels, sentence case for content |
 | Meta type | 11 points at the smallest; eyebrows, group labels and shortcuts never shrink below it |
 | Contrast | Near-black and paper-white surfaces; one chromatic accent |
 | Shadows | Hard stepped offsets or none; no soft blurred elevation |
@@ -62,12 +62,18 @@ technology and does not enter the reading order.
   items, disclosure triggers, chat text and field content. Capitals are not
   emphasis — when everything shouts, nothing is emphasised, and uppercase
   monospace at 11 points is the least readable form of the typeface.
+- Form option labels (checkbox, radio, switch) are content and use sentence
+  case; toolbar labels (buttons, tabs, toggles, badges, keycaps) stay
+  uppercase. A menu trigger and a selected value render the label as written,
+  never upper-cased by the component.
 - Tracking follows the label. Wide tracking exists only to open up short
   capitals, so it stays with uppercase chrome and never rides on sentence case
   content or paragraphs.
 - Meta text — eyebrows, group labels, shortcuts, timestamps and state dots —
   is 11 points at the smallest. Meta text is raised to that floor instead of
   body copy or control labels being enlarged.
+- Glyph art (dot matrices, ASCII diagrams, texture grids) is not meta text and
+  keeps the size its cell pitch requires.
 - The pixel grid controls insets and gaps, not font rendering. Text remains
   native and selectable; the library does not rasterize labels into images.
 - Prefer 4, 8, 12, 16, 24 and 32 point spacing steps.
@@ -86,7 +92,9 @@ Each token has one job, taken from NSH's semantic vocabulary:
 - `input` marks text-entry and selection controls: fields, textareas,
   one-time-code cells, pickers and the select, combobox and date triggers. A
   control that accepts input reads differently from a frame that only contains
-  it, and focus and invalid states override the border explicitly.
+  it, and focus and invalid states override the border explicitly. `input`
+  clears 3:1 against `background` and `card`; a field placed on `muted` or
+  `secondary` overrides its border because those surfaces dilute it below 3:1.
 - `popover` and `popover-foreground` carry floating surfaces: dropdown, context,
   menubar, navigation, application and submenu content, the select and combobox
   panels, the command palette, tooltips and pickers. Modal page surfaces —
@@ -101,10 +109,13 @@ Each token has one job, taken from NSH's semantic vocabulary:
 Selection and focus should be unmistakable in grayscale. Color is an
 enhancement, not the only state signal.
 
-The accent is a line and a state, never a filled slab. An accented surface
-keeps the paper background and marks itself with a primary rule or border, so
-the accent says "this surface is live" instead of painting an area. Fills stay
-reserved for reverse video and for destructive states.
+The accent is a line and a state. A large surface — a frame, a panel, a
+header — keeps the paper background and marks itself with a primary rule or
+border, so the accent says "this surface is live" instead of painting an area.
+At control size the fill is the signal: dots, bars, thumbs, selected cells and
+badges may use a primary fill, because a border cannot mark an 8-point state.
+Fills stay out of page and panel surfaces, and remain reserved for reverse
+video and for destructive states outside those controls.
 
 Bright accent colors are borders, rules and decoration. Text and icons that
 must stay readable use `foreground`, and `accent-foreground` only on top of an

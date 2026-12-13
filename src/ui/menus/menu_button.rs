@@ -4,8 +4,8 @@ use nsh_base::menu_button as base_menu_button;
 use nsh_core::prelude::*;
 
 const TRIGGER: &str = "inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-2 \
-    border-2 border-foreground bg-background px-3 font-mono text-xs font-bold uppercase \
-    tracking-wider text-foreground hover:bg-foreground hover:text-background \
+    border-2 border-foreground bg-background px-3 font-mono text-xs font-bold \
+    text-foreground hover:bg-foreground hover:text-background \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
     disabled:text-muted-foreground disabled:opacity-100";
@@ -19,7 +19,7 @@ pub struct MenuButtonProps {
     /// The system menu's rows, including nested submenu data.
     #[prop(default)]
     pub items: Prop<Vec<MenuButtonItem>>,
-    /// Visible trigger label, `MENU` by default.
+    /// Visible trigger label, `Menu` by default.
     pub label: Prop<Option<SharedString>>,
     /// Native menu title where the platform shows one.
     pub title: Prop<Option<SharedString>>,
@@ -52,10 +52,7 @@ pub fn MenuButton(props: MenuButtonProps, cx: Scope<MenuButtonEvent>) -> impl In
         .child(text(move || {
             format!(
                 "[ {} ]",
-                label
-                    .get()
-                    .unwrap_or_else(|| SharedString::from("MENU"))
-                    .to_uppercase()
+                label.get().unwrap_or_else(|| SharedString::from("Menu"))
             )
         }))
         .child(

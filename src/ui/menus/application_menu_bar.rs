@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider \
+const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold \
     text-foreground hover:bg-foreground hover:text-background aria-expanded:bg-foreground \
     aria-expanded:text-background";
 const POPUP: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";

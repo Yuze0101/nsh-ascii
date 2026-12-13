@@ -264,7 +264,7 @@ function SideItem(props: {
     <View
       class={`flex-row items-center gap-2 px-3 py-2 ${
         props.active
-          ? "border-l-2 border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground"
+          ? "border-l-2 border-sidebar-foreground bg-sidebar-accent text-sidebar-accent-foreground"
           : "border-l-2 border-transparent hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
       }`}
       role="button"
@@ -941,6 +941,7 @@ function ComponentPage(props: {
       {props.tab() === "preview" ? (
         <AsciiFrame
           title={`${item().title.toUpperCase()} / LIVE DEMO`}
+          tone="accent"
           class="w-full"
         >
           <View class="min-h-[280px] w-full gap-4 p-1 sm:min-h-[320px]" testID="component-preview">

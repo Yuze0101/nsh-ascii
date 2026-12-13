@@ -6,7 +6,7 @@ use crate::cn::cn;
 
 const BASE: &str = "flex flex-col gap-1 font-mono leading-none";
 const FRAMED: &str = "border-2 border-border bg-background p-3 text-xs text-muted-foreground";
-const UNFRAMED: &str = "text-[10px] text-border";
+const UNFRAMED: &str = "text-[11px] text-border";
 const ROW: &str = "flex flex-row gap-2";
 const CELL: &str = "w-3 text-center";
 

@@ -314,12 +314,12 @@ let dataTableRef:
 function StateCell(props: { label: string; note?: string; children: JSX.Element }) {
   return (
     <View class="min-w-0 flex-1 gap-2 border border-border bg-background p-3">
-      <Text class="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
         {props.label}
       </Text>
       {props.children}
       {props.note ? (
-        <Text class="font-mono text-[9px] leading-relaxed text-muted-foreground">{props.note}</Text>
+        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">{props.note}</Text>
       ) : null}
     </View>
   );
@@ -333,7 +333,7 @@ function MatrixPanel(props: { title: string; note: string; children: JSX.Element
           <View class="h-2 w-2 bg-primary" />
           <Text class="font-mono text-[11px] font-bold text-foreground">{props.title}</Text>
         </View>
-        <Text class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">{props.note}</Text>
+        <Text class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{props.note}</Text>
       </View>
       {props.children}
     </View>
@@ -558,7 +558,7 @@ function NewFormDemo(props: { kind: string }) {
                     accessibilityState={{ selected: colorPreview() === target }}
                     onPress={() => colorPreview.set(target)}
                   >
-                    <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
+                    <Text class="font-mono text-[11px] font-bold uppercase tracking-widest">
                       {target === "accent" ? "ACCENT" : "SURFACE"}
                     </Text>
                   </View>
@@ -834,7 +834,7 @@ function MenuButtonDemo() {
   return (
     <View class="w-fit gap-3">
       <MenuButton
-        label="ACTIONS"
+        label="Actions"
         title="Document actions"
         accessibilityLabel="Document actions"
         items={[
@@ -934,7 +934,7 @@ function AsciiPrimitiveDemo(props: {
             </StateCell>
             <StateCell label="WITH CONTENT" note="Grid as texture">
               <PixelGrid columns={10} rows={2} glyph="+">
-                <Text class="font-mono text-[10px] font-bold">Pixel surface</Text>
+                <Text class="font-mono text-[11px] font-bold">Pixel surface</Text>
               </PixelGrid>
             </StateCell>
           </View>
@@ -1074,15 +1074,15 @@ function AsciiPrimitiveDemo(props: {
             <View class="flex-row flex-wrap items-end gap-6">
               <View class="items-center gap-2">
                 <GlyphIcon name="prompt" size="sm" />
-                <Text class="font-mono text-[9px] text-muted-foreground">SM</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">SM</Text>
               </View>
               <View class="items-center gap-2">
                 <GlyphIcon name="prompt" size="md" />
-                <Text class="font-mono text-[9px] text-muted-foreground">MD</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">MD</Text>
               </View>
               <View class="items-center gap-2">
                 <GlyphIcon name="prompt" size="lg" />
-                <Text class="font-mono text-[9px] text-muted-foreground">LG</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">LG</Text>
               </View>
             </View>
           </MatrixPanel>
@@ -1090,27 +1090,27 @@ function AsciiPrimitiveDemo(props: {
             <View class="flex-row flex-wrap items-center gap-5">
               <View class="items-center gap-1">
                 <GlyphIcon name="prompt" size="lg" tone="accent" />
-                <Text class="font-mono text-[9px] text-muted-foreground">PROMPT</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">PROMPT</Text>
               </View>
               <View class="items-center gap-1">
                 <GlyphIcon name="check" size="lg" />
-                <Text class="font-mono text-[9px] text-muted-foreground">CHECK</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">CHECK</Text>
               </View>
               <View class="items-center gap-1">
                 <GlyphIcon name="warning" size="lg" tone="danger" />
-                <Text class="font-mono text-[9px] text-muted-foreground">WARNING</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">WARNING</Text>
               </View>
               <View class="items-center gap-1">
                 <GlyphIcon name="arrowRight" size="lg" tone="muted" />
-                <Text class="font-mono text-[9px] text-muted-foreground">ARROW</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">ARROW</Text>
               </View>
               <View class="items-center gap-1">
                 <GlyphIcon name="box" size="lg" />
-                <Text class="font-mono text-[9px] text-muted-foreground">BOX</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">BOX</Text>
               </View>
               <View class="items-center gap-1">
                 <GlyphIcon name="dot" size="lg" />
-                <Text class="font-mono text-[9px] text-muted-foreground">DOT</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">DOT</Text>
               </View>
             </View>
           </MatrixPanel>
@@ -1219,15 +1219,15 @@ function DisplayBasicDemo(props: { kind: string }) {
             <View class="flex-row flex-wrap items-end gap-5">
               <View class="items-center gap-2">
                 <Avatar label="CL" size="sm" />
-                <Text class="font-mono text-[9px] text-muted-foreground">SM</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">SM</Text>
               </View>
               <View class="items-center gap-2">
                 <Avatar label="AY" />
-                <Text class="font-mono text-[9px] text-muted-foreground">MD</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">MD</Text>
               </View>
               <View class="items-center gap-2">
                 <Avatar label="NS" size="lg" />
-                <Text class="font-mono text-[9px] text-muted-foreground">LG</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">LG</Text>
               </View>
             </View>
           </MatrixPanel>
@@ -1623,7 +1623,7 @@ function DisplayBasicDemo(props: { kind: string }) {
             <View class="gap-3">
               <Progress indeterminate accessibilityLabel="Indexing workspace" />
               <Progress value={82} accessibilityLabel="Uploading bundle">
-                <Text class="font-mono text-[10px] font-bold text-muted-foreground">82%</Text>
+                <Text class="font-mono text-[11px] font-bold text-muted-foreground">82%</Text>
               </Progress>
             </View>
           </MatrixPanel>
@@ -1775,7 +1775,7 @@ function DisplayBasicDemo(props: { kind: string }) {
                 </TableRow>
               </TableBody>
               <TableCaption>
-                <Text class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   {"BUILD JOBS / UPDATED 12:04"}
                 </Text>
               </TableCaption>
@@ -2548,7 +2548,7 @@ function OverlayDemo(props: { kind: string }) {
                       <Button label="-" size="sm" variant="outline" />
                       <View class="flex-1 items-center gap-1">
                         <Text class="font-mono text-5xl font-bold tracking-tighter">350</Text>
-                        <Text class="text-[10px] uppercase text-muted-foreground">Calories/day</Text>
+                        <Text class="text-[11px] uppercase text-muted-foreground">Calories/day</Text>
                       </View>
                       <Button label="+" size="sm" variant="outline" />
                     </View>
@@ -3009,10 +3009,10 @@ function MenuDemo(props: { kind: string }) {
         <View class="w-full flex-col gap-3">
           <ApplicationMenuBar />
           <View class="border-2 border-border bg-card p-4">
-            <Text class="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
-              FILE   EDIT   VIEW   WINDOW   HELP
+            <Text class="font-mono text-xs font-bold text-foreground">
+              File   Edit   View   Window   Help
             </Text>
-            <Text class="mt-2 font-mono text-[10px] leading-4 text-muted-foreground">
+            <Text class="mt-2 font-mono text-[11px] leading-4 text-muted-foreground">
               The platform's application menu is the source of truth. NSH draws this ASCII bar where the
               desktop does not provide one; macOS keeps its system menu bar.
             </Text>
@@ -3228,7 +3228,7 @@ function NavigationDemo(props: { kind: string }) {
                   previousAccessibilityLabel="Previous month, range"
                   nextAccessibilityLabel="Next month, range"
                 />
-                <Text class="font-mono text-[10px] text-muted-foreground">Two endpoints / inclusive range</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">Two endpoints / inclusive range</Text>
               </View>
             </MatrixPanel>
           </View>
@@ -3242,7 +3242,7 @@ function NavigationDemo(props: { kind: string }) {
                   previousAccessibilityLabel="Previous month, outside"
                   nextAccessibilityLabel="Next month, outside"
                 />
-                <Text class="font-mono text-[10px] text-muted-foreground">Adjacent month days keep context</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">Adjacent month days keep context</Text>
               </View>
               <View class="gap-2">
                 <Calendar
@@ -3252,7 +3252,7 @@ function NavigationDemo(props: { kind: string }) {
                   previousAccessibilityLabel="Previous month, disabled"
                   nextAccessibilityLabel="Next month, disabled"
                 />
-                <Text class="font-mono text-[10px] text-muted-foreground">Dates before Dec 12 are disabled</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">Dates before Dec 12 are disabled</Text>
               </View>
             </View>
           </MatrixPanel>
@@ -3664,7 +3664,7 @@ function NavigationDemo(props: { kind: string }) {
               </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
-              <Text class="font-mono text-[10px] text-muted-foreground">BUILD 0001</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">BUILD 0001</Text>
             </SidebarFooter>
           </Sidebar>
           <View class="min-w-0 flex-1 gap-4 p-5">
@@ -3708,7 +3708,7 @@ function EmojiPickerDemo() {
           onSelect={(event) => pickedEmoji.set(event.emoji)}
         />
         <View class="absolute left-3 right-3 top-12 flex-col gap-2 bg-background p-2">
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               RECENT
             </Text>
             <View class="flex-row flex-wrap gap-1">
@@ -3723,7 +3723,7 @@ function EmojiPickerDemo() {
                 </View>
               ))}
             </View>
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               SMILEYS / PEOPLE
             </Text>
             <View class="flex-row flex-wrap gap-1">
@@ -3738,7 +3738,7 @@ function EmojiPickerDemo() {
                 </View>
               ))}
             </View>
-            <Text class="font-mono text-[9px] leading-relaxed text-muted-foreground">
+            <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
               Web fallback grid; native NSH runtimes show the full searchable catalog.
             </Text>
         </View>
@@ -3786,7 +3786,7 @@ function DataDemo(props: { kind: string }) {
             <ChartBar dataKey="errors" />
           </Chart>
           <View class="border-2 border-border bg-card p-3">
-            <Text class="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               NATIVE MINI CHART / PLOT
             </Text>
             <Sparkline accessibilityLabel="Build throughput mini chart" series={sparklineSeries} />
@@ -3905,7 +3905,7 @@ function DataDemo(props: { kind: string }) {
               variant="ghost"
               onPress={() => dataTableSelection.set(null)}
             />
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               {dataTableStatus()}
             </Text>
           </View>
@@ -4123,7 +4123,7 @@ function ChatDemo(props: { kind: string }) {
             <View class="w-full max-w-[560px] gap-3">
               <Marker label="">
                 <MarkerIcon>
-                  <Text class="font-mono text-[10px] font-bold">[G]</Text>
+                  <Text class="font-mono text-[11px] font-bold">[G]</Text>
                 </MarkerIcon>
                 <MarkerContent text="Switched to a new branch" />
               </Marker>
@@ -4356,11 +4356,11 @@ function ChatDemo(props: { kind: string }) {
               </MessageScrollerContent>
             </MessageScrollerViewport>
             <View class="flex-row items-center gap-2 border-t-2 border-border px-4 py-3">
-              <Text class="flex-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <Text class="flex-1 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                 STREAM / ANCHOR / SCROLL
               </Text>
               <MessageScrollerButton>
-                <Text class="font-mono text-[10px] font-bold">[ SEND ]</Text>
+                <Text class="font-mono text-[11px] font-bold">[ SEND ]</Text>
               </MessageScrollerButton>
             </View>
           </View>

@@ -84,7 +84,7 @@ The terminal-paper document family is ready.
 function DemoFrame(props: { label: string; children: JSX.Element }) {
   return (
     <View class="w-full max-w-[760px] flex-col gap-2">
-      <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         {props.label}
       </Text>
       {props.children}
@@ -160,13 +160,13 @@ function DockDemo() {
           },
         }}
         renderTab={(tab: DockTab) => (
-          <Text class="font-mono text-[10px] font-bold uppercase tracking-wider">
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
             {tab.panel}
           </Text>
         )}
         renderPanel={(panel: DockPanel) => (
           <View class="h-full w-full flex-col gap-2 p-3">
-            <Text class="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               {`PANEL / ${panel.id}`}
             </Text>
             <Text class="font-mono text-xs text-foreground">
@@ -246,7 +246,7 @@ function TerminalDemo() {
           />
           <Badge label={`${writes()} writes`} variant="outline" />
         </View>
-        <Text class="font-mono text-[10px] leading-4 text-muted-foreground">
+        <Text class="font-mono text-[11px] leading-4 text-muted-foreground">
           {"[ REF ] TerminalApi.write, reset, text, focus and clearInput are forwarded through the TSX ref."}
         </Text>
       </View>

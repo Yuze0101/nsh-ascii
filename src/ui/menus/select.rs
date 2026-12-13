@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const TRIGGER: &str = "flex h-10 w-full items-center justify-between gap-2 border-2 \
-    border-input bg-background px-3 font-mono text-xs font-bold uppercase tracking-wider \
+    border-input bg-background px-3 font-mono text-xs font-bold \
     text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:border-border \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
