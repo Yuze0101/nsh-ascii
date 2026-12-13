@@ -330,6 +330,7 @@ export function Navigation() {
               ]}
               value={comboValue()}
               multiple
+              placeholder="Select families"
               empty="No matching family"
               accessibilityLabel="Families"
               onValueChange={(event) => comboValue.set(event.value)}

@@ -22,7 +22,9 @@ const GROUP: &str = "px-2 py-1.5 font-mono text-[10px] font-bold uppercase track
     text-muted-foreground";
 const EMPTY: &str = "px-3 py-4 text-center font-mono text-xs uppercase tracking-wider \
     text-muted-foreground";
-const MARK: &str = "text-accent-foreground";
+const MARK: &str = "shrink-0 flex-row items-center whitespace-nowrap text-accent-foreground";
+const SELECTED: &str = "max-w-36 shrink-0 truncate font-mono text-[10px] font-bold \
+    uppercase tracking-wider text-muted-foreground";
 
 /// Props for [`Combobox`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -74,6 +76,16 @@ pub enum ComboboxEvents {
 pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvents>) -> impl IntoElement {
     let own = signal(props.default_value.get_untracked());
     let current = computed(move || props.value.get().unwrap_or_else(|| own.get()));
+    let selected_titles = computed(move || {
+        let values = current.get();
+        props.items.with(|items| {
+            values
+                .iter()
+                .filter_map(|value| items.iter().find(|item| item.value == *value))
+                .map(|item| item.title.clone())
+                .collect::<Vec<_>>()
+        })
+    });
     let empty = props.empty;
     let extra = props.content_class;
     nsh_base::combobox()
@@ -91,12 +103,45 @@ pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvents>) -> impl IntoEle
         .list_class(LIST)
         .item_class(ITEM)
         .group_class(GROUP)
-        .render_item(|entry: &SelectEntry| {
+        .prefix(dynamic(move || {
+            if !props.multiple.get() {
+                return None;
+            }
+            let titles = selected_titles.get();
+            if titles.is_empty() {
+                return None;
+            }
+            let summary = if titles.len() == 1 {
+                titles[0].to_string()
+            } else {
+                format!("{} +{}", titles[0], titles.len() - 1)
+            };
+            Some(
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_2()
+                    .child(text(summary).app_class(Some(SharedString::from(SELECTED))))
+                    .into_element(),
+            )
+        }))
+        .render_item(move |entry: &SelectEntry| {
+            let value = entry.value.clone();
             view()
                 .flex_row()
                 .items_center()
                 .gap_2()
-                .child(text("[x]").app_class(Some(SharedString::from(MARK))))
+                .child(
+                    text(move || {
+                        if current.get().contains(&value) {
+                            "[x]"
+                        } else {
+                            "[ ]"
+                        }
+                    })
+                    .app_class(Some(SharedString::from(MARK)))
+                    .accessibility_elements_hidden(true),
+                )
                 .child(text(entry.title.clone()))
         })
         .empty(dynamic(move || {
@@ -137,7 +182,10 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = [ROOT, INPUT, BUTTON, CONTENT, LIST, ITEM, GROUP, EMPTY, MARK].join(" ");
+        let all = [
+            ROOT, INPUT, BUTTON, CONTENT, LIST, ITEM, GROUP, EMPTY, MARK, SELECTED,
+        ]
+        .join(" ");
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

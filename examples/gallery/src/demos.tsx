@@ -3068,6 +3068,7 @@ function MenuDemo(props: { kind: string }) {
                 ]}
                 value={comboValue()}
                 multiple
+                placeholder="Select families"
                 empty="No matching family"
                 accessibilityLabel="Families"
                 onValueChange={(event) => comboValue.set(event.value)}
@@ -3082,6 +3083,7 @@ function MenuDemo(props: { kind: string }) {
                   { value: "ink", title: "Ink" },
                   { value: "acid", title: "Acid" },
                 ]}
+                placeholder="Select a theme"
                 accessibilityLabel="Theme tone"
               />
             </StateCell>
