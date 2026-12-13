@@ -102,6 +102,8 @@ pub struct RadioProps {
     pub disabled: Prop<bool>,
     /// Spoken label, when different from the visible label.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// Additional content below the label.
+    pub children: Prop<Children>,
 }
 
 /// Events emitted by [`Radio`].
@@ -135,6 +137,7 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
             cx.emit(RadioEvent::CheckedChange(true));
         }
     };
+    let children = props.children;
     nsh_base::radio()
         .checked(move || selected.get())
         .disabled(props.disabled)
@@ -158,7 +161,8 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                 )
                 .child(dynamic(move || {
                     label.get().map(|label| text(label).into_element())
-                })),
+                }))
+                .child(children),
         )
 }
 

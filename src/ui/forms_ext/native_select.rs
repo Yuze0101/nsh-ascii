@@ -85,18 +85,15 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
     });
     let trigger = view()
         .app_class(move || {
-            Some(SharedString::from(if props.invalid.get() {
-                format!("{TRIGGER} {INVALID}")
-            } else {
-                TRIGGER.to_string()
-            }))
-        })
-        .app_class(move || {
-            if props.size.get() == NativeSelectSize::Sm {
-                Some(SharedString::from("h-8 text-[10px]"))
-            } else {
-                None
-            }
+            Some(crate::cn::cn([
+                TRIGGER,
+                if props.size.get() == NativeSelectSize::Sm {
+                    "h-8 text-[10px]"
+                } else {
+                    ""
+                },
+                if props.invalid.get() { INVALID } else { "" },
+            ]))
         })
         .child(text(title))
         .child(text("v"));

@@ -52,6 +52,9 @@ pub struct ButtonGroupProps {
     /// The control size shared by the group.
     #[prop(default)]
     pub size: Prop<crate::ButtonSize>,
+    /// Keeps the group in one line when nested in another group.
+    #[prop(default)]
+    pub nested: Prop<bool>,
 }
 
 /// A group of buttons, inputs and text sharing a border.

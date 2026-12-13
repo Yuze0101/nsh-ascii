@@ -1795,6 +1795,27 @@ function ButtonGroupDemo() {
           </ButtonGroup>
         </View>
       </MatrixPanel>
+      <MatrixPanel title="SIZE + INPUT + NESTED" note="ONE SHARED BORDER">
+        <View class="flex-row flex-wrap items-center gap-4">
+          <ButtonGroup size="sm" accessibilityLabel="Small actions">
+            <Button label="Cut" variant="outline" size="sm" />
+            <Button label="Copy" variant="outline" size="sm" />
+            <Button label="Paste" variant="outline" size="sm" />
+          </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Search group">
+            <InputGroupInput placeholder="Search components" accessibilityLabel="Search components" />
+            <Button label="Go" size="sm" />
+          </ButtonGroup>
+          <ButtonGroup orientation="vertical" size="sm" accessibilityLabel="Nested stack">
+            <Button label="Top" variant="outline" size="sm" />
+            <ButtonGroupSeparator orientation="vertical" />
+            <ButtonGroup accessibilityLabel="Nested actions">
+              <Button label="Left" variant="ghost" size="sm" />
+              <Button label="Right" variant="ghost" size="sm" />
+            </ButtonGroup>
+          </ButtonGroup>
+        </View>
+      </MatrixPanel>
       <View class="w-full flex-col gap-4 md:flex-row">
         <StateCell label="VERTICAL" note="Stacked group">
           <ButtonGroup orientation="vertical" accessibilityLabel="Vertical navigation">
@@ -1970,6 +1991,22 @@ function FormDemo(props: { kind: string }) {
               </View>
             </StateCell>
           </View>
+          <MatrixPanel title="CHOICE CARD" note="RADIO + FIELD CONTENT">
+            <RadioGroup value="kubernetes" accessibilityLabel="Compute environment">
+              <View class="gap-3">
+                <View class="border-2 border-primary bg-card p-3">
+                  <Radio value="kubernetes" label="Kubernetes">
+                    <Muted>Run GPU workloads on a Kubernetes cluster.</Muted>
+                  </Radio>
+                </View>
+                <View class="border-2 border-border bg-background p-3">
+                  <Radio value="vm" label="Virtual machine">
+                    <Muted>Access a VM-configured cluster.</Muted>
+                  </Radio>
+                </View>
+              </View>
+            </RadioGroup>
+          </MatrixPanel>
         </View>
       );
     case "Input":
@@ -2274,6 +2311,12 @@ function FormDemo(props: { kind: string }) {
               <Textarea defaultValue={"Release approved.\nNo further changes."} readonly accessibilityLabel="Read only notes" />
             </StateCell>
           </View>
+          <MatrixPanel title="WITH BUTTON" note="COMPOSED ACTION">
+            <View class="w-full max-w-[560px] gap-2">
+              <Textarea defaultValue="Please review the release notes." accessibilityLabel="Message draft" />
+              <Button label="Send message" size="sm" />
+            </View>
+          </MatrixPanel>
         </View>
       );
     default:
