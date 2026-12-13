@@ -118,10 +118,10 @@ below remain the component-by-component implementation checklist.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `Dialog` | Modal surface |
-| [x] | `AlertDialog` | Confirmation surface |
-| [x] | `Sheet` | Edge sheet |
-| [x] | `Drawer` | Bottom/edge drawer |
+| [x] | `Dialog` | Modal surface: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose` |
+| [x] | `AlertDialog` | Confirmation surface and its `AlertDialogTrigger` |
+| [x] | `Sheet` | Edge sheet and its `SheetTrigger` |
+| [x] | `Drawer` | Bottom/edge drawer and its `DrawerTrigger` |
 | [x] | `Popover` | Anchored popup: `Popover`, `PopoverTrigger`, `PopoverContent` and its header, title, description and footer |
 | [x] | `Tooltip` | Short hint |
 | [x] | `HoverCard` | Rich hover content |
