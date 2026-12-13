@@ -78,10 +78,10 @@ test("core demos follow the reference state groups", async () => {
   expect(app.texts()).toContain("INVALID");
 
   await openComponent(app, "dialog", "DIALOG");
-  expect(app.texts()).toContain("STANDARD MODAL");
+  expect(app.texts()).toContain("EDIT PROFILE");
   expect(app.texts()).toContain("CONFIRMATION");
 
   await openComponent(app, "attachment", "ATTACHMENT");
   expect(app.texts()).toContain("FILE STATES");
-  expect(app.texts()).toContain("ERROR + ACTION");
+  expect(app.texts()).toContain("STRUCTURED FILE");
 }, 60000);

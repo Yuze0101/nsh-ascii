@@ -83,8 +83,8 @@ test("new component demos keep their documented interactions", async () => {
   }
 
   await openComponent(app, "calendar", "CALENDAR");
-  const previous = app.layout("role:button[Previous month]");
-  const next = app.layout("role:button[Next month]");
+  const previous = app.layout("role:button[Previous month, single]");
+  const next = app.layout("role:button[Next month, single]");
   expect(previous).not.toBeNull();
   expect(next).not.toBeNull();
   expect(app.texts()).toContain("DEC");
@@ -131,9 +131,9 @@ test("completed partials expose their full interactive surfaces", async () => {
 
   await openComponent(app, "menubar", "MENUBAR");
   await app.press("text:FILE");
-  await app.waitFor("DOCUMENT");
-  await app.press("text:OPEN");
-  await app.waitFor("MENU / CLOSED / ACTION / OPEN");
+  await app.waitFor("NEW TAB");
+  await app.press("text:NEW TAB");
+  await app.waitFor("MENU / CLOSED / ACTION / NEW TAB");
 
   await openComponent(app, "chart", "CHART");
   expect(app.texts()).toContain("BUILDS");

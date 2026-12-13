@@ -212,6 +212,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
+  SidebarTrigger,
   Skeleton,
   Slider,
   Sparkline,
@@ -2347,19 +2349,24 @@ function OverlayDemo(props: { kind: string }) {
     case "Dialog":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="STANDARD MODAL" note="FOCUS CONTAINMENT">
+          <MatrixPanel title="EDIT PROFILE" note="FORM / FOCUS CONTAINMENT">
             <Dialog trigger={<Button label="Open dialog" />}>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle text="DIALOG / NATIVE MODAL" />
-                  <DialogDescription text="Focus stays inside until the layer closes." />
+                  <DialogTitle text="Edit profile" />
+                  <DialogDescription text="Make changes to your profile here. Click save when you're done." />
                 </DialogHeader>
-                <View class="gap-3">
-                  <Mono>{"> escape / backdrop / close button"}</Mono>
-                  <Mono>{"> native focus restoration"}</Mono>
+                <View class="gap-4">
+                  <Field label="Name">
+                    <Input defaultValue="Pedro Duarte" accessibilityLabel="Name" />
+                  </Field>
+                  <Field label="Username">
+                    <Input defaultValue="@peduarte" accessibilityLabel="Username" />
+                  </Field>
                 </View>
                 <DialogFooter>
-                  <DialogClose button={<Button label="Close" variant="outline" size="sm" />} />
+                  <DialogClose button={<Button label="Cancel" variant="outline" size="sm" />} />
+                  <DialogClose button={<Button label="Save changes" size="sm" />} />
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -2384,15 +2391,15 @@ function OverlayDemo(props: { kind: string }) {
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="DESTRUCTIVE CONFIRMATION" note="ONE CLEAR CHOICE">
-            <AlertDialog trigger={<Button label="Delete build" variant="destructive" />}>
+            <AlertDialog trigger={<Button label="Show dialog" variant="destructive" />}>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle text="CONFIRM DELETE" />
-                  <AlertDialogDescription text="This action keeps the alert semantics of the platform." />
+                  <AlertDialogTitle text="Are you absolutely sure?" />
+                  <AlertDialogDescription text="This action cannot be undone. It will permanently delete your account and remove your data from our servers." />
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel label="Cancel" />
-                  <AlertDialogAction label="Delete" variant="destructive" />
+                  <AlertDialogAction label="Continue" variant="destructive" />
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
@@ -2416,55 +2423,90 @@ function OverlayDemo(props: { kind: string }) {
     case "Sheet":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="RIGHT SHEET" note="INSPECTOR SURFACE">
-            <Sheet trigger={<Button label="Open sheet" variant="outline" />}>
-              <SheetContent side="right">
-                <SheetHeader>
-                  <SheetTitle text="SHEET / RIGHT" />
-                  <SheetDescription text="An edge surface with native focus and dismissal." />
-                </SheetHeader>
-                <View class="gap-2">
-                  <Mono>{"> inspector"}</Mono>
-                  <Mono>{"> settings"}</Mono>
-                </View>
-                <SheetFooter>
-                  <SheetClose button={<Button label="Close" size="sm" />} />
-                </SheetFooter>
-              </SheetContent>
-            </Sheet>
+          <MatrixPanel title="EDIT PROFILE" note="RIGHT EDGE / FORM">
+            <View class="flex-row flex-wrap gap-2">
+              <Sheet trigger={<Button label="Open" variant="outline" />}>
+                <SheetContent side="right">
+                  <SheetHeader>
+                    <SheetTitle text="Edit profile" />
+                    <SheetDescription text="Make changes to your profile here. Click save when you're done." />
+                  </SheetHeader>
+                  <View class="flex-1 gap-4 px-4">
+                    <Field label="Name">
+                      <Input defaultValue="Pedro Duarte" accessibilityLabel="Name" />
+                    </Field>
+                    <Field label="Username">
+                      <Input defaultValue="@peduarte" accessibilityLabel="Username" />
+                    </Field>
+                  </View>
+                  <SheetFooter>
+                    <Button label="Save changes" size="sm" />
+                    <SheetClose button={<Button label="Close" size="sm" variant="outline" />} />
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
+            </View>
           </MatrixPanel>
-          <MatrixPanel title="LEFT SHEET" note="SECONDARY NAVIGATION">
-            <Sheet trigger={<Button label="Open left sheet" variant="outline" />}>
-              <SheetContent side="left">
-                <SheetHeader>
-                  <SheetTitle text="SHEET / LEFT" />
-                  <SheetDescription text="The other edge, same native behavior." />
-                </SheetHeader>
-                <SheetFooter>
-                  <SheetClose button={<Button label="Close" size="sm" />} />
-                </SheetFooter>
-              </SheetContent>
-            </Sheet>
+          <MatrixPanel title="FOUR EDGES" note="TOP / RIGHT / BOTTOM / LEFT">
+            <View class="flex-row flex-wrap gap-2">
+              {(["top", "right", "bottom", "left"] as const).map((side) => (
+                <Sheet trigger={<Button label={side.toUpperCase()} variant="outline" size="sm" />}>
+                  <SheetContent side={side}>
+                    <SheetHeader>
+                      <SheetTitle text={`Edit profile / ${side}`} />
+                      <SheetDescription text="The same form, anchored to another edge." />
+                    </SheetHeader>
+                    <View class="flex-1 gap-4 px-4">
+                      <Field label="Name">
+                        <Input defaultValue="Pedro Duarte" accessibilityLabel={`${side} name`} />
+                      </Field>
+                      <Field label="Username">
+                        <Input defaultValue="@peduarte" accessibilityLabel={`${side} username`} />
+                      </Field>
+                    </View>
+                    <SheetFooter>
+                      <SheetClose button={<Button label="Save changes" size="sm" />} />
+                    </SheetFooter>
+                  </SheetContent>
+                </Sheet>
+              ))}
+            </View>
           </MatrixPanel>
         </View>
       );
     case "Drawer":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="BOTTOM DRAWER" note="DRAG OR CLOSE">
+          <MatrixPanel title="MOVE GOAL" note="CONTROLLED VALUE / BARS">
             <Drawer trigger={<Button label="Open drawer" variant="outline" />}>
               <DrawerContent direction="bottom">
-                <DrawerHeader>
-                  <DrawerTitle text="DRAWER / BOTTOM" />
-                  <DrawerDescription text="Drag or press close to dismiss." />
-                </DrawerHeader>
-                <View class="gap-2">
-                  <Mono>{"> serial console"}</Mono>
-                  <Mono>{"> live metrics"}</Mono>
+                <View class="mx-auto w-full max-w-[420px]">
+                  <DrawerHeader>
+                    <DrawerTitle text="Move goal" />
+                    <DrawerDescription text="Set your daily activity goal." />
+                  </DrawerHeader>
+                  <View class="gap-4 p-4">
+                    <View class="flex-row items-center justify-center gap-4">
+                      <Button label="-" size="sm" variant="outline" />
+                      <View class="flex-1 items-center gap-1">
+                        <Text class="font-mono text-5xl font-bold tracking-tighter">350</Text>
+                        <Text class="text-[10px] uppercase text-muted-foreground">Calories/day</Text>
+                      </View>
+                      <Button label="+" size="sm" variant="outline" />
+                    </View>
+                    <View class="h-[120px] flex-row items-end gap-1 border-b-2 border-border p-1">
+                      {[40, 46, 38, 52, 42, 48, 36, 44, 50, 40, 46, 38, 54].map((height) => (
+                        <View class="flex-1 items-center">
+                          <View class={`w-[80%] bg-foreground`} style={{ height: `${height}%` }} />
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                  <DrawerFooter>
+                    <Button label="Submit" size="sm" />
+                    <DrawerClose button={<Button label="Cancel" size="sm" variant="outline" />} />
+                  </DrawerFooter>
                 </View>
-                <DrawerFooter>
-                  <DrawerClose button={<Button label="Close" size="sm" />} />
-                </DrawerFooter>
               </DrawerContent>
             </Drawer>
           </MatrixPanel>
@@ -2486,14 +2528,39 @@ function OverlayDemo(props: { kind: string }) {
     case "Popover":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="ANCHORED CONTENT" note="NON-MODAL">
+          <MatrixPanel title="DIMENSIONS" note="ANCHORED FORM / NON-MODAL">
             <Popover trigger={<Button label="Open popover" variant="outline" />}>
               <PopoverContent>
                 <PopoverHeader>
-                  <PopoverTitle text="POPOVER / ANCHORED" />
-                  <PopoverDescription text="A small floating surface without modal blocking." />
+                  <PopoverTitle text="Dimensions" />
+                  <PopoverDescription text="Set the dimensions for the layer." />
                 </PopoverHeader>
-                <Badge label="non-modal" variant="accent" />
+                <View class="gap-3">
+                  <View class="flex-row items-center gap-3">
+                    <Text class="w-[90px] text-xs text-muted-foreground">Width</Text>
+                    <View class="flex-1">
+                      <Input defaultValue="100%" accessibilityLabel="Width" />
+                    </View>
+                  </View>
+                  <View class="flex-row items-center gap-3">
+                    <Text class="w-[90px] text-xs text-muted-foreground">Max. width</Text>
+                    <View class="flex-1">
+                      <Input defaultValue="300px" accessibilityLabel="Max width" />
+                    </View>
+                  </View>
+                  <View class="flex-row items-center gap-3">
+                    <Text class="w-[90px] text-xs text-muted-foreground">Height</Text>
+                    <View class="flex-1">
+                      <Input defaultValue="25px" accessibilityLabel="Height" />
+                    </View>
+                  </View>
+                  <View class="flex-row items-center gap-3">
+                    <Text class="w-[90px] text-xs text-muted-foreground">Max. height</Text>
+                    <View class="flex-1">
+                      <Input defaultValue="none" accessibilityLabel="Max height" />
+                    </View>
+                  </View>
+                </View>
               </PopoverContent>
             </Popover>
           </MatrixPanel>
@@ -2527,17 +2594,21 @@ function OverlayDemo(props: { kind: string }) {
     case "HoverCard":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="RICH PREVIEW" note="HOVER OR FOCUS">
-            <HoverCard trigger={<Button label="Hover card" variant="ghost" />}>
+          <MatrixPanel title="PROFILE PREVIEW" note="HOVER OR FOCUS">
+            <HoverCard trigger={<Button label="@nextjs" variant="link" />}>
               <HoverCardContent>
-                <HoverCardHeader>
-                  <HoverCardTitle text="RICH PREVIEW" />
-                  <HoverCardDescription text="Hover or focus to reveal a richer callout." />
-                </HoverCardHeader>
+                <View class="flex-row gap-4">
+                  <Avatar label="VC" />
+                  <View class="flex-1 gap-1">
+                    <Text class="text-sm font-bold">@nextjs</Text>
+                    <Muted>The React Framework, created and maintained by @vercel.</Muted>
+                    <Text class="text-xs text-muted-foreground">Joined December 2021</Text>
+                  </View>
+                </View>
               </HoverCardContent>
             </HoverCard>
           </MatrixPanel>
-          <MatrixPanel title="PROFILE PREVIEW" note="MORE THAN A TOOLTIP">
+          <MatrixPanel title="TEAM MEMBER" note="MORE THAN A TOOLTIP">
             <HoverCard trigger={<Button label="Reviewer profile" variant="outline" />}>
               <HoverCardContent>
                 <HoverCardHeader>
@@ -2940,207 +3011,320 @@ function NavigationDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Accordion":
       return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="COLLAPSIBLE / SINGLE" note="ONE OPEN AT A TIME">
-            <Accordion defaultValue={["build"]} collapsible>
-              <AccordionItem value="build">
-                <AccordionTrigger label="Build pipeline" />
-                <AccordionContent>
-                  <Mono>{"> cargo test -> nsh test -> nsh package --target web"}</Mono>
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="render">
-                <AccordionTrigger label="Rendering" />
-                <AccordionContent>
-                  <Mono>{"> one Rust implementation / native views / HTML on web"}</Mono>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </MatrixPanel>
-          <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="MULTIPLE" note="Several panels can stay open">
-              <Accordion multiple defaultValue={["a", "b"]}>
-                <AccordionItem value="a">
-                  <AccordionTrigger label="Input" />
-                  <AccordionContent>
-                    <Mono>Native keyboard and pointer events.</Mono>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="b">
-                  <AccordionTrigger label="Output" />
-                  <AccordionContent>
-                    <Mono>One renderer per platform.</Mono>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </StateCell>
-            <StateCell label="DISABLED ITEM" note="Remaining rows stay live">
-              <Accordion collapsible>
-                <AccordionItem value="locked" disabled>
-                  <AccordionTrigger label="Locked section" />
-                  <AccordionContent>
-                    <Mono>Unavailable.</Mono>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="open">
-                  <AccordionTrigger label="Available section" />
-                  <AccordionContent>
-                    <Mono>Open this section.</Mono>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </StateCell>
-          </View>
+        <View class="w-full max-w-[720px]">
+          <Accordion collapsible defaultValue={["item-1"]}>
+            <AccordionItem value="item-1">
+              <AccordionTrigger label="Product Information" />
+              <AccordionContent>
+                <View class="gap-3">
+                  <Muted>
+                    Our flagship product combines cutting-edge technology with a sleek design. Built
+                    with premium materials, it offers reliable performance and an intuitive interface.
+                  </Muted>
+                  <Muted>
+                    Key features include advanced processing capabilities and a workflow designed for
+                    beginners and experts alike.
+                  </Muted>
+                </View>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
+              <AccordionTrigger label="Shipping Details" />
+              <AccordionContent>
+                <View class="gap-3">
+                  <Muted>Worldwide shipping through trusted courier partners.</Muted>
+                  <Muted>Standard delivery takes 3-5 days. Express delivery takes 1-2 days.</Muted>
+                </View>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3">
+              <AccordionTrigger label="Return Policy" />
+              <AccordionContent>
+                <View class="gap-3">
+                  <Muted>A 30-day return policy applies to every purchase.</Muted>
+                  <Muted>Returns include free shipping and refunds within 48 hours.</Muted>
+                </View>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </View>
       );
     case "Calendar":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="DATE SELECTION" note="SWITCH MODE">
-            <View class="gap-4">
-              <View class="flex-row flex-wrap gap-2">
-                {(["single", "range", "outside"] as const).map((mode) => (
-                  <View
-                    class={`border-2 px-3 py-2 ${
-                      calendarPreview() === mode
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    }`}
-                    role="button"
-                    accessibilityLabel={`Calendar ${mode}`}
-                    accessibilityState={{ selected: calendarPreview() === mode }}
-                    onPress={() => calendarPreview.set(mode)}
-                  >
-                    <Text class="font-mono text-[10px] font-bold uppercase tracking-widest">
-                      {mode === "single" ? "SINGLE DATE" : mode === "range" ? "RANGE" : "OUTSIDE DAYS"}
-                    </Text>
-                  </View>
-                ))}
+          <View class="w-full flex-col gap-4 xl:flex-row xl:items-start">
+            <MatrixPanel title="SINGLE" note="ONE SELECTED DATE">
+              <Calendar
+                mode="single"
+                defaultSelected="2026-12-12"
+                previousAccessibilityLabel="Previous month, single"
+                nextAccessibilityLabel="Next month, single"
+                onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
+              />
+            </MatrixPanel>
+            <MatrixPanel title="RANGE" note="INCLUSIVE ENDPOINTS">
+              <View class="gap-2">
+                <Calendar
+                  mode="range"
+                  defaultSelected={["2026-12-08", "2026-12-12"]}
+                  previousAccessibilityLabel="Previous month, range"
+                  nextAccessibilityLabel="Next month, range"
+                />
+                <Text class="font-mono text-[10px] text-muted-foreground">TWO ENDPOINTS / INCLUSIVE RANGE</Text>
               </View>
-              {calendarPreview() === "single" ? (
+            </MatrixPanel>
+          </View>
+          <MatrixPanel title="OUTSIDE DAYS + DISABLED DATES" note="CONTEXT AND CONSTRAINTS">
+            <View class="w-full flex-col gap-4 xl:flex-row xl:items-start">
+              <View class="gap-2">
                 <Calendar
                   mode="single"
-                  defaultSelected="2026-12-12"
-                  previousAccessibilityLabel="Previous month"
-                  nextAccessibilityLabel="Next month"
-                  onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
+                  defaultSelected="2026-12-03"
+                  showOutsideDays
+                  previousAccessibilityLabel="Previous month, outside"
+                  nextAccessibilityLabel="Next month, outside"
                 />
-              ) : calendarPreview() === "range" ? (
-                <View class="gap-2">
-                  <Calendar mode="range" defaultSelected={["2026-12-08", "2026-12-12"]} />
-                  <Text class="font-mono text-[10px] text-muted-foreground">Two endpoints / inclusive range</Text>
-                </View>
-              ) : (
-                <View class="gap-2">
-                  <Calendar mode="single" defaultSelected="2026-12-03" showOutsideDays />
-                  <Text class="font-mono text-[10px] text-muted-foreground">Adjacent month days keep context</Text>
-                </View>
-              )}
+                <Text class="font-mono text-[10px] text-muted-foreground">ADJACENT MONTH DAYS KEEP CONTEXT</Text>
+              </View>
+              <View class="gap-2">
+                <Calendar
+                  mode="single"
+                  defaultSelected="2026-12-15"
+                  disabledMatcher={{ before: "2026-12-12" }}
+                  previousAccessibilityLabel="Previous month, disabled"
+                  nextAccessibilityLabel="Next month, disabled"
+                />
+                <Text class="font-mono text-[10px] text-muted-foreground">DATES BEFORE DEC 12 ARE DISABLED</Text>
+              </View>
             </View>
           </MatrixPanel>
         </View>
       );
     case "Carousel":
       return (
-        <View class="w-full overflow-hidden" testID="core-carousel">
-          <Carousel accessibilityLabel="Release notes">
-          <CarouselContent>
-            <CarouselItem accessibilityLabel="Release notes one">
-              <Card eyebrow="SLIDE / 01" title="Foundations">
-                <Muted>Pixel primitives, dense controls and native form behavior.</Muted>
-              </Card>
-            </CarouselItem>
-            <CarouselItem accessibilityLabel="Release notes two">
-              <Card eyebrow="SLIDE / 02" title="Overlays">
-                <Muted>Modal shells, popovers and transient feedback.</Muted>
-              </Card>
-            </CarouselItem>
-            <CarouselItem accessibilityLabel="Release notes three">
-              <Card eyebrow="SLIDE / 03" title="Data">
-                <Muted>Tables, charts, trees and terminal recipes.</Muted>
-              </Card>
-            </CarouselItem>
-          </CarouselContent>
-          <View class="mt-3 flex-row items-center justify-between">
-            <CarouselPrevious>
-              <Text>{"<"}</Text>
-            </CarouselPrevious>
-            <CarouselPagination accessibilityLabel="Release slides">
-              <CarouselPaginationItem index={0}>
-                <Text>1</Text>
-              </CarouselPaginationItem>
-              <CarouselPaginationItem index={1}>
-                <Text>2</Text>
-              </CarouselPaginationItem>
-              <CarouselPaginationItem index={2}>
-                <Text>3</Text>
-              </CarouselPaginationItem>
-            </CarouselPagination>
-            <CarouselNext>
-              <Text>{">"}</Text>
-            </CarouselNext>
+        <View class="w-full gap-5" testID="core-carousel">
+          <View class="w-full flex-col gap-5 lg:flex-row">
+            <MatrixPanel title="HORIZONTAL" note="SWIPE / PREVIOUS / NEXT">
+              <View class="w-full max-w-[380px]">
+                <Carousel accessibilityLabel="Release notes">
+                  <CarouselContent>
+                    {[1, 2, 3, 4, 5].map((index) => (
+                      <CarouselItem accessibilityLabel={`Release slide ${index}`}>
+                        <View class="border-2 border-border bg-card p-2">
+                          <View class="h-[180px] items-center justify-center border-2 border-foreground bg-muted">
+                            <Text class="font-mono text-4xl font-bold tracking-widest text-accent-foreground">
+                              {String(index)}
+                            </Text>
+                          </View>
+                        </View>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <View class="mt-3 flex-row items-center justify-between">
+                    <CarouselPrevious>
+                      <Text>{"<"}</Text>
+                    </CarouselPrevious>
+                    <CarouselPagination accessibilityLabel="Release slides">
+                      {[0, 1, 2, 3, 4].map((index) => (
+                        <CarouselPaginationItem index={index}>
+                          <Text>{String(index + 1)}</Text>
+                        </CarouselPaginationItem>
+                      ))}
+                    </CarouselPagination>
+                    <CarouselNext>
+                      <Text>{">"}</Text>
+                    </CarouselNext>
+                  </View>
+                </Carousel>
+              </View>
+            </MatrixPanel>
+            <MatrixPanel title="VERTICAL" note="UP / DOWN">
+              <View class="w-full max-w-[380px]">
+                <Carousel orientation="vertical" accessibilityLabel="Vertical examples">
+                  <CarouselContent>
+                    {["ALPHA", "BETA", "GAMMA"].map((label) => (
+                      <CarouselItem accessibilityLabel={`Vertical slide ${label}`}>
+                        <View class="h-[140px] items-center justify-center border-2 border-foreground bg-card p-4">
+                          <Text class="font-mono text-lg font-bold tracking-widest">{label}</Text>
+                          <Muted>Native vertical movement</Muted>
+                        </View>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <View class="mt-3 flex-row items-center justify-between">
+                    <CarouselPrevious>
+                      <Text>{"^"}</Text>
+                    </CarouselPrevious>
+                    <CarouselNext>
+                      <Text>{"v"}</Text>
+                    </CarouselNext>
+                  </View>
+                </Carousel>
+              </View>
+            </MatrixPanel>
           </View>
-          </Carousel>
+          <MatrixPanel title="PAGINATED" note="ONE OF THREE">
+            <View class="w-full max-w-[520px]">
+              <Carousel accessibilityLabel="Component families">
+                <CarouselContent>
+                  <CarouselItem accessibilityLabel="Foundations">
+                    <Card eyebrow="SLIDE / 01" title="Foundations">
+                      <Muted>Pixel primitives, dense controls and native form behavior.</Muted>
+                    </Card>
+                  </CarouselItem>
+                  <CarouselItem accessibilityLabel="Overlays">
+                    <Card eyebrow="SLIDE / 02" title="Overlays">
+                      <Muted>Modal shells, popovers and transient feedback.</Muted>
+                    </Card>
+                  </CarouselItem>
+                  <CarouselItem accessibilityLabel="Data">
+                    <Card eyebrow="SLIDE / 03" title="Data">
+                      <Muted>Tables, charts, trees and terminal recipes.</Muted>
+                    </Card>
+                  </CarouselItem>
+                </CarouselContent>
+                <View class="mt-3 flex-row items-center justify-between">
+                  <CarouselPrevious>
+                    <Text>{"<"}</Text>
+                  </CarouselPrevious>
+                  <CarouselPagination accessibilityLabel="Family slides">
+                    <CarouselPaginationItem index={0}>
+                      <Text>1</Text>
+                    </CarouselPaginationItem>
+                    <CarouselPaginationItem index={1}>
+                      <Text>2</Text>
+                    </CarouselPaginationItem>
+                    <CarouselPaginationItem index={2}>
+                      <Text>3</Text>
+                    </CarouselPaginationItem>
+                  </CarouselPagination>
+                  <CarouselNext>
+                    <Text>{">"}</Text>
+                  </CarouselNext>
+                </View>
+              </Carousel>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Collapsible":
       return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="OPEN BY DEFAULT" note="ONE INLINE DISCLOSURE">
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger label="Keyboard map" />
+        <View class="w-full max-w-[460px]">
+          <Collapsible>
+            <View class="flex-row items-center justify-between gap-4 px-1">
+              <Text class="text-sm font-bold">@nsh-ascii starred 3 repositories</Text>
+              <CollapsibleTrigger label="Toggle repositories" />
+            </View>
+            <View class="gap-2 pt-2">
+              <View class="border-2 border-border px-4 py-2">
+                <Mono>@nsh-ascii/primitives</Mono>
+              </View>
               <CollapsibleContent>
                 <View class="gap-2">
-                  <Mono>CTRL + K .... COMMAND</Mono>
-                  <Mono>CTRL + R .... REBUILD</Mono>
-                  <Mono>ESC ......... CLOSE</Mono>
+                  <View class="border-2 border-border px-4 py-2">
+                    <Mono>@nsh-ascii/tokens</Mono>
+                  </View>
+                  <View class="border-2 border-border px-4 py-2">
+                    <Mono>@nsh-ascii/cli</Mono>
+                  </View>
                 </View>
               </CollapsibleContent>
-            </Collapsible>
-          </MatrixPanel>
-          <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="CLOSED" note="Initial state">
-              <Collapsible>
-                <CollapsibleTrigger label="Advanced options" />
-                <CollapsibleContent>
-                  <Mono>Hidden until requested.</Mono>
-                </CollapsibleContent>
-              </Collapsible>
-            </StateCell>
-            <StateCell label="DISABLED" note="Trigger stays named">
-              <Collapsible>
-                <CollapsibleTrigger label="Managed by policy" disabled />
-                <CollapsibleContent>
-                  <Mono>Unavailable.</Mono>
-                </CollapsibleContent>
-              </Collapsible>
-            </StateCell>
-          </View>
+            </View>
+          </Collapsible>
         </View>
       );
     case "Tabs":
       return (
-        <Tabs value={tab()} onValueChange={(event) => tab.set(event.value)}>
-          <TabsList accessibilityLabel="Component examples">
-            <TabsTrigger value="tokens" label="Tokens" />
-            <TabsTrigger value="surface" label="Surface" />
-            <TabsTrigger value="behavior" label="Behavior" />
-          </TabsList>
-          <TabsContent value="tokens">
-            <View class="flex-row flex-wrap gap-2">
-              <Badge label="paper" variant="outline" />
-              <Badge label="ink" />
-              <Badge label="acid" variant="accent" />
-              <Badge label="danger" variant="danger" />
-            </View>
-          </TabsContent>
-          <TabsContent value="surface">
-            <Mono>HARD EDGE / 02PX BORDER / 00PX RADIUS</Mono>
-          </TabsContent>
-          <TabsContent value="behavior">
-            <StatusLine label="KEYBOARD" value="ARROW KEYS" tone="success" />
-          </TabsContent>
-        </Tabs>
+        <View class="w-full flex-col gap-5 lg:flex-row lg:items-start">
+          <View class="w-full max-w-[420px]">
+            <Tabs value={tab()} onValueChange={(event) => tab.set(event.value)}>
+              <TabsList accessibilityLabel="Account tabs">
+                <TabsTrigger value="account" label="Account" />
+                <TabsTrigger value="password" label="Password" />
+              </TabsList>
+              <TabsContent value="account">
+                <Card class="w-full">
+                  <CardHeader>
+                    <CardTitle text="Account" />
+                    <CardDescription text="Make changes to your account here. Click save when done." />
+                  </CardHeader>
+                  <CardContent>
+                    <View class="gap-4">
+                      <Field label="Name">
+                        <Input defaultValue="Pedro Duarte" accessibilityLabel="Name" />
+                      </Field>
+                      <Field label="Username">
+                        <Input defaultValue="@peduarte" accessibilityLabel="Username" />
+                      </Field>
+                    </View>
+                  </CardContent>
+                  <CardFooter>
+                    <Button label="Save changes" size="sm" />
+                  </CardFooter>
+                </Card>
+              </TabsContent>
+              <TabsContent value="password">
+                <Card class="w-full">
+                  <CardHeader>
+                    <CardTitle text="Password" />
+                    <CardDescription text="Change your password here. After saving you will be logged out." />
+                  </CardHeader>
+                  <CardContent>
+                    <View class="gap-4">
+                      <Field label="Current password">
+                        <Input defaultValue="nsh-ascii" masked accessibilityLabel="Current password" />
+                      </Field>
+                      <Field label="New password">
+                        <Input defaultValue="pixel-grid" masked accessibilityLabel="New password" />
+                      </Field>
+                    </View>
+                  </CardContent>
+                  <CardFooter>
+                    <Button label="Save password" size="sm" />
+                  </CardFooter>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </View>
+          <View class="min-w-0 flex-1 gap-5">
+            <MatrixPanel title="LINE" note="UNDERLINE WITHOUT A TRACK">
+              <Tabs defaultValue="overview">
+                <TabsList variant="line" accessibilityLabel="Line tabs">
+                  <TabsTrigger value="overview" label="Overview" />
+                  <TabsTrigger value="analytics" label="Analytics" />
+                  <TabsTrigger value="reports" label="Reports" />
+                </TabsList>
+                <TabsContent value="overview">
+                  <Mono>OVERVIEW / SUMMARY PANEL</Mono>
+                </TabsContent>
+                <TabsContent value="analytics">
+                  <Mono>ANALYTICS / TRAFFIC PANEL</Mono>
+                </TabsContent>
+                <TabsContent value="reports">
+                  <Mono>REPORTS / EXPORT PANEL</Mono>
+                </TabsContent>
+              </Tabs>
+            </MatrixPanel>
+            <MatrixPanel title="VERTICAL" note="SIDE RAIL / DISABLED ITEM">
+              <Tabs defaultValue="general" orientation="vertical">
+                <TabsList accessibilityLabel="Settings tabs">
+                  <TabsTrigger value="general" label="General" />
+                  <TabsTrigger value="security" label="Security" />
+                  <TabsTrigger value="billing" label="Billing" disabled />
+                </TabsList>
+                <TabsContent value="general">
+                  <Mono>GENERAL / PROFILE AND LOCALE</Mono>
+                </TabsContent>
+                <TabsContent value="security">
+                  <Mono>SECURITY / SESSIONS AND KEYS</Mono>
+                </TabsContent>
+                <TabsContent value="billing">
+                  <Mono>BILLING / UNAVAILABLE</Mono>
+                </TabsContent>
+              </Tabs>
+            </MatrixPanel>
+          </View>
+        </View>
       );
     case "Stepper":
       return (
@@ -3195,63 +3379,151 @@ function NavigationDemo(props: { kind: string }) {
       );
     case "Resizable":
       return (
-        <View class="h-[240px]">
-          <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize panels">
-            <ResizablePanel size={220} minSize={140}>
-              <View class="h-full gap-2 border-2 border-border bg-card p-4">
-                <Eyebrow>LEFT PANEL</Eyebrow>
-                <Mono>{"> source tree"}</Mono>
-              </View>
-            </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel size={260} minSize={140}>
-              <View class="h-full gap-2 border-2 border-border bg-card p-4">
-                <Eyebrow>RIGHT PANEL</Eyebrow>
-                <Mono>{"> inspector"}</Mono>
-              </View>
-            </ResizablePanel>
-          </ResizablePanelGroup>
+        <View class="w-full gap-4">
+          <MatrixPanel title="DEFAULT" note="NESTED SPLIT">
+            <View class="h-[260px] w-full max-w-[560px] border-2 border-border">
+              <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize panels">
+                <ResizablePanel size={220} minSize={140}>
+                  <View class="h-full gap-2 bg-card p-4">
+                    <Eyebrow>ONE</Eyebrow>
+                    <Mono>{"> source tree"}</Mono>
+                  </View>
+                </ResizablePanel>
+                <ResizableHandle />
+                <ResizablePanel size={300} minSize={160}>
+                  <ResizablePanelGroup orientation="vertical" handleAccessibilityLabel="Resize rows">
+                    <ResizablePanel size={130} minSize={80}>
+                      <View class="h-full gap-2 bg-background p-4">
+                        <Eyebrow>TWO</Eyebrow>
+                        <Mono>{"> inspector"}</Mono>
+                      </View>
+                    </ResizablePanel>
+                    <ResizableHandle />
+                    <ResizablePanel size={130} minSize={80}>
+                      <View class="h-full gap-2 bg-card p-4">
+                        <Eyebrow>THREE</Eyebrow>
+                        <Mono>{"> preview"}</Mono>
+                      </View>
+                    </ResizablePanel>
+                  </ResizablePanelGroup>
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="WITH HANDLE" note="VISIBLE GRIP">
+            <View class="h-[220px] w-full max-w-[560px] border-2 border-border">
+              <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize workspace">
+                <ResizablePanel size={180} minSize={120}>
+                  <View class="h-full gap-2 bg-card p-4">
+                    <Eyebrow>SIDEBAR</Eyebrow>
+                    <Mono>{"> navigation"}</Mono>
+                  </View>
+                </ResizablePanel>
+                <ResizableHandle>
+                  <View class="h-8 w-1 bg-primary" />
+                </ResizableHandle>
+                <ResizablePanel size={320} minSize={160}>
+                  <View class="h-full gap-2 bg-background p-4">
+                    <Eyebrow>CONTENT</Eyebrow>
+                    <Mono>{"> workspace"}</Mono>
+                  </View>
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "ScrollArea":
       return (
-        <ScrollArea class="h-[220px]">
-          <View class="gap-2">
-            {Array.from({ length: 14 }, (_, index) => (
-              <Mono>{`> log row ${String(index + 1).padStart(2, "0")} / native scroll`}</Mono>
-            ))}
-          </View>
-        </ScrollArea>
+        <View class="w-full flex-col gap-4 lg:flex-row lg:items-start">
+          <MatrixPanel title="VERTICAL" note="TAGS / 50 ROWS">
+            <ScrollArea class="h-[280px] w-full max-w-[240px] border-2 border-border p-3">
+              <View class="gap-2">
+                <Text class="text-sm font-bold">Tags</Text>
+                {Array.from({ length: 50 }, (_, index) => (
+                  <View class="gap-1">
+                    <Mono>{`v1.2.0-beta.${50 - index}`}</Mono>
+                    <View class="h-px w-full bg-border" />
+                  </View>
+                ))}
+              </View>
+            </ScrollArea>
+          </MatrixPanel>
+          <MatrixPanel title="HORIZONTAL" note="ARTWORK STRIP">
+            <ScrollArea orientation="horizontal" class="w-full max-w-[520px] border-2 border-border p-3">
+              <View class="flex-row gap-3">
+                {["ORNELLA BINNI", "TOM BYROM", "VLADIMIR MALYAVKO"].map((artist, index) => (
+                  <View class="w-[220px] shrink-0 gap-2">
+                    <View class="h-[180px] items-center justify-center border-2 border-foreground bg-muted">
+                      <Text class="font-mono text-3xl font-bold tracking-widest text-accent-foreground">
+                        {`0${index + 1}`}
+                      </Text>
+                    </View>
+                    <Mono>{`PHOTO BY ${artist}`}</Mono>
+                  </View>
+                ))}
+              </View>
+            </ScrollArea>
+          </MatrixPanel>
+        </View>
       );
     case "Sidebar":
       return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="WORKSPACE RAIL" note="GROUPS + FOOTER">
-            <Sidebar class="h-[300px] max-w-[320px]">
-          <SidebarHeader>
-            <Text class="font-mono text-sm font-bold tracking-widest">NSH://</Text>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel label="WORKSPACE" />
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton label="Overview" selected />
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton label="Components" />
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton label="Settings" />
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroup>
-          </SidebarContent>
-          <SidebarFooter>
-            <Text class="font-mono text-[10px] text-muted-foreground">BUILD 0001</Text>
-          </SidebarFooter>
-            </Sidebar>
-          </MatrixPanel>
+        <View class="h-[520px] w-full border-2 border-border">
+          <Sidebar class="h-[520px] max-w-[260px]">
+            <SidebarHeader>
+              <Text class="font-mono text-sm font-bold tracking-widest">NSH://</Text>
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel label="WORKSPACE" />
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Overview" selected />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Components" />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Settings" />
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+              <SidebarSeparator />
+              <SidebarGroup>
+                <SidebarGroupLabel label="LIBRARY" />
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Buttons" />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Forms" />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Charts" />
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+            </SidebarContent>
+            <SidebarFooter>
+              <Text class="font-mono text-[10px] text-muted-foreground">BUILD 0001</Text>
+            </SidebarFooter>
+          </Sidebar>
+          <View class="min-w-0 flex-1 gap-4 p-5">
+            <View class="flex-row items-center gap-2">
+              <SidebarTrigger />
+              <Text class="text-sm text-muted-foreground">Dashboard</Text>
+            </View>
+            <View class="flex-row gap-3">
+              <View class="h-24 flex-1 border-2 border-border bg-muted" />
+              <View class="h-24 flex-1 border-2 border-border bg-muted" />
+              <View class="h-24 flex-1 border-2 border-border bg-muted" />
+            </View>
+            <View class="min-h-[220px] flex-1 border-2 border-border bg-card p-4">
+              <Eyebrow>INSET</Eyebrow>
+              <Muted>The sidebar inset holds the routed workspace content.</Muted>
+            </View>
+          </View>
         </View>
       );
     default:

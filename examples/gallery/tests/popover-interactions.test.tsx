@@ -12,10 +12,10 @@ test("both popover triggers open and close their content", async () => {
   await openPopoverPage(app);
 
   await app.press("Open popover");
-  await app.waitFor("POPOVER / ANCHORED");
-  expect(app.texts()).toContain("A small floating surface without modal blocking.");
+  await app.waitFor("DIMENSIONS");
+  expect(app.texts()).toContain("Set the dimensions for the layer.");
   await app.keyboard.press("escape");
-  await app.waitFor("POPOVER / ANCHORED", { state: "gone" });
+  await app.waitFor("Set the dimensions for the layer.", { state: "gone" });
 
   await app.press("Build options");
   await app.waitFor("QUICK ACTIONS");
@@ -28,7 +28,7 @@ test("the popover trigger exposes its expanded state", async () => {
   const trigger = app.accessibility("role:button[Open popover]");
   expect(trigger?.expanded).toBe(false);
   await app.press("Open popover");
-  await app.waitFor("POPOVER / ANCHORED");
+  await app.waitFor("DIMENSIONS");
   expect(app.accessibility("role:button[Open popover]")?.expanded).toBe(true);
 }, 30000);
 
@@ -45,6 +45,6 @@ test("the tooltip and hover card still open from their triggers", async () => {
 
   await app.press("Variant Hover Card");
   await app.waitFor(":: HOVER CARD / LIVE DEMO");
-  await app.hover("Hover card");
-  await app.waitFor("RICH PREVIEW");
+  await app.hover("@nextjs");
+  await app.waitFor("Joined December 2021");
 }, 30000);
