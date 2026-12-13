@@ -16,7 +16,7 @@ import { hasUsage } from "../src/usage";
 test("every catalog entry has explicit usage and API metadata", () => {
   for (const item of catalog) {
     expect(hasUsage(item.name)).toBe(true);
-    expect(Object.hasOwn(apiByComponent, item.name)).toBe(true);
+    expect(apiByComponent[item.name]).toBeDefined();
   }
 });
 

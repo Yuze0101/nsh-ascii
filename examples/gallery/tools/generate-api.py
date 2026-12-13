@@ -13,7 +13,10 @@ OUTPUT = GALLERY / "src/api.ts"
 
 
 def interface_body(source: str, name: str) -> str | None:
-    match = re.search(rf"export interface {re.escape(name)}Props[^{{]*{{", source)
+    match = re.search(
+        rf"(?m)^export interface {re.escape(name)}Props(?:<[^>]*>)?\s*(?:extends [^{{]+)?\{{",
+        source,
+    )
     if not match:
         return None
     start = match.end()
@@ -76,6 +79,9 @@ def props(body: str) -> list[dict[str, str | bool]]:
                 in_doc = False
             continue
         if current is None:
+            if not line or line.startswith("}"):
+                doc = []
+                continue
             if not re.match(r"[A-Za-z][A-Za-z0-9]*\??:", line):
                 doc = []
                 continue

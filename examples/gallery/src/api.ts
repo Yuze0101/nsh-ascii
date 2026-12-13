@@ -2079,41 +2079,37 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
-  "NavStack": [
+  "NavStack": [],
+  "NavPage": [],
+  "Tabs": [
     {
-      "name": "state",
-      "type": "NavStackState<R>",
-      "doc": "",
+      "name": "value",
+      "type": "string | null",
+      "doc": "Controlled selected value.",
       "event": false
     },
     {
-      "name": "testID",
+      "name": "defaultValue",
       "type": "string",
-      "doc": "Finds the stack in tests and `nsh test --trace`.",
+      "doc": "Initial value when uncontrolled.",
       "event": false
     },
     {
-      "name": "style",
-      "type": "StyleProp<ViewStyle>",
-      "doc": "",
-      "event": false
-    },
-    {
-      "name": "class",
-      "type": "string",
-      "doc": "",
+      "name": "orientation",
+      "type": "TabsOrientation",
+      "doc": "Layout and keyboard direction.",
       "event": false
     },
     {
       "name": "children",
-      "type": "(route: R, index: Accessor<number>) => JSX.Element",
-      "doc": "Renders a route; return a `<NavPage>` for header options.",
+      "type": "JSX.Element",
+      "doc": "The list and content panels.",
       "event": false
     },
     {
-      "name": "onChange",
-      "type": "(event: NavStackChangeEvent<R>) => void",
-      "doc": "The routes changed: pushed, popped, replaced or set by the app, or a page the user went back from (a back button, a swipe, the browser's back). After the change is rendered; not for the routes the stack starts with.",
+      "name": "onValueChange",
+      "type": "(event: { value: string }) => void",
+      "doc": "A tab was selected.",
       "event": true
     }
   ],

@@ -1442,42 +1442,6 @@ function DisplayBasicDemo(props: { kind: string }) {
           </MatrixPanel>
         </View>
       );
-    case "Empty":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="DEFAULT" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
-            <View class="w-full flex-col gap-4 lg:flex-row">
-              <Empty class="flex-1">
-                <EmptyHeader>
-                  <EmptyMedia>
-                    <GlyphIcon name="box" size="lg" />
-                  </EmptyMedia>
-                  <EmptyTitle text="No projects yet" />
-                  <EmptyDescription text="You have not created any projects yet. Get started by creating your first project." />
-                </EmptyHeader>
-                <EmptyContent>
-                  <View class="flex-row flex-wrap gap-2">
-                    <Button label="Create project" size="sm" />
-                    <Button label="Import project" size="sm" variant="outline" />
-                  </View>
-                </EmptyContent>
-              </Empty>
-              <Empty class="flex-1 border-dashed">
-                <EmptyHeader>
-                  <EmptyMedia>
-                    <GlyphIcon name="dot" size="lg" />
-                  </EmptyMedia>
-                  <EmptyTitle text="Cloud storage empty" />
-                  <EmptyDescription text="Upload files to your cloud storage to access them anywhere." />
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button label="Upload files" size="sm" variant="outline" />
-                </EmptyContent>
-              </Empty>
-            </View>
-          </MatrixPanel>
-        </View>
-      );
     case "Item":
       return (
         <View class="w-full gap-4">
@@ -4602,6 +4566,7 @@ function renderDemo(name: string) {
     case "Breadcrumb":
     case "Card":
     case "EmptyState":
+    case "Empty":
     case "Item":
     case "Kbd":
     case "Label":
@@ -4613,7 +4578,13 @@ function renderDemo(name: string) {
     case "Spinner":
     case "Table":
     case "StatusLine":
-      return name === "AvatarGroup" ? <AvatarGroupDemo /> : <DisplayBasicDemo kind={name} />;
+      return name === "AvatarGroup" ? (
+        <AvatarGroupDemo />
+      ) : name === "Empty" ? (
+        <EmptyDemo />
+      ) : (
+        <DisplayBasicDemo kind={name} />
+      );
     case "Checkbox":
     case "Field":
     case "Input":
