@@ -25,14 +25,10 @@ struct MessageContext {
 fn content_classes(direction: MessageDirection) -> SharedString {
     cn([
         BUBBLE_MAX_WIDTH,
-        "flex flex-col gap-1 border-2 p-3 font-mono text-sm leading-relaxed text-left",
+        "flex min-w-0 flex-col gap-1 font-mono text-sm leading-relaxed text-left",
         match direction {
-            MessageDirection::Incoming => {
-                "items-start border-foreground bg-background text-foreground"
-            }
-            MessageDirection::Outgoing => {
-                "items-end border-foreground bg-foreground text-background"
-            }
+            MessageDirection::Incoming => "items-start text-foreground",
+            MessageDirection::Outgoing => "items-end text-foreground",
         },
     ])
 }
@@ -119,17 +115,20 @@ pub fn MessageAvatar(props: MessageAvatarProps, _cx: Scope<NoEvent>) -> impl Int
 /// Props for [`MessageContent`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageContentProps {
+    /// A bubble group laid out in this message column.
+    pub bubble: Prop<Option<Slot>>,
     /// Message header, body and footer.
     pub children: Prop<Children>,
 }
 
-/// The bubble surface of a message.
+/// The message column: a header, bubbles or attachments, and a footer.
 #[component]
 pub fn MessageContent(props: MessageContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let direction = use_context::<MessageContext>()
         .map_or(MessageDirection::Incoming, |context| context.direction);
     view()
         .app_class(Some(content_classes(direction)))
+        .child(props.bubble.place(|slot| slot))
         .child(props.children)
 }
 

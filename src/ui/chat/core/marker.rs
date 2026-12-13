@@ -51,12 +51,16 @@ pub struct MarkerProps {
     pub label: Prop<Option<SharedString>>,
     /// An optional timestamp.
     pub time: Prop<Option<SharedString>>,
+    /// A custom graphic that replaces the default ASCII marker.
+    pub icon: Prop<Option<Slot>>,
     /// The marker tone.
     #[prop(default)]
     pub tone: Prop<MarkerTone>,
     /// Draws a rule after the marker.
     #[prop(default = true)]
     pub rule: Prop<bool>,
+    /// Structured marker content.
+    pub children: Prop<Children>,
 }
 
 /// A timeline or status marker such as `[>] BUILD / 12:04`.
@@ -64,14 +68,17 @@ pub struct MarkerProps {
 pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     let time = props.time;
+    let custom_icon = props.icon.get_untracked().is_some();
     view()
         .app_class(Some(SharedString::from(ROOT)))
         .label(move || label.get().unwrap_or_default())
+        .child(props.icon.place(|slot| slot))
         .child(
             text(move || props.tone.get().glyph())
                 .app_class(move || Some(cn([LABEL, props.tone.get().classes()])))
                 .accessibility_elements_hidden(true),
         )
+        .style_when(custom_icon, |style| style.hidden())
         .child(dynamic(move || {
             label.get().map(|label| {
                 text(label)
@@ -86,6 +93,7 @@ pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                     .into_element()
             })
         }))
+        .child(props.children)
         .child(
             view()
                 .app_class(Some(SharedString::from(RULE)))

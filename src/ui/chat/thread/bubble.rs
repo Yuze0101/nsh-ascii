@@ -31,6 +31,14 @@ pub enum BubbleTone {
     Accent,
     /// A quiet/system surface.
     Muted,
+    /// The theme secondary surface.
+    Secondary,
+    /// A soft accent surface.
+    Tinted,
+    /// A transparent, unframed assistant surface.
+    Ghost,
+    /// A border on the background.
+    Outline,
     /// An error or destructive message.
     Danger,
 }
@@ -50,6 +58,10 @@ fn bubble_classes(direction: BubbleDirection, tone: BubbleTone) -> SharedString 
             (_, BubbleTone::Default) => "border-foreground bg-background text-foreground",
             (_, BubbleTone::Accent) => "border-primary bg-primary text-primary-foreground",
             (_, BubbleTone::Muted) => "border-border bg-muted text-foreground",
+            (_, BubbleTone::Secondary) => "border-border bg-secondary text-secondary-foreground",
+            (_, BubbleTone::Tinted) => "border-primary bg-accent text-accent-foreground",
+            (_, BubbleTone::Ghost) => "border-transparent bg-transparent p-0 text-foreground",
+            (_, BubbleTone::Outline) => "border-border bg-background text-foreground",
             (_, BubbleTone::Danger) => "border-destructive bg-destructive text-background",
         },
     ])
@@ -74,6 +86,33 @@ pub fn Bubble(props: BubbleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
         .app_class(move || Some(bubble_classes(props.direction.get(), props.tone.get())))
         .child(props.children)
+}
+
+impl BubbleElement {
+    /// `.tone(BubbleTone::Secondary)`.
+    pub fn secondary(self) -> Self {
+        self.tone(BubbleTone::Secondary)
+    }
+
+    /// `.tone(BubbleTone::Tinted)`.
+    pub fn tinted(self) -> Self {
+        self.tone(BubbleTone::Tinted)
+    }
+
+    /// `.tone(BubbleTone::Ghost)`.
+    pub fn ghost(self) -> Self {
+        self.tone(BubbleTone::Ghost)
+    }
+
+    /// `.tone(BubbleTone::Outline)`.
+    pub fn outline(self) -> Self {
+        self.tone(BubbleTone::Outline)
+    }
+
+    /// `.tone(BubbleTone::Danger)`.
+    pub fn destructive(self) -> Self {
+        self.tone(BubbleTone::Danger)
+    }
 }
 
 /// Props for a bubble text part.
@@ -151,6 +190,10 @@ mod tests {
                 BubbleTone::Default,
                 BubbleTone::Accent,
                 BubbleTone::Muted,
+                BubbleTone::Secondary,
+                BubbleTone::Tinted,
+                BubbleTone::Ghost,
+                BubbleTone::Outline,
                 BubbleTone::Danger,
             ] {
                 classes.push(bubble_classes(direction, tone));

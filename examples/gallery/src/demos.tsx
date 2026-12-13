@@ -23,6 +23,12 @@ import {
   AsciiRule,
   AspectRatio,
   Attachment,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
   Avatar,
   AvatarBadge,
   AvatarGroup,
@@ -37,6 +43,8 @@ import {
   Bubble,
   BubbleContent,
   BubbleFooter,
+  BubbleGroup,
+  BubbleReactions,
   Button,
   ButtonGroup,
   ButtonGroupSeparator,
@@ -75,6 +83,7 @@ import {
   ContextMenuLabel,
   ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuSub,
   ContextMenuTrigger,
   Cursor,
   DataTable,
@@ -104,6 +113,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
   DropdownMenuTrigger,
   EmptyState,
   EmptyStateContent,
@@ -141,6 +151,8 @@ import {
   Link,
   LogViewer,
   Marker,
+  MarkerContent,
+  MarkerIcon,
   Menubar,
   MenubarCheckboxItem,
   MenubarItem,
@@ -149,6 +161,7 @@ import {
   MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
+  MenubarSub,
   MenuButton,
   Message,
   MessageAvatar,
@@ -156,6 +169,11 @@ import {
   MessageFooter,
   MessageHeader,
   MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
   NativeSelect,
   NavigationMenu,
   NumberInput,
@@ -2599,47 +2617,99 @@ function MenuDemo(props: { kind: string }) {
     case "DropdownMenu":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="ACTION MENU" note="LABELS / SHORTCUTS / STATES">
-            <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
-              <DropdownMenuLabel label="BUILD" />
-              <DropdownMenuItem label="Run" shortcut="CTRL+R" />
-              <DropdownMenuItem label="Open log" shortcut="CTRL+L" />
-              <DropdownMenuCheckboxItem label="Watch mode" checked />
-              <DropdownMenuRadioItem label="Release" checked />
-              <DropdownMenuSeparator />
-              <DropdownMenuItem label="Delete" destructive>
-                <DropdownMenuShortcut keys="DEL" />
-              </DropdownMenuItem>
-            </DropdownMenu>
+          <MatrixPanel title="ACCOUNT MENU" note="LABELS / SHORTCUTS / SUBMENU">
+            <View class="flex-row flex-wrap items-start gap-4">
+              <DropdownMenu
+                trigger={<Button label="Open account menu" variant="outline" size="sm" />}
+              >
+                <DropdownMenuLabel label="My Account" />
+                <DropdownMenuItem label="Profile" shortcut="SHIFT+CMD+P" />
+                <DropdownMenuItem label="Billing" shortcut="CMD+B" />
+                <DropdownMenuItem label="Settings" shortcut="CMD+S" />
+                <DropdownMenuItem label="Keyboard shortcuts" shortcut="CMD+K" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem label="Team" />
+                <DropdownMenuSub label="Invite users">
+                  <DropdownMenuItem label="Email" />
+                  <DropdownMenuItem label="Message" />
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem label="More..." />
+                </DropdownMenuSub>
+                <DropdownMenuItem label="New Team" shortcut="CMD+T" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem label="GitHub" />
+                <DropdownMenuItem label="Support" />
+                <DropdownMenuItem label="API" disabled />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem label="Log out" shortcut="SHIFT+CMD+Q" />
+              </DropdownMenu>
+              <View class="min-w-[220px] flex-1 gap-2">
+                <Eyebrow>STATE</Eyebrow>
+                <Mono>CHECKBOX AND RADIO ROWS STAY LIVE.</Mono>
+              </View>
+            </View>
           </MatrixPanel>
-          <MatrixPanel title="COMPACT TRIGGER" note="SMALL TOOL ACTION">
-            <DropdownMenu trigger={<Button label="More" size="sm" variant="outline" />}>
-              <DropdownMenuItem label="Duplicate" />
-              <DropdownMenuItem label="Export" />
-              <DropdownMenuSeparator />
-              <DropdownMenuItem label="Archive" disabled />
-            </DropdownMenu>
+          <MatrixPanel title="STATES" note="CHECKS / RADIO / DESTRUCTIVE">
+            <View class="flex-row flex-wrap items-start gap-4">
+              <DropdownMenu trigger={<Button label="More" size="sm" variant="outline" />}>
+                <DropdownMenuLabel label="VIEW" />
+                <DropdownMenuCheckboxItem label="Show grid" checked />
+                <DropdownMenuCheckboxItem label="Snap to pixels" />
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioItem label="Comfortable" checked />
+                <DropdownMenuRadioItem label="Compact" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem label="Duplicate" />
+                <DropdownMenuItem label="Export" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem label="Archive" disabled />
+                <DropdownMenuItem label="Delete" destructive />
+              </DropdownMenu>
+              <View class="min-w-[220px] flex-1 gap-2">
+                <Eyebrow>TRIGGER</Eyebrow>
+                <Mono>ANCHORED / KEYBOARD / FOCUS RESTORATION</Mono>
+              </View>
+            </View>
           </MatrixPanel>
         </View>
       );
     case "ContextMenu":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="RIGHT CLICK / LONG PRESS" note="SELECTION CONTEXT">
-            <ContextMenu trigger={<ContextMenuTrigger label="Right click / long press" />}>
-              <ContextMenuLabel label="SELECTION" />
-              <ContextMenuItem label="Copy" shortcut="CTRL+C" />
-              <ContextMenuItem label="Inspect" shortcut="CTRL+I" />
-              <ContextMenuCheckboxItem label="Word wrap" checked />
-              <ContextMenuRadioItem label="Compact density" checked />
-              <ContextMenuSeparator />
-              <ContextMenuItem label="Delete" destructive />
-            </ContextMenu>
+          <MatrixPanel title="EDITOR CONTEXT" note="RIGHT CLICK / LONG PRESS">
+            <View class="w-full flex-col gap-3">
+              <ContextMenu
+                trigger={<ContextMenuTrigger label="Right click the editor" />}
+              >
+                <ContextMenuItem label="Back" shortcut="CMD+[" />
+                <ContextMenuItem label="Forward" shortcut="CMD+]" disabled />
+                <ContextMenuItem label="Reload" shortcut="CMD+R" />
+                <ContextMenuSub label="More tools">
+                  <ContextMenuItem label="Save page..." />
+                  <ContextMenuItem label="Create shortcut..." />
+                  <ContextMenuItem label="Name window..." />
+                  <ContextMenuSeparator />
+                  <ContextMenuItem label="Developer tools" />
+                  <ContextMenuSeparator />
+                  <ContextMenuItem label="Delete" destructive />
+                </ContextMenuSub>
+                <ContextMenuSeparator />
+                <ContextMenuCheckboxItem label="Show bookmarks" checked />
+                <ContextMenuCheckboxItem label="Show full URLs" />
+                <ContextMenuSeparator />
+                <ContextMenuLabel label="People" />
+                <ContextMenuRadioItem label="Pedro Duarte" checked />
+                <ContextMenuRadioItem label="Colm Tuite" />
+              </ContextMenu>
+              <Mono>DESTRUCTIVE ROWS KEEP THE SAME KEYBOARD ROUTING.</Mono>
+            </View>
           </MatrixPanel>
           <MatrixPanel title="ROW CONTEXT" note="ACTIONS FOR ONE RECORD">
             <ContextMenu trigger={<ContextMenuTrigger label="Right click record" />}>
               <ContextMenuItem label="Open record" />
               <ContextMenuItem label="Duplicate" />
+              <ContextMenuSeparator />
+              <ContextMenuItem label="Inspect" shortcut="CMD+I" />
               <ContextMenuSeparator />
               <ContextMenuItem label="Remove" destructive />
             </ContextMenu>
@@ -2649,28 +2719,59 @@ function MenuDemo(props: { kind: string }) {
     case "Menubar":
       return (
         <View class="w-full flex-col gap-3">
-        <Menubar accessibilityLabel="Application menu">
+          <Menubar accessibilityLabel="Application menu">
           <MenubarMenu
             label="File"
             onOpenChange={(event) => menuOpen.set(event.open)}
           >
-            <MenubarLabel label="DOCUMENT" />
-            <MenubarItem label="Open" shortcut="CTRL+O" onSelect={() => menuSelection.set("OPEN")} />
-            <MenubarItem label="Save" shortcut="CTRL+S" onSelect={() => menuSelection.set("SAVE")} />
+            <MenubarItem label="New Tab" shortcut="CMD+T" onSelect={() => menuSelection.set("NEW TAB")} />
+            <MenubarItem label="New Window" shortcut="CMD+N" />
+            <MenubarItem label="New Incognito Window" disabled />
             <MenubarSeparator />
-            <MenubarItem label="Close" />
+            <MenubarSub label="Share">
+              <MenubarItem label="Email link" />
+              <MenubarItem label="Messages" />
+              <MenubarItem label="Notes" />
+            </MenubarSub>
+            <MenubarSeparator />
+            <MenubarItem label="Print..." shortcut="CMD+P" />
+          </MenubarMenu>
+          <MenubarMenu label="Edit">
+            <MenubarItem label="Undo" shortcut="CMD+Z" />
+            <MenubarItem label="Redo" shortcut="SHIFT+CMD+Z" />
+            <MenubarSeparator />
+            <MenubarSub label="Find">
+              <MenubarItem label="Search the web" />
+              <MenubarSeparator />
+              <MenubarItem label="Find..." />
+              <MenubarItem label="Find next" />
+              <MenubarItem label="Find previous" />
+            </MenubarSub>
+            <MenubarSeparator />
+            <MenubarItem label="Cut" />
+            <MenubarItem label="Copy" />
+            <MenubarItem label="Paste" />
           </MenubarMenu>
           <MenubarMenu label="View">
-            <MenubarItem label="Zoom in" />
-            <MenubarItem label="Zoom out" />
-            <MenubarCheckboxItem label="Show grid" checked />
-            <MenubarRadioItem label="Comfortable" checked />
+            <MenubarCheckboxItem label="Always show bookmarks bar" />
+            <MenubarCheckboxItem label="Always show full URLs" checked />
             <MenubarSeparator />
-            <MenubarItem label="Full screen">
-              <MenubarShortcut keys="CTRL+F" />
-            </MenubarItem>
+            <MenubarItem label="Reload" inset shortcut="CMD+R" />
+            <MenubarItem label="Force reload" inset disabled shortcut="SHIFT+CMD+R" />
+            <MenubarSeparator />
+            <MenubarItem label="Toggle fullscreen" inset />
+            <MenubarItem label="Hide sidebar" inset />
           </MenubarMenu>
-        </Menubar>
+          <MenubarMenu label="Profiles">
+            <MenubarRadioItem label="Andy" />
+            <MenubarRadioItem label="Benoit" checked />
+            <MenubarRadioItem label="Luis" />
+            <MenubarSeparator />
+            <MenubarItem label="Edit..." />
+            <MenubarSeparator />
+            <MenubarItem label="Add profile..." />
+          </MenubarMenu>
+          </Menubar>
           <Text class="font-mono text-xs text-muted-foreground">
             {`MENU / ${menuOpen() ? "OPEN" : "CLOSED"} / ACTION / ${menuSelection()}`}
           </Text>
@@ -3418,120 +3519,476 @@ function ChatDemo(props: { kind: string }) {
     case "Attachment":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="FILE STATES" note="READY / UPLOADING">
-            <View class="w-full max-w-[560px] gap-3">
-              <Attachment name="nsh-ascii-web.zip" meta="5.9 MB / application/zip" status="ready" />
-              <Attachment name="build.log" meta="18 KB / text/plain" glyph="LOG" status="uploading" />
-            </View>
-          </MatrixPanel>
-          <MatrixPanel title="ERROR + ACTION" note="GLYPH / META / REMEDY">
-            <View class="w-full max-w-[560px] gap-3">
-              <Attachment name="screenshot.png" meta="1.2 MB / image/png" glyph="IMG" status="error">
-                <Button label="Retry" size="sm" variant="outline" />
-              </Attachment>
-            </View>
+          <View class="w-full flex-col gap-4 lg:flex-row">
+            <MatrixPanel title="FILE STATES" note="READY / UPLOADING / ERROR">
+              <View class="w-full max-w-[420px] gap-2">
+                <Attachment name="selected-file.pdf" meta="PDF / 2.4 MB" glyph="PDF" status="ready" />
+                <Attachment name="design-system.zip" meta="Uploading / 64%" glyph="ZIP" status="uploading" />
+                <Attachment name="financial-model.xlsx" meta="Upload failed / retry" glyph="XLS" status="error">
+                  <Button label="Retry" size="sm" variant="outline" />
+                </Attachment>
+              </View>
+            </MatrixPanel>
+            <MatrixPanel title="STRUCTURED FILE" note="MEDIA / CONTENT / ACTION">
+              <View class="w-full max-w-[420px] gap-2">
+                <Attachment
+                  accessibilityLabel="sales-dashboard.pdf"
+                  body={
+                    <View class="w-full flex-row items-center gap-3">
+                      <AttachmentMedia glyph="TXT" />
+                      <AttachmentContent>
+                        <AttachmentTitle text="sales-dashboard.pdf" />
+                        <AttachmentDescription text="PDF / 2.4 MB" />
+                      </AttachmentContent>
+                      <AttachmentActions>
+                        <Button label="GET" size="sm" variant="secondary" />
+                      </AttachmentActions>
+                    </View>
+                  }
+                />
+                <Attachment
+                  size="sm"
+                  accessibilityLabel="message-renderer.tsx"
+                  body={
+                    <View class="w-full flex-row items-center gap-2">
+                      <AttachmentMedia glyph="TSX" />
+                      <AttachmentContent>
+                        <AttachmentTitle text="message-renderer.tsx" />
+                        <AttachmentDescription text="TypeScript / 12 KB" />
+                      </AttachmentContent>
+                    </View>
+                  }
+                />
+              </View>
+            </MatrixPanel>
+          </View>
+          <MatrixPanel title="MEDIA GROUP" note="VERTICAL TILES / HORIZONTAL SCROLL">
+            <AttachmentGroup>
+              <Attachment
+                orientation="vertical"
+                accessibilityLabel="workspace.png"
+                body={
+                  <View class="w-full gap-1">
+                    <AttachmentMedia glyph="IMG" />
+                    <AttachmentContent>
+                      <AttachmentTitle text="workspace.png" />
+                      <AttachmentDescription text="PNG / 820 KB" />
+                    </AttachmentContent>
+                  </View>
+                }
+              />
+              <Attachment
+                orientation="vertical"
+                accessibilityLabel="desk-reference.jpg"
+                body={
+                  <View class="w-full gap-1">
+                    <AttachmentMedia glyph="JPG" />
+                    <AttachmentContent>
+                      <AttachmentTitle text="desk-reference.jpg" />
+                      <AttachmentDescription text="JPG / 1.1 MB" />
+                    </AttachmentContent>
+                  </View>
+                }
+              />
+              <Attachment
+                orientation="vertical"
+                accessibilityLabel="office-reference.jpg"
+                body={
+                  <View class="w-full gap-1">
+                    <AttachmentMedia glyph="JPG" />
+                    <AttachmentContent>
+                      <AttachmentTitle text="office-reference.jpg" />
+                      <AttachmentDescription text="JPG / 940 KB" />
+                    </AttachmentContent>
+                  </View>
+                }
+              />
+            </AttachmentGroup>
           </MatrixPanel>
         </View>
       );
     case "Bubble":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="OUTGOING" note="ACCENT TONE + DELIVERY">
-            <Bubble direction="outgoing" tone="accent">
-              <BubbleContent>
-                <Text class="text-sm">Compiled and ready for review.</Text>
-              </BubbleContent>
-              <BubbleFooter>
-                <Text>12:06 / sent</Text>
-              </BubbleFooter>
-            </Bubble>
+          <MatrixPanel title="CONVERSATION" note="GROUPED / REACTIONS / DELIVERY">
+            <View class="w-full max-w-[560px] gap-3">
+              <Bubble direction="outgoing">
+                <BubbleContent>
+                  <Text class="text-sm">Hey there. What is up?</Text>
+                </BubbleContent>
+              </Bubble>
+              <BubbleGroup>
+                <Bubble tone="muted">
+                  <BubbleContent>
+                    <Text class="text-sm">Want to see chat bubbles?</Text>
+                  </BubbleContent>
+                </Bubble>
+                <Bubble tone="muted">
+                  <BubbleContent>
+                    <Text class="text-sm">I can group messages, switch sides, and keep the thread easy to scan.</Text>
+                  </BubbleContent>
+                  <BubbleReactions>
+                    <Text class="text-xs">[+1]</Text>
+                  </BubbleReactions>
+                </Bubble>
+              </BubbleGroup>
+              <Bubble direction="outgoing">
+                <BubbleContent>
+                  <Text class="text-sm">Sure. Hit me with the best demo.</Text>
+                </BubbleContent>
+                <BubbleFooter>
+                  <Text>12:06 / delivered</Text>
+                </BubbleFooter>
+              </Bubble>
+            </View>
           </MatrixPanel>
-          <MatrixPanel title="INCOMING" note="NEUTRAL CONTEXT">
-            <Bubble direction="incoming">
-              <BubbleContent>
-                <Text class="text-sm">Run the mobile layout pass before shipping.</Text>
-              </BubbleContent>
-              <BubbleFooter>
-                <Text>12:07 / read</Text>
-              </BubbleFooter>
-            </Bubble>
+          <MatrixPanel title="VARIANTS" note="DEFAULT / SECONDARY / MUTED / TINTED / OUTLINE / GHOST / DANGER">
+            <View class="w-full flex-col gap-2">
+              <Bubble>
+                <BubbleContent>
+                  <Text class="text-sm">Default bubble</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble direction="outgoing" tone="secondary">
+                <BubbleContent>
+                  <Text class="text-sm">Secondary bubble</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble tone="muted">
+                <BubbleContent>
+                  <Text class="text-sm">Muted bubble</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble direction="outgoing" tone="tinted">
+                <BubbleContent>
+                  <Text class="text-sm">Tinted bubble</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble tone="outline">
+                <BubbleContent>
+                  <Text class="text-sm">Outline bubble</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble tone="ghost">
+                <BubbleContent>
+                  <Text class="text-sm">Ghost bubble for assistant text without a frame.</Text>
+                </BubbleContent>
+              </Bubble>
+              <Bubble direction="outgoing" tone="danger">
+                <BubbleContent>
+                  <Text class="text-sm">Destructive bubble</Text>
+                </BubbleContent>
+                <BubbleReactions>
+                  <Text class="text-xs">[!]</Text>
+                </BubbleReactions>
+              </Bubble>
+            </View>
           </MatrixPanel>
         </View>
       );
     case "Marker":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="LABELED RULE" note="TIME + SECTION">
-            <Marker label="TODAY" time="12:04" rule />
+          <MatrixPanel title="DEFAULT" note="ICON / NOTE / RULE">
+            <View class="w-full max-w-[560px] gap-3">
+              <Marker label="">
+                <MarkerIcon>
+                  <Text class="font-mono text-[10px] font-bold">[G]</Text>
+                </MarkerIcon>
+                <MarkerContent text="Switched to a new branch" />
+              </Marker>
+              <Marker label="TODAY" time="12:04" rule />
+              <Marker label="BUILD READY" time="12:06" rule={false} />
+              <Marker label="Conversation compacted" rule />
+            </View>
           </MatrixPanel>
-          <MatrixPanel title="STATIC NOTE" note="WITHOUT RULE">
-            <Marker label="BUILD READY" time="12:06" />
+          <MatrixPanel title="STATES" note="BORDER / LINK / DANGER">
+            <View class="w-full max-w-[560px] gap-2">
+              <View class="border-b-2 border-border pb-2">
+                <Marker label="Switched to release-candidate" rule={false} />
+              </View>
+              <View class="border-b-2 border-border pb-2">
+                <Marker label="Reviewed 8 related files" rule={false} />
+              </View>
+              <Marker label="[L] View the pull request" rule={false} tone="accent" />
+              <Marker label="[R] Revert this change" rule={false} />
+              <Marker label="Upload failed" rule={false} tone="danger" />
+            </View>
           </MatrixPanel>
         </View>
       );
     case "Message":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="INCOMING TURN" note="AVATAR / HEADER / FOOTER">
-            <Message direction="incoming">
-              <MessageAvatar label="OP" />
-              <MessageContent>
-                <MessageHeader name="operator" time="12:04" />
-                <Text class="text-sm">The web build is online. Native behavior is intact.</Text>
-                <MessageFooter status="delivered" />
-              </MessageContent>
-            </Message>
+          <MatrixPanel title="FULL CONVERSATION" note="AVATAR / BUBBLE / FOOTER">
+            <View class="w-full max-w-[560px] gap-4">
+              <Message direction="outgoing">
+                <MessageAvatar label="ME" accent />
+                <MessageContent
+                  bubble={
+                    <Bubble direction="outgoing">
+                      <BubbleContent>
+                        <Text class="text-sm">Deploying to production now.</Text>
+                      </BubbleContent>
+                    </Bubble>
+                  }
+                />
+              </Message>
+              <Message direction="incoming">
+                <MessageAvatar label="R" />
+                <MessageContent
+                  bubble={
+                    <Bubble tone="muted">
+                      <BubbleContent>
+                        <Text class="text-sm">It is 4:55 PM. On a Friday.</Text>
+                      </BubbleContent>
+                    </Bubble>
+                  }
+                />
+              </Message>
+              <Message direction="outgoing">
+                <MessageAvatar label="ME" accent />
+                <MessageContent
+                  bubble={
+                    <Bubble direction="outgoing">
+                      <BubbleContent>
+                        <Text class="text-sm">It is a one-line change.</Text>
+                      </BubbleContent>
+                    </Bubble>
+                  }
+                >
+                  <MessageFooter status="delivered" />
+                </MessageContent>
+              </Message>
+              <Message direction="incoming">
+                <MessageAvatar label="R" />
+                <MessageContent
+                  bubble={
+                    <BubbleGroup>
+                      <Bubble tone="muted">
+                        <BubbleContent>
+                          <Text class="text-sm">It is always a one-line change.</Text>
+                        </BubbleContent>
+                      </Bubble>
+                      <Bubble tone="muted">
+                        <BubbleContent>
+                          <Text class="text-sm">Alright, let me take a look.</Text>
+                        </BubbleContent>
+                        <BubbleReactions>
+                          <Text class="text-xs">[+1]</Text>
+                        </BubbleReactions>
+                      </Bubble>
+                    </BubbleGroup>
+                  }
+                />
+              </Message>
+            </View>
           </MatrixPanel>
-          <MatrixPanel title="OUTGOING TURN" note="ACCENT AVATAR">
-            <Message direction="outgoing">
-              <MessageAvatar label="ME" accent />
-              <MessageContent>
-                <MessageHeader name="you" time="12:05" />
-                <Text class="text-sm">I am checking the compact navigation at 390 points.</Text>
-                <MessageFooter status="read" />
-              </MessageContent>
-            </Message>
+          <MatrixPanel title="WITH ATTACHMENT" note="MEDIA + FILE + DELIVERY">
+            <View class="w-full max-w-[560px] gap-4">
+              <Message direction="outgoing">
+                <MessageAvatar label="ME" accent />
+                <MessageContent
+                  bubble={
+                    <Bubble direction="outgoing">
+                      <BubbleContent>
+                        <Text class="text-sm">Here is the image. Add it to the PDF cover.</Text>
+                      </BubbleContent>
+                    </Bubble>
+                  }
+                />
+              </Message>
+              <Message direction="incoming">
+                <MessageAvatar label="R" />
+                <MessageContent
+                  bubble={
+                    <Bubble tone="muted">
+                      <BubbleContent>
+                        <Text class="text-sm">Done. Here is the PDF with the image added.</Text>
+                      </BubbleContent>
+                    </Bubble>
+                  }
+                >
+                  <Attachment
+                    accessibilityLabel="sales-dashboard.pdf"
+                    body={
+                      <View class="w-full flex-row items-center gap-3">
+                        <AttachmentMedia glyph="PDF" />
+                        <AttachmentContent>
+                          <AttachmentTitle text="sales-dashboard.pdf" />
+                          <AttachmentDescription text="PDF / 2.4 MB" />
+                        </AttachmentContent>
+                        <AttachmentActions>
+                          <Button label="GET" size="sm" variant="secondary" />
+                        </AttachmentActions>
+                      </View>
+                    }
+                  />
+                </MessageContent>
+              </Message>
+            </View>
           </MatrixPanel>
         </View>
       );
     case "MessageScroller":
       return (
-        <MessageScroller accessibilityLabel="Build chat" class="h-[340px]">
-          <View class="gap-4">
-            <Direction direction="system">
-              <Marker label="TODAY" time="12:04" rule />
-            </Direction>
-            <Message direction="incoming">
-              <MessageAvatar label="OP" />
-              <MessageContent>
-                <MessageHeader name="operator" time="12:04" />
-                <Text class="text-sm">The web build is online. Native behavior is intact.</Text>
-                <MessageFooter status="delivered" />
-              </MessageContent>
-            </Message>
-            <Message direction="outgoing">
-              <MessageAvatar label="ME" accent />
-              <MessageContent>
-                <MessageHeader name="you" time="12:05" />
-                <Text class="text-sm">Run the overlay and menu audit next.</Text>
-                <MessageFooter status="read" />
-              </MessageContent>
-            </Message>
+        <MessageScrollerProvider>
+          <View class="h-[360px] w-full flex-col overflow-hidden border-2 border-border bg-card">
+            <View class="flex-row items-start gap-3 border-b-2 border-border px-4 py-3">
+              <View class="flex-1 gap-1">
+                <Text class="font-mono text-sm font-bold uppercase tracking-widest">NEW CHAT</Text>
+                <Text class="text-xs text-muted-foreground">How can I help you today?</Text>
+              </View>
+              <Badge label="4 turns" variant="outline" />
+            </View>
+            <MessageScrollerViewport accessibilityLabel="Build chat" class="flex-1">
+              <MessageScrollerContent>
+              <View class="w-full gap-4">
+                <Direction direction="system">
+                  <Marker label="TODAY" time="12:04" rule />
+                </Direction>
+                <MessageScrollerItem>
+                  <Message direction="outgoing">
+                    <MessageAvatar label="ME" accent />
+                    <MessageContent
+                      bubble={
+                        <Bubble direction="outgoing">
+                          <BubbleContent>
+                            <Text class="text-sm">
+                              Every time a reply streams, the whole thread jumps around.
+                            </Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    />
+                  </Message>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Message direction="incoming">
+                    <MessageAvatar label="AI" />
+                    <MessageContent
+                      bubble={
+                        <BubbleGroup>
+                          <Bubble tone="muted">
+                            <BubbleContent>
+                              <Text class="text-sm">
+                                That is the classic streaming scroll problem. Pin the viewport to the bottom.
+                              </Text>
+                            </BubbleContent>
+                          </Bubble>
+                          <Bubble tone="muted">
+                            <BubbleContent>
+                              <Text class="text-sm">
+                                Auto-scroll only runs while you are already at the end, so scrolling up is a deliberate opt-out.
+                              </Text>
+                            </BubbleContent>
+                          </Bubble>
+                        </BubbleGroup>
+                      }
+                    >
+                      <MessageFooter status="streaming" />
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Message direction="outgoing">
+                    <MessageAvatar label="ME" accent />
+                    <MessageContent
+                      bubble={
+                        <Bubble direction="outgoing">
+                          <BubbleContent>
+                            <Text class="text-sm">And assistive tech?</Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    />
+                  </Message>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Message direction="incoming">
+                    <MessageAvatar label="AI" />
+                    <MessageContent
+                      bubble={
+                        <Bubble tone="muted">
+                          <BubbleContent>
+                            <Text class="text-sm">
+                              The content is a live region, and the jump button is a real button, disabled at the end.
+                            </Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    >
+                      <MessageFooter status="delivered" />
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+              </View>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <View class="flex-row items-center gap-2 border-t-2 border-border px-4 py-3">
+              <Text class="flex-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                STREAM / ANCHOR / SCROLL
+              </Text>
+              <MessageScrollerButton>
+                <Text class="font-mono text-[10px] font-bold">[ SEND ]</Text>
+              </MessageScrollerButton>
+            </View>
           </View>
-        </MessageScroller>
+        </MessageScrollerProvider>
       );
     case "Direction":
       return (
-        <View class="gap-3">
-          <Direction direction="system">
-            <Mono>[ SYSTEM / TRANSCRIPT OPENED ]</Mono>
-          </Direction>
-          <Direction direction="incoming">
-            <Mono>{"> incoming message"}</Mono>
-          </Direction>
-          <Direction direction="outgoing">
-            <Mono>{"> outgoing message"}</Mono>
-          </Direction>
+        <View class="w-full gap-4">
+          <View class="w-full flex-col gap-4 lg:flex-row">
+            <MatrixPanel title="INCOMING / LTR" note="START + AVATAR">
+              <View class="w-full max-w-[420px] gap-4">
+                <Direction direction="incoming">
+                  <View class="w-full gap-3">
+                    <Message direction="incoming">
+                      <MessageAvatar label="AI" />
+                      <MessageContent
+                        bubble={
+                          <Bubble tone="muted">
+                            <BubbleContent>
+                              <Text class="text-sm">Can I summarize the release notes?</Text>
+                            </BubbleContent>
+                          </Bubble>
+                        }
+                      >
+                        <MessageFooter status="12:04" />
+                      </MessageContent>
+                    </Message>
+                  </View>
+                </Direction>
+                <Direction direction="outgoing">
+                  <View class="w-full gap-3">
+                    <Message direction="outgoing">
+                      <MessageAvatar label="ME" accent />
+                      <MessageContent
+                        bubble={
+                          <Bubble direction="outgoing">
+                            <BubbleContent>
+                              <Text class="text-sm">Three fixes and one new feature.</Text>
+                            </BubbleContent>
+                          </Bubble>
+                        }
+                      />
+                    </Message>
+                  </View>
+                </Direction>
+              </View>
+            </MatrixPanel>
+            <MatrixPanel title="SYSTEM / MARKER" note="CENTERED NOTE">
+              <View class="w-full max-w-[420px] gap-3">
+                <Direction direction="system">
+                  <Marker label="TRANSCRIPT OPENED" time="12:04" rule />
+                </Direction>
+                <Direction direction="system">
+                  <Marker label="CONVERSATION COMPACTED" rule />
+                </Direction>
+              </View>
+            </MatrixPanel>
+          </View>
         </View>
       );
     default:

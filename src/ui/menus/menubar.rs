@@ -102,6 +102,9 @@ pub struct MenubarItemProps {
     /// A destructive action.
     #[prop(default)]
     pub destructive: Prop<bool>,
+    /// Leaves room for a selection mark.
+    #[prop(default)]
+    pub inset: Prop<bool>,
     /// Not selectable.
     #[prop(default)]
     pub disabled: Prop<bool>,
@@ -124,6 +127,7 @@ pub fn MenubarItem(props: MenubarItemProps, cx: Scope<MenubarItemEvent>) -> impl
     let MenubarItemProps {
         label,
         destructive,
+        inset,
         disabled,
         shortcut,
         children,
@@ -133,7 +137,7 @@ pub fn MenubarItem(props: MenubarItemProps, cx: Scope<MenubarItemEvent>) -> impl
     } else {
         MenuItemVariant::Default
     };
-    common::menu_item_row(disabled, Prop::new(false), variant)
+    common::menu_item_row(disabled, inset, variant)
         .on_select(move || cx.emit(MenubarItemEvent::Select))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())

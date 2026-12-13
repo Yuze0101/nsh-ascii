@@ -1,11 +1,14 @@
 //! A hard-edged file attachment card.
 
+use nsh_core::element::ImageSrc;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
 const BASE: &str =
     "flex w-full flex-row items-center gap-3 rounded-none border-2 bg-background p-3 font-mono";
+const BASE_VERTICAL: &str = "flex w-28 flex-col items-start gap-2 rounded-none border-2 \
+    bg-background p-2 font-mono";
 const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border-2 \
     font-mono text-[10px] font-bold uppercase tracking-widest";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
@@ -25,6 +28,30 @@ pub enum AttachmentStatus {
     Uploading,
     /// The transfer failed.
     Error,
+}
+
+/// The layout of an [`Attachment`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum AttachmentOrientation {
+    /// A file row: media, content and actions in one line.
+    #[default]
+    Horizontal,
+    /// A media tile with its name underneath.
+    Vertical,
+}
+
+/// The size of an [`Attachment`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum AttachmentSize {
+    /// The standard file row.
+    #[default]
+    Default,
+    /// A compact file row.
+    Sm,
+    /// A dense file row for narrow chat surfaces.
+    Xs,
 }
 
 impl AttachmentStatus {
@@ -69,6 +96,14 @@ pub struct AttachmentProps {
     /// The attachment state.
     #[prop(default)]
     pub status: Prop<AttachmentStatus>,
+    /// The attachment layout.
+    #[prop(default)]
+    pub orientation: Prop<AttachmentOrientation>,
+    /// The attachment size.
+    #[prop(default)]
+    pub size: Prop<AttachmentSize>,
+    /// A custom structured body: media, content and actions.
+    pub body: Prop<Option<Slot>>,
     /// The name spoken by screen readers, when the visible name is not enough.
     pub accessibility_label: Prop<Option<SharedString>>,
     /// Optional trailing actions.
@@ -81,6 +116,7 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     let name = props.name;
     let meta = props.meta;
     let glyph = props.glyph;
+    let structured = props.body.get_untracked().is_some() || name.get_untracked().is_none();
     view()
         .role(AccessibilityRole::Group)
         .label(move || {
@@ -92,42 +128,62 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         })
         .app_class(move || {
             let (border, _, _) = props.status.get().classes();
-            Some(cn([BASE, border]))
-        })
-        .child(
-            text(move || glyph.get().unwrap_or_else(|| SharedString::from("FILE"))).app_class(
-                move || {
-                    let (_, glyph, _) = props.status.get().classes();
-                    Some(cn([GLYPH, glyph]))
+            let base = match props.orientation.get() {
+                AttachmentOrientation::Horizontal => BASE,
+                AttachmentOrientation::Vertical => BASE_VERTICAL,
+            };
+            Some(cn([
+                base,
+                border,
+                match props.size.get() {
+                    AttachmentSize::Default => "",
+                    AttachmentSize::Sm => "gap-2 p-2 text-xs",
+                    AttachmentSize::Xs => "gap-1.5 p-1.5 text-[10px]",
                 },
-            ),
-        )
+            ]))
+        })
+        .child(props.body.place(|slot| slot))
         .child(
             view()
-                .app_class(Some(SharedString::from(CONTENT)))
-                .child(dynamic(move || {
-                    name.get().map(|name| {
-                        text(name)
-                            .app_class(Some(SharedString::from(NAME)))
-                            .into_element()
-                    })
-                }))
-                .child(dynamic(move || {
-                    meta.get().map(|meta| {
-                        text(meta)
-                            .app_class(Some(SharedString::from(META)))
-                            .into_element()
-                    })
-                }))
-                .child(text(move || props.status.get().label()).app_class(move || {
-                    let (_, _, status) = props.status.get().classes();
-                    Some(cn([STATUS, status]))
-                })),
-        )
-        .child(
-            view()
-                .app_class(Some(SharedString::from(ACTIONS)))
-                .child(props.children),
+                .w_full()
+                .flex_row()
+                .items_center()
+                .gap_3()
+                .style_when(structured, |style| style.hidden())
+                .child(
+                    text(move || glyph.get().unwrap_or_else(|| SharedString::from("FILE")))
+                        .app_class(move || {
+                            let (_, glyph, _) = props.status.get().classes();
+                            Some(cn([GLYPH, glyph]))
+                        }),
+                )
+                .child(
+                    view()
+                        .app_class(Some(SharedString::from(CONTENT)))
+                        .child(dynamic(move || {
+                            name.get().map(|name| {
+                                text(name)
+                                    .app_class(Some(SharedString::from(NAME)))
+                                    .into_element()
+                            })
+                        }))
+                        .child(dynamic(move || {
+                            meta.get().map(|meta| {
+                                text(meta)
+                                    .app_class(Some(SharedString::from(META)))
+                                    .into_element()
+                            })
+                        }))
+                        .child(text(move || props.status.get().label()).app_class(move || {
+                            let (_, _, status) = props.status.get().classes();
+                            Some(cn([STATUS, status]))
+                        })),
+                )
+                .child(
+                    view()
+                        .app_class(Some(SharedString::from(ACTIONS)))
+                        .child(props.children),
+                ),
         )
 }
 
@@ -135,6 +191,19 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct AttachmentPartProps {
     /// The part's content.
+    pub children: Prop<Children>,
+}
+
+/// Props for a structured attachment's media.
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AttachmentMediaProps {
+    /// A short glyph when no custom content is supplied.
+    pub glyph: Prop<Option<SharedString>>,
+    /// The image URL or data URI.
+    pub src: Prop<Option<ImageSrc>>,
+    /// The spoken description of the image.
+    pub alt: Prop<Option<SharedString>>,
+    /// A custom icon or preview.
     pub children: Prop<Children>,
 }
 
@@ -149,9 +218,26 @@ pub struct AttachmentTextProps {
 
 /// A custom file glyph or preview at the attachment's start.
 #[component]
-pub fn AttachmentMedia(props: AttachmentPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+pub fn AttachmentMedia(props: AttachmentMediaProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let glyph = props.glyph;
+    let src = props.src;
+    let alt = props.alt;
     view()
         .app_class(Some(SharedString::from(GLYPH)))
+        .child(dynamic(move || {
+            let alt = alt.get();
+            src.get().map(|src| {
+                image(src)
+                    .size_full()
+                    .accessible(alt.is_some())
+                    .optional_label(alt)
+                    .app_class(Some(SharedString::from("object-cover")))
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            glyph.get().map(|value| text(value).into_element())
+        }))
         .child(props.children)
 }
 
@@ -230,6 +316,21 @@ impl AttachmentElement {
     pub fn error(self) -> Self {
         self.status(AttachmentStatus::Error)
     }
+
+    /// `.orientation(AttachmentOrientation::Vertical)`.
+    pub fn vertical(self) -> Self {
+        self.orientation(AttachmentOrientation::Vertical)
+    }
+
+    /// `.size(AttachmentSize::Sm)`.
+    pub fn sm(self) -> Self {
+        self.size(AttachmentSize::Sm)
+    }
+
+    /// `.size(AttachmentSize::Xs)`.
+    pub fn xs(self) -> Self {
+        self.size(AttachmentSize::Xs)
+    }
 }
 
 pub(crate) fn register(registry: &mut Registry) {
@@ -258,7 +359,19 @@ mod tests {
         ] {
             let (border, glyph, label) = status.classes();
             let all = cn([
-                BASE, GLYPH, CONTENT, NAME, META, STATUS, ACTIONS, border, glyph, label,
+                BASE,
+                BASE_VERTICAL,
+                GLYPH,
+                CONTENT,
+                NAME,
+                META,
+                STATUS,
+                ACTIONS,
+                border,
+                glyph,
+                label,
+                "gap-2 p-2 text-xs",
+                "gap-1.5 p-1.5 text-[10px]",
             ]);
             unknown.extend(crate::cn::unknown_classes(all.as_ref()));
         }
