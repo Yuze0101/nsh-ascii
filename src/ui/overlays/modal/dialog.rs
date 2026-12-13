@@ -7,7 +7,9 @@
 
 use nsh_core::prelude::*;
 
-use super::open::{OpenContext, close, trigger};
+#[cfg(test)]
+use super::open::TRIGGER;
+use super::open::{OpenContext, close, trigger, trigger_button};
 #[cfg(test)]
 use crate::cn::cn;
 
@@ -24,11 +26,12 @@ const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-
 const TITLE: &str = "font-mono text-base font-bold";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 
+/// Shows the modal overlay while `state` is open; `content` draws the card.
 pub(crate) fn modal(
     state: OpenContext,
     role: AccessibilityRole,
     overlay_closes: bool,
-    content: Prop<Children>,
+    content: impl Fn() -> AnyElement + 'static,
 ) -> AnyElement {
     let shown = state.clone();
     when(
@@ -59,7 +62,7 @@ pub(crate) fn modal(
                     view()
                         .app_class(Some(SharedString::from(CENTER)))
                         .pointer_events(PointerEvents::BoxNone)
-                        .child(content),
+                        .child(content()),
                 )
         },
     )
@@ -73,9 +76,10 @@ pub struct DialogProps {
     /// Initial open state when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// Optional content that toggles the dialog.
+    /// Optional content that toggles the dialog. Prefer a [`DialogTrigger`]
+    /// child; this slot remains for backward compatibility.
     pub trigger: Prop<Option<Slot>>,
-    /// Dialog content, made on each opening.
+    /// The [`DialogTrigger`] and [`DialogContent`] parts.
     #[prop(lazy)]
     pub children: Prop<Children>,
 }
@@ -95,13 +99,35 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
     })
     .provide();
     view()
-        .child(trigger(props.trigger, state.clone()))
-        .child(modal(
-            state,
-            AccessibilityRole::Dialog,
-            true,
-            props.children,
-        ))
+        .child(trigger(props.trigger, state))
+        .child(props.children)
+}
+
+/// Props for [`DialogTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogTriggerProps {
+    /// Visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Spoken name, when the label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Blocks opening.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Additional content after the label.
+    pub children: Prop<Children>,
+}
+
+/// The pressable that opens and closes a [`Dialog`].
+#[component]
+pub fn DialogTrigger(props: DialogTriggerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let state = OpenContext::of("DialogTrigger");
+    trigger_button(
+        state,
+        props.label,
+        props.accessibility_label,
+        props.disabled,
+        props.children,
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -109,7 +135,8 @@ pub struct DialogContentProps {
     /// Shows the corner close button.
     #[prop(default = true)]
     pub show_close_button: Prop<bool>,
-    /// Header, body and footer.
+    /// Header, body and footer, made on each opening.
+    #[prop(lazy)]
     pub children: Prop<Children>,
 }
 
@@ -123,17 +150,23 @@ pub(crate) fn close_button(state: OpenContext) -> View {
         .child(text("[x]"))
 }
 
-/// The hard-edged panel inside a [`Dialog`].
+/// The hard-edged panel inside a [`Dialog`]. It draws the dialog overlay
+/// while the dialog is open.
 #[component]
 pub fn DialogContent(props: DialogContentProps) -> impl IntoElement {
     let state = OpenContext::of("DialogContent");
-    view()
-        .app_class(Some(SharedString::from(CONTENT)))
-        .child(props.children)
-        .child(when(
-            move || props.show_close_button.get(),
-            move || close_button(state.clone()),
-        ))
+    let closer = state.clone();
+    modal(state, AccessibilityRole::Dialog, true, move || {
+        let closer = closer.clone();
+        view()
+            .app_class(Some(SharedString::from(CONTENT)))
+            .child(props.children)
+            .child(when(
+                move || props.show_close_button.get(),
+                move || close_button(closer.clone()),
+            ))
+            .into_element()
+    })
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -201,6 +234,7 @@ pub(crate) fn all_classes() -> SharedString {
         FOOTER,
         TITLE,
         DESCRIPTION,
+        TRIGGER,
     ])
 }
 

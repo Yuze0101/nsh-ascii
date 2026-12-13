@@ -8,6 +8,7 @@ pub mod empty_state;
 pub mod item;
 pub mod label;
 pub mod pagination;
+pub mod refresh_indicator;
 pub mod skeleton;
 pub mod spinner;
 pub mod stat;
@@ -50,6 +51,7 @@ pub use pagination::{
     PaginationNext, PaginationNextElement, PaginationPartProps, PaginationPrevious,
     PaginationPreviousElement, PaginationProps,
 };
+pub use refresh_indicator::{RefreshIndicator, RefreshIndicatorElement, RefreshIndicatorProps};
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps};
 pub use spinner::{Spinner, SpinnerElement, SpinnerProps, SpinnerSize};
 pub use stat::{
@@ -121,6 +123,11 @@ pub fn skeleton() -> SkeletonElement {
     skeleton::skeleton()
 }
 
+/// A pull-to-refresh chip over a scroll view.
+pub fn refresh_indicator() -> RefreshIndicatorElement {
+    refresh_indicator::refresh_indicator()
+}
+
 /// A bracketed ASCII activity indicator.
 pub fn spinner() -> SpinnerElement {
     spinner::spinner()
@@ -175,6 +182,7 @@ pub(crate) fn register(registry: &mut Registry) {
     item::register(registry);
     label::register(registry);
     pagination::register(registry);
+    refresh_indicator::register(registry);
     skeleton::register(registry);
     spinner::register(registry);
     stat::register(registry);

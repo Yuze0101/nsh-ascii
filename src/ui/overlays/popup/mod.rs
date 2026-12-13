@@ -1,6 +1,7 @@
 //! Anchored popups and transient feedback.
 
 pub mod hover_card;
+pub mod image_viewer;
 pub mod popover;
 pub mod toast;
 pub mod toaster;
@@ -12,6 +13,7 @@ pub use hover_card::{
     HoverCardFooterElement, HoverCardHeader, HoverCardHeaderElement, HoverCardPartProps,
     HoverCardProps, HoverCardTitle, HoverCardTitleElement, HoverCardTitleProps,
 };
+pub use image_viewer::{ImageViewer, ImageViewerElement, ImageViewerEvent, ImageViewerProps};
 pub use popover::{
     Popover, PopoverContent, PopoverContentElement, PopoverContentProps, PopoverDescription,
     PopoverDescriptionElement, PopoverElement, PopoverEvent, PopoverFooter, PopoverFooterElement,
@@ -38,6 +40,10 @@ pub fn popover() -> PopoverElement {
     popover::popover()
 }
 
+pub fn image_viewer() -> ImageViewerElement {
+    image_viewer::image_viewer()
+}
+
 pub fn tooltip() -> TooltipElement {
     tooltip::tooltip()
 }
@@ -61,6 +67,7 @@ pub fn toaster() -> ToasterElement {
 
 pub(crate) fn register(registry: &mut Registry) {
     hover_card::register(registry);
+    image_viewer::register(registry);
     popover::register(registry);
     toast::register(registry);
     toaster::register(registry);

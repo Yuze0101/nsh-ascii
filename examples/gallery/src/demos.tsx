@@ -89,6 +89,7 @@ import {
   DataTable,
   DatePicker,
   Dialog,
+  DialogTrigger,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -236,6 +237,8 @@ import {
   StatGroup,
   IconButton,
   RoundButton,
+  RefreshIndicator,
+  ImageViewer,
   CollapsingHeader,
   CollapsingHeaderBar,
   CollapsingHeaderTitle,
@@ -443,6 +446,15 @@ function NewComponentDemo(props: { kind: string }) {
           </MatrixPanel>
         </View>
       );
+    case "RefreshIndicator":
+      return (
+        <MatrixPanel title="Pull and refresh" note="ASCII CHIP">
+          <View class="flex-row flex-wrap items-center gap-3">
+            <RefreshIndicator label="Syncing" pulling />
+            <RefreshIndicator label="Loaded" refreshing />
+          </View>
+        </MatrixPanel>
+      );
     case "CollapsingHeader":
       return (
         <MatrixPanel title="Full and collapsed" note="BACKDROP SHRINKS TO A BAR">
@@ -460,6 +472,16 @@ function NewComponentDemo(props: { kind: string }) {
                 <CollapsingHeaderTitle text="Recent" />
               </CollapsingHeaderBar>
             </CollapsingHeader>
+          </View>
+        </MatrixPanel>
+      );
+    case "ImageViewer":
+      return (
+        <MatrixPanel title="Full-screen image" note="OPEN / CLOSE">
+          <View class="flex-col gap-3">
+            <Button label="Open image" variant="outline" onPress={() => viewer.set(true)} />
+            <Button label="Close image" variant="ghost" onPress={() => viewer.set(false)} />
+            <ImageViewer open={viewer()} src="asset:/cover.png" alt="Cover" onClose={() => viewer.set(false)} />
           </View>
         </MatrixPanel>
       );
@@ -2585,7 +2607,8 @@ function OverlayDemo(props: { kind: string }) {
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Edit profile" note="FORM / FOCUS CONTAINMENT">
-            <Dialog trigger={<Button label="Open dialog" />}>
+            <Dialog>
+              <DialogTrigger label="Open dialog" />
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle text="Edit profile" />
@@ -4811,6 +4834,8 @@ function renderDemo(name: string) {
     case "RoundButton":
     case "Pressable":
     case "Stat":
+    case "RefreshIndicator":
+    case "ImageViewer":
     case "CollapsingHeader":
     case "Trace":
     case "CodeBlock":

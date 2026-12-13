@@ -3,7 +3,9 @@
 use nsh_core::prelude::*;
 
 use super::dialog::{OVERLAY, close_button};
-use super::open::{OpenContext, close, trigger};
+#[cfg(test)]
+use super::open::TRIGGER;
+use super::open::{OpenContext, close, trigger, trigger_button};
 use crate::cn::cn;
 
 const CONTENT: &str = "fixed z-50 flex flex-col gap-3 border-2 border-foreground bg-background \
@@ -83,9 +85,10 @@ pub struct SheetProps {
     /// Initial open state when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// Optional content that opens the sheet.
+    /// Optional content that opens the sheet. Prefer a [`SheetTrigger`]
+    /// child; this slot remains for backward compatibility.
     pub trigger: Prop<Option<Slot>>,
-    /// Sheet content.
+    /// The [`SheetTrigger`] and [`SheetContent`] parts.
     pub children: Prop<Children>,
 }
 
@@ -106,6 +109,33 @@ pub fn Sheet(props: SheetProps, cx: Scope<SheetEvent>) -> impl IntoElement {
     view()
         .child(trigger(props.trigger, state))
         .child(props.children)
+}
+
+/// Props for [`SheetTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SheetTriggerProps {
+    /// Visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Spoken name, when the label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Blocks opening.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Additional content after the label.
+    pub children: Prop<Children>,
+}
+
+/// The pressable that opens and closes a [`Sheet`].
+#[component]
+pub fn SheetTrigger(props: SheetTriggerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let state = OpenContext::of("SheetTrigger");
+    trigger_button(
+        state,
+        props.label,
+        props.accessibility_label,
+        props.disabled,
+        props.children,
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -226,7 +256,15 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut classes = vec![OVERLAY, CONTENT, HEADER, FOOTER, TITLE, DESCRIPTION];
+        let mut classes = vec![
+            OVERLAY,
+            CONTENT,
+            HEADER,
+            FOOTER,
+            TITLE,
+            DESCRIPTION,
+            TRIGGER,
+        ];
         for side in [
             SheetSide::Top,
             SheetSide::Right,

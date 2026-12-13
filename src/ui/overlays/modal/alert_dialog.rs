@@ -3,7 +3,9 @@
 use nsh_core::prelude::*;
 
 use super::dialog::modal;
-use super::open::{OpenContext, trigger};
+#[cfg(test)]
+use super::open::TRIGGER;
+use super::open::{OpenContext, trigger, trigger_button};
 use crate::cn::cn;
 use crate::{ButtonSize, ButtonVariant};
 
@@ -40,9 +42,10 @@ pub struct AlertDialogProps {
     /// Initial open state when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// Optional content that opens it.
+    /// Optional content that opens it. Prefer an [`AlertDialogTrigger`]
+    /// child; this slot remains for backward compatibility.
     pub trigger: Prop<Option<Slot>>,
-    /// Alert content, made on each opening.
+    /// The [`AlertDialogTrigger`] and [`AlertDialogContent`] parts.
     #[prop(lazy)]
     pub children: Prop<Children>,
 }
@@ -62,13 +65,35 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
     })
     .provide();
     view()
-        .child(trigger(props.trigger, state.clone()))
-        .child(modal(
-            state,
-            AccessibilityRole::AlertDialog,
-            false,
-            props.children,
-        ))
+        .child(trigger(props.trigger, state))
+        .child(props.children)
+}
+
+/// Props for [`AlertDialogTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertDialogTriggerProps {
+    /// Visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Spoken name, when the label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Blocks opening.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Additional content after the label.
+    pub children: Prop<Children>,
+}
+
+/// The pressable that opens an [`AlertDialog`] for an explicit confirmation.
+#[component]
+pub fn AlertDialogTrigger(props: AlertDialogTriggerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let state = OpenContext::of("AlertDialogTrigger");
+    trigger_button(
+        state,
+        props.label,
+        props.accessibility_label,
+        props.disabled,
+        props.children,
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -76,16 +101,22 @@ pub struct AlertDialogContentProps {
     /// Standard or compact.
     #[prop(default)]
     pub size: Prop<AlertDialogSize>,
-    /// Header, body and actions.
+    /// Header, body and actions, made on each opening.
+    #[prop(lazy)]
     pub children: Prop<Children>,
 }
 
-/// The hard-edged panel inside an [`AlertDialog`].
+/// The hard-edged panel inside an [`AlertDialog`]. It draws the alert
+/// overlay while the alert is open.
 #[component]
 pub fn AlertDialogContent(props: AlertDialogContentProps) -> impl IntoElement {
-    view()
-        .app_class(move || Some(cn([CONTENT, props.size.get().classes()])))
-        .child(props.children)
+    let state = OpenContext::of("AlertDialogContent");
+    modal(state, AccessibilityRole::AlertDialog, false, move || {
+        view()
+            .app_class(move || Some(cn([CONTENT, props.size.get().classes()])))
+            .child(props.children)
+            .into_element()
+    })
 }
 
 /// Props for [`AlertDialogMedia`].
@@ -213,7 +244,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut classes = vec![CONTENT, HEADER, FOOTER, TITLE, DESCRIPTION];
+        let mut classes = vec![CONTENT, HEADER, FOOTER, TITLE, DESCRIPTION, TRIGGER];
         classes.push(AlertDialogSize::Default.classes());
         classes.push(AlertDialogSize::Sm.classes());
         let all = classes.join(" ");

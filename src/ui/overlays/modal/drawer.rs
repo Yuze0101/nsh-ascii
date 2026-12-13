@@ -2,7 +2,9 @@
 
 use nsh_core::prelude::*;
 
-use super::open::{OpenContext, close, trigger};
+#[cfg(test)]
+use super::open::TRIGGER;
+use super::open::{OpenContext, close, trigger, trigger_button};
 use super::sheet::panel;
 use crate::cn::cn;
 
@@ -55,9 +57,10 @@ pub struct DrawerProps {
     /// Initial open state when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// Optional content that opens the drawer.
+    /// Optional content that opens the drawer. Prefer a [`DrawerTrigger`]
+    /// child; this slot remains for backward compatibility.
     pub trigger: Prop<Option<Slot>>,
-    /// Drawer content.
+    /// The [`DrawerTrigger`] and [`DrawerContent`] parts.
     pub children: Prop<Children>,
 }
 
@@ -78,6 +81,33 @@ pub fn Drawer(props: DrawerProps, cx: Scope<DrawerEvent>) -> impl IntoElement {
     view()
         .child(trigger(props.trigger, state))
         .child(props.children)
+}
+
+/// Props for [`DrawerTrigger`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DrawerTriggerProps {
+    /// Visible label.
+    pub label: Prop<Option<SharedString>>,
+    /// Spoken name, when the label is not enough.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Blocks opening.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Additional content after the label.
+    pub children: Prop<Children>,
+}
+
+/// The pressable that opens and closes a [`Drawer`].
+#[component]
+pub fn DrawerTrigger(props: DrawerTriggerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let state = OpenContext::of("DrawerTrigger");
+    trigger_button(
+        state,
+        props.label,
+        props.accessibility_label,
+        props.disabled,
+        props.children,
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -195,7 +225,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut classes = vec![CONTENT, HANDLE, HEADER, FOOTER, TITLE, DESCRIPTION];
+        let mut classes = vec![CONTENT, HANDLE, HEADER, FOOTER, TITLE, DESCRIPTION, TRIGGER];
         for direction in [
             DrawerDirection::Top,
             DrawerDirection::Right,

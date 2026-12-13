@@ -71,6 +71,44 @@ impl OpenContext {
     }
 }
 
+/// The square, bordered face of a modal trigger part.
+pub(crate) const TRIGGER: &str = "inline-flex cursor-pointer items-center justify-center gap-2 \
+    rounded-none border-2 border-foreground bg-background px-3 py-2 font-mono text-xs \
+    font-bold uppercase tracking-widest text-foreground transition hover:bg-foreground \
+    hover:text-background active:translate-y-px focus-visible:outline-none \
+    focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
+    disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+
+/// The pressable a `DialogTrigger`, `AlertDialogTrigger`, `SheetTrigger` or
+/// `DrawerTrigger` part draws: it toggles the shared open state and reports
+/// expansion to assistive technology.
+pub(crate) fn trigger_button(
+    state: OpenContext,
+    label: Prop<Option<SharedString>>,
+    accessibility_label: Prop<Option<SharedString>>,
+    disabled: Prop<bool>,
+    children: Prop<Children>,
+) -> View {
+    let expanded = state.clone();
+    let toggle = state.clone();
+    view()
+        .role(AccessibilityRole::Button)
+        .optional_label(move || accessibility_label.get().or_else(|| label.get()))
+        .disabled(disabled)
+        .accessibility_state(move || AccessibilityState {
+            expanded: Some(expanded.get()),
+            has_popup: true,
+            ..AccessibilityState::default()
+        })
+        .cursor_pointer()
+        .app_class(Some(SharedString::from(TRIGGER)))
+        .on_press(move || toggle.set(!untracked(|| toggle.get())))
+        .child(dynamic(move || {
+            label.get().map(|value| text(value).into_element())
+        }))
+        .child(children)
+}
+
 pub(crate) fn trigger(slot: Prop<Option<Slot>>, state: OpenContext) -> AnyElement {
     slot.place(move |trigger| {
         let expanded = state.clone();

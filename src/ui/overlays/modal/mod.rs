@@ -17,25 +17,28 @@ pub use alert_dialog::{
     AlertDialogFooterElement, AlertDialogHeader, AlertDialogHeaderElement, AlertDialogMedia,
     AlertDialogMediaElement, AlertDialogMediaProps, AlertDialogPartProps, AlertDialogProps,
     AlertDialogSize, AlertDialogTextProps, AlertDialogTitle, AlertDialogTitleElement,
+    AlertDialogTrigger, AlertDialogTriggerElement, AlertDialogTriggerProps,
 };
 pub use dialog::{
     Dialog, DialogClose, DialogCloseElement, DialogCloseProps, DialogContent, DialogContentElement,
     DialogContentProps, DialogDescription, DialogDescriptionElement, DialogElement, DialogEvent,
     DialogFooter, DialogFooterElement, DialogHeader, DialogHeaderElement, DialogPartProps,
-    DialogProps, DialogTextProps, DialogTitle, DialogTitleElement,
+    DialogProps, DialogTextProps, DialogTitle, DialogTitleElement, DialogTrigger,
+    DialogTriggerElement, DialogTriggerProps,
 };
 pub use drawer::{
     Drawer, DrawerClose, DrawerCloseElement, DrawerCloseProps, DrawerContent, DrawerContentElement,
     DrawerContentProps, DrawerDescription, DrawerDescriptionElement, DrawerDirection,
     DrawerElement, DrawerEvent, DrawerFooter, DrawerFooterElement, DrawerHeader,
     DrawerHeaderElement, DrawerPartProps, DrawerProps, DrawerTextProps, DrawerTitle,
-    DrawerTitleElement,
+    DrawerTitleElement, DrawerTrigger, DrawerTriggerElement, DrawerTriggerProps,
 };
 pub use sheet::{
     Sheet, SheetClose, SheetCloseElement, SheetCloseProps, SheetContent, SheetContentElement,
     SheetContentProps, SheetDescription, SheetDescriptionElement, SheetElement, SheetEvent,
     SheetFooter, SheetFooterElement, SheetHeader, SheetHeaderElement, SheetPartProps, SheetProps,
-    SheetSide, SheetTextProps, SheetTitle, SheetTitleElement,
+    SheetSide, SheetTextProps, SheetTitle, SheetTitleElement, SheetTrigger, SheetTriggerElement,
+    SheetTriggerProps,
 };
 
 /// A dialog root.
@@ -81,6 +84,7 @@ pub fn drawer_content() -> DrawerContentElement {
 pub(crate) fn register(registry: &mut Registry) {
     registry
         .register::<Dialog>()
+        .register::<DialogTrigger>()
         .register::<DialogContent>()
         .register::<DialogHeader>()
         .register::<DialogFooter>()
@@ -88,6 +92,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<DialogDescription>()
         .register::<DialogClose>()
         .register::<AlertDialog>()
+        .register::<AlertDialogTrigger>()
         .register::<AlertDialogContent>()
         .register::<AlertDialogHeader>()
         .register::<AlertDialogFooter>()
@@ -97,6 +102,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<AlertDialogAction>()
         .register::<AlertDialogCancel>()
         .register::<Sheet>()
+        .register::<SheetTrigger>()
         .register::<SheetContent>()
         .register::<SheetHeader>()
         .register::<SheetFooter>()
@@ -104,6 +110,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<SheetDescription>()
         .register::<SheetClose>()
         .register::<Drawer>()
+        .register::<DrawerTrigger>()
         .register::<DrawerContent>()
         .register::<DrawerHeader>()
         .register::<DrawerFooter>()
