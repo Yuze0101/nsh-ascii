@@ -337,6 +337,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "size",
+      "type": "ToggleSize",
+      "doc": "The requested size.",
+      "event": false
+    },
+    {
       "name": "onPressedChange",
       "type": "(event: { pressed: boolean }) => void",
       "doc": "The requested next value.",

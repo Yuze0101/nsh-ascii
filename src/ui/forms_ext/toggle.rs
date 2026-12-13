@@ -29,6 +29,9 @@ pub struct ToggleProps {
     /// The visual treatment.
     #[prop(default)]
     pub variant: Prop<ToggleVariant>,
+    /// The requested size.
+    #[prop(default)]
+    pub size: Prop<ToggleSize>,
 }
 
 /// The visual treatment of a [`Toggle`].
@@ -40,6 +43,29 @@ pub enum ToggleVariant {
     Default,
     /// A bordered control on the page surface.
     Outline,
+}
+
+/// The size of a [`Toggle`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum ToggleSize {
+    /// A compact control.
+    Sm,
+    /// The standard control.
+    #[default]
+    Md,
+    /// A prominent control.
+    Lg,
+}
+
+impl ToggleSize {
+    fn classes(self) -> &'static str {
+        match self {
+            ToggleSize::Sm => "h-8 px-2 text-[10px]",
+            ToggleSize::Md => "",
+            ToggleSize::Lg => "h-10 px-4 text-sm",
+        }
+    }
 }
 
 /// Events emitted by [`Toggle`].
@@ -79,7 +105,10 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
             } else {
                 IDLE
             };
-            Some(SharedString::from(format!("{BASE} {state}")))
+            Some(SharedString::from(format!(
+                "{BASE} {} {state}",
+                props.size.get().classes()
+            )))
         })
         .child(dynamic(move || {
             label.get().map(|label| {

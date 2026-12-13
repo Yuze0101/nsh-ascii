@@ -52,7 +52,7 @@ pub use time_field::{
     HourCycle, TimeField, TimeFieldElement, TimeFieldEvent, TimeFieldProps, TimeFieldSegmentEntry,
     TimeOfDay, TimePrecision, TimeSegment,
 };
-pub use toggle::{Toggle, ToggleElement, ToggleEvent, ToggleProps, ToggleVariant};
+pub use toggle::{Toggle, ToggleElement, ToggleEvent, ToggleProps, ToggleSize, ToggleVariant};
 
 /// A labelled switch.
 pub fn switch(label: impl Into<SharedString>) -> SwitchElement {

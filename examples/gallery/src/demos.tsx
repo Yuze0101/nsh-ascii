@@ -1946,22 +1946,25 @@ function ToggleDemo(props: { group: boolean }) {
   }
   return (
     <View class="w-full gap-4">
-      <MatrixPanel title="DEMO" note="PRESS TO TOGGLE">
-        <Toggle
-          label="Compact mode"
-          pressed={toggleOn()}
-          onPressedChange={(event) => toggleOn.set(event.pressed)}
-        />
+      <MatrixPanel title="DEMO" note="BOOKMARK / CONTROLLED">
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Toggle
+            label="Bookmark"
+            pressed={toggleOn()}
+            onPressedChange={(event) => toggleOn.set(event.pressed)}
+          />
+          <Mono>{toggleOn() ? "BOOKMARKED / YES" : "BOOKMARKED / NO"}</Mono>
+        </View>
       </MatrixPanel>
       <View class="w-full flex-col gap-4 md:flex-row">
         <StateCell label="UNPRESSED" note="Resting">
-          <Toggle label="Grid snap" />
+          <Toggle label="Italic" />
         </StateCell>
         <StateCell label="PRESSED" note="Durable selected state">
-          <Toggle label="Grid snap" defaultPressed />
+          <Toggle label="Bold" defaultPressed />
         </StateCell>
         <StateCell label="DISABLED" note="Readable, inert">
-          <Toggle label="Remote sync" disabled />
+          <Toggle label="Underline" disabled />
         </StateCell>
       </View>
       <MatrixPanel title="OUTLINE" note="BORDERED TREATMENT">
@@ -1972,8 +1975,15 @@ function ToggleDemo(props: { group: boolean }) {
       </MatrixPanel>
       <MatrixPanel title="WITH TEXT" note="LABEL BESIDE THE CONTROL">
         <View class="flex-row flex-wrap items-center gap-2">
-          <Toggle label="Snap" />
-          <Text class="text-sm text-muted-foreground">Aligns the pixel grid.</Text>
+          <Toggle label="Italic" />
+          <Text class="text-sm text-muted-foreground">Applies italic formatting.</Text>
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="SIZES" note="SM / MD / LG">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Toggle label="Small" size="sm" />
+          <Toggle label="Default" />
+          <Toggle label="Large" size="lg" />
         </View>
       </MatrixPanel>
     </View>
