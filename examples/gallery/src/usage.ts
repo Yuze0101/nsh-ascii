@@ -144,6 +144,27 @@ import { Text } from "nsh";
     <Button label="View log" variant="outline" size="sm" />
   </EmptyStateContent>
 </EmptyState>`,
+  Empty: `import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  GlyphIcon,
+} from "nsh-ascii";
+
+<Empty>
+  <EmptyHeader>
+    <EmptyMedia><GlyphIcon name="box" size="lg" /></EmptyMedia>
+    <EmptyTitle text="No projects yet" />
+    <EmptyDescription text="Create your first project to get started." />
+  </EmptyHeader>
+  <EmptyContent>
+    <Button label="Create project" size="sm" />
+  </EmptyContent>
+</Empty>`,
   Item: `import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-ascii";
 
 <ItemGroup>

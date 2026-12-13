@@ -16,7 +16,7 @@ pub use attachment::{
 };
 pub use direction::{
     ChatDirection, Direction, DirectionElement, DirectionProps, DirectionProvider,
-    DirectionProviderElement,
+    DirectionProviderElement, DirectionProviderProps, TextDirection, use_direction,
 };
 pub use marker::{
     Marker, MarkerContent, MarkerContentElement, MarkerContentProps, MarkerElement, MarkerIcon,

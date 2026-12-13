@@ -164,16 +164,24 @@ pub fn EmptyMedia(props: EmptyPartProps, _cx: Scope<NoEvent>) -> impl IntoElemen
 /// The reference library's name for the empty-state title.
 #[component]
 pub fn EmptyTitle(props: EmptyTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let title = props.text;
     view()
         .app_class(Some(SharedString::from(TITLE)))
+        .child(dynamic(move || {
+            title.get().map(|value| text(value).into_element())
+        }))
         .child(props.children)
 }
 
 /// The reference library's name for the empty-state description.
 #[component]
 pub fn EmptyDescription(props: EmptyTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let description = props.text;
     view()
         .app_class(Some(SharedString::from(DESCRIPTION)))
+        .child(dynamic(move || {
+            description.get().map(|value| text(value).into_element())
+        }))
         .child(props.children)
 }
 

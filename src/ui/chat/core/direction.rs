@@ -15,6 +15,39 @@ pub enum ChatDirection {
     System,
 }
 
+/// The writing direction of a chat surface.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum TextDirection {
+    /// Left to right.
+    #[default]
+    Ltr,
+    /// Right to left.
+    Rtl,
+}
+
+impl TextDirection {
+    fn layout(self) -> LayoutDirection {
+        match self {
+            TextDirection::Ltr => LayoutDirection::Ltr,
+            TextDirection::Rtl => LayoutDirection::Rtl,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct DirectionContext(Prop<TextDirection>);
+
+/// Props for [`DirectionProvider`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DirectionProviderProps {
+    /// Left-to-right or right-to-left text direction.
+    #[prop(default)]
+    pub direction: Prop<TextDirection>,
+    /// The content laid out in that direction.
+    pub children: Prop<Children>,
+}
+
 impl ChatDirection {
     fn classes(self) -> &'static str {
         match self {
@@ -77,12 +110,26 @@ pub fn Direction(props: DirectionProps, _cx: Scope<NoEvent>) -> impl IntoElement
         .child(props.children)
 }
 
-/// A provider carrying direction for nested transcript content.
+/// A provider carrying writing direction for nested chat content.
 #[component]
-pub fn DirectionProvider(props: DirectionProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+pub fn DirectionProvider(props: DirectionProviderProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    provide_context(DirectionContext(props.direction));
     view()
-        .app_class(move || Some(SharedString::from(props.direction.get().classes())))
+        .direction(move || props.direction.get().layout())
         .child(props.children)
+}
+
+/// The writing direction of the nearest [`DirectionProvider`].
+pub fn use_direction() -> TextDirection {
+    use_context::<DirectionContext>()
+        .map(|DirectionContext(direction)| direction.get())
+        .unwrap_or_else(|| {
+            if nsh_core::element::layout_rtl() {
+                TextDirection::Rtl
+            } else {
+                TextDirection::Ltr
+            }
+        })
 }
 
 impl DirectionElement {

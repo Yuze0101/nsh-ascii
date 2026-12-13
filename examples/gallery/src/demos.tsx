@@ -97,6 +97,7 @@ import {
   DialogTitle,
   dismissAllToasts,
   Direction,
+  DirectionProvider,
   DitherSurface,
   DotMatrix,
   Drawer,
@@ -121,6 +122,12 @@ import {
   EmptyStateHeader,
   EmptyStateMedia,
   EmptyStateTitle,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   Field,
   FieldGroup,
   FieldSet,
@@ -1109,6 +1116,44 @@ function AsciiPrimitiveDemo(props: {
   }
 }
 
+function EmptyDemo() {
+  return (
+    <View class="w-full gap-4">
+      <MatrixPanel title="DEFAULT" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
+        <View class="w-full flex-col gap-4 lg:flex-row">
+          <Empty class="flex-1">
+            <EmptyHeader>
+              <EmptyMedia>
+                <GlyphIcon name="box" size="lg" />
+              </EmptyMedia>
+              <EmptyTitle text="No projects yet" />
+              <EmptyDescription text="You have not created any projects yet. Get started by creating your first project." />
+            </EmptyHeader>
+            <EmptyContent>
+              <View class="flex-row flex-wrap gap-2">
+                <Button label="Create project" size="sm" />
+                <Button label="Import project" size="sm" variant="outline" />
+              </View>
+            </EmptyContent>
+          </Empty>
+          <Empty class="flex-1 border-dashed">
+            <EmptyHeader>
+              <EmptyMedia>
+                <GlyphIcon name="dot" size="lg" />
+              </EmptyMedia>
+              <EmptyTitle text="Cloud storage empty" />
+              <EmptyDescription text="Upload files to your cloud storage to access them anywhere." />
+            </EmptyHeader>
+            <EmptyContent>
+              <Button label="Upload files" size="sm" variant="outline" />
+            </EmptyContent>
+          </Empty>
+        </View>
+      </MatrixPanel>
+    </View>
+  );
+}
+
 function DisplayBasicDemo(props: { kind: string }) {
   switch (props.kind) {
     case "Alert":
@@ -1394,6 +1439,42 @@ function DisplayBasicDemo(props: { kind: string }) {
                 <Button label="New document" size="sm" />
               </EmptyStateContent>
             </EmptyState>
+          </MatrixPanel>
+        </View>
+      );
+    case "Empty":
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="DEFAULT" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
+            <View class="w-full flex-col gap-4 lg:flex-row">
+              <Empty class="flex-1">
+                <EmptyHeader>
+                  <EmptyMedia>
+                    <GlyphIcon name="box" size="lg" />
+                  </EmptyMedia>
+                  <EmptyTitle text="No projects yet" />
+                  <EmptyDescription text="You have not created any projects yet. Get started by creating your first project." />
+                </EmptyHeader>
+                <EmptyContent>
+                  <View class="flex-row flex-wrap gap-2">
+                    <Button label="Create project" size="sm" />
+                    <Button label="Import project" size="sm" variant="outline" />
+                  </View>
+                </EmptyContent>
+              </Empty>
+              <Empty class="flex-1 border-dashed">
+                <EmptyHeader>
+                  <EmptyMedia>
+                    <GlyphIcon name="dot" size="lg" />
+                  </EmptyMedia>
+                  <EmptyTitle text="Cloud storage empty" />
+                  <EmptyDescription text="Upload files to your cloud storage to access them anywhere." />
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button label="Upload files" size="sm" variant="outline" />
+                </EmptyContent>
+              </Empty>
+            </View>
           </MatrixPanel>
         </View>
       );
@@ -2623,47 +2704,93 @@ function OverlayDemo(props: { kind: string }) {
       );
     case "Toast":
       return (
-        <View class="w-full flex-col gap-3">
-          <View class="flex-row flex-wrap items-center gap-2">
-            <Button
-              label="Show success"
-              variant="ascii"
-              size="sm"
-              onPress={() => {
-                showToast("BUILD COMPLETE", "The web bundle is ready.", "success");
-              }}
-            />
-            <Button
-              label="Show action"
-              variant="outline"
-              size="sm"
-              onPress={() => {
-                showToast(
-                  "UPDATE AVAILABLE",
-                  "Restart to apply the new runtime.",
-                  "warning",
-                  0,
-                  "RESTART",
-                  () => showToast("RESTARTED", "The new runtime is active.", "success"),
-                );
-              }}
-            />
-            <Button
-              label="Dismiss all"
-              variant="ghost"
-              size="sm"
-              onPress={() => {
-                dismissAllToasts();
-              }}
-            />
-            <Button
-              label="Controlled toast"
-              variant="outline"
-              size="sm"
-              onPress={() => toastDemoOpen.set(true)}
-            />
-          </View>
-          <Mono>GLOBAL STORE / 4000MS / TIMER PAUSES WHILE THE STACK IS EXPANDED</Mono>
+        <View class="w-full flex-col gap-4">
+          <MatrixPanel title="TOAST TYPES" note="DEFAULT / SUCCESS / INFO / WARNING / ERROR">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button
+                label="Default"
+                variant="outline"
+                size="sm"
+                onPress={() => showToast("Event has been created.")}
+              />
+              <Button
+                label="Success"
+                variant="outline"
+                size="sm"
+                onPress={() => showToast("Event has been created.", null, "success")}
+              />
+              <Button
+                label="Info"
+                variant="outline"
+                size="sm"
+                onPress={() =>
+                  showToast("Be at the area 10 minutes before the event time.", null, "info")
+                }
+              />
+              <Button
+                label="Warning"
+                variant="outline"
+                size="sm"
+                onPress={() =>
+                  showToast("Event start time cannot be earlier than 8am.", null, "warning")
+                }
+              />
+              <Button
+                label="Error"
+                variant="outline"
+                size="sm"
+                onPress={() => showToast("Event has not been created.", null, "danger")}
+              />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="WITH ACTION" note="TIMER / ACTION / DISMISS">
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button
+                label="Show with undo"
+                size="sm"
+                onPress={() => {
+                  showToast(
+                    "Event has been created",
+                    "Sunday, December 03, 2023 at 9:00 AM",
+                    "success",
+                    6000,
+                    "UNDO",
+                    () => showToast("Undone", "The event was removed.", "info"),
+                  );
+                }}
+              />
+              <Button
+                label="Show action"
+                variant="outline"
+                size="sm"
+                onPress={() => {
+                  showToast(
+                    "UPDATE AVAILABLE",
+                    "Restart to apply the new runtime.",
+                    "warning",
+                    0,
+                    "RESTART",
+                    () => showToast("RESTARTED", "The new runtime is active.", "success"),
+                  );
+                }}
+              />
+              <Button
+                label="Dismiss all"
+                variant="ghost"
+                size="sm"
+                onPress={() => {
+                  dismissAllToasts();
+                }}
+              />
+              <Button
+                label="Controlled toast"
+                variant="outline"
+                size="sm"
+                onPress={() => toastDemoOpen.set(true)}
+              />
+            </View>
+            <Mono>GLOBAL STORE / 4000MS / TIMER PAUSES WHILE THE STACK IS EXPANDED</Mono>
+          </MatrixPanel>
           {toastDemoOpen() ? (
             <ToastHost placement="bottomRight">
               <Toast
@@ -4211,56 +4338,87 @@ function ChatDemo(props: { kind: string }) {
     case "Direction":
       return (
         <View class="w-full gap-4">
-          <View class="w-full flex-col gap-4 lg:flex-row">
-            <MatrixPanel title="INCOMING / LTR" note="START + AVATAR">
-              <View class="w-full max-w-[420px] gap-4">
-                <Direction direction="incoming">
-                  <View class="w-full gap-3">
-                    <Message direction="incoming">
-                      <MessageAvatar label="AI" />
-                      <MessageContent
-                        bubble={
-                          <Bubble tone="muted">
-                            <BubbleContent>
-                              <Text class="text-sm">Can I summarize the release notes?</Text>
-                            </BubbleContent>
-                          </Bubble>
-                        }
-                      >
-                        <MessageFooter status="12:04" />
-                      </MessageContent>
-                    </Message>
-                  </View>
-                </Direction>
-                <Direction direction="outgoing">
-                  <View class="w-full gap-3">
-                    <Message direction="outgoing">
-                      <MessageAvatar label="ME" accent />
-                      <MessageContent
-                        bubble={
-                          <Bubble direction="outgoing">
-                            <BubbleContent>
-                              <Text class="text-sm">Three fixes and one new feature.</Text>
-                            </BubbleContent>
-                          </Bubble>
-                        }
-                      />
-                    </Message>
-                  </View>
-                </Direction>
-              </View>
+          <View class="w-full flex-col gap-4 xl:flex-row">
+            <MatrixPanel title="LTR" note="DEFAULT EXCHANGE">
+              <DirectionProvider direction="ltr">
+                <View class="w-full max-w-[420px] gap-4">
+                  <Message direction="outgoing">
+                    <MessageAvatar label="ME" accent />
+                    <MessageContent
+                      bubble={
+                        <Bubble direction="outgoing">
+                          <BubbleContent>
+                            <Text class="text-sm">Can you summarize the release notes?</Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    />
+                  </Message>
+                  <Message direction="incoming">
+                    <MessageAvatar label="AI" />
+                    <MessageContent
+                      bubble={
+                        <Bubble tone="muted">
+                          <BubbleContent>
+                            <Text class="text-sm">Sure. Three fixes and one new feature.</Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    >
+                      <MessageFooter status="12:04" />
+                    </MessageContent>
+                  </Message>
+                  <Marker label="SWITCHED TO A NEW BRANCH" rule={false} />
+                </View>
+              </DirectionProvider>
             </MatrixPanel>
-            <MatrixPanel title="SYSTEM / MARKER" note="CENTERED NOTE">
-              <View class="w-full max-w-[420px] gap-3">
-                <Direction direction="system">
-                  <Marker label="TRANSCRIPT OPENED" time="12:04" rule />
-                </Direction>
-                <Direction direction="system">
-                  <Marker label="CONVERSATION COMPACTED" rule />
-                </Direction>
-              </View>
+            <MatrixPanel title="RTL" note="MIRRORED EXCHANGE">
+              <DirectionProvider direction="rtl">
+                <View class="w-full max-w-[420px] gap-4">
+                  <Message direction="outgoing">
+                    <MessageAvatar label="ME" accent />
+                    <MessageContent
+                      bubble={
+                        <Bubble direction="outgoing">
+                          <BubbleContent>
+                            <Text class="text-sm">هل يمكنك تلخيص ملاحظات الإصدار؟</Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    />
+                  </Message>
+                  <Message direction="incoming">
+                    <MessageAvatar label="AI" />
+                    <MessageContent
+                      bubble={
+                        <Bubble tone="muted">
+                          <BubbleContent>
+                            <Text class="text-sm">بالتأكيد. ثلاثة إصلاحات وميزة جديدة.</Text>
+                          </BubbleContent>
+                        </Bubble>
+                      }
+                    >
+                      <MessageFooter status="12:04" />
+                    </MessageContent>
+                  </Message>
+                  <Marker label="تم التبديل إلى فرع جديد" rule={false} />
+                </View>
+              </DirectionProvider>
             </MatrixPanel>
           </View>
+          <MatrixPanel title="INLINE DIRECTION" note="MESSAGE ALIGNMENT">
+            <View class="w-full max-w-[560px] gap-3">
+              <Direction direction="incoming">
+                <Mono>{"> incoming message"}</Mono>
+              </Direction>
+              <Direction direction="outgoing">
+                <Mono>{"> outgoing message"}</Mono>
+              </Direction>
+              <Direction direction="system">
+                <Mono>[ SYSTEM / TRANSCRIPT OPENED ]</Mono>
+              </Direction>
+            </View>
+          </MatrixPanel>
         </View>
       );
     default:

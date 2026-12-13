@@ -65,6 +65,26 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
+  "DitherSurface": [
+    {
+      "name": "pattern",
+      "type": "DitherPattern",
+      "doc": "Pattern style.",
+      "event": false
+    },
+    {
+      "name": "tone",
+      "type": "DitherTone",
+      "doc": "Semantic tone.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Surface content.",
+      "event": false
+    }
+  ],
   "DotMatrix": [
     {
       "name": "columns",
@@ -80,14 +100,14 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     },
     {
       "name": "values",
-      "type": "number[]",
+      "type": "(number)[]",
       "doc": "One depth per cell, row-major, from 0 (empty) to 1 (solid). Missing cells read as 0.",
       "event": false
     },
     {
       "name": "ramp",
       "type": "DotRamp",
-      "doc": "The glyph ramp: `\"dots\"`, `\"ascii\"` or `\"block\"`, each printable ASCII.",
+      "doc": "The glyph ramp.",
       "event": false
     },
     {
@@ -106,26 +126,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label when not decorative.",
-      "event": false
-    }
-  ],
-  "DitherSurface": [
-    {
-      "name": "pattern",
-      "type": "DitherPattern",
-      "doc": "Pattern style.",
-      "event": false
-    },
-    {
-      "name": "tone",
-      "type": "DitherTone",
-      "doc": "Semantic tone.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Surface content.",
       "event": false
     }
   ],
@@ -285,6 +285,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "JSX.Element",
       "doc": "The joined items.",
       "event": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize",
+      "doc": "The control size shared by the group.",
+      "event": false
+    },
+    {
+      "name": "nested",
+      "type": "boolean",
+      "doc": "Keeps the group in one line when nested in another group.",
+      "event": false
     }
   ],
   "Toggle": [
@@ -339,18 +351,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "size",
-      "type": "ToggleGroupSize",
-      "doc": "Item size.",
-      "event": false
-    },
-    {
-      "name": "spacing",
-      "type": "ToggleGroupSpacing",
-      "doc": "Space between items.",
-      "event": false
-    },
-    {
       "name": "value",
       "type": "(string)[] | null",
       "doc": "Controlled pressed values.",
@@ -372,6 +372,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "disabled",
       "type": "boolean",
       "doc": "Blocks all items.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "ToggleGroupSize",
+      "doc": "Item size.",
+      "event": false
+    },
+    {
+      "name": "spacing",
+      "type": "ToggleGroupSpacing",
+      "doc": "Space between items.",
       "event": false
     },
     {
@@ -687,6 +699,14 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
+  "Empty": [
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The part's content.",
+      "event": false
+    }
+  ],
   "Item": [
     {
       "name": "selected",
@@ -993,6 +1013,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "JSX.Element",
       "doc": "The control or controls.",
       "event": false
+    },
+    {
+      "name": "orientation",
+      "type": "FieldOrientation",
+      "doc": "Label/control layout.",
+      "event": false
     }
   ],
   "Input": [
@@ -1223,15 +1249,15 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
+      "name": "separators",
+      "type": "boolean",
+      "doc": "Draws a divider between groups.",
       "event": false
     },
     {
-      "name": "size",
-      "type": "NativeSelectSize",
-      "doc": "Compact height and text.",
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken label.",
       "event": false
     },
     {
@@ -1282,6 +1308,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "NativeSelectSize",
+      "doc": "Compact height and text.",
       "event": false
     },
     {
@@ -2082,124 +2114,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onChange",
       "type": "(event: NavStackChangeEvent<R>) => void",
       "doc": "The routes changed: pushed, popped, replaced or set by the app, or a page the user went back from (a back button, a swipe, the browser's back). After the change is rendered; not for the routes the stack starts with.",
-      "event": true
-    }
-  ],
-  "NavPage": [
-    {
-      "name": "testID",
-      "type": "string",
-      "doc": "Finds the page in tests and `nsh test --trace`.",
-      "event": false
-    },
-    {
-      "name": "ios",
-      "type": "IOSNavPageHostProps",
-      "doc": "",
-      "event": false
-    },
-    {
-      "name": "android",
-      "type": "AndroidNavPageHostProps",
-      "doc": "",
-      "event": false
-    },
-    {
-      "name": "header",
-      "type": "JSX.Element",
-      "doc": "The app's header on the desktops and the web, which have no system header: placed at the top of the page, as wide as the page and as tall as it lays out, with the content below it. NSH draws nothing else there (no title, no back button); iOS and Android show their system header instead.",
-      "event": false
-    },
-    {
-      "name": "headerLeft",
-      "type": "JSX.Element",
-      "doc": "iOS and Android: the system header's leading item.",
-      "event": false
-    },
-    {
-      "name": "headerRight",
-      "type": "JSX.Element",
-      "doc": "iOS and Android: the system header's trailing item.",
-      "event": false
-    },
-    {
-      "name": "headerTitle",
-      "type": "JSX.Element",
-      "doc": "iOS and Android: replaces the system header's title.",
-      "event": false
-    },
-    {
-      "name": "headerStyle",
-      "type": "HeaderStyle",
-      "doc": "iOS and Android: the system header's colors.",
-      "event": false
-    },
-    {
-      "name": "headerClass",
-      "type": "string",
-      "doc": "iOS and Android: the system header's colors as classes (`bg-*`, `text-*` for the title, `tint-*` for the buttons); `headerStyle` wins over them.",
-      "event": false
-    },
-    {
-      "name": "onDismiss",
-      "type": "() => void",
-      "doc": "The user popped the page (back button, swipe); its route is gone.",
-      "event": true
-    },
-    {
-      "name": "onBackPress",
-      "type": "() => void",
-      "doc": "The user pressed back on the page (the header's back button, Android back, Escape / Alt+Left / the mouse's back button on the desktops, the browser's back), whether or not `popOnBack` let it pop.",
-      "event": true
-    },
-    {
-      "name": "style",
-      "type": "StyleProp<ViewStyle>",
-      "doc": "",
-      "event": false
-    },
-    {
-      "name": "class",
-      "type": "string",
-      "doc": "",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "",
-      "event": false
-    }
-  ],
-  "Tabs": [
-    {
-      "name": "value",
-      "type": "string | null",
-      "doc": "Controlled selected value.",
-      "event": false
-    },
-    {
-      "name": "defaultValue",
-      "type": "string",
-      "doc": "Initial value when uncontrolled.",
-      "event": false
-    },
-    {
-      "name": "orientation",
-      "type": "TabsOrientation",
-      "doc": "Layout and keyboard direction.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "The list and content panels.",
-      "event": false
-    },
-    {
-      "name": "onValueChange",
-      "type": "(event: { value: string }) => void",
-      "doc": "A tab was selected.",
       "event": true
     }
   ],
@@ -5684,6 +5598,24 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "orientation",
+      "type": "AttachmentOrientation",
+      "doc": "The attachment layout.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "AttachmentSize",
+      "doc": "The attachment size.",
+      "event": false
+    },
+    {
+      "name": "body",
+      "type": "JSX.Element",
+      "doc": "A custom structured body: media, content and actions.",
+      "event": false
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "The name spoken by screen readers, when the visible name is not enough.",
@@ -5730,6 +5662,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "icon",
+      "type": "JSX.Element",
+      "doc": "A custom graphic that replaces the default ASCII marker.",
+      "event": false
+    },
+    {
       "name": "tone",
       "type": "MarkerTone",
       "doc": "The marker tone.",
@@ -5739,6 +5677,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "rule",
       "type": "boolean",
       "doc": "Draws a rule after the marker.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Structured marker content.",
       "event": false
     }
   ],

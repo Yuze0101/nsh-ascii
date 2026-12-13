@@ -151,9 +151,8 @@ test("completed partials expose their full interactive surfaces", async () => {
   expect(app.texts().some((text) => text.includes("TerminalApi.write"))).toBe(true);
 
   await openComponent(app, "toast", "TOAST");
-  await app.press("Show success");
-  await app.waitFor("BUILD COMPLETE");
-  expect(app.texts()).toContain("The web bundle is ready.");
+  await app.press("Success");
+  await app.waitFor("Event has been created.");
   await app.press("Dismiss all");
 
   await openComponent(app, "data table", "DATA TABLE");
