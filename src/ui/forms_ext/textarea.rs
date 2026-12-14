@@ -2,10 +2,11 @@
 
 use nsh_core::prelude::*;
 
-const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border border-input border-b-2 \
+const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border border-input \
     bg-card p-3 font-mono text-sm leading-relaxed text-foreground outline-none \
     placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-1 \
-    focus-visible:ring-ring disabled:opacity-40";
+    focus-visible:ring-ring disabled:pointer-events-none disabled:border-border \
+    disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
 
 /// Props for [`Textarea`].
@@ -53,7 +54,8 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
                 .unwrap_or_default()
         })
         .disabled(props.disabled)
-        .readonly(props.readonly)
+        .readonly(move || props.readonly.get() || props.disabled.get())
+        .caret(move || !props.disabled.get())
         .optional_label(props.accessibility_label)
         .accessibility_state(move || AccessibilityState {
             invalid: invalid.get(),
@@ -68,7 +70,9 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
             Some(SharedString::from(classes))
         })
         .on_change(move |value: &str| {
-            cx.emit(TextareaEvent::Change(SharedString::from(value.to_owned())))
+            if !props.disabled.get_untracked() {
+                cx.emit(TextareaEvent::Change(SharedString::from(value.to_owned())));
+            }
         });
     if controlled.get_untracked().is_some() {
         field.value(move || {

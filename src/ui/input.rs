@@ -3,13 +3,20 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const INPUT: &str = "h-10 w-full shrink rounded-none border border-input border-b-2 bg-card \
+const WRAPPER: &str = "relative flex w-full shrink flex-row items-center";
+const INPUT: &str = "h-10 w-full shrink rounded-none border border-input bg-card \
     px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
     focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring";
+const MASKED_PADDING: &str = "pr-10";
+const REVEAL_BUTTON: &str = "absolute right-0 top-0 bottom-0 flex w-10 cursor-pointer items-center \
+    justify-center text-muted-foreground hover:text-foreground disabled:pointer-events-none \
+    disabled:opacity-40";
 const INVALID: &str =
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive";
-const DISABLED: &str = "border-border bg-muted text-muted-foreground opacity-100";
+const DISABLED: &str =
+    "pointer-events-none border-border bg-muted text-muted-foreground opacity-100";
 
 /// What an input's value is for autofill and system suggestions.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -151,6 +158,8 @@ pub enum InputEvent {
 #[component]
 pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     let controlled = props.value;
+    let is_masked_field = props.masked.get_untracked();
+    let revealed = signal(false);
     let field = field_with_max_length(props.max_length)
         .placeholder(move || {
             props
@@ -160,8 +169,8 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 .unwrap_or_default()
         })
         .disabled(props.disabled)
-        .readonly(props.readonly)
-        .masked(props.masked)
+        .readonly(move || props.readonly.get() || props.disabled.get())
+        .masked(move || props.masked.get() && !revealed.get())
         .auto_fill(move || props.auto_fill.get().native())
         .auto_capitalize(props.auto_capitalize)
         .auto_correct(props.auto_correct)
@@ -171,7 +180,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
         .paste_behavior(props.paste_behavior)
         .auto_focus(props.auto_focus)
         .select_text_on_focus(props.select_text_on_focus)
-        .caret(props.caret)
+        .caret(move || props.caret.get() && !props.disabled.get())
         .accessibility_state(move || AccessibilityState {
             invalid: props.invalid.get(),
             ..Default::default()
@@ -181,28 +190,37 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
         .app_class(move || {
             Some(cn([
                 INPUT,
+                if is_masked_field { MASKED_PADDING } else { "" },
                 if props.invalid.get() { INVALID } else { "" },
                 if props.disabled.get() { DISABLED } else { "" },
             ]))
         })
         .on_change(move |value: &str| {
-            cx.emit(InputEvent::Change(SharedString::from(value.to_owned())))
+            if !props.disabled.get_untracked() {
+                cx.emit(InputEvent::Change(SharedString::from(value.to_owned())));
+            }
         })
         .on_submit(move |value: &str| {
-            cx.emit(InputEvent::Submit(SharedString::from(value.to_owned())))
+            if !props.disabled.get_untracked() {
+                cx.emit(InputEvent::Submit(SharedString::from(value.to_owned())));
+            }
         })
         .on_selection_change(move |selection: &Selection| {
             cx.emit(InputEvent::SelectionChange(selection.start, selection.end))
         })
         .on_paste(move |event: &PasteEvent| {
-            cx.emit(InputEvent::Paste(SharedString::from(event.text.clone())))
+            if !props.disabled.get_untracked() {
+                cx.emit(InputEvent::Paste(SharedString::from(event.text.clone())));
+            }
         })
         .on_key_press(move |key: &str| {
-            cx.emit(InputEvent::KeyPress(SharedString::from(key.to_owned())))
+            if !props.disabled.get_untracked() {
+                cx.emit(InputEvent::KeyPress(SharedString::from(key.to_owned())));
+            }
         })
         .on_focus(move || cx.emit(InputEvent::Focus))
         .on_blur(move || cx.emit(InputEvent::Blur));
-    if controlled.get_untracked().is_some() {
+    let field = if controlled.get_untracked().is_some() {
         field.value(move || {
             controlled
                 .get()
@@ -217,6 +235,43 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 .map(|value| value.to_string())
                 .unwrap_or_default(),
         )
+    };
+    if is_masked_field {
+        view()
+            .app_class(Some(SharedString::from(WRAPPER)))
+            .child(field)
+            .child(
+                view()
+                    .role(AccessibilityRole::Button)
+                    .disabled(props.disabled)
+                    .label(move || {
+                        if revealed.get() {
+                            "Hide password"
+                        } else {
+                            "Show password"
+                        }
+                    })
+                    .accessibility_state(move || AccessibilityState {
+                        pressed: Some(if revealed.get() {
+                            nsh_core::Checked::True
+                        } else {
+                            nsh_core::Checked::False
+                        }),
+                        ..Default::default()
+                    })
+                    .app_class(Some(SharedString::from(REVEAL_BUTTON)))
+                    .on_press(move |_: &()| revealed.update(|on| *on = !*on))
+                    .child(dynamic(move || {
+                        pixel_icon_inline(
+                            if revealed.get() { "eye-off" } else { "eye" },
+                            PixelIconSize::Sm,
+                            PixelIconTone::Inherit,
+                        )
+                    })),
+            )
+            .into_element()
+    } else {
+        field.into_element()
     }
 }
 
@@ -236,8 +291,11 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let unknown = crate::cn::unknown_classes(&format!(
-            "{} {} {}",
+            "{} {} {} {} {} {}",
+            super::WRAPPER,
             super::INPUT,
+            super::MASKED_PADDING,
+            super::REVEAL_BUTTON,
             super::INVALID,
             super::DISABLED
         ));

@@ -4,17 +4,18 @@ use nsh_core::prelude::*;
 
 const BASE: &str = "flex flex-col overflow-hidden rounded-none border border-border \
     bg-card font-mono text-card-foreground";
-const HEADER: &str = "flex flex-col gap-1 border-b border-border bg-card px-4 py-3";
-const HEADER_TEXT: &str = "flex min-w-0 flex-col gap-1 border-l-2 border-primary pl-2.5";
+const HEADER: &str = "flex flex-col gap-1 border-b border-border bg-card px-5 py-4";
+const HEADER_TEXT: &str = "flex min-w-0 flex-col gap-1";
 const PARTS_HEADER: &str =
-    "flex flex-row items-start gap-3 border-b border-border bg-card px-4 py-3";
-const EYEBROW: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
-    text-muted-foreground";
-const TITLE: &str = "font-[family-name:Doto,monospace] text-base font-bold tracking-tight";
+    "flex flex-row items-start gap-3 border-b border-border bg-card px-5 py-4";
+const EYEBROW: &str = "font-mono text-[11px] font-medium text-muted-foreground";
+const TITLE: &str =
+    "font-[family-name:Doto,monospace] text-base font-bold tracking-tight text-foreground";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto shrink-0";
-const CONTENT: &str = "flex flex-col gap-3 p-4";
-const FOOTER: &str = "flex flex-row flex-wrap items-center gap-2 border-t border-border px-4 py-3";
+const CONTENT: &str = "flex flex-col gap-3 p-5";
+const FOOTER: &str =
+    "flex flex-row flex-wrap items-center gap-2 border-t border-border px-5 py-3.5";
 
 /// Props for [`Card`].
 #[derive(Debug, Clone, PartialEq, Props)]

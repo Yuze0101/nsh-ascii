@@ -10,7 +10,7 @@ use crate::ui::foundation::matrix::BRAILLE_FRAMES;
 const STEP_INTERVAL: Duration = Duration::from_millis(90);
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
-    whitespace-nowrap rounded-none border font-mono font-bold uppercase tracking-widest \
+    whitespace-nowrap rounded-none border font-mono font-semibold \
     transition motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
     focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \

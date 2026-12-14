@@ -73,7 +73,7 @@ pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl
         .max(props.max)
         .step(props.step)
         .disabled(props.disabled)
-        .readonly(props.readonly)
+        .readonly(move || props.readonly.get() || props.disabled.get())
         .placeholder(props.placeholder)
         .accessibility_label(props.accessibility_label)
         .controls_right(props.controls_right)

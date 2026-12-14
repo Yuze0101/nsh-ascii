@@ -15,16 +15,25 @@ import {
 import { Window } from "nsh/desktop";
 import {
   AsciiMeter,
-  AsciiFrame,
   Badge,
   Button,
+  Checkbox,
   Command,
   Dialog,
   DialogContent,
+  DotDigits,
+  Input,
   Kbd,
+  Link,
+  PixelIcon,
+  showToast,
+  Slider,
   StatusLine,
+  Switch,
   Toaster,
 } from "nsh-ascii";
+
+const REPO_URL = "https://github.com/Yuze0101/nsh-ascii";
 import {
   catalog,
   catalogPages,
@@ -224,28 +233,22 @@ function Feature(props: { glyph: string; title: string; children: string }) {
 function ComponentCard(props: { item: CatalogEntry; hidden?: boolean; onOpen: () => void }) {
   return (
     <View
-      class={`min-w-[260px] flex-1 basis-[300px] overflow-hidden border border-border bg-card hover:border-primary ${props.hidden ? "hidden" : ""}`}
+      class={`min-w-[260px] flex-1 basis-[280px] overflow-hidden border border-border bg-card hover:border-foreground ${props.hidden ? "hidden" : ""}`}
       role="button"
       accessibilityLabel={`Open ${props.item.title}`}
       onPress={props.onOpen}
     >
-      <View
-        class="relative h-[156px] overflow-hidden border-b border-border bg-muted/60 p-4"
-        style={draftingHatchStyle(10)}
-      >
-        <Text class="relative font-mono text-xs leading-none text-muted-foreground">
+      <View class="h-[144px] overflow-hidden border-b border-border bg-muted/50 p-4">
+        <Text class="font-mono text-xs leading-none text-muted-foreground">
           {previewArt(props.item)}
         </Text>
       </View>
       <View class="gap-2 p-4">
-        <View class="flex-row items-center justify-between gap-3">
-          <Text class="font-mono text-sm font-bold">{props.item.title}</Text>
-          <View class="flex-row items-center gap-1">
-            <Badge label={props.item.family} variant={props.item.partial ? "outline" : "accent"} />
-            {props.item.partial ? <Badge label="partial" variant="danger" /> : null}
-          </View>
+        <View class="flex-row items-baseline justify-between gap-3">
+          <Text class="font-display text-sm font-bold tracking-tight text-foreground">{props.item.title}</Text>
+          <Text class="font-mono text-[11px] text-muted-foreground">{props.item.family}</Text>
         </View>
-        <Muted>{props.item.description}</Muted>
+        <Muted class="text-xs leading-relaxed">{props.item.description}</Muted>
       </View>
     </View>
   );
@@ -254,9 +257,7 @@ function ComponentCard(props: { item: CatalogEntry; hidden?: boolean; onOpen: ()
 function SideItem(props: {
   label: string;
   active: boolean;
-  count?: number;
   onChange: () => void;
-  partial?: boolean;
 }) {
   const node: {
     current: null | {
@@ -274,26 +275,22 @@ function SideItem(props: {
   });
   return (
     <View
-      class={`flex-row items-center gap-2 px-3 py-2 ${
+      class={`flex-row items-center px-3 py-1.5 ${
         props.active
-          ? "border-l-2 border-sidebar-foreground bg-sidebar-accent text-sidebar-accent-foreground"
-          : "border-l-2 border-transparent hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          ? "border-l border-primary bg-sidebar-accent text-foreground"
+          : "border-l border-transparent text-muted-foreground hover:text-foreground"
       }`}
       role="button"
-      accessibilityLabel={`${props.label}${props.partial ? " (partial)" : ""}`}
+      accessibilityLabel={props.label}
       accessibilityState={{ selected: props.active }}
       ref={(view) => {
         node.current = view;
       }}
       onPress={props.onChange}
     >
-      <Text class="flex-1 font-mono text-xs font-bold">{props.label}</Text>
-      {props.partial ? (
-        <Text class="font-mono text-[11px] font-bold tracking-widest text-muted-foreground">PART</Text>
-      ) : null}
-      {props.count !== undefined ? (
-        <Text class="font-mono text-[11px] text-muted-foreground">{String(props.count)}</Text>
-      ) : null}
+      <Text class={`flex-1 font-mono text-xs ${props.active ? "font-bold text-foreground" : ""}`}>
+        {props.label}
+      </Text>
     </View>
   );
 }
@@ -301,12 +298,10 @@ function SideItem(props: {
 function Sidebar(props: {
   route: () => Route;
   selected: () => string;
-  playground: () => PageId;
   onIntro: () => void;
   onComponents: () => void;
   onIcons: () => void;
   onComponent: (item: CatalogEntry) => void;
-  onPlayground: (id: PageId) => void;
   mobile?: boolean;
 }) {
   const isRoute = (route: Route) => props.route() === route;
@@ -314,69 +309,36 @@ function Sidebar(props: {
     <View
       class={`${
         props.mobile
-          ? "flex h-[460px] w-full min-h-0"
-          : "hidden xl:flex w-[248px] flex-none border-r"
+          ? "flex h-[480px] w-full min-h-0"
+          : "hidden xl:flex w-[228px] flex-none border-r"
       } flex-col border-sidebar-border bg-sidebar text-sidebar-foreground`}
     >
       <Scroll class="flex-1">
-        <View class="gap-5 p-4">
-          <View class="gap-1">
-            <Eyebrow class="px-3">GETTING STARTED</Eyebrow>
-            <SideItem label="Introduction" active={isRoute("intro")} onChange={props.onIntro} />
-            <SideItem
-              label="All components"
-              active={isRoute("components")}
-              count={catalog.length}
-              onChange={props.onComponents}
-            />
-            <SideItem
-              label="Pixel icons"
-              active={isRoute("icons")}
-              count={PIXEL_ICON_CATALOG.length}
-              onChange={props.onIcons}
-            />
+        <View class="gap-6 px-3 py-5">
+          <View class="gap-0.5">
+            <SideItem label="Home" active={isRoute("intro")} onChange={props.onIntro} />
+            <SideItem label="All components" active={isRoute("components")} onChange={props.onComponents} />
+            <SideItem label="Pixel icons" active={isRoute("icons")} onChange={props.onIcons} />
           </View>
 
           {families.map((family) => (
-            <View class="gap-1">
-              <View class="flex-row items-center justify-between px-3 py-1">
-                <Eyebrow>{family.toUpperCase()}</Eyebrow>
-                <Text class="font-mono text-[11px] text-muted-foreground">{String(familyCount(family))}</Text>
-              </View>
+            <View class="gap-0.5">
+              <Text class="px-3 pb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                {family}
+              </Text>
               {shownPages
                 .filter((item) => item.family === family)
                 .map((item) => (
                   <SideItem
                     label={item.title}
                     active={isRoute("component") && props.selected() === item.id}
-                    partial={Boolean(item.partial)}
                     onChange={() => props.onComponent(item)}
                   />
                 ))}
             </View>
           ))}
-
-          <View class="gap-1">
-            <Eyebrow class="px-3">PLAYGROUNDS</Eyebrow>
-            {playgroundPages.map((page) => (
-              <SideItem
-                label={`${page.marker} / ${page.title}`}
-                active={isRoute("playground") && props.playground() === page.id}
-                onChange={() => props.onPlayground(page.id)}
-              />
-            ))}
-          </View>
         </View>
       </Scroll>
-      <View class="gap-2 border-t border-sidebar-border bg-sidebar p-4">
-        <View class="flex-row items-center gap-2">
-          <View class="h-2 w-2 bg-primary" />
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">ENGINE READY</Text>
-        </View>
-        <Text class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-          RUST NSHM / TSX SHOWCASE
-        </Text>
-      </View>
     </View>
   );
 }
@@ -386,49 +348,50 @@ function Header(props: {
   onIntro: () => void;
   onComponents: () => void;
   onIcons: () => void;
-  onPlaygrounds: () => void;
   onMenu: () => void;
   onSearch: () => void;
   onTheme: () => void;
 }) {
-  const activeDocs = () => props.route() === "intro" || props.route() === "component";
+  const inComponents = () => props.route() === "components" || props.route() === "component";
   return (
-    <View class="h-14 flex-none flex-row items-center gap-2 border-b border-border bg-background px-2 sm:gap-3 sm:px-4">
+    <View class="h-14 flex-none flex-row items-center gap-2 border-b border-border bg-background px-3 sm:gap-4 sm:px-6">
       <View class="xl:hidden">
         <Button label="MENU" size="sm" variant="outline" onPress={props.onMenu} />
       </View>
       <View
-        class="flex-row items-center gap-3"
+        class="flex-row items-center gap-2.5"
         role="button"
         accessibilityLabel="NSH ASCII home"
         onPress={props.onIntro}
       >
-        <View class="h-8 w-8 items-center justify-center border border-border bg-primary">
-          <Text class="font-display text-base font-bold text-primary-foreground">N</Text>
+        <View class="h-7 w-7 items-center justify-center bg-primary">
+          <Text class="font-display text-sm font-bold text-primary-foreground">N</Text>
         </View>
-        <View class="hidden sm:flex flex-row items-end gap-2">
-          <Text class="font-display text-lg font-bold tracking-tight">NSH</Text>
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground">ASCII</Text>
+        <View class="hidden sm:flex flex-row items-baseline gap-1.5">
+          <Text class="font-display text-base font-bold tracking-tight">NSH</Text>
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">ASCII</Text>
         </View>
       </View>
 
-      <View class="hidden xl:flex ml-3 flex-row items-center gap-1">
+      <View class="hidden xl:flex ml-4 flex-row items-center gap-1">
         <View
-          class={`px-3 py-2 ${activeDocs() ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          class={`px-3 py-2 ${
+            props.route() === "intro" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
           role="button"
-          accessibilityLabel="Docs"
-          accessibilityState={{ selected: activeDocs() }}
+          accessibilityLabel="Home"
+          accessibilityState={{ selected: props.route() === "intro" }}
           onPress={props.onIntro}
         >
-          <Text class="font-mono text-xs font-bold">Docs</Text>
+          <Text class="font-mono text-xs font-bold">Home</Text>
         </View>
         <View
           class={`px-3 py-2 ${
-            props.route() === "components" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            inComponents() ? "text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
           role="button"
           accessibilityLabel="Components"
-          accessibilityState={{ selected: props.route() === "components" }}
+          accessibilityState={{ selected: inComponents() }}
           onPress={props.onComponents}
         >
           <Text class="font-mono text-xs font-bold">Components</Text>
@@ -444,45 +407,42 @@ function Header(props: {
         >
           <Text class="font-mono text-xs font-bold">Icons</Text>
         </View>
-        <View
-          class={`px-3 py-2 ${
-            props.route() === "playground" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-          }`}
-          role="button"
-          accessibilityLabel="Playgrounds"
-          accessibilityState={{ selected: props.route() === "playground" }}
-          onPress={props.onPlaygrounds}
-        >
-          <Text class="font-mono text-xs font-bold">Playgrounds</Text>
-        </View>
       </View>
 
       <View class="flex-1" />
 
       <View
-        class="hidden md:flex h-8 w-[230px] flex-row items-center gap-2 border border-border bg-muted px-2 hover:border-primary"
+        class="hidden md:flex h-8 w-[220px] flex-row items-center gap-2 border border-border bg-card px-2.5 hover:border-foreground"
         role="button"
         accessibilityLabel="Search components"
         onPress={props.onSearch}
       >
-        <Text class="font-mono text-[11px] font-bold text-muted-foreground">SEARCH</Text>
+        <PixelIcon name="search" size="xs" tone="muted" />
+        <Text class="font-mono text-[11px] text-muted-foreground">Search...</Text>
         <View class="flex-1" />
         <Kbd label="CMD" />
         <Kbd label="K" />
       </View>
       <View
-        class="md:hidden h-8 items-center justify-center border border-border bg-muted px-2"
+        class="md:hidden h-8 items-center justify-center border border-border bg-card px-2.5"
         role="button"
         accessibilityLabel="Search components"
         onPress={props.onSearch}
       >
-        <Text class="font-mono text-[11px] font-bold tracking-widest">SEARCH</Text>
+        <PixelIcon name="search" size="xs" tone="muted" />
       </View>
 
-      <View class="hidden xl:flex">
-        <Badge label="v0.1.0" variant="outline" />
-      </View>
-      <Button label={isDark() ? "LIGHT" : "DARK"} size="sm" variant="outline" onPress={props.onTheme} />
+      <Link
+        href={REPO_URL}
+        openWith="system"
+        accessibilityLabel="GitHub repository"
+        class="h-8 items-center justify-center gap-1.5 border border-border bg-card px-2.5 text-xs no-underline hover:border-foreground"
+      >
+        <PixelIcon name="github" size="xs" />
+        <Text class="hidden sm:flex font-mono text-xs font-medium">GitHub</Text>
+      </Link>
+
+      <Button label={isDark() ? "Light" : "Dark"} size="sm" variant="outline" onPress={props.onTheme} />
     </View>
   );
 }
@@ -539,175 +499,191 @@ function SearchDialog(props: {
 
 function IntroPage(props: {
   onComponents: () => void;
+  onIcons: () => void;
   onComponent: (item: CatalogEntry) => void;
-  onPlayground: () => void;
 }) {
-  const sample = signal(82);
-  const featured = featuredIds
-    .map((id) => componentByName.get(id))
-    .filter((item): item is CatalogEntry => Boolean(item));
+  const volume = signal(68);
+  const outputOn = signal(true);
+  const monitorOn = signal(true);
+  const rememberMe = signal(true);
+  const email = signal("alex@example.com");
+
+  const homeIcons = [
+    "terminal",
+    "code",
+    "sliders",
+    "chart-bar",
+    "lock",
+    "sun",
+    "moon",
+    "command",
+    "zap",
+    "bell",
+    "folder",
+    "check",
+  ];
 
   return (
     <DraftingSheet maxWidth="max-w-[1120px]">
-      <View class="gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <View class="flex-row flex-wrap items-stretch gap-8">
-          <View class="min-w-0 flex-[2] basis-full gap-6 xl:basis-[460px]">
-            <View
-              class="w-fit flex-row items-center gap-2 border border-border bg-card px-2 py-1"
-              role="button"
-              accessibilityLabel="Browse all components"
-              onPress={props.onComponents}
-            >
-              <Badge label="NEW" variant="accent" />
-              <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
-                {`${catalog.length} components on NSH 0.9`}
-              </Text>
-              <Text class="font-mono text-xs text-foreground">-&gt;</Text>
+      {/* Hero */}
+      <View class="gap-6 px-6 py-16 sm:px-10 sm:py-20 lg:px-12">
+        <Text
+          role="header"
+          accessibilityLevel={1}
+          class="max-w-[740px] font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
+        >
+          Native UI components for Rust and TSX.
+        </Text>
+        <Text class="max-w-[600px] text-base leading-relaxed text-muted-foreground">
+          {`${catalog.length} square-edged components and ${PIXEL_ICON_CATALOG.length} pixel icons built on NSH 0.9. Write once in Rust, then use from Rust or TSX with generated types.`}
+        </Text>
+        <View class="flex-row flex-wrap items-center gap-3 pt-2">
+          <Button label="Browse components" onPress={props.onComponents} />
+          <Button label={`Browse ${PIXEL_ICON_CATALOG.length} icons`} variant="outline" onPress={props.onIcons} />
+        </View>
+      </View>
+
+      <DraftingBand />
+
+      {/* Interactive examples */}
+      <View class="gap-6 px-6 py-10 sm:px-10 sm:py-12 lg:px-12">
+        <View class="flex-row flex-wrap items-end justify-between gap-3">
+          <View class="gap-1">
+            <Text class="font-display text-2xl font-bold tracking-tight">Interactive examples</Text>
+            <Muted>Real components rendered by the Rust module. Try them directly.</Muted>
+          </View>
+          <Button label="All components" size="sm" variant="outline" onPress={props.onComponents} />
+        </View>
+
+        <View class="flex-row flex-wrap items-stretch gap-5">
+          {/* Panel 1: Audio mixer */}
+          <View class="min-w-[280px] flex-1 justify-between gap-5 border border-border bg-card p-6">
+            <View class="flex-row items-center justify-between gap-2">
+              <Text class="font-display text-base font-bold tracking-tight text-foreground">Audio mixer</Text>
+              <Badge label={outputOn() ? "Active" : "Muted"} variant={outputOn() ? "accent" : "outline"} />
             </View>
 
-            <Text
-              role="header"
-              accessibilityLevel={1}
-              class="max-w-[720px] font-display text-4xl font-bold leading-tight tracking-tight md:text-5xl"
-            >
-              {"PIXELS WITH\nA NATIVE PULSE."}
-            </Text>
-            <Text class="max-w-[680px] text-base leading-relaxed text-muted-foreground">
-              A Rust component library for Native Shell: hard edges, printable ASCII, dot-pixel chrome and native
-              behavior. One implementation for Rust, a generated API for TSX, and every component running here.
-            </Text>
-
-            <View class="flex-row flex-wrap items-center gap-3">
-              <Button label="Browse components" onPress={props.onComponents} />
-              <Button label="Open playground" variant="outline" onPress={props.onPlayground} />
+            <View class="gap-3">
+              <View class="flex-row items-end justify-between gap-3">
+                <DotDigits value={`${String(Math.round(volume())).padStart(2, "0")}%`} />
+                <Text class="font-mono text-xs text-muted-foreground">Output</Text>
+              </View>
+              <AsciiMeter value={Math.round(volume())} width={24} accessibilityLabel="Output level" />
+              <Slider
+                value={volume()}
+                min={0}
+                max={100}
+                accessibilityLabel="Output volume"
+                onChange={(event) => {
+                  const next = Array.isArray(event.value) ? event.value[0] : event.value;
+                  volume.set(next);
+                }}
+              />
             </View>
 
-            <View class="flex-row flex-wrap items-center gap-2">
-              <Badge label="macOS" />
-              <Badge label="iOS" />
-              <Badge label="Android" />
-              <Badge label="Windows" />
-              <Badge label="Linux" />
-              <Badge label="Web" variant="accent" />
-              <Badge label="ASCII 7-BIT" variant="outline" />
+            <View class="gap-3 border-t border-border pt-4">
+              <View class="flex-row items-center justify-between gap-3">
+                <Text class="font-mono text-xs font-medium">Main output</Text>
+                <Switch
+                  checked={outputOn()}
+                  accessibilityLabel="Main output"
+                  onCheckedChange={(event) => outputOn.set(event.checked)}
+                />
+              </View>
+              <View class="flex-row items-center justify-between gap-3">
+                <Text class="font-mono text-xs font-medium">Direct monitor</Text>
+                <Switch
+                  checked={monitorOn()}
+                  accessibilityLabel="Direct monitor"
+                  onCheckedChange={(event) => monitorOn.set(event.checked)}
+                />
+              </View>
             </View>
           </View>
 
-          <AsciiFrame title="LIVE SPECIMEN / 001" class="min-w-0 w-full xl:min-w-[360px] xl:max-w-[360px] xl:flex-1">
-            <View class="gap-4">
-              <View class="flex-row flex-wrap items-center justify-between gap-2">
-                <View class="flex-row items-center gap-2">
-                  <View class="h-2 w-2 bg-primary" />
-                  <Text class="min-w-0 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    RUST NSHM / TSX SURFACE
-                  </Text>
-                </View>
-                <Badge label="live" variant="accent" />
-              </View>
+          {/* Panel 2: Sign in */}
+          <View class="min-w-[280px] flex-1 justify-between gap-5 border border-border bg-card p-6">
+            <Text class="font-display text-base font-bold tracking-tight text-foreground">Sign in</Text>
 
-              <StatusLine label="COMPONENTS" value={`${catalog.length} / ${catalog.length}`} tone="success" />
-              <StatusLine label="FAMILIES" value={String(families.length)} tone="active" />
-              <StatusLine label="ASCII" value="7-BIT" tone="muted" />
-
-              <View class="gap-3 border-t border-border pt-4">
-                <CodeLabel>{`BUILD COVERAGE / ${sample()}%`}</CodeLabel>
-                <AsciiMeter value={sample()} width={22} accessibilityLabel="Showcase build coverage" />
-                <Button
-                  label="Advance sample"
-                  size="sm"
-                  variant="outline"
-                  onPress={() => sample.update((value) => (value >= 100 ? 0 : value + 6))}
+            <View class="gap-3">
+              <View class="gap-1.5">
+                <Text class="font-mono text-xs text-muted-foreground">Email</Text>
+                <Input
+                  value={email()}
+                  placeholder="you@example.com"
+                  accessibilityLabel="Email"
+                  onChange={(event) => email.set(event.value)}
                 />
               </View>
+              <View class="gap-1.5">
+                <Text class="font-mono text-xs text-muted-foreground">Password</Text>
+                <Input defaultValue="correct-horse" masked accessibilityLabel="Password" />
+              </View>
+              <Checkbox
+                checked={rememberMe()}
+                label="Keep me signed in"
+                onCheckedChange={(event) => rememberMe.set(event.checked)}
+              />
+            </View>
 
-              <View class="flex-row flex-wrap items-center gap-2 border-t border-border pt-4">
-                <Kbd label="CMD" />
-                <Kbd label="K" />
-                <Text class="min-w-0 flex-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {`SEARCH ${catalog.length} COMPONENTS`}
+            <Button
+              label="Continue"
+              class="w-full"
+              onPress={() => showToast("Signed in", `Welcome back, ${email() || "guest"}.`, "success")}
+            />
+          </View>
+
+          {/* Panel 3: Pixel icons */}
+          <View class="min-w-[280px] flex-1 justify-between gap-5 border border-border bg-card p-6">
+            <View class="gap-3">
+              <View class="flex-row items-center justify-between gap-2">
+                <Text class="font-display text-base font-bold tracking-tight text-foreground">Pixel icons</Text>
+                <Text class="font-mono text-xs text-muted-foreground">
+                  {String(PIXEL_ICON_CATALOG.length)}
                 </Text>
               </View>
+              <Muted class="text-xs leading-relaxed">
+                Bundled Pixelarticons SVGs rendered natively with theme-aware tones.
+              </Muted>
             </View>
-          </AsciiFrame>
-        </View>
 
+            <View class="gap-4">
+              <View class="flex-row flex-wrap gap-2">
+                {homeIcons.map((name) => (
+                  <View class="size-9 items-center justify-center border border-border bg-background">
+                    <PixelIcon name={name} size="sm" />
+                  </View>
+                ))}
+              </View>
+              <Button label="Open icon catalog" size="sm" variant="outline" onPress={props.onIcons} />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <DraftingBand />
+
+      {/* Quickstart */}
+      <View class="gap-6 px-6 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
+        <View class="gap-1">
+          <Text class="font-display text-2xl font-bold tracking-tight">Quickstart</Text>
+          <Muted>Add the crate to a Rust project or an NSH TSX app.</Muted>
+        </View>
         <View class="flex-row flex-wrap gap-4">
           <View class="min-w-[280px] flex-1">
-            <CodeBlock label="RUST">{`cargo add nsh-ascii
+            <CodeBlock label="Rust">{`cargo add nsh-ascii
 
 use nsh_ascii as ui;
 
-ui::button("Execute")`}</CodeBlock>
+ui::button("Save changes")`}</CodeBlock>
           </View>
           <View class="min-w-[280px] flex-1">
             <CodeBlock label="TSX">{`nsh add nsh-ascii
 
 import { Button } from "nsh-ascii";
 
-<Button label="Execute" />`}</CodeBlock>
+<Button label="Save changes" />`}</CodeBlock>
           </View>
-        </View>
-      </View>
-
-      <DraftingBand label="01 / PRINCIPLES" />
-
-      <View class="flex-row flex-wrap gap-3 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <Feature glyph="[R]" title="Rust first">
-          The component is the implementation. TSX consumption is generated from the same native module.
-        </Feature>
-        <Feature glyph="[A]" title="ASCII as structure">
-          Brackets, rules, prompts and meters carry hierarchy. Decoration never replaces the label.
-        </Feature>
-        <Feature glyph="[N]" title="Native behavior">
-          Focus, selection, dismissal and keyboard movement delegate to NSH whenever a counterpart exists.
-        </Feature>
-        <Feature glyph="[L]" title="Live here">
-          Every detail page mounts a real demo from the Rust library. Press, type, open and inspect.
-        </Feature>
-      </View>
-
-      <DraftingBand label="02 / FEATURED SPECIMENS" />
-
-      <View class="gap-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <View class="flex-row flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
-          <View class="gap-1">
-            <Text class="font-display text-2xl font-bold tracking-tight">Components</Text>
-            <Muted>{`${families.length} families, one visual language, no placeholder-only pages.`}</Muted>
-          </View>
-          <Button label={`View all ${catalog.length}`} size="sm" variant="outline" onPress={props.onComponents} />
-        </View>
-        <View class="flex-row flex-wrap gap-4">
-          {featured.map((item) => (
-            <ComponentCard item={item} onOpen={() => props.onComponent(item)} />
-          ))}
-        </View>
-      </View>
-
-      <DraftingBand label="03 / SINGLE SOURCE" />
-
-      <View class="flex-row flex-wrap gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <View class="min-w-[320px] flex-[2] gap-4">
-          <Text class="font-display text-2xl font-bold tracking-tight">Rust first. TSX without a fork.</Text>
-          <Muted>
-            The Rust crate is the single source of truth. Components register through the native module, and
-            `nsh build` emits the TSX declarations from that same surface.
-          </Muted>
-          <CodeBlock label="src/card.tsx">{`import { Card, Badge, Button } from "nsh-ascii";
-
-<Card title="BUILD STATUS">
-  <Badge label="READY" variant="accent" />
-  <Button label="Inspect log" variant="outline" />
-</Card>`}</CodeBlock>
-        </View>
-        <View class="min-w-[260px] flex-1 gap-4">
-          <Text class="font-mono text-sm font-bold uppercase tracking-widest">SYSTEM RULES</Text>
-          <View class="gap-2 border border-border bg-card p-4">
-            <Text class="font-mono text-xs">{"> LEGIBLE BEFORE CLEVER"}</Text>
-            <Text class="font-mono text-xs">{"> COLOR NEVER CARRIES MEANING ALONE"}</Text>
-            <Text class="font-mono text-xs">{"> FOCUS MUST BE OBVIOUS"}</Text>
-            <Text class="font-mono text-xs">{"> MOTION MUST EARN ITS FRAMES"}</Text>
-          </View>
-          <Badge label="PRINTABLE 7-BIT" variant="outline" />
         </View>
       </View>
     </DraftingSheet>
@@ -722,51 +698,40 @@ function ComponentsPage(props: {
 }) {
   return (
     <DraftingSheet maxWidth="max-w-[1120px]">
-      <View class="gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <View class="flex-row items-center gap-2">
-          <Text
-            class="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
-            role="button"
-            accessibilityLabel="Introduction"
-            onPress={props.onIntro}
-          >
-            DOCS
+      <View class="gap-8 px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <View class="gap-3">
+          <Text role="header" accessibilityLevel={1} class="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Components
           </Text>
-          <Text class="font-mono text-xs text-muted-foreground">/</Text>
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">COMPONENTS</Text>
+          <Muted class="max-w-[640px]">
+            {`${catalog.length} Rust-first components across ${families.length} families. Select any component to inspect its live demo and API.`}
+          </Muted>
         </View>
-        <Text role="header" accessibilityLevel={1} class="font-display text-4xl font-bold tracking-tight">
-          Components
-        </Text>
-        <Muted class="max-w-[720px]">
-          Every planned family is implemented, registered and demonstrated. Filter by family, then open a live
-          component page.
-        </Muted>
 
-        <View class="flex-row flex-wrap gap-2 border-y border-border py-4">
+        <View class="flex-row flex-wrap gap-1.5 border-y border-border py-3">
           {["All", ...families].map((family) => (
             <View
-              class={`px-2 py-1.5 ${
+              class={`px-2.5 py-1.5 ${
                 props.filter() === family
                   ? "border border-primary bg-primary text-primary-foreground"
-                  : "border border-border bg-background text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
               }`}
               role="button"
               accessibilityLabel={`Filter ${family}`}
               accessibilityState={{ selected: props.filter() === family }}
               onPress={() => props.onFilter(family)}
             >
-              <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
-                {family === "All" ? `ALL ${catalog.length}` : `${family} ${familyCount(family as Family)}`}
+              <Text class="font-mono text-xs font-medium">
+                {family === "All" ? `All (${catalog.length})` : family}
               </Text>
             </View>
           ))}
         </View>
       </View>
 
-      <DraftingBand label="SPECIMEN INDEX" />
+      <DraftingBand />
 
-      <View class="flex-row flex-wrap gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <View class="flex-row flex-wrap gap-4 px-6 py-8 sm:px-8 lg:px-10">
         {shownPages.map((item) => (
           <ComponentCard
             item={item}
@@ -834,7 +799,6 @@ function ComponentPage(props: {
   tab: () => DetailTab;
   onTab: (tab: DetailTab) => void;
   onComponents: () => void;
-  onPlayground: () => void;
   onComponent: (item: CatalogEntry) => void;
 }) {
   const item = () =>
@@ -852,187 +816,133 @@ function ComponentPage(props: {
   const variants = () => familyMembers(family());
   const activeVariant = () => item().id;
   return (
-    <DraftingSheet maxWidth="max-w-[1180px]">
-      <View class="gap-5 px-4 py-5 sm:px-6 sm:py-7 lg:gap-6 lg:px-8">
-        <View
-          class="min-h-8 flex-row flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
-          testID="component-breadcrumb"
-        >
-        <Text
-          class="px-1 py-1.5 text-muted-foreground hover:text-foreground"
-          testID="component-breadcrumb-link"
-          role="button"
-          accessibilityLabel="Components"
-          onPress={props.onComponents}
-        >
-          COMPONENTS
-        </Text>
-        <Text class="text-muted-foreground">/</Text>
-        <Text class="text-muted-foreground">{item().family}</Text>
-        <Text class="text-muted-foreground">/</Text>
-        <Text class="font-bold text-foreground">{item().title}</Text>
-      </View>
-
-      {variants().length > 1 ? (
-        <View
-          role="tablist"
-          accessibilityLabel="Component variants"
-          class="flex-row flex-wrap gap-1 border-y border-border py-2"
-        >
-          {variants().map((variant) => {
-            const active = variant.id === activeVariant();
-            return (
-              <View
-                role="tab"
-                accessibilityLabel={`Variant ${variant.title}`}
-                accessibilityState={{ selected: active }}
-                class={`min-h-8 justify-center px-3 py-1.5 ${
-                  active
-                    ? "border border-primary bg-primary text-primary-foreground"
-                    : "border border-border bg-background text-muted-foreground hover:text-foreground"
-                }`}
-                onPress={() => props.onComponent(variant)}
-                captureKeys="all"
-                onKeyDown={(event) => {
-                  if (!active) return;
-                  const up = event.key === "ArrowUp" || event.key === "ArrowLeft";
-                  const down = event.key === "ArrowDown" || event.key === "ArrowRight";
-                  if (!up && !down) return;
-                  const current = variants().findIndex((entry) => entry.id === activeVariant());
-                  const delta = up ? -1 : 1;
-                  const next = variants()[(current + delta + variants().length) % variants().length];
-                  if (next) props.onComponent(next);
-                }}
-              >
-                <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
-                  {variant.title}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      ) : null}
-
-      <View class="flex-row flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-border pb-5">
-        <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[420px]">
-          <View class="flex-row flex-wrap items-center gap-2.5">
-            <Text
-              role="header"
-              accessibilityLevel={1}
-              class="font-display text-3xl font-bold tracking-tight sm:text-4xl"
-            >
-              {family().title}
-            </Text>
-            <Badge label={item().family} variant="accent" />
-            {item().partial ? <Badge label="PARTIAL" variant="danger" /> : null}
-          </View>
-          <Muted class="max-w-[760px]">
+    <DraftingSheet maxWidth="max-w-[1080px]">
+      <View class="gap-8 px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
+        {/* Header */}
+        <View class="gap-3">
+          <Text
+            class="w-fit font-mono text-xs text-muted-foreground hover:text-foreground"
+            testID="component-breadcrumb-link"
+            role="button"
+            accessibilityLabel="Components"
+            onPress={props.onComponents}
+          >
+            {`Components / ${item().family}`}
+          </Text>
+          <Text
+            role="header"
+            accessibilityLevel={1}
+            class="font-display text-3xl font-bold tracking-tight sm:text-4xl"
+          >
+            {family().title}
+          </Text>
+          <Muted class="max-w-[680px]">
             {item().id === family().id
               ? item().description
-              : `${family().description} / ${item().title}: ${item().description}`}
+              : `${item().title} — ${item().description}`}
           </Muted>
-          <View
-            class="flex-row flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
-            testID="component-specs"
-          >
-            <Text class="font-mono text-[11px] uppercase tracking-wider text-foreground">
-              {item().partial ? "PARTIAL" : "COMPLETE"}
-            </Text>
-            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">RUST + TSX</Text>
-            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              {`PLAYGROUND / ${item().demo.toUpperCase()}`}
-            </Text>
-          </View>
+
+          {variants().length > 1 ? (
+            <View
+              role="tablist"
+              accessibilityLabel="Component variants"
+              class="flex-row flex-wrap gap-1.5 pt-2"
+            >
+              {variants().map((variant) => {
+                const active = variant.id === activeVariant();
+                return (
+                  <View
+                    role="tab"
+                    accessibilityLabel={`Variant ${variant.title}`}
+                    accessibilityState={{ selected: active }}
+                    class={`px-2.5 py-1 ${
+                      active
+                        ? "border border-primary bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                    onPress={() => props.onComponent(variant)}
+                    captureKeys="all"
+                    onKeyDown={(event) => {
+                      if (!active) return;
+                      const up = event.key === "ArrowUp" || event.key === "ArrowLeft";
+                      const down = event.key === "ArrowDown" || event.key === "ArrowRight";
+                      if (!up && !down) return;
+                      const current = variants().findIndex((entry) => entry.id === activeVariant());
+                      const delta = up ? -1 : 1;
+                      const nextVariant = variants()[(current + delta + variants().length) % variants().length];
+                      if (nextVariant) props.onComponent(nextVariant);
+                    }}
+                  >
+                    <Text class="font-mono text-xs font-medium">
+                      {variant.title}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
-        <Button label="Open in playground" variant="outline" size="sm" onPress={props.onPlayground} />
-      </View>
 
-      <View class="flex-row flex-wrap items-center gap-1 border-b border-border" role="tablist" accessibilityLabel="Component documentation">
-        {(["preview", "usage", "api"] as DetailTab[]).map((tab) => (
-          <View
-            role="tab"
-            class={`min-h-10 justify-center px-4 py-2.5 ${
-              props.tab() === tab
-                ? "border-b-2 border-primary text-foreground"
-                : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-            accessibilityLabel={`${tab === "preview" ? "Preview" : tab === "usage" ? "Usage" : "API"} tab`}
-            accessibilityState={{ selected: props.tab() === tab }}
-            onPress={() => props.onTab(tab)}
-            captureKeys="all"
-            onKeyDown={(event) => {
-              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-              const tabs: DetailTab[] = ["preview", "usage", "api"];
-              const current = tabs.indexOf(props.tab());
-              const next =
-                event.key === "Home"
-                  ? tabs[0]
-                  : event.key === "End"
-                    ? tabs[tabs.length - 1]
-                    : tabs[(current + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
-              props.onTab(next);
-            }}
-          >
-            <Text class="font-mono text-xs font-bold uppercase tracking-widest">
-              {tab === "preview" ? "PREVIEW" : tab === "usage" ? "USAGE" : "API"}
-            </Text>
-          </View>
-        ))}
-      </View>
-
-      {props.tab() === "preview" ? (
-        <AsciiFrame
-          title={`${item().title.toUpperCase()} / LIVE DEMO`}
-          tone="accent"
-          class="w-full"
+        {/* Tabs */}
+        <View
+          class="flex-row items-center gap-6 border-b border-border"
+          role="tablist"
+          accessibilityLabel="Component documentation"
         >
-          <View class="min-h-[280px] w-full gap-4 p-1 sm:min-h-[320px]" testID="component-preview">
+          {(["preview", "usage", "api"] as DetailTab[]).map((tab) => (
+            <View
+              role="tab"
+              class={`pb-2.5 ${
+                props.tab() === tab
+                  ? "border-b-2 border-primary text-foreground"
+                  : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+              accessibilityLabel={`${tab === "preview" ? "Preview" : tab === "usage" ? "Usage" : "API"} tab`}
+              accessibilityState={{ selected: props.tab() === tab }}
+              onPress={() => props.onTab(tab)}
+              captureKeys="all"
+              onKeyDown={(event) => {
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                const tabs: DetailTab[] = ["preview", "usage", "api"];
+                const current = tabs.indexOf(props.tab());
+                const nextTab =
+                  event.key === "Home"
+                    ? tabs[0]
+                    : event.key === "End"
+                      ? tabs[tabs.length - 1]
+                      : tabs[(current + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
+                props.onTab(nextTab);
+              }}
+            >
+              <Text class="font-mono text-xs font-semibold">
+                {tab === "preview" ? "Preview" : tab === "usage" ? "Usage" : "API"}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Body */}
+        {props.tab() === "preview" ? (
+          <View class="min-h-[260px] w-full gap-6" testID="component-preview">
             <ComponentDemo name={() => item().name} />
           </View>
-        </AsciiFrame>
-      ) : props.tab() === "usage" ? (
-        <View class="flex-row flex-wrap gap-5">
-          <View class="min-w-0 flex-[2] basis-full gap-3 lg:basis-[340px]">
+        ) : props.tab() === "usage" ? (
+          <View class="gap-5">
             <CodeBlock label={`${item().name}.tsx`}>{usageFor(item().name)}</CodeBlock>
-            <View class="border border-border bg-card p-4">
-              <Text class="font-mono text-xs font-bold">Behavior</Text>
-              <Muted class="mt-2">
-                The demo above is mounted from the Rust native module. Its props, events, focus and dismissal
-                follow the same implementation used by Rust and TSX apps.
-              </Muted>
-            </View>
+            <CodeBlock label="Install">{`cargo add nsh-ascii\n\nnsh add nsh-ascii`}</CodeBlock>
           </View>
-          <View class="min-w-0 flex-1 basis-full gap-3 lg:basis-[260px]">
-            <CodeBlock label="INSTALL">{`cargo add nsh-ascii
-
-nsh add nsh-ascii`}</CodeBlock>
-            {item().partial ? (
-              <View class="border border-destructive bg-card p-4">
-                <Text class="font-mono text-xs font-bold text-destructive">Where NSH differs</Text>
-                <Muted class="mt-2">{item().partial ?? ""}</Muted>
-              </View>
-            ) : (
-              <View class="border border-border bg-card p-4">
-                <Text class="font-mono text-xs font-bold text-foreground">Checklist complete</Text>
-                <Muted class="mt-2">
-                  Exported, registered, class-tested, documented and demonstrated in the TSX showcase.
-                </Muted>
-              </View>
-            )}
-          </View>
-        </View>
-      ) : (
-        <ApiPanel name={item().name} />
-      )}
-
+        ) : (
+          <ApiPanel name={item().name} />
+        )}
       </View>
 
       <DraftingBand />
 
-      <View class="flex-row flex-wrap items-stretch justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
+      {/* Prev / Next */}
+      <View class="flex-row items-center justify-between gap-4 px-6 py-6 sm:px-8 lg:px-10">
         {previous() ? (
           <View
-            class="min-h-20 min-w-[220px] flex-1 gap-1 border border-border bg-card p-4 hover:border-primary"
+            class="gap-0.5 py-1 hover:opacity-80"
             role="button"
             accessibilityLabel={`Previous ${previous()!.title}`}
             onPress={() => {
@@ -1040,20 +950,17 @@ nsh add nsh-ascii`}</CodeBlock>
               if (target) props.onComponent(target);
             }}
           >
-            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              {"<- PREVIOUS"}
+            <Text class="font-mono text-xs text-muted-foreground">
+              {"<- Previous"}
             </Text>
-            <Text class="font-mono text-sm font-bold">{previous()!.title}</Text>
-            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              {previous()!.family}
-            </Text>
+            <Text class="font-mono text-sm font-bold text-foreground">{previous()!.title}</Text>
           </View>
         ) : (
-          <View class="flex-1" />
+          <View />
         )}
         {next() ? (
           <View
-            class="min-h-20 min-w-[220px] flex-1 items-end gap-1 border border-border bg-card p-4 hover:border-primary"
+            class="items-end gap-0.5 py-1 hover:opacity-80"
             role="button"
             accessibilityLabel={`Next ${next()!.title}`}
             onPress={() => {
@@ -1061,16 +968,13 @@ nsh add nsh-ascii`}</CodeBlock>
               if (target) props.onComponent(target);
             }}
           >
-            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              {"NEXT ->"}
+            <Text class="font-mono text-xs text-muted-foreground">
+              {"Next ->"}
             </Text>
-            <Text class="font-mono text-sm font-bold">{next()!.title}</Text>
-            <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              {next()!.family}
-            </Text>
+            <Text class="font-mono text-sm font-bold text-foreground">{next()!.title}</Text>
           </View>
         ) : (
-          <View class="flex-1" />
+          <View />
         )}
       </View>
     </DraftingSheet>
@@ -1150,15 +1054,85 @@ function PlaygroundPage(props: {
   );
 }
 
-function Footer() {
+function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons: () => void }) {
   return (
-    <View class="min-h-8 flex-none flex-row flex-wrap items-center justify-between gap-1 border-t border-border bg-card px-3 py-1 sm:px-4">
-      <Text class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-        {`NSH ASCII / ${catalog.length} COMPONENTS / ASCII 7-BIT`}
-      </Text>
-      <Text class="hidden sm:flex font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-        NSH 0.9 / WEB READY
-      </Text>
+    <View class="w-full border-t border-border bg-card">
+      <View class="mx-auto w-full max-w-[1080px] gap-8 px-6 py-10 sm:px-10">
+        <View class="flex-row flex-wrap items-start justify-between gap-10">
+          <View class="max-w-[340px] gap-2.5">
+            <View class="flex-row items-center gap-2.5">
+              <View class="h-6 w-6 items-center justify-center bg-primary">
+                <Text class="font-display text-xs font-bold text-primary-foreground">N</Text>
+              </View>
+              <Text class="font-display text-base font-bold tracking-tight text-foreground">NSH ASCII</Text>
+            </View>
+            <Text class="font-mono text-xs leading-relaxed text-muted-foreground">
+              Native UI components for Rust and TSX on NSH 0.9.
+            </Text>
+          </View>
+
+          <View class="flex-row flex-wrap gap-12">
+            <View class="gap-2">
+              <Text class="font-mono text-xs font-bold text-foreground">Docs</Text>
+              <Text
+                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                role="button"
+                accessibilityLabel="Home"
+                onPress={props.onIntro}
+              >
+                Home
+              </Text>
+              <Text
+                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                role="button"
+                accessibilityLabel="Components"
+                onPress={props.onComponents}
+              >
+                Components
+              </Text>
+              <Text
+                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                role="button"
+                accessibilityLabel="Pixel Icons"
+                onPress={props.onIcons}
+              >
+                Pixel Icons
+              </Text>
+            </View>
+
+            <View class="gap-2">
+              <Text class="font-mono text-xs font-bold text-foreground">Project</Text>
+              <Link
+                href={REPO_URL}
+                openWith="system"
+                accessibilityLabel="GitHub repository"
+                class="gap-1.5 px-0 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <PixelIcon name="github" size="xs" />
+                <Text class="font-mono text-xs">GitHub</Text>
+              </Link>
+              <Link
+                href={`${REPO_URL}/issues`}
+                openWith="system"
+                label="Issues"
+                class="px-0 text-xs text-muted-foreground hover:text-foreground"
+              />
+              <Link
+                href={`${REPO_URL}/blob/main/LICENSE`}
+                openWith="system"
+                label="MIT License"
+                class="px-0 text-xs text-muted-foreground hover:text-foreground"
+              />
+            </View>
+          </View>
+        </View>
+
+        <View class="border-t border-border pt-5">
+          <Text class="font-mono text-xs text-muted-foreground">
+            MIT License · Built with NSH 0.9
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -1252,8 +1226,8 @@ function App() {
         return (
           <IntroPage
             onComponents={showComponents}
+            onIcons={showIcons}
             onComponent={openComponent}
-            onPlayground={() => showPlayground("overview")}
           />
         );
       case "components":
@@ -1272,19 +1246,13 @@ function App() {
             tab={detailTab}
             onTab={showTab}
             onComponents={showComponents}
-            onPlayground={() => {
-              const current = selected();
-              const parent = pageById.get(current.parent ?? "");
-              const page = parent ?? current;
-              showPlayground(page.demo, page.sections[0]);
-            }}
             onComponent={openComponent}
           />
         );
       case "icons":
         return (
-          <DraftingSheet maxWidth="max-w-[1160px]">
-            <View class="px-4 py-8 sm:px-8">
+          <DraftingSheet maxWidth="max-w-[1120px]">
+            <View class="px-6 py-8 sm:px-8 lg:px-10">
               <IconsPage />
             </View>
           </DraftingSheet>
@@ -1310,34 +1278,35 @@ function App() {
           onIntro={showIntro}
           onComponents={showComponents}
           onIcons={showIcons}
-          onPlaygrounds={() => showPlayground("overview")}
           onMenu={() => navOpen.set(true)}
           onSearch={() => searchOpen.set(true)}
           onTheme={() => setColorScheme(isDark() ? "light" : "dark")}
         />
         <View class="min-h-0 flex-1 flex-row">
-          <Sidebar
-            route={route}
-            selected={() => selectedPage().id}
-            playground={playground}
-            onIntro={showIntro}
-            onComponents={showComponents}
-            onIcons={showIcons}
-            onComponent={openComponent}
-            onPlayground={showPlayground}
-          />
+          {route() !== "intro" ? (
+            <Sidebar
+              route={route}
+              selected={() => selectedPage().id}
+              onIntro={showIntro}
+              onComponents={showComponents}
+              onIcons={showIcons}
+              onComponent={openComponent}
+            />
+          ) : null}
           <Scroll
             class="min-w-0 flex-1 bg-background"
             ref={(node) => {
               mainScroll.node = node;
             }}
           >
-            <View class="min-h-full px-0 sm:px-4 lg:px-6" style={draftingGridStyle()}>
-              {content}
+            <View class="min-h-full flex-col justify-between">
+              <View class="flex-1 px-0 sm:px-4 lg:px-6" style={draftingGridStyle()}>
+                {content}
+              </View>
+              <Footer onIntro={showIntro} onComponents={showComponents} onIcons={showIcons} />
             </View>
           </Scroll>
         </View>
-        <Footer />
         <Toaster position="bottomRight" visibleToasts={3} />
         <Dialog open={navOpen()} onOpenChange={(event) => navOpen.set(event.open)}>
           <DialogContent>
@@ -1345,7 +1314,6 @@ function App() {
               mobile
               route={route}
               selected={() => selectedPage().id}
-              playground={playground}
               onIntro={() => {
                 showIntro();
                 navOpen.set(false);
@@ -1360,10 +1328,6 @@ function App() {
               }}
               onComponent={(item) => {
                 openComponent(item);
-                navOpen.set(false);
-              }}
-              onPlayground={(id) => {
-                showPlayground(id);
                 navOpen.set(false);
               }}
             />

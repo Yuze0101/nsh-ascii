@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-none border \
-    px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider";
+    px-2 py-0.5 font-mono text-[11px] font-medium";
 const SIGNAL_DOT: &str = "size-1.5 shrink-0";
 const INVALID: &str = "border-destructive text-destructive";
 

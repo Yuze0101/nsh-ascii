@@ -354,29 +354,34 @@ let dataTableRef:
 
 function StateCell(props: { label: string; note?: string; children: JSX.Element }) {
   return (
-    <View class="min-w-0 flex-1 gap-2 border border-border bg-background p-3">
-      <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {props.label}
-      </Text>
-      {props.children}
-      {props.note ? (
-        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">{props.note}</Text>
-      ) : null}
+    <View class="min-w-0 flex-1 gap-3 border border-border bg-card p-5">
+      <View class="flex-row items-baseline justify-between gap-2">
+        <Text class="font-mono text-xs font-medium text-muted-foreground">
+          {props.label}
+        </Text>
+        {props.note ? (
+          <Text class="font-mono text-xs text-muted-foreground">{props.note}</Text>
+        ) : null}
+      </View>
+      <View class="w-full gap-2">{props.children}</View>
     </View>
   );
 }
 
 function MatrixPanel(props: { title: string; note: string; children: JSX.Element }) {
   return (
-    <View class="gap-3 border border-border bg-card p-4">
-      <View class="flex-row flex-wrap items-center justify-between gap-2">
-        <View class="flex-row items-center gap-2">
-          <View class="h-2 w-2 bg-primary" />
-          <Text class="font-mono text-[11px] font-bold text-foreground">{props.title}</Text>
-        </View>
-        <Text class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{props.note}</Text>
+    <View class="w-full gap-2.5">
+      <View class="flex-row flex-wrap items-baseline justify-between gap-2">
+        <Text class="font-mono text-xs font-semibold text-foreground">
+          {props.title}
+        </Text>
+        <Text class="font-mono text-xs text-muted-foreground">
+          {props.note}
+        </Text>
       </View>
-      {props.children}
+      <View class="w-full border border-border bg-card p-5 sm:p-6">
+        {props.children}
+      </View>
     </View>
   );
 }

@@ -6,8 +6,8 @@ use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const BASE: &str =
-    "flex flex-col gap-2 rounded-none border border-border border-l-2 bg-card p-3 font-mono";
-const TITLE_BASE: &str = "flex flex-row items-center gap-2 text-xs font-bold";
+    "flex flex-col gap-1.5 rounded-none border border-border border-l-2 bg-card p-3.5 font-mono";
+const TITLE_BASE: &str = "flex flex-row items-center gap-2 text-xs font-semibold";
 const DESCRIPTION: &str = "flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground";
 
 /// The semantic tone of an [`Alert`].
@@ -29,25 +29,25 @@ impl AlertTone {
     fn classes(self) -> (&'static str, &'static str, &'static str, PixelIconTone) {
         match self {
             AlertTone::Info => (
-                "border-foreground",
+                "border-l-foreground",
                 "text-foreground",
                 "circle-info",
                 PixelIconTone::Default,
             ),
             AlertTone::Success => (
-                "border-primary",
+                "border-l-primary",
                 "text-foreground",
                 "check",
                 PixelIconTone::Primary,
             ),
             AlertTone::Warning => (
-                "border-primary",
+                "border-l-primary",
                 "text-foreground",
                 "warning-diamond",
                 PixelIconTone::Primary,
             ),
             AlertTone::Danger => (
-                "border-destructive",
+                "border-l-destructive",
                 "text-destructive",
                 "square-alert",
                 PixelIconTone::Danger,
