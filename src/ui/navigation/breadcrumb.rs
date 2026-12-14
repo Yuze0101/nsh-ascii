@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 const ROOT: &str = "flex";
 const LIST: &str = "flex flex-row flex-wrap items-center gap-2 font-mono text-xs";
 const ITEM: &str = "inline-flex items-center gap-2";
@@ -122,15 +124,10 @@ pub fn BreadcrumbSeparator(
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(SEPARATOR)))
         .child(dynamic(move || {
-            Some(
-                text(
-                    props
-                        .symbol
-                        .get()
-                        .unwrap_or_else(|| SharedString::from("/")),
-                )
-                .into_element(),
-            )
+            Some(match props.symbol.get() {
+                Some(sym) => text(sym).into_element(),
+                None => pixel_icon_inline("chevron-right", PixelIconSize::Xs, PixelIconTone::Muted),
+            })
         }))
 }
 
@@ -147,7 +144,11 @@ pub fn BreadcrumbEllipsis(_props: BreadcrumbPartProps, _cx: Scope<NoEvent>) -> i
     view()
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(ELLIPSIS)))
-        .child(text("..."))
+        .child(pixel_icon_inline(
+            "more-horizontal",
+            PixelIconSize::Sm,
+            PixelIconTone::Muted,
+        ))
 }
 
 #[cfg(test)]

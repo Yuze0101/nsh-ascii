@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const CONTENT: &str = "relative z-50 w-fit max-w-72 border-2 border-foreground \
+const CONTENT: &str = "relative z-50 w-fit max-w-72 border border-border \
     bg-popover px-2 py-1 font-mono text-[11px] font-bold \
     text-popover-foreground";
 const STARTING: &str = "opacity-0 scale-95";

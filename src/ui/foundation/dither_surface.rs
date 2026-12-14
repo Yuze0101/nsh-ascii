@@ -1,31 +1,46 @@
-//! Optional dither and scanline surfaces.
+//! Unicode shade, Braille and scanline dither surfaces.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const BASE: &str = "flex flex-col gap-3 border-2 bg-background p-3 font-mono";
-const PATTERN: &str = "shrink-0 text-[11px] leading-none tracking-[0.35em]";
+const BASE: &str = "flex flex-col gap-3 overflow-hidden border bg-background p-3 font-mono";
+const PATTERN: &str = "w-full shrink-0 overflow-hidden whitespace-nowrap text-[11px] leading-none \
+    tracking-[0.15em]";
 
-/// The printable-ASCII dither pattern.
+/// The Unicode / matrix-dot dither pattern.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum DitherPattern {
-    /// Dots.
+    /// Unicode shade gradient (`░▒▓▒░`).
     #[default]
+    Shade,
+    /// Braille wave dots (`⣿⣶⣤⣀⣤⣶`).
+    Braille,
+    /// Fine middle dots (`· · · ·`).
     Dots,
-    /// Horizontal scanlines.
+    /// Horizontal box-drawing scanlines (`────────`).
     Lines,
-    /// Alternating checks.
+    /// Alternating diagonal pixel checks (`▚▚▚▚▚▚`).
     Checks,
 }
 
 impl DitherPattern {
     fn sample(self) -> &'static str {
         match self {
-            DitherPattern::Dots => ". . . . . . . . . . . .",
-            DitherPattern::Lines => "------------------------",
-            DitherPattern::Checks => ".+-+-+-+.+-+-+-+.+-+-+-+",
+            DitherPattern::Shade => {
+                "░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒░▒▓▒"
+            }
+            DitherPattern::Braille => "⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶⣿⣶⣤⣀⣤⣶",
+            DitherPattern::Dots => {
+                "· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·"
+            }
+            DitherPattern::Lines => {
+                "────────────────────────────────────────────────────────────────────────────────"
+            }
+            DitherPattern::Checks => {
+                "▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚▚"
+            }
         }
     }
 }
@@ -55,7 +70,7 @@ impl DitherTone {
     fn pattern(self) -> &'static str {
         match self {
             DitherTone::Default => "text-muted-foreground",
-            DitherTone::Accent => "text-accent-foreground",
+            DitherTone::Accent => "text-primary",
             DitherTone::Danger => "text-destructive",
         }
     }
@@ -74,7 +89,7 @@ pub struct DitherSurfaceProps {
     pub children: Prop<Children>,
 }
 
-/// A framed surface with top and bottom dither rules.
+/// A framed surface with full-width top and bottom Unicode dither strips.
 #[component]
 pub fn DitherSurface(props: DitherSurfaceProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()

@@ -205,7 +205,7 @@ function TerminalDemo() {
   return (
     <DemoFrame label="WORKSPACE / TERMINAL">
       <View class="w-full flex-col gap-2">
-        <View class="border-2 border-foreground bg-background p-3">
+        <View class="border border-border bg-card p-3">
           <Text class="font-mono text-xs leading-5 text-muted-foreground">
             {"> nsh build --release"}
           </Text>

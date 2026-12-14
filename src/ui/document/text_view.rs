@@ -18,7 +18,7 @@ pub use nsh_base::text_view::{
     TextViewTaskPressEvent,
 };
 
-const ROOT: &str = "w-full rounded-none border-2 border-foreground bg-background p-3 \
+const ROOT: &str = "w-full rounded-none border border-border bg-card p-3 \
     font-mono text-sm text-foreground";
 
 /// A Markdown or HTML text view with a square terminal-paper surface.

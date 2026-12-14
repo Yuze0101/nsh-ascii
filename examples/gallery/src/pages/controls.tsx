@@ -34,7 +34,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  GlyphIcon,
+  PixelIcon,
   Kbd,
   PixelGrid,
   Popover,
@@ -42,6 +42,7 @@ import {
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
+  PopoverTrigger,
   Progress,
   Sheet,
   SheetClose,
@@ -96,7 +97,7 @@ export function Controls() {
             <Button label="Large" size="lg" />
             <Button label="Disabled" disabled />
           </View>
-          <View class="flex-row items-center gap-3 border-t-2 border-border pt-4">
+          <View class="flex-row items-center gap-3 border-t border-border pt-4">
             <Text class="font-mono text-xs text-muted-foreground">Event counter</Text>
             <Text class="font-mono text-lg font-bold text-foreground">{String(presses()).padStart(2, "0")}</Text>
             <View class="flex-1" />
@@ -211,10 +212,10 @@ export function Controls() {
             <CodeLabel>RULE / GRID / GLYPHS</CodeLabel>
             <AsciiRule label="SECTION" length={18} />
             <View class="flex-row flex-wrap items-center gap-3">
-              <GlyphIcon name="prompt" size="md" tone="accent" />
-              <GlyphIcon name="check" size="md" />
-              <GlyphIcon name="warning" tone="danger" />
-              <GlyphIcon name="arrowRight" tone="muted" />
+              <PixelIcon name="terminal" size="md" tone="primary" />
+              <PixelIcon name="check" size="md" />
+              <PixelIcon name="warning-diamond" tone="danger" />
+              <PixelIcon name="arrow-right" tone="muted" />
               <Cursor mode="block" blink />
             </View>
             <PixelGrid columns={28} rows={3} glyph="." />
@@ -329,7 +330,10 @@ export function Controls() {
             </DrawerContent>
           </Drawer>
 
-          <Popover trigger={<Button label="Open popover" variant="outline" />}>
+          <Popover>
+            <PopoverTrigger>
+              <Button label="Open popover" variant="outline" />
+            </PopoverTrigger>
             <PopoverContent>
               <PopoverHeader>
                 <PopoverTitle text="Popover / anchored" />

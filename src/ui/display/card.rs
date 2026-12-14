@@ -2,14 +2,15 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "flex flex-col overflow-hidden rounded-none border-2 border-foreground \
+const BASE: &str = "flex flex-col overflow-hidden rounded-none border border-border \
     bg-card font-mono text-card-foreground";
-const HEADER: &str = "flex flex-col gap-1 border-b border-border bg-background px-4 py-3";
+const HEADER: &str = "flex flex-col gap-1 border-b border-border bg-card px-4 py-3";
+const HEADER_TEXT: &str = "flex min-w-0 flex-col gap-1 border-l-2 border-primary pl-2.5";
 const PARTS_HEADER: &str =
-    "flex flex-row items-start gap-3 border-b border-border bg-background px-4 py-3";
+    "flex flex-row items-start gap-3 border-b border-border bg-card px-4 py-3";
 const EYEBROW: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
-const TITLE: &str = "font-mono text-sm font-bold";
+const TITLE: &str = "font-[family-name:Doto,monospace] text-base font-bold tracking-tight";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto shrink-0";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
@@ -67,20 +68,24 @@ pub fn Card(props: CardProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             Some(
                 view()
                     .app_class(Some(SharedString::from(HEADER)))
-                    .child(dynamic(move || {
-                        eyebrow.as_ref().map(|label| {
-                            text(label.clone())
-                                .app_class(Some(SharedString::from(EYEBROW)))
-                                .into_element()
-                        })
-                    }))
-                    .child(dynamic(move || {
-                        title.as_ref().map(|label| {
-                            text(label.clone())
-                                .app_class(Some(SharedString::from(TITLE)))
-                                .into_element()
-                        })
-                    }))
+                    .child(
+                        view()
+                            .app_class(Some(SharedString::from(HEADER_TEXT)))
+                            .child(dynamic(move || {
+                                eyebrow.as_ref().map(|label| {
+                                    text(label.clone())
+                                        .app_class(Some(SharedString::from(EYEBROW)))
+                                        .into_element()
+                                })
+                            }))
+                            .child(dynamic(move || {
+                                title.as_ref().map(|label| {
+                                    text(label.clone())
+                                        .app_class(Some(SharedString::from(TITLE)))
+                                        .into_element()
+                                })
+                            })),
+                    )
                     .into_element(),
             )
         }))
@@ -165,9 +170,10 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {} {}",
             super::BASE,
             super::HEADER,
+            super::HEADER_TEXT,
             super::PARTS_HEADER,
             super::EYEBROW,
             super::TITLE,
@@ -188,6 +194,6 @@ mod tests {
                 "an inner divider is one point of muted ink: {part}"
             );
         }
-        assert!(super::BASE.contains("border-2 border-foreground"));
+        assert!(super::BASE.contains("border border-border"));
     }
 }

@@ -3,7 +3,8 @@
   "cssVars": {
     "theme": {
       "radius": "0px",
-      "font-mono": "Menlo, Monaco, Consolas, Liberation Mono, monospace"
+      "font-mono": "Menlo, Monaco, Consolas, Liberation Mono, monospace",
+      "font-display": "Doto, Menlo, Monaco, Consolas, Liberation Mono, monospace"
     },
     "light": {
       "background": "#ffffff",

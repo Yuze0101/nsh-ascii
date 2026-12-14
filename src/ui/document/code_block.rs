@@ -2,9 +2,11 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 use crate::cn::cn;
 
-const ROOT: &str = "flex min-w-0 flex-col overflow-hidden rounded-none border-2 border-foreground \
+const ROOT: &str = "flex min-w-0 flex-col overflow-hidden rounded-none border border-border \
     bg-card font-mono text-card-foreground";
 const ROOT_DESTRUCTIVE: &str = "border-destructive";
 const HEADER: &str = "flex flex-row items-center justify-between gap-2 border-b border-border \
@@ -248,16 +250,21 @@ pub fn CodeBlockCopyButton(
         .label("Copy")
         .cursor_pointer()
         .app_class(Some(SharedString::from(
-            "inline-flex h-7 items-center justify-center gap-1 border-2 border-foreground \
-             bg-background px-2 font-mono text-[11px] font-bold text-foreground \
-             hover:bg-foreground hover:text-background active:translate-y-px",
+            "inline-flex h-7 items-center justify-center gap-1 border border-border \
+             bg-card px-2 font-mono text-[11px] font-bold text-foreground \
+             hover:border-foreground hover:bg-secondary hover:text-foreground active:translate-y-px",
         )))
         .on_press(move |_: &()| {
             let answer = nsh_core::element::set_clipboard_text(value.get_untracked().to_string());
             drop(answer);
             cx.emit(CodeBlockCopyButtonEvent::Press);
         })
-        .child(text("[ copy ]"))
+        .child(pixel_icon_inline(
+            "copy",
+            PixelIconSize::Xs,
+            PixelIconTone::Inherit,
+        ))
+        .child(text("COPY"))
 }
 
 /// The selectable code, numbered as asked.

@@ -24,6 +24,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Combobox,
+  ComboboxChips,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxTrigger,
   Command,
   ContextMenu,
   ContextMenuItem,
@@ -50,6 +55,10 @@ import {
   ResizablePanelGroup,
   ScrollArea,
   Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -129,7 +138,7 @@ export function Navigation() {
           <TabsContent value="surface">
             <Card>
               <CodeLabel>SURFACE / HARD EDGE</CodeLabel>
-              <View class="border-2 border-foreground bg-background p-4">
+              <View class="border border-border bg-card p-4">
                 <Mono>+----------------------+</Mono>
                 <Mono>| 02px border          |</Mono>
                 <Mono>| 00px radius          |</Mono>
@@ -309,32 +318,39 @@ export function Navigation() {
 
           <Panel title="SELECT" class="min-w-[240px]">
             <Select
-              items={[
-                { value: "core", title: "core" },
-                { value: "forms", title: "forms" },
-                { value: "overlays", title: "overlays" },
-              ]}
               value={selectValue()}
-              accessibilityLabel="Component family"
+              placeholder="Choose a family"
               onValueChange={(event) => selectValue.set(event.value ?? "")}
-            />
+            >
+              <SelectTrigger accessibilityLabel="Component family">
+                <SelectValue placeholder="Choose a family" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="core" title="core" />
+                <SelectItem value="forms" title="forms" />
+                <SelectItem value="overlays" title="overlays" />
+              </SelectContent>
+            </Select>
             <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${selectValue()}`}</Text>
           </Panel>
 
           <Panel title="COMBOBOX" class="min-w-[240px]">
             <Combobox
-              items={[
-                { value: "core", title: "core" },
-                { value: "forms", title: "forms" },
-                { value: "overlays", title: "overlays" },
-              ]}
               value={comboValue()}
               multiple
               placeholder="Select families"
-              empty="No matching family"
               accessibilityLabel="Families"
               onValueChange={(event) => comboValue.set(event.value)}
-            />
+            >
+              <ComboboxChips />
+              <ComboboxTrigger />
+              <ComboboxContent>
+                <ComboboxItem value="core" title="core" />
+                <ComboboxItem value="forms" title="forms" />
+                <ComboboxItem value="overlays" title="overlays" />
+                <ComboboxEmpty label="No matching family" />
+              </ComboboxContent>
+            </Combobox>
             <Text class="font-mono text-xs text-muted-foreground">{`${comboValue().length} selected`}</Text>
           </Panel>
 

@@ -43,7 +43,9 @@ pub use ui::document::*;
 pub use ui::emoji_picker::*;
 pub use ui::forms_ext::*;
 pub use ui::foundation::*;
-pub use ui::frame::{AsciiFrame, AsciiFrameElement, AsciiFrameProps, AsciiFrameTone};
+pub use ui::frame::{
+    AsciiFrame, AsciiFrameElement, AsciiFrameProps, AsciiFrameStyle, AsciiFrameTone,
+};
 pub use ui::input::{Input, InputAutoFill, InputElement, InputEvent, InputProps};
 pub use ui::kbd::{Kbd, KbdElement, KbdGroup, KbdGroupElement, KbdGroupProps, KbdProps};
 pub use ui::layout_adv::*;
@@ -55,7 +57,8 @@ pub use ui::overlays::modal::*;
 pub use ui::overlays::popup::*;
 pub use ui::pressable::*;
 pub use ui::progress::{
-    AsciiMeter, AsciiMeterElement, AsciiMeterProps, Progress, ProgressElement, ProgressProps,
+    AsciiMeter, AsciiMeterElement, AsciiMeterProps, MeterStyle, Progress, ProgressElement,
+    ProgressProps,
 };
 pub use ui::recipes::*;
 pub use ui::separator::{Separator, SeparatorElement, SeparatorOrientation, SeparatorProps};
@@ -313,9 +316,10 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::foundation::ascii_rule::AsciiRule>();
     registry.register::<crate::ui::foundation::cursor::Cursor>();
     registry.register::<crate::ui::foundation::dither_surface::DitherSurface>();
+    registry.register::<crate::ui::foundation::dot_digits::DotDigits>();
     registry.register::<crate::ui::foundation::dot_matrix::DotMatrix>();
-    registry.register::<crate::ui::foundation::glyph_icon::GlyphIcon>();
     registry.register::<crate::ui::foundation::pixel_grid::PixelGrid>();
+    registry.register::<crate::ui::foundation::pixel_icon::PixelIcon>();
     registry.register::<crate::ui::input::Input>();
     registry.register::<crate::ui::kbd::Kbd>();
     registry.register::<crate::ui::kbd::KbdGroup>();
@@ -505,4 +509,5 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::workspace::dock_area::native::DockArea>();
     registry.register::<crate::ui::workspace::terminal::Terminal>();
     registry.module::<crate::theme::Theme>();
+    registry.assets(assets!());
 }

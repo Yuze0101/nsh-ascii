@@ -10,7 +10,7 @@ const GROUP_HORIZONTAL: &str = "flex-row gap-1";
 const GROUP_VERTICAL: &str = "flex-col gap-1";
 const GROUP_SPACED: &str = "gap-2";
 const ITEM: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 \
-    rounded-none border-2 px-3 font-mono text-xs font-bold uppercase tracking-wider \
+    rounded-none border px-3 font-mono text-xs font-bold uppercase tracking-wider \
     transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:opacity-40 aria-pressed:border-foreground aria-pressed:bg-foreground \
     aria-pressed:text-background border-foreground bg-background text-foreground";

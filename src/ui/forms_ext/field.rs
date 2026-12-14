@@ -2,10 +2,11 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 const ROOT: &str = "flex flex-col gap-2";
 const LABEL: &str = "flex flex-row items-center gap-1 font-mono text-xs font-bold uppercase \
     tracking-widest text-foreground";
-const PREFIX: &str = "text-accent-foreground";
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";
 const ERROR: &str = "font-mono text-xs font-bold text-destructive";
 const REQUIRED: &str = "text-destructive";
@@ -150,9 +151,19 @@ pub fn FieldError(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoElemen
     view()
         .app_class(Some(SharedString::from(ERROR)))
         .child(dynamic(move || {
-            error
-                .get()
-                .map(|value| text(format!("[!] {value}")).into_element())
+            error.get().map(|value| {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .child(pixel_icon_inline(
+                        "warning-diamond",
+                        PixelIconSize::Xs,
+                        PixelIconTone::Danger,
+                    ))
+                    .child(text(value))
+                    .into_element()
+            })
         }))
         .child(props.children)
 }
@@ -178,7 +189,6 @@ pub fn Field(props: FieldProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             label.get().map(|label| {
                 view()
                     .app_class(Some(SharedString::from(LABEL)))
-                    .child(text(">").app_class(Some(SharedString::from(PREFIX))))
                     .child(text(label))
                     .child(dynamic(move || {
                         props.required.get().then(|| {
@@ -206,8 +216,17 @@ pub fn Field(props: FieldProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         }))
         .child(dynamic(move || {
             error.get().map(|error| {
-                text(format!("[!] {error}"))
+                view()
                     .app_class(Some(SharedString::from(ERROR)))
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .child(pixel_icon_inline(
+                        "warning-diamond",
+                        PixelIconSize::Xs,
+                        PixelIconTone::Danger,
+                    ))
+                    .child(text(error))
                     .into_element()
             })
         }))
@@ -237,7 +256,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{ROOT} {LABEL} {PREFIX} {DESCRIPTION} {ERROR} {REQUIRED}");
+        let all = format!("{ROOT} {LABEL} {DESCRIPTION} {ERROR} {REQUIRED}");
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

@@ -2,8 +2,8 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "inline-flex h-6 min-w-6 items-center justify-center rounded-none border-2 \
-    border-b-4 border-foreground bg-background px-1.5 font-mono text-[11px] font-bold \
+const BASE: &str = "inline-flex h-6 min-w-6 items-center justify-center rounded-none border \
+    border-b-2 border-border bg-card px-1.5 font-mono text-[11px] font-bold \
     uppercase tracking-wider text-foreground";
 
 /// Props for [`Kbd`].

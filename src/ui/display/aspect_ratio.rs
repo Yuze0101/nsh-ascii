@@ -2,8 +2,7 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str =
-    "relative w-full overflow-hidden rounded-none border-2 border-border bg-background";
+const BASE: &str = "relative w-full overflow-hidden rounded-none border border-border bg-card";
 
 /// Props for [`AspectRatio`].
 #[derive(Debug, Clone, PartialEq, Props)]

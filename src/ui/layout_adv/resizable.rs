@@ -23,7 +23,7 @@ impl ResizableOrientation {
     }
 }
 
-const GROUP: &str = "flex h-full min-h-40 w-full border-2 border-foreground bg-background";
+const GROUP: &str = "flex h-full min-h-40 w-full border border-border bg-card";
 const PANEL: &str = "min-w-0 bg-card p-3";
 const HANDLE: &str = "bg-foreground";
 const THUMB: &str = "bg-primary";

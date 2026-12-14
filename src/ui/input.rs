@@ -4,9 +4,9 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const INPUT: &str = "h-10 w-full shrink rounded-none border-2 border-input bg-background \
+const INPUT: &str = "h-10 w-full shrink rounded-none border border-input border-b-2 bg-card \
     px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
-    focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+    focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring";
 const INVALID: &str =
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive";
 const DISABLED: &str = "border-border bg-muted text-muted-foreground opacity-100";

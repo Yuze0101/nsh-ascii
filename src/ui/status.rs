@@ -24,7 +24,7 @@ impl StatusTone {
         match self {
             StatusTone::Active => "bg-foreground",
             StatusTone::Success => "bg-primary",
-            StatusTone::Warning => "border-2 border-foreground bg-background",
+            StatusTone::Warning => "border border-foreground bg-background",
             StatusTone::Danger => "bg-destructive",
             StatusTone::Muted => "bg-muted-foreground",
         }
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn warning_is_a_hollow_dot_instead_of_a_third_hue() {
         let dot = StatusTone::Warning.dot();
-        for required in ["border-2", "border-foreground", "bg-background"] {
+        for required in ["border", "border-foreground", "bg-background"] {
             assert!(
                 dot.split_whitespace().any(|class| class == required),
                 "a warning dot keeps {required}: {dot}"

@@ -3,16 +3,18 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::dot_digits::{DotDigitsSize, DotDigitsStyle, DotDigitsTone, dot_digits};
 
 const STAT: &str = "flex min-w-0 flex-col gap-1 py-1";
 const GROUPED: &str = "min-w-[108px] flex-[1_0_108px]";
 const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const VALUE_ROW: &str = "flex flex-row items-baseline gap-1";
-const VALUE: &str = "font-mono text-[15px] font-bold tabular-nums text-foreground";
+const VALUE: &str = "font-[family-name:Doto,monospace] text-2xl font-bold leading-none tabular-nums text-foreground";
 const UNIT: &str = "font-mono text-[11px] font-bold text-muted-foreground";
 const NOTE: &str = "font-mono text-[11px] leading-relaxed text-muted-foreground";
 const GROUP: &str = "flex flex-row flex-wrap gap-3";
+const ACCENT_RULE: &str = "border-l-2 border-primary pl-2";
 
 /// The tone of a [`Stat`] value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -21,7 +23,7 @@ pub enum StatTone {
     /// The page ink.
     #[default]
     Default,
-    /// The theme accent.
+    /// Marked by a primary accent rule while keeping ink readability.
     Accent,
     /// A destructive or failing figure.
     Danger,
@@ -29,13 +31,39 @@ pub enum StatTone {
     Muted,
 }
 
+/// How a [`Stat`] renders its primary numeral.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum StatDisplay {
+    /// Crisp monospace display numerals.
+    #[default]
+    Text,
+    /// Physical 5×7 LED dot-matrix numerals via [`DotDigits`].
+    Matrix,
+}
+
 impl StatTone {
     fn classes(self) -> &'static str {
         match self {
-            StatTone::Default => "text-foreground",
-            StatTone::Accent => "text-primary",
+            StatTone::Default | StatTone::Accent => "text-foreground",
             StatTone::Danger => "text-destructive",
             StatTone::Muted => "text-muted-foreground",
+        }
+    }
+
+    fn root_classes(self) -> &'static str {
+        match self {
+            StatTone::Accent => ACCENT_RULE,
+            _ => "",
+        }
+    }
+
+    fn dot_tone(self) -> DotDigitsTone {
+        match self {
+            StatTone::Default => DotDigitsTone::Default,
+            StatTone::Accent => DotDigitsTone::Accent,
+            StatTone::Danger => DotDigitsTone::Danger,
+            StatTone::Muted => DotDigitsTone::Muted,
         }
     }
 }
@@ -57,6 +85,9 @@ pub struct StatProps {
     /// The value's tone.
     #[prop(default)]
     pub tone: Prop<StatTone>,
+    /// Renders the numeral as monospace text or 5×7 LED dot-matrix digits.
+    #[prop(default)]
+    pub display: Prop<StatDisplay>,
     /// Keeps a long value on one line, ending in an ellipsis.
     #[prop(default)]
     pub truncate: Prop<bool>,
@@ -83,6 +114,7 @@ pub fn Stat(props: StatProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                 STAT,
                 if grouped { GROUPED } else { "" },
                 if props.truncate.get() { TRUNCATE } else { "" },
+                props.tone.get().root_classes(),
             ]))
         })
         .child(
@@ -95,13 +127,22 @@ pub fn Stat(props: StatProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .child(
             view()
                 .app_class(Some(SharedString::from(VALUE_ROW)))
-                .child(
-                    view()
-                        .app_class(move || Some(cn([VALUE, props.tone.get().classes()])))
-                        .child(dynamic(move || {
-                            value.get().map(|value| text(value).into_element())
-                        })),
-                )
+                .child(dynamic(move || {
+                    let display = props.display.get();
+                    let tone = props.tone.get();
+                    value.get().map(|val| match display {
+                        StatDisplay::Matrix => dot_digits()
+                            .value(val)
+                            .style(DotDigitsStyle::Led)
+                            .size(DotDigitsSize::Sm)
+                            .tone(tone.dot_tone())
+                            .into_element(),
+                        StatDisplay::Text => view()
+                            .app_class(Some(cn([VALUE, tone.classes()])))
+                            .child(text(val))
+                            .into_element(),
+                    })
+                }))
                 .child(dynamic(move || {
                     unit.get().map(|value| {
                         view()
@@ -158,6 +199,7 @@ mod tests {
             NOTE,
             TRUNCATE,
             GROUP,
+            ACCENT_RULE,
             StatTone::Default.classes(),
             StatTone::Accent.classes(),
             StatTone::Danger.classes(),

@@ -3,9 +3,9 @@
 use nsh_base::{OpenChangeReason, SubmenuEvent as BaseSubmenuEvent, submenu as base_submenu};
 use nsh_core::prelude::*;
 
-use super::common::{self, MenuItemVariant};
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const ARROW: &str = "ml-auto font-mono text-xs text-muted-foreground";
+use super::common::{self, MenuItemVariant};
 
 /// Props for [`Submenu`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -52,11 +52,11 @@ pub fn Submenu(props: SubmenuProps, cx: Scope<SubmenuEvent>) -> impl IntoElement
                     .or_else(|| Some(SharedString::from("MORE")))
                     .map(|label| text(label).into_element())
             }))
-            .child(
-                text(">")
-                    .app_class(Some(SharedString::from(ARROW)))
-                    .accessibility_elements_hidden(true),
-            )
+            .child(pixel_icon_inline(
+                "chevron-right",
+                PixelIconSize::Xs,
+                PixelIconTone::Muted,
+            ))
             .into_element()
     };
     let mut submenu = base_submenu()
@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{} {ARROW}", common::all_classes());
+        let all = common::all_classes();
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

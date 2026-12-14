@@ -8,6 +8,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 use crate::ui::overlays::modal::OpenContext;
 
 const BACKDROP: &str = "fixed inset-0 z-50 bg-background/95";
@@ -17,8 +19,8 @@ const CAPTION: &str = "pointer-events-none absolute inset-x-0 bottom-0 z-10 bord
     border-border bg-background/95 px-6 py-3 text-center font-mono text-xs \
     text-muted-foreground";
 const CLOSE: &str = "absolute right-4 top-4 z-10 inline-flex size-8 cursor-pointer \
-    items-center justify-center border-2 border-foreground bg-background font-mono text-xs \
-    font-bold text-foreground transition hover:bg-foreground hover:text-background \
+    items-center justify-center border border-border bg-card font-mono text-xs \
+    font-bold text-foreground transition hover:border-foreground hover:bg-secondary hover:text-foreground \
     active:translate-y-px focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-ring motion-reduce:transition-none";
 
@@ -119,7 +121,11 @@ pub fn ImageViewer(props: ImageViewerProps, cx: Scope<ImageViewerEvent>) -> impl
                                 .cursor_pointer()
                                 .app_class(Some(SharedString::from(CLOSE)))
                                 .on_press(move || button_close.set(false))
-                                .child(text("[x]")),
+                                .child(pixel_icon_inline(
+                                    "close",
+                                    PixelIconSize::Sm,
+                                    PixelIconTone::Inherit,
+                                )),
                         ),
                 )
         },

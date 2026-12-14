@@ -7,7 +7,7 @@ use crate::cn::cn;
 pub use nsh_base::AvatarStatus;
 
 const BASE: &str = "relative inline-flex shrink-0 items-center justify-center overflow-hidden \
-    rounded-none border-2 font-mono font-bold uppercase";
+    rounded-none border font-mono font-bold uppercase";
 const IMAGE: &str = "h-full w-full object-cover";
 
 /// The size of an [`Avatar`].
@@ -157,7 +157,7 @@ pub struct AvatarBadgeProps {
 pub fn AvatarBadge(props: AvatarBadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
         .app_class(Some(SharedString::from(
-            "absolute right-0 bottom-0 size-3 border-2 border-background bg-primary",
+            "absolute right-0 bottom-0 size-3 border border-background bg-primary",
         )))
         .accessibility_elements_hidden(true)
         .child(props.children)

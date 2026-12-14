@@ -2,13 +2,14 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center rounded-none \
-    border-2 px-3 font-mono text-xs font-bold uppercase tracking-wider transition \
+use crate::ui::foundation::matrix::matrix_check_well;
+
+const BASE: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 \
+    rounded-none border px-3 font-mono text-xs font-bold uppercase tracking-wider transition \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
-const IDLE: &str = "border-foreground bg-background text-foreground hover:bg-foreground \
-    hover:text-background";
-const PRESSED: &str = "border-foreground bg-foreground text-background";
-const OUTLINE_IDLE: &str = "border-border bg-background text-muted-foreground hover:border-foreground \
+const IDLE: &str = "border-border bg-card text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground";
+const PRESSED: &str = "border-primary bg-card text-foreground";
+const OUTLINE_IDLE: &str = "border-border bg-card text-muted-foreground hover:border-foreground \
     hover:text-foreground";
 
 /// Props for [`Toggle`].
@@ -110,15 +111,9 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
                 props.size.get().classes()
             )))
         })
+        .child(dynamic(move || matrix_check_well(shown.get(), false)))
         .child(dynamic(move || {
-            label.get().map(|label| {
-                text(if shown.get() {
-                    format!("> {label}")
-                } else {
-                    label.to_string()
-                })
-                .into_element()
-            })
+            label.get().map(|label| text(label).into_element())
         }))
 }
 

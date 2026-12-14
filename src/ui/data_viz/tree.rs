@@ -3,13 +3,15 @@
 use nsh_base::{SelectValue, TreeEntry, TreeItem};
 use nsh_core::prelude::*;
 
-const ROOT: &str = "min-h-48 border-2 border-foreground bg-background p-1 font-mono";
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
+const ROOT: &str = "min-h-48 border border-border bg-card p-1 font-mono";
 const ITEM: &str = "group flex w-full cursor-default flex-row items-center gap-2 px-2 py-1 \
     font-mono text-xs font-bold uppercase tracking-wider text-foreground \
-    hover:bg-accent focus:bg-accent selected:bg-foreground selected:text-background \
+    hover:bg-secondary hover:text-foreground focus:bg-secondary focus:text-foreground \
+    selected:bg-accent selected:text-accent-foreground \
     disabled:pointer-events-none disabled:opacity-40";
 const GUIDE: &str = "shrink-0 text-muted-foreground group-selected:text-accent-foreground";
-const MARK: &str = "shrink-0 text-accent-foreground group-selected:text-accent-foreground";
 const LABEL: &str = "min-w-0 flex-1 truncate";
 
 /// Props for [`Tree`].
@@ -85,19 +87,20 @@ pub fn Tree(props: TreeProps, cx: Scope<TreeEvent>) -> impl IntoElement {
                     .render(entry.id.clone(), entry.clone())
                     .into_element();
             }
-            let folder = if entry.folder { "[+]" } else { "---" };
+            let branch = "├─";
             view()
                 .flex_row()
                 .items_center()
                 .gap_2()
                 .child(
-                    text(format!("{}{}", "|  ".repeat(entry.depth as usize), folder))
+                    text(format!("{}{}", "│  ".repeat(entry.depth as usize), branch))
                         .app_class(Some(SharedString::from(GUIDE))),
                 )
-                .child(
-                    text(if entry.folder { ">" } else { "*" })
-                        .app_class(Some(SharedString::from(MARK))),
-                )
+                .child(if entry.folder {
+                    pixel_icon_inline("folder", PixelIconSize::Xs, PixelIconTone::Primary)
+                } else {
+                    pixel_icon_inline("file", PixelIconSize::Xs, PixelIconTone::Muted)
+                })
                 .child(text(entry.label.clone()).app_class(Some(SharedString::from(LABEL))))
                 .into_element()
         })
@@ -125,7 +128,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = [ROOT, ITEM, GUIDE, MARK, LABEL].join(" ");
+        let all = [ROOT, ITEM, GUIDE, LABEL].join(" ");
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

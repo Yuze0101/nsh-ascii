@@ -21,8 +21,8 @@ pub use nsh_base::editor::{
     register_language,
 };
 
-const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border-2 \
-    border-foreground bg-background font-mono text-foreground";
+const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border \
+    border-border bg-card font-mono text-foreground";
 
 /// A code editor with a square terminal-paper surface.
 pub fn editor() -> EditorElement {

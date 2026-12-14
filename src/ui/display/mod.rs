@@ -53,9 +53,10 @@ pub use pagination::{
 };
 pub use refresh_indicator::{RefreshIndicator, RefreshIndicatorElement, RefreshIndicatorProps};
 pub use skeleton::{Skeleton, SkeletonElement, SkeletonProps};
-pub use spinner::{Spinner, SpinnerElement, SpinnerProps, SpinnerSize};
+pub use spinner::{Spinner, SpinnerElement, SpinnerProps, SpinnerSize, SpinnerVariant};
 pub use stat::{
-    Stat, StatElement, StatGroup, StatGroupElement, StatGroupProps, StatProps, StatTone,
+    Stat, StatDisplay, StatElement, StatGroup, StatGroupElement, StatGroupProps, StatProps,
+    StatTone,
 };
 pub use table::{
     Table, TableBody, TableBodyElement, TableCaption, TableCaptionElement, TableCell,

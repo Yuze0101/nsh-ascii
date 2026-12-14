@@ -4,9 +4,9 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const TABLE: &str = "flex w-full flex-col overflow-hidden rounded-none border-2 \
-    border-foreground bg-background font-mono text-foreground";
-const HEADER: &str = "border-b border-border bg-foreground text-background";
+const TABLE: &str = "flex w-full flex-col overflow-hidden rounded-none border \
+    border-border bg-card font-mono text-foreground";
+const HEADER: &str = "border-b border-border bg-muted text-muted-foreground";
 const BODY: &str = "flex flex-col";
 const FOOTER: &str = "border-t border-border bg-muted/50";
 const ROW: &str = "flex flex-row border-b border-border";

@@ -13,8 +13,8 @@ pub use nsh_base::{
     DiffViewPart, DiffViewProps, DiffViewStyles,
 };
 
-const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border-2 \
-    border-foreground bg-background font-mono text-foreground";
+const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border \
+    border-border bg-card font-mono text-foreground";
 
 /// A diff view with a square terminal-paper surface.
 pub fn diff_view() -> DiffViewElement {

@@ -3,12 +3,14 @@
 use nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
-const TRIGGER: &str = "flex h-10 w-full items-center justify-between border-2 border-input \
-    bg-background px-3 font-mono text-xs font-bold text-foreground \
+const TRIGGER: &str = "flex h-10 w-full items-center justify-between border border-input \
+    bg-card px-3 font-mono text-xs font-bold text-foreground \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const INVALID: &str = "border-destructive focus-within:ring-destructive";
-const POPUP: &str = "min-w-48 border-2 border-foreground bg-popover p-1 font-mono text-xs \
+const POPUP: &str = "min-w-48 border border-border bg-popover p-1 font-mono text-xs \
     text-popover-foreground";
 const OPTION: &str = "flex w-full items-center px-2 py-1.5 text-xs \
     focus:bg-accent focus:text-accent-foreground disabled:opacity-40";
@@ -96,7 +98,11 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
             ]))
         })
         .child(text(title))
-        .child(text("v"));
+        .child(pixel_icon_inline(
+            "chevron-down",
+            PixelIconSize::Sm,
+            PixelIconTone::Muted,
+        ));
     nsh_base::select()
         .items(options)
         .value(move || Some(shown.get()))

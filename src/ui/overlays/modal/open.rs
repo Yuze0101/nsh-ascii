@@ -73,9 +73,9 @@ impl OpenContext {
 
 /// The square, bordered face of a modal trigger part.
 pub(crate) const TRIGGER: &str = "inline-flex cursor-pointer items-center justify-center gap-2 \
-    rounded-none border-2 border-foreground bg-background px-3 py-2 font-mono text-xs \
-    font-bold uppercase tracking-widest text-foreground transition hover:bg-foreground \
-    hover:text-background active:translate-y-px focus-visible:outline-none \
+    rounded-none border border-border bg-card px-3 py-2 font-mono text-xs \
+    font-bold uppercase tracking-widest text-foreground transition hover:border-foreground \
+    hover:bg-secondary hover:text-foreground active:translate-y-px focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
     disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 

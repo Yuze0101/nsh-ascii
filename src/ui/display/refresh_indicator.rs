@@ -11,22 +11,20 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str =
     "pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center py-2";
-const CHIP: &str = "inline-flex items-center justify-center gap-2 border-2 border-foreground \
-    bg-background px-2 py-1 font-mono text-xs font-bold uppercase tracking-widest \
+const CHIP: &str = "inline-flex items-center justify-center gap-2 border border-border \
+    bg-card px-2 py-1 font-mono text-xs font-bold uppercase tracking-widest \
     text-foreground";
 const REFRESHING: &str = "animate-pulse motion-reduce:animate-none";
-
-fn glyph(refreshing: bool) -> &'static str {
-    if refreshing { "[ .... ]" } else { "[v]" }
-}
 
 /// Props for [`RefreshIndicator`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct RefreshIndicatorProps {
     /// The scroll view is being pulled past its top.
+    #[prop(default)]
     pub pulling: Prop<bool>,
     /// A refresh is running: the chip shows a pulsing bracket.
     #[prop(default)]
@@ -82,7 +80,17 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
                         ]))
                     })
                     .child(dynamic(move || {
-                        text(glyph(strip_refreshing.get())).into_element()
+                        if strip_refreshing.get() {
+                            pixel_icon_inline("reload", PixelIconSize::Xs, PixelIconTone::Primary)
+                                .into_element()
+                        } else {
+                            pixel_icon_inline(
+                                "arrow-down",
+                                PixelIconSize::Xs,
+                                PixelIconTone::Inherit,
+                            )
+                            .into_element()
+                        }
                     }))
                     .child(dynamic(move || {
                         strip_label

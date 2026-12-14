@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
-import { effect, signal, Text, View } from "nsh";
-import { ScrollArea } from "nsh-ascii";
+import { signal, Text, View } from "nsh";
+import { Badge, Button } from "nsh-ascii";
 import {
   AnalysisCorrelationMatrix,
   AnalysisFactorRadar,
@@ -28,7 +28,7 @@ import {
   StructureRevenueShare,
   StructureSalesBars,
 } from "./chart-demos/structure";
-import { Muted } from "./ui";
+import { Eyebrow, Muted } from "./ui";
 
 type PlotScenario = {
   id: string;
@@ -70,133 +70,60 @@ const GROUPS = [
 ];
 
 export function PlotDemo() {
-  const active = signal(SCENARIOS[0].id);
-  const ready = signal(false);
-  const shown = signal(SCENARIOS[0].id);
-  effect(() => {
-    const id = active();
-    ready.set(false);
-    const frame = setTimeout(() => {
-      if (active() !== id) return;
-      shown.set(id);
-      ready.set(true);
-    }, 0);
-    return () => clearTimeout(frame);
-  });
-  const current = () => SCENARIOS.find((scenario) => scenario.id === active()) ?? SCENARIOS[0];
-  const mounted = () => SCENARIOS.find((scenario) => scenario.id === shown()) ?? SCENARIOS[0];
-  const index = () => Math.max(0, SCENARIOS.findIndex((scenario) => scenario.id === current().id));
-  const move = (delta: number) => {
-    const next = (index() + delta + SCENARIOS.length) % SCENARIOS.length;
-    active.set(SCENARIOS[next].id);
-  };
-  const group = () => GROUPS.find((entry) => entry.title === current().group) ?? GROUPS[0];
+  const filterGroup = signal<string>("All");
+  const shownGroups = () =>
+    filterGroup() === "All" ? GROUPS : GROUPS.filter((g) => g.title === filterGroup());
 
   return (
-    <View class="w-full min-w-0 gap-5">
-      <View class="hidden w-full min-w-0 flex-col gap-3 border-2 border-foreground bg-card p-4 sm:flex">
-        <View class="flex-row flex-wrap items-start justify-between gap-3">
-          <View class="min-w-0 flex-[2] basis-full gap-2 lg:basis-[480px]">
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-accent-foreground">NSH / PLOT + CHART SYSTEM</Text>
-            <Text role="header" accessibilityLevel={1} class="font-mono text-lg font-bold tracking-tight sm:text-3xl">21 chart scenarios.</Text>
-            <Muted class="hidden max-w-[760px] sm:flex">
-              One native scenario mounts at a time. Choose from 21 market, structure and analysis charts.
-            </Muted>
-          </View>
-          <View class="items-end gap-1">
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{`VIEWING / ${current().code} OF 21`}</Text>
-            <Text class="font-mono text-[11px] uppercase tracking-widest text-accent-foreground">{`${group().index} / ${group().title}`}</Text>
-          </View>
+    <View class="gap-8">
+      <View class="flex-row flex-wrap items-center justify-between gap-3 border border-border bg-card p-3">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Button
+            label={`All (${SCENARIOS.length})`}
+            size="sm"
+            variant={filterGroup() === "All" ? "default" : "outline"}
+            onPress={() => filterGroup.set("All")}
+          />
+          {GROUPS.map((g) => {
+            const count = SCENARIOS.filter((s) => s.group === g.title).length;
+            return (
+              <Button
+                label={`${g.index} ${g.title} (${count})`}
+                size="sm"
+                variant={filterGroup() === g.title ? "default" : "outline"}
+                onPress={() => filterGroup.set(g.title)}
+              />
+            );
+          })}
         </View>
+        <Badge label={`${SCENARIOS.length} LIVE PLOTS`} variant="accent" />
       </View>
 
-      <View class="w-full min-w-0 flex-col gap-2">
-        <View class="flex-row flex-wrap items-center justify-between gap-2">
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground sm:text-muted-foreground">NSH / PLOT / 21 SCENARIOS</Text>
-          <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{`${current().code} / ${current().title}`}</Text>
-        </View>
-        <ScrollArea orientation="horizontal" class="w-full">
-          <View class="flex-row flex-nowrap gap-1 pb-1">
-            {SCENARIOS.map((scenario) => {
-              const selected = scenario.id === current().id;
-              return (
-                <View
-                  role="button"
-                  accessibilityLabel={`${scenario.code} / ${scenario.title} scenario`}
-                  accessibilityState={{ selected }}
-                  class={`h-8 shrink-0 flex-row items-center gap-1 border px-2.5 ${
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-muted-foreground hover:border-primary hover:text-foreground"
-                  }`}
-                  onPress={() => active.set(scenario.id)}
-                >
-                  <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">{`${scenario.code} ${scenario.title}`}</Text>
+      {shownGroups().map((group) => {
+        const items = SCENARIOS.filter((s) => s.group === group.title);
+        return (
+          <View class="gap-4">
+            <View class="gap-1 border-b border-border pb-3">
+              <Eyebrow>{`${group.index} / ${group.title.toUpperCase()}`}</Eyebrow>
+              <Text class="font-display text-2xl font-bold tracking-tight">{group.title}</Text>
+              <Muted>{group.note}</Muted>
+            </View>
+            <View class="gap-6">
+              {items.map((scenario) => (
+                <View class="gap-2">
+                  <View class="flex-row flex-wrap items-center justify-between gap-2">
+                    <Text class="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+                      {`${scenario.code} · ${scenario.title}`}
+                    </Text>
+                    <Text class="font-mono text-[11px] text-muted-foreground">{scenario.note}</Text>
+                  </View>
+                  {scenario.render()}
                 </View>
-              );
-            })}
-          </View>
-        </ScrollArea>
-      </View>
-
-      <View class="w-full min-w-0 flex-col gap-3">
-        <View class="hidden flex-row flex-wrap items-start justify-between gap-2 border-y-2 border-border py-2 sm:flex">
-          <Text class="min-w-0 flex-[1] basis-[220px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-accent-foreground">{`SCENARIO ${current().code} / ${current().title.toUpperCase()}`}</Text>
-          <Text class="hidden min-w-0 flex-[2] basis-[260px] text-[11px] leading-relaxed text-muted-foreground sm:flex">{current().note}</Text>
-        </View>
-        <Text class="text-[11px] leading-relaxed text-muted-foreground sm:hidden">{current().note}</Text>
-        <View class="w-full min-w-0">
-          {ready() ? (
-            mounted().render()
-          ) : (
-            <View
-              class="h-[420px] w-full items-center justify-center border-2 border-border bg-card"
-              accessibilityLabel={`Loading ${current().title}`}
-            >
-              <Text class="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                {`LOADING / ${current().title.toUpperCase()}`}
-              </Text>
-            </View>
-          )}
-        </View>
-        <View class="flex-row flex-wrap items-stretch justify-between gap-3 border-t border-border pt-3">
-          <View
-            role="button"
-            accessibilityLabel="Previous chart scenario"
-            class="min-w-[220px] flex-1 gap-1 border-2 border-border bg-card p-4 hover:border-primary"
-            onPress={() => move(-1)}
-          >
-            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{"<- PREVIOUS"}</Text>
-            <Text class="font-mono text-sm font-bold uppercase">{SCENARIOS[(index() - 1 + SCENARIOS.length) % SCENARIOS.length].title}</Text>
-          </View>
-          <View
-            role="button"
-            accessibilityLabel="Next chart scenario"
-            class="min-w-[220px] flex-1 items-end gap-1 border-2 border-border bg-card p-4 hover:border-primary"
-            onPress={() => move(1)}
-          >
-            <Text class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{"NEXT ->"}</Text>
-            <Text class="font-mono text-sm font-bold uppercase">{SCENARIOS[(index() + 1) % SCENARIOS.length].title}</Text>
-          </View>
-        </View>
-      </View>
-
-      <View class="w-full min-w-0 flex-col gap-2 border-2 border-border bg-card p-3">
-        <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-foreground">SCENARIO INDEX / 21</Text>
-        {GROUPS.map((entry) => (
-          <View class="w-full flex-col gap-1.5 border-t border-border pt-2">
-            <View class="flex-row flex-wrap items-baseline justify-between gap-2">
-              <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{`${entry.index} / ${entry.title}`}</Text>
-              <Text class="font-mono text-[11px] text-muted-foreground">{`${SCENARIOS.filter((scenario) => scenario.group === entry.title).length} CHARTS`}</Text>
-            </View>
-            <View class="flex-row flex-wrap gap-x-2 gap-y-1">
-              {SCENARIOS.filter((scenario) => scenario.group === entry.title).map((scenario) => (
-                <Text class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{`${scenario.code} ${scenario.title}`}</Text>
               ))}
             </View>
           </View>
-        ))}
-      </View>
+        );
+      })}
     </View>
   );
 }

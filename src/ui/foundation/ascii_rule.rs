@@ -1,11 +1,12 @@
-//! Printable-ASCII rule lines.
+//! Unicode box-drawing and ASCII rule lines.
 
 use nsh_core::prelude::*;
 
-const HORIZONTAL: &str = "flex flex-row items-center gap-2";
+const HORIZONTAL: &str = "flex w-full flex-row items-center gap-2 overflow-hidden";
 const VERTICAL: &str = "flex flex-col items-center gap-1";
-const LINE: &str = "shrink-0 font-mono text-xs tracking-[0.35em] text-muted-foreground";
-const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest text-foreground";
+const LINE: &str = "shrink-0 font-mono text-xs leading-none tracking-normal text-muted-foreground";
+const LABEL: &str =
+    "shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-foreground";
 
 /// The direction of an [`AsciiRule`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -35,17 +36,17 @@ pub struct AsciiRuleProps {
     /// Direction of the rule.
     #[prop(default)]
     pub orientation: Prop<AsciiRuleOrientation>,
-    /// Printable-ASCII repeated glyph.
+    /// Repeated glyph (`─` horizontally and `│` vertically by default).
     pub glyph: Prop<Option<SharedString>>,
     /// Number of repeated glyphs on each side.
-    #[prop(default = 8)]
+    #[prop(default = 12)]
     pub length: Prop<u32>,
     /// Hides the rule from assistive technology.
     #[prop(default = true)]
     pub decorative: Prop<bool>,
 }
 
-/// A repeated ASCII rule with an optional `[ LABEL ]`.
+/// A repeated Unicode/ASCII rule with an optional `[ LABEL ]`.
 #[component]
 pub fn AsciiRule(props: AsciiRuleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
@@ -57,8 +58,8 @@ pub fn AsciiRule(props: AsciiRuleProps, _cx: Scope<NoEvent>) -> impl IntoElement
             if !horizontal() {
                 return None;
             }
-            let glyph = props.glyph.get().unwrap_or_else(|| SharedString::from("-"));
-            let line = glyph.repeat(props.length.get().clamp(1, 40) as usize);
+            let glyph = props.glyph.get().unwrap_or_else(|| SharedString::from("─"));
+            let line = glyph.repeat(props.length.get().clamp(1, 60) as usize);
             Some(
                 view()
                     .flex_row()
@@ -80,9 +81,9 @@ pub fn AsciiRule(props: AsciiRuleProps, _cx: Scope<NoEvent>) -> impl IntoElement
             if horizontal() {
                 return None;
             }
-            let glyph = props.glyph.get().unwrap_or_else(|| SharedString::from("|"));
+            let glyph = props.glyph.get().unwrap_or_else(|| SharedString::from("│"));
             let length = props.length.get().clamp(2, 16);
-            let mut lines = view().flex_col().items_center().gap_1();
+            let mut lines = view().flex_col().items_center().gap_0();
             for _ in 0..length {
                 lines = lines.child(text(glyph.clone()).app_class(Some(SharedString::from(LINE))));
             }
@@ -110,7 +111,7 @@ impl AsciiRuleElement {
         self.orientation(AsciiRuleOrientation::Vertical)
     }
 
-    /// `.glyph("=")`.
+    /// `.glyph("═")`.
     pub fn with_glyph(self, glyph: impl Into<SharedString>) -> Self {
         self.glyph(Some(glyph.into()))
     }

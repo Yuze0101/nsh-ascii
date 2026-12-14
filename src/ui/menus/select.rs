@@ -11,26 +11,27 @@ use nsh_base::{
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::matrix::matrix_radio_well;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::overlays::modal::OpenContext;
 
-const TRIGGER: &str = "flex h-10 w-full items-center justify-between gap-2 border-2 \
-    border-input bg-background px-3 font-mono text-xs font-bold \
+const TRIGGER: &str = "flex h-10 w-full items-center justify-between gap-2 border \
+    border-input bg-card px-3 font-mono text-xs font-bold \
     text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:border-border \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
 const PLACEHOLDER: &str = "text-muted-foreground";
-const CHEVRON: &str = "shrink-0 text-muted-foreground";
-const CONTENT: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";
+const CONTENT: &str = "border border-border bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-foreground \
-    hover:text-background focus:bg-foreground focus:text-background selected:bg-accent \
+    font-mono text-xs font-bold hover:bg-secondary \
+    hover:text-foreground focus:bg-secondary focus:text-foreground \
+    selected:bg-accent selected:text-accent-foreground \
     disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground \
     disabled:opacity-100";
 const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
-const MARK: &str = "w-4 shrink-0 whitespace-nowrap";
 
 /// Trigger size.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -372,7 +373,11 @@ pub fn SelectContent(
                 })
                 .app_class(Some(SharedString::from("truncate"))),
             )
-            .child(text("[v]").app_class(Some(SharedString::from(CHEVRON))))
+            .child(pixel_icon_inline(
+                "chevron-down",
+                PixelIconSize::Sm,
+                PixelIconTone::Muted,
+            ))
     };
 
     let registry = context.registry.clone();
@@ -391,83 +396,85 @@ pub fn SelectContent(
     let default_query = props.default_query;
     let disabled = context.disabled;
 
-    nsh_base::select()
-        .items(move || {
-            let registered = registry.items.get();
-            if registered.is_empty() {
-                items.get()
-            } else {
-                registered
-                    .iter()
-                    .map(|item| {
-                        let mut base = BaseItem::new(item.value.clone(), item.title.clone());
-                        base.disabled = item.disabled;
-                        base
-                    })
-                    .collect()
-            }
-        })
-        .value({
-            let context = context.clone();
-            move || BaseValue::Controlled(context.current())
-        })
-        .open({
-            let context = context.clone();
-            move || Some(context.open.get())
-        })
-        .placeholder(move || context.prompt.get())
-        .searchable(searchable)
-        .search_placeholder(search_placeholder)
-        .search_accessibility_label(search_accessibility_label)
-        .query(query)
-        .default_query(default_query)
-        .disabled(disabled)
-        .placement(placement)
-        .align(align)
-        .offset(offset)
-        .margin(margin)
-        .cover(cover)
-        .empty(empty.place(|slot| slot))
-        .popup_class(move || Some(cn([CONTENT, extra.get().as_deref().unwrap_or("")])))
-        .list_class(LIST)
-        .item_class(ITEM)
-        .group_class(GROUP)
-        .render_item({
-            let context = context.clone();
-            move |entry: &SelectEntry| {
-                if let Some(render) = render_item.get() {
-                    return render
-                        .render(entry.value.clone(), entry.clone())
-                        .into_element();
+    let parts = view().child(props.children);
+    view().children([
+        nsh_base::select()
+            .items(move || {
+                let registered = registry.items.get();
+                if registered.is_empty() {
+                    items.get()
+                } else {
+                    registered
+                        .iter()
+                        .map(|item| {
+                            let mut base = BaseItem::new(item.value.clone(), item.title.clone());
+                            base.disabled = item.disabled;
+                            base.group.clone_from(&item.group);
+                            base
+                        })
+                        .collect()
                 }
-                let selected = context.current().as_deref() == Some(entry.value.as_str());
-                view()
-                    .flex_row()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        text(if selected { "[v]" } else { "   " })
-                            .app_class(Some(SharedString::from(MARK))),
-                    )
-                    .child(text(entry.title.clone()))
-                    .into_element()
-            }
-        })
-        .on_change({
-            let context = context.clone();
-            move |next: &Option<SharedString>| context.set_value(next.clone())
-        })
-        .on_open_change({
-            let context = context.clone();
-            move |event: &BaseSelectEvent| {
-                if let BaseSelectEvent::OpenChange(open, _) = event {
-                    context.open.set(*open);
+            })
+            .value({
+                let context = context.clone();
+                move || BaseValue::Controlled(context.current())
+            })
+            .open({
+                let context = context.clone();
+                move || Some(context.open.get())
+            })
+            .placeholder(move || context.prompt.get())
+            .searchable(searchable)
+            .search_placeholder(search_placeholder)
+            .search_accessibility_label(search_accessibility_label)
+            .query(query)
+            .default_query(default_query)
+            .disabled(disabled)
+            .placement(placement)
+            .align(align)
+            .offset(offset)
+            .margin(margin)
+            .cover(cover)
+            .empty(empty.place(|slot| slot))
+            .popup_class(move || Some(cn([CONTENT, extra.get().as_deref().unwrap_or("")])))
+            .list_class(LIST)
+            .item_class(ITEM)
+            .group_class(GROUP)
+            .render_item({
+                let context = context.clone();
+                move |entry: &SelectEntry| {
+                    if let Some(render) = render_item.get() {
+                        return render
+                            .render(entry.value.clone(), entry.clone())
+                            .into_element();
+                    }
+                    let selected = context.current().as_deref() == Some(entry.value.as_str());
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(matrix_radio_well(selected))
+                        .child(text(entry.title.clone()))
+                        .into_element()
                 }
-            }
-        })
-        .on_query_change(query_changed)
-        .trigger(field)
-        .child(props.children)
+            })
+            .on_change({
+                let context = context.clone();
+                move |next: &Option<SharedString>| context.set_value(next.clone())
+            })
+            .on_open_change({
+                let context = context.clone();
+                move |event: &BaseSelectEvent| {
+                    if let BaseSelectEvent::OpenChange(open, _) = event {
+                        context.open.set(*open);
+                    }
+                }
+            })
+            .on_query_change(query_changed)
+            .trigger(field)
+            .into_element(),
+        parts.into_element(),
+    ])
 }
 
 /// Props for [`SelectItem`].
@@ -585,7 +592,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = vec![CONTENT, LIST, ITEM, GROUP, MARK, CHEVRON, "truncate"]
+        let mut all = vec![CONTENT, LIST, ITEM, GROUP, "truncate"]
             .into_iter()
             .map(str::to_owned)
             .collect::<Vec<_>>();

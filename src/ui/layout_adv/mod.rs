@@ -9,6 +9,8 @@ pub mod split_view;
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 pub use carousel::{
     Carousel, CarouselContent, CarouselContentElement, CarouselContentProps, CarouselControlProps,
     CarouselElement, CarouselEvent, CarouselItem, CarouselItemElement, CarouselItemProps,
@@ -58,14 +60,22 @@ pub fn carousel_item(accessibility_label: impl Into<SharedString>) -> CarouselIt
 pub fn carousel_previous() -> CarouselPreviousElement {
     carousel::carousel_previous()
         .accessibility_label(Some(SharedString::from("Previous slide")))
-        .child(text("[<]"))
+        .child(pixel_icon_inline(
+            "chevron-left",
+            PixelIconSize::Sm,
+            PixelIconTone::Inherit,
+        ))
 }
 
 /// A next-slide control.
 pub fn carousel_next() -> CarouselNextElement {
     carousel::carousel_next()
         .accessibility_label(Some(SharedString::from("Next slide")))
-        .child(text("[>]"))
+        .child(pixel_icon_inline(
+            "chevron-right",
+            PixelIconSize::Sm,
+            PixelIconTone::Inherit,
+        ))
 }
 
 /// A carousel pagination row.

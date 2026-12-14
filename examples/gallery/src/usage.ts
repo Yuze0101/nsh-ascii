@@ -8,11 +8,16 @@ const examples: Record<string, string> = {
   DotMatrix: `import { DotMatrix } from "nsh-ascii";
 
 <DotMatrix
-  columns={44}
+  columns={48}
   rows={16}
   values={depth}
-  ramp="dots"
+  mode="braille"
+  tone="accent"
 />`,
+  DotDigits: `import { DotDigits } from "nsh-ascii";
+
+<DotDigits value="98.4%" style="led" tone="accent" size="md" />
+<DotDigits value="12:48" style="braille" size="lg" />`,
   DitherSurface: `import { DitherSurface } from "nsh-ascii";
 
 <DitherSurface pattern="dots" tone="accent">
@@ -21,9 +26,9 @@ const examples: Record<string, string> = {
   Cursor: `import { Cursor } from "nsh-ascii";
 
 <Cursor mode="block" blink />`,
-  GlyphIcon: `import { GlyphIcon } from "nsh-ascii";
+  PixelIcon: `import { PixelIcon } from "nsh-ascii";
 
-<GlyphIcon name="prompt" tone="accent" />`,
+<PixelIcon name="terminal" size="lg" tone="primary" />`,
   Button: `import { Button } from "nsh-ascii";
 
 <Button
@@ -183,12 +188,12 @@ import { Text } from "nsh";
   EmptyStateHeader,
   EmptyStateMedia,
   EmptyStateTitle,
-  GlyphIcon,
+  PixelIcon,
 } from "nsh-ascii";
 
 <EmptyState>
   <EmptyStateHeader>
-    <EmptyStateMedia><GlyphIcon name="box" size="lg" /></EmptyStateMedia>
+    <EmptyStateMedia><PixelIcon name="box" size="lg" /></EmptyStateMedia>
     <EmptyStateTitle text="No failures" />
     <EmptyStateDescription text="The current run is clean." />
   </EmptyStateHeader>
@@ -204,12 +209,12 @@ import { Text } from "nsh";
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  GlyphIcon,
+  PixelIcon,
 } from "nsh-ascii";
 
 <Empty>
   <EmptyHeader>
-    <EmptyMedia><GlyphIcon name="box" size="lg" /></EmptyMedia>
+    <EmptyMedia><PixelIcon name="box" size="lg" /></EmptyMedia>
     <EmptyTitle text="No projects yet" />
     <EmptyDescription text="Create your first project to get started." />
   </EmptyHeader>

@@ -5,8 +5,9 @@ use std::time::Duration;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const TOAST: &str = "flex w-full flex-row items-start gap-2 border-2 bg-popover p-3 \
+const TOAST: &str = "flex w-full flex-row items-start gap-2 border border-border bg-popover p-3 \
     font-mono text-popover-foreground transition";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
@@ -34,13 +35,13 @@ pub enum ToastTone {
 }
 
 impl ToastTone {
-    pub(crate) fn mark(self) -> &'static str {
+    pub(crate) fn icon(self) -> (&'static str, PixelIconTone) {
         match self {
-            ToastTone::Default => "::",
-            ToastTone::Success => "OK",
-            ToastTone::Info => "II",
-            ToastTone::Warning => "!!",
-            ToastTone::Danger => "ERR",
+            ToastTone::Default => ("circle-info", PixelIconTone::Default),
+            ToastTone::Success => ("check", PixelIconTone::Primary),
+            ToastTone::Info => ("circle-info", PixelIconTone::Muted),
+            ToastTone::Warning => ("warning-diamond", PixelIconTone::Primary),
+            ToastTone::Danger => ("square-alert", PixelIconTone::Danger),
         }
     }
 
@@ -49,7 +50,7 @@ impl ToastTone {
             ToastTone::Default => "border-foreground",
             ToastTone::Success => "border-primary",
             ToastTone::Info => "border-foreground",
-            ToastTone::Warning => "border-foreground",
+            ToastTone::Warning => "border-primary",
             ToastTone::Danger => "border-destructive",
         }
     }
@@ -166,11 +167,10 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
         .accessibility_label(move || props.accessibility_label.get().or_else(|| title.get()))
         .on_dismiss_request(move || cx.emit(ToastEvent::DismissRequest))
         .app_class(move || Some(cn([TOAST, "transition", props.tone.get().classes()])))
-        .child(
-            text(props.tone.get().mark()).app_class(Some(SharedString::from(
-                "shrink-0 font-mono text-xs font-bold",
-            ))),
-        )
+        .child(dynamic(move || {
+            let (icon_name, icon_tone) = props.tone.get().icon();
+            pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone)
+        }))
         .child(
             view()
                 .app_class(Some(SharedString::from(CONTENT)))
@@ -200,7 +200,11 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                             .role(AccessibilityRole::Button)
                             .label("Close notification")
                             .cursor_pointer()
-                            .child(text("[x]"))
+                            .child(pixel_icon_inline(
+                                "close",
+                                PixelIconSize::Xs,
+                                PixelIconTone::Muted,
+                            ))
                             .on_press(move || cx.emit(ToastEvent::Close))
                             .into_element()
                     })

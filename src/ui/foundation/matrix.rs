@@ -1,0 +1,176 @@
+//! Shared Braun / Nothing precision matrix-dot micro-primitives.
+//!
+//! These internal helpers unify the 3×3 physical pixel-well indicators across
+//! checkboxes, radios, toggles, comboboxes and menus, alongside segmented LED
+//! bars and stepped Braille frames.
+
+use nsh_core::prelude::*;
+
+use crate::cn::cn;
+
+/// Standard 10-frame Braille stepped spinner sequence.
+pub(crate) const BRAILLE_FRAMES: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
+const LIT_DEFAULT: &str = "bg-foreground";
+const LIT_PRIMARY: &str = "bg-primary";
+const LIT_INVERSE: &str = "bg-background";
+
+const SEG_TRACK: &str = "flex h-full w-full flex-row items-center gap-0.5";
+const SEG_CELL: &str = "h-full min-w-0 flex-1";
+const SEG_DIM: &str = "bg-border";
+
+const WELL_BOX_IDLE: &str =
+    "flex size-4 shrink-0 items-center justify-center border border-input bg-secondary";
+const WELL_BOX_LIT: &str =
+    "flex size-4 shrink-0 items-center justify-center border border-primary bg-card";
+const WELL_3X3: &str = "inline-flex shrink-0 flex-col items-center justify-center gap-0.5";
+const WELL_ROW: &str = "flex flex-row gap-0.5";
+const WELL_PX: &str = "size-0.5 shrink-0";
+const WELL_DIM: &str = "bg-muted-foreground opacity-25";
+
+/// Tone for a physical LED pixel or segment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)]
+pub(crate) enum LedTone {
+    Foreground,
+    Primary,
+    Inverse,
+}
+
+impl LedTone {
+    fn lit_class(self) -> &'static str {
+        match self {
+            LedTone::Foreground => LIT_DEFAULT,
+            LedTone::Primary => LIT_PRIMARY,
+            LedTone::Inverse => LIT_INVERSE,
+        }
+    }
+}
+
+/// Renders a 3×3 micro-pixel matrix inside a control well (checkbox / radio / toggle / menu).
+pub(crate) fn pixel_well_3x3(pattern: [bool; 9], tone: LedTone) -> AnyElement {
+    let lit = tone.lit_class();
+    let px = |on: bool| {
+        view()
+            .app_class(Some(cn([WELL_PX, if on { lit } else { WELL_DIM }])))
+            .into_element()
+    };
+    let row = |start: usize| {
+        view()
+            .app_class(Some(SharedString::from(WELL_ROW)))
+            .child(px(pattern[start]))
+            .child(px(pattern[start + 1]))
+            .child(px(pattern[start + 2]))
+    };
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(WELL_3X3)))
+        .child(row(0))
+        .child(row(3))
+        .child(row(6))
+        .into_element()
+}
+
+/// Renders a compact framed 3×3 pixel-well checkbox indicator for menus, comboboxes and toggles.
+pub(crate) fn matrix_check_well(checked: bool, indeterminate: bool) -> AnyElement {
+    let pattern = if indeterminate {
+        [false, false, false, true, true, true, false, false, false]
+    } else if checked {
+        [true, true, true, true, true, true, true, true, true]
+    } else {
+        [false; 9]
+    };
+    let active = checked || indeterminate;
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(if active {
+            WELL_BOX_LIT
+        } else {
+            WELL_BOX_IDLE
+        })))
+        .child(pixel_well_3x3(
+            pattern,
+            if active {
+                LedTone::Primary
+            } else {
+                LedTone::Foreground
+            },
+        ))
+        .into_element()
+}
+
+/// Renders a compact framed 3×3 pixel-well radio indicator (5-dot cross when selected).
+pub(crate) fn matrix_radio_well(selected: bool) -> AnyElement {
+    let pattern = if selected {
+        [false, true, false, true, true, true, false, true, false]
+    } else {
+        [false; 9]
+    };
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(if selected {
+            WELL_BOX_LIT
+        } else {
+            WELL_BOX_IDLE
+        })))
+        .child(pixel_well_3x3(
+            pattern,
+            if selected {
+                LedTone::Primary
+            } else {
+                LedTone::Foreground
+            },
+        ))
+        .into_element()
+}
+
+/// Renders a segmented physical LED bar (`segments` cells, lit up to `value` 0..=100).
+pub(crate) fn segmented_led_bar(
+    value: f32,
+    segments: usize,
+    indeterminate_head: Option<usize>,
+    tone: LedTone,
+) -> AnyElement {
+    let count = segments.clamp(4, 32);
+    let lit_count = ((value.clamp(0.0, 100.0) / 100.0) * count as f32).round() as usize;
+    let lit = tone.lit_class();
+    let mut row = view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(SEG_TRACK)));
+    for idx in 0..count {
+        let on = match indeterminate_head {
+            Some(head) => {
+                let h = head % count;
+                idx == h || idx == (h + 1) % count || idx == (h + 2) % count
+            }
+            None => idx < lit_count,
+        };
+        row = row.child(view().app_class(Some(cn([SEG_CELL, if on { lit } else { SEG_DIM }]))));
+    }
+    row.into_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = cn([
+            LIT_DEFAULT,
+            LIT_PRIMARY,
+            LIT_INVERSE,
+            SEG_TRACK,
+            SEG_CELL,
+            SEG_DIM,
+            WELL_BOX_IDLE,
+            WELL_BOX_LIT,
+            WELL_3X3,
+            WELL_ROW,
+            WELL_PX,
+            WELL_DIM,
+        ]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+}

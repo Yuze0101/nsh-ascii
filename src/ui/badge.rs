@@ -4,8 +4,9 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center rounded-none border-2 \
+const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-none border \
     px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider";
+const SIGNAL_DOT: &str = "size-1.5 shrink-0";
 const INVALID: &str = "border-destructive text-destructive";
 
 /// The tone of a [`Badge`].
@@ -34,7 +35,7 @@ impl BadgeVariant {
         match self {
             BadgeVariant::Default => "border-foreground bg-foreground text-background",
             BadgeVariant::Accent => "border-primary bg-primary text-primary-foreground",
-            BadgeVariant::Outline => "border-foreground bg-background text-foreground",
+            BadgeVariant::Outline => "border-border bg-card text-foreground",
             BadgeVariant::Secondary => "border-border bg-secondary text-secondary-foreground",
             BadgeVariant::Ghost => "border-transparent bg-transparent text-foreground",
             BadgeVariant::Link => {
@@ -60,11 +61,14 @@ pub struct BadgeProps {
     /// Marks the badge as invalid.
     #[prop(default)]
     pub invalid: Prop<bool>,
+    /// Prepends a 2×2 physical LED status cluster.
+    #[prop(default)]
+    pub dot: Prop<bool>,
     /// Content after the label.
     pub children: Prop<Children>,
 }
 
-/// A bracketed label such as `[ NEW ]`.
+/// A bracketed label such as `[ NEW ]` with an optional 2×2 LED cluster.
 #[component]
 pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
@@ -76,6 +80,23 @@ pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             ]))
         })
         .label(move || label.get().unwrap_or_default())
+        .child(dynamic(move || {
+            if !props.dot.get() {
+                return None;
+            }
+            let tone = match props.variant.get() {
+                BadgeVariant::Default | BadgeVariant::Accent | BadgeVariant::Danger => {
+                    "bg-background"
+                }
+                _ => "bg-primary",
+            };
+            Some(
+                view()
+                    .accessibility_elements_hidden(true)
+                    .app_class(Some(cn([SIGNAL_DOT, tone])))
+                    .into_element(),
+            )
+        }))
         .child(dynamic(move || {
             label
                 .get()

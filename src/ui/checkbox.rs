@@ -2,12 +2,16 @@
 
 use nsh_core::prelude::*;
 
-const ROOT: &str = "flex flex-row cursor-pointer items-center gap-2 border-0 bg-transparent p-0 \
+use crate::ui::foundation::matrix::{LedTone, pixel_well_3x3};
+
+const ROOT: &str = "flex flex-row cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 const INDICATOR: &str =
-    "w-8 shrink-0 whitespace-nowrap font-mono text-sm font-bold text-foreground";
+    "flex size-5 shrink-0 items-center justify-center border border-input bg-secondary";
+const INDICATOR_LIT: &str =
+    "flex size-5 shrink-0 items-center justify-center border border-primary bg-card";
 
 /// Props for [`Checkbox`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -71,16 +75,29 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElem
                 cx.emit(CheckboxEvent::CheckedChange(next));
             })
             .app_class(Some(SharedString::from(ROOT)))
-            .indicator_class(Some(SharedString::from(INDICATOR)))
+            .indicator_class(move || {
+                Some(SharedString::from(
+                    if shown.get() || props.indeterminate.get() {
+                        INDICATOR_LIT
+                    } else {
+                        INDICATOR
+                    },
+                ))
+            })
             .indicator(dynamic(move || {
-                text(if props.indeterminate.get() {
-                    "[-]"
+                if props.indeterminate.get() {
+                    pixel_well_3x3(
+                        [false, false, false, true, true, true, false, false, false],
+                        LedTone::Primary,
+                    )
                 } else if shown.get() {
-                    "[x]"
+                    pixel_well_3x3(
+                        [true, true, true, true, true, true, true, true, true],
+                        LedTone::Primary,
+                    )
                 } else {
-                    "[ ]"
-                })
-                .into_element()
+                    pixel_well_3x3([false; 9], LedTone::Foreground)
+                }
             }))
             .child(dynamic(move || {
                 label.get().map(|label| text(label).into_element())
@@ -101,7 +118,12 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{} {}", super::ROOT, super::INDICATOR);
+        let all = format!(
+            "{} {} {}",
+            super::ROOT,
+            super::INDICATOR,
+            super::INDICATOR_LIT
+        );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

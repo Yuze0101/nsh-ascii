@@ -1,30 +1,44 @@
-//! A printable-ASCII terminal cursor.
+//! A hard-cut Unicode / matrix-dot terminal cursor.
+
+use std::time::Duration;
 
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+
 const BASE: &str = "inline-flex shrink-0 items-center justify-center font-mono text-sm \
     font-bold leading-none text-foreground";
-const BLINK: &str = "animate-pulse motion-reduce:animate-none";
+const HIDDEN: &str = "opacity-0";
+const BLINK_INTERVAL: Duration = Duration::from_millis(530);
 
 /// The cursor shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum CursorMode {
-    /// A filled `#` block.
+    /// A solid Unicode block `█`.
     #[default]
     Block,
-    /// An underscore.
+    /// A lower half block `▄`.
+    Half,
+    /// A full 2x4 Braille dot block `⣿`.
+    Braille,
+    /// An underscore `_`.
     Underscore,
-    /// A vertical bar.
+    /// A crisp vertical bar `▏`.
     Bar,
+    /// A 7-bit ASCII `#` block.
+    Ascii,
 }
 
 impl CursorMode {
     fn symbol(self) -> &'static str {
         match self {
-            CursorMode::Block => "#",
+            CursorMode::Block => "█",
+            CursorMode::Half => "▄",
+            CursorMode::Braille => "⣿",
             CursorMode::Underscore => "_",
-            CursorMode::Bar => "|",
+            CursorMode::Bar => "▏",
+            CursorMode::Ascii => "#",
         }
     }
 }
@@ -35,7 +49,7 @@ pub struct CursorProps {
     /// Cursor shape.
     #[prop(default)]
     pub mode: Prop<CursorMode>,
-    /// Adds a pulse while motion is allowed.
+    /// Toggles hard-cut visibility stepping when true.
     #[prop(default)]
     pub blink: Prop<bool>,
     /// Hides decorative cursors from assistive technology.
@@ -45,23 +59,48 @@ pub struct CursorProps {
     pub accessibility_label: Prop<Option<SharedString>>,
 }
 
-/// A small cursor made from `#`, `_` or `|`.
+/// A hard-cut terminal cursor (`█`, `▄`, `⣿`, `_`, `▏`, `#`).
 #[component]
 pub fn Cursor(props: CursorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let visible = signal(true);
+    effect(move || {
+        if !props.blink.get() {
+            visible.set(true);
+            return;
+        }
+        let task = set_interval(BLINK_INTERVAL, move || {
+            visible.update(|v| *v = !*v);
+        });
+        cleanup(move || task.cancel());
+    });
+
     view()
         .accessibility_elements_hidden(move || props.decorative.get())
         .label(move || props.accessibility_label.get().unwrap_or_default())
         .app_class(move || {
-            Some(SharedString::from(if props.blink.get() {
-                format!("{BASE} {BLINK}")
-            } else {
-                BASE.to_string()
-            }))
+            Some(cn([
+                BASE,
+                if props.blink.get() && !visible.get() {
+                    HIDDEN
+                } else {
+                    ""
+                },
+            ]))
         })
         .child(text(move || props.mode.get().symbol()))
 }
 
 impl CursorElement {
+    /// `.mode(CursorMode::Half)`.
+    pub fn half(self) -> Self {
+        self.mode(CursorMode::Half)
+    }
+
+    /// `.mode(CursorMode::Braille)`.
+    pub fn braille(self) -> Self {
+        self.mode(CursorMode::Braille)
+    }
+
     /// `.mode(CursorMode::Underscore)`.
     pub fn underscore(self) -> Self {
         self.mode(CursorMode::Underscore)
@@ -70,6 +109,11 @@ impl CursorElement {
     /// `.mode(CursorMode::Bar)`.
     pub fn bar(self) -> Self {
         self.mode(CursorMode::Bar)
+    }
+
+    /// `.mode(CursorMode::Ascii)`.
+    pub fn ascii(self) -> Self {
+        self.mode(CursorMode::Ascii)
     }
 }
 
@@ -88,8 +132,8 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{BASE} {BLINK}");
-        let unknown = crate::cn::unknown_classes(&all);
+        let all = cn([BASE, HIDDEN]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

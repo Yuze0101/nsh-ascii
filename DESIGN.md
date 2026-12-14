@@ -5,12 +5,22 @@ changing a shared rule or component convention.
 
 ## Thesis
 
-**A terminal printed on graph paper.**
+**An ASCII, Unicode and matrix-dot machine UI.**
 
-The library should feel like a small machine UI: legible, tactile, slightly
-low-resolution, and comfortable to use for real work. It is not a skin that
-puts ASCII decoration around otherwise generic widgets. The grid, typography,
-states and component structure all participate in the same pixel language.
+The library should feel like a precision hardware instrument and terminal:
+legible, tactile, slightly low-resolution, and comfortable to use for real work.
+It is not a skin that puts decorative glyphs around generic widgets. Three
+layers work together with clear roles:
+
+- **Unicode (box drawing, block elements, geometric symbols)** carries
+  structure, precision icons, frames, corner brackets and shade textures.
+- **Matrix Dot (Braille `U+2800–U+28FF`, LED / flip-dot arrays, 5x7 dot
+  digits)** carries visual focus, live waveforms, high-density glyphs,
+  segmented pixel meters and stepped frame motion—built on clean matte
+  hardware panels inspired by Braun industrial instruments and Nothing
+  dot-matrix displays, without heavy black wireframe cages.
+- **ASCII** carries machine voice: prompts (`> RUN_`), status codes (`[OK]`,
+  `[ERR]`), shortcuts and command-line copy.
 
 ## Visual grammar
 
@@ -18,38 +28,40 @@ states and component structure all participate in the same pixel language.
 |---|---|
 | Pixel unit | 2 points |
 | Layout grid | 4 points |
-| Corners | Square by default |
-| Borders | 2 points of ink for frames, cards and page chrome; 1 point of muted ink for dividers inside a frame |
+| Corners | Square by default; optional corner-bracket (`⌜ ⌝ ⌞ ⌟`) or Unicode box frames |
+| Surfaces | Matte stepped hardware planes (`background` canvas, `card` panel, `secondary` recessed well) |
+| Borders | Quiet 1-point hairline (`border-border`) for panels, inputs and dividers; 2-point single-edge rules only for live focus or active signal accents |
 | Type | System monospace first; uppercase for control chrome and micro-labels, sentence case for content |
 | Meta type | 11 points at the smallest; eyebrows, group labels and shortcuts never shrink below it |
-| Contrast | Near-black and paper-white surfaces; one chromatic accent |
-| Shadows | Hard stepped offsets or none; no soft blurred elevation |
-| Icons | Pixel glyphs or printable ASCII, never mixed with smooth line icons |
-| Decoration | Dither, scanlines and ASCII rules are optional surfaces, not required chrome |
+| Contrast | Matte stone-aluminum (light) and matte carbon (dark) with a single restrained signal-red accent |
+| Shadows | None or hard flat surface stepping; no soft blurred elevation |
+| Icons | Unicode geometric symbols, dot-matrix glyphs or ASCII, never mixed with smooth vector line icons |
+| Decoration | Braille matrices, LED dot arrays, dither (`░▒▓█`) and rules are first-class expressive surfaces |
 
-Borders carry hierarchy rather than decoration. Frames, cards, tables and
-page chrome draw 2 points of ink; a divider inside one of those surfaces draws
-1 point of muted `border`, so the outer edge stays the strongest line on
-screen. A ghost control rests on a dashed quiet frame instead of vanishing, so
-it still reads as a control beside bordered neighbours.
+Hierarchy comes from matte surface stepping, quiet 1-point hairlines and
+dot-matrix focal typography rather than heavy black wireframe cages. A single
+signal accent marks active state, primary focus and live telemetry. A ghost
+control rests on a dashed quiet frame instead of vanishing, so it still reads
+as a control beside neighbouring panels.
 
-## ASCII rules
+## Character & matrix-dot rules
 
-First-party glyphs use printable 7-bit ASCII (`0x20` through `0x7e`). Unicode
-box drawing and block characters may become an opt-in preset later, but the
-default must remain portable and copyable.
+First-party glyphs embrace **Unicode + Matrix Dot + ASCII** together, with an
+ASCII fallback where strict 7-bit portability is requested:
 
-ASCII can express:
+- **Unicode structure & chrome**: box drawing (`┌─┐ │ └─┘`, `╔═╗`, `┏━┓`),
+  corner brackets (`⌜ ⌝ ⌞ ⌟`), rules (`─`, `═`, `┄`), and shade blocks
+  (`░`, `▒`, `▓`, `█`, `▏▎▍▌▋▊▉`).
+- **Unicode symbols**: geometric & precision marks (`▸`, `▾`, `◆`, `◇`, `●`,
+  `○`, `◉`, `✓`, `✕`, `⚠`, `⌘`, `⏎`, `↗`).
+- **Matrix Dot**: Braille 2x4 dot cells (`⠁⠃⠇⠏⠟⠿⡿⣿`, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`) for
+  high-density graphics, waveforms and spinners; lit/unlit LED & flip-dot grids
+  and 5x7 dot-matrix numerals for focal readouts.
+- **ASCII machine voice**: `> RUN_`, `[OK]`, `[ERR]`, `:: SECTION`, `// note`.
 
-- action chrome: `> RUN_`, `< BACK`, `[ EXECUTE ]`;
-- state: `[x]`, `[ ]`, `[!]`, `[?]`;
-- structure: `:: SECTION`, `+----+`, `// comment`, `---`;
-- progress: `[####......]`, `[=>        ]`;
-- cursor and activity: `_`, `*`, `...`.
-
-ASCII cannot be the only label for an interactive control. Every symbol gets a
-plain-language accessibility label. Decorative art is hidden from assistive
-technology and does not enter the reading order.
+Glyphs cannot be the only label for an interactive control. Every symbol gets a
+plain-language accessibility label. Decorative art and dot matrices are hidden
+from assistive technology and do not enter the reading order.
 
 ## Type and rhythm
 

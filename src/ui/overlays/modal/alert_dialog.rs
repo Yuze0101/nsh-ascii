@@ -9,11 +9,11 @@ use super::open::{OpenContext, trigger, trigger_button};
 use crate::cn::cn;
 use crate::{ButtonSize, ButtonVariant};
 
-const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border-2 \
-    border-foreground bg-background p-5 font-mono text-foreground outline-none";
+const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border \
+    border-border bg-card p-5 font-mono text-foreground outline-none";
 const HEADER: &str = "flex flex-col gap-1";
 const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
-const TITLE: &str = "font-mono text-base font-bold";
+const TITLE: &str = "font-[family-name:Doto,monospace] text-lg font-bold tracking-tight";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -132,8 +132,8 @@ pub fn AlertDialogMedia(props: AlertDialogMediaProps, _cx: Scope<NoEvent>) -> im
     view()
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(
-            "flex size-10 shrink-0 items-center justify-center border-2 border-foreground \
-             bg-background font-mono text-sm font-bold text-accent-foreground",
+            "flex size-10 shrink-0 items-center justify-center border border-border \
+             bg-card font-mono text-sm font-bold text-accent-foreground",
         )))
         .child(props.children)
 }

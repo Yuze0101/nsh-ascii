@@ -6,8 +6,8 @@ pub use nsh_base::{HourCycle, TimeFieldSegmentEntry, TimeOfDay, TimePrecision, T
 
 use crate::cn::cn;
 
-const ROOT: &str = "flex h-10 w-fit items-center gap-2 rounded-none border-2 border-input \
-    bg-background px-3 font-mono text-sm text-foreground focus-within:border-ring \
+const ROOT: &str = "flex h-10 w-fit items-center gap-2 rounded-none border border-input \
+    bg-card px-3 font-mono text-sm text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const LABEL: &str = "shrink-0 font-mono text-xs font-bold uppercase tracking-widest \
     text-muted-foreground";

@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 /// The direction of a chat message.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -59,11 +61,11 @@ impl ChatDirection {
         }
     }
 
-    fn marker(self) -> &'static str {
+    fn icon(self) -> &'static str {
         match self {
-            ChatDirection::Incoming => ">>",
-            ChatDirection::Outgoing => "<<",
-            ChatDirection::System => "**",
+            ChatDirection::Incoming => "arrow-right",
+            ChatDirection::Outgoing => "arrow-left",
+            ChatDirection::System => "info-box",
         }
     }
 
@@ -101,11 +103,17 @@ pub fn Direction(props: DirectionProps, _cx: Scope<NoEvent>) -> impl IntoElement
         })
         .app_class(move || Some(SharedString::from(props.direction.get().classes())))
         .child(
-            text(move || props.direction.get().marker())
-                .app_class(Some(SharedString::from(
-                    "shrink-0 font-mono text-xs font-bold text-accent-foreground",
-                )))
-                .accessibility_elements_hidden(true),
+            view()
+                .app_class(Some(SharedString::from("shrink-0 pt-0.5")))
+                .accessibility_elements_hidden(true)
+                .child(dynamic(move || {
+                    pixel_icon_inline(
+                        props.direction.get().icon(),
+                        PixelIconSize::Xs,
+                        PixelIconTone::Primary,
+                    )
+                    .into_element()
+                })),
         )
         .child(props.children)
 }

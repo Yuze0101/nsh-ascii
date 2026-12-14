@@ -9,17 +9,20 @@
 use nsh_base::{CommandEntry, CommandGroup, CommandItem};
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 use crate::ui::kbd::kbd;
 
-const ROOT: &str = "flex w-full flex-col overflow-hidden border-2 border-foreground \
+const ROOT: &str = "flex w-full flex-col overflow-hidden border border-border \
     bg-popover font-mono text-popover-foreground";
 const SEARCH_BAR: &str = "flex h-11 flex-row items-center gap-2 border-b border-border px-3";
 const SEARCH: &str = "h-9 flex-1 border-0 bg-transparent font-mono text-sm text-foreground \
     outline-none placeholder:text-muted-foreground";
 const LIST: &str = "max-h-[320px] p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-2 \
-    font-mono text-xs font-bold hover:bg-foreground \
-    hover:text-background focus:bg-foreground focus:text-background checked:bg-accent \
+    font-mono text-xs font-bold hover:bg-secondary \
+    hover:text-foreground focus:bg-secondary focus:text-foreground \
+    checked:bg-accent checked:text-accent-foreground \
     disabled:opacity-40";
 const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
@@ -81,9 +84,11 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvents>) -> impl IntoElemen
         .auto_focus(props.auto_focus)
         .accessibility_label(props.accessibility_label)
         .search_bar_class(SEARCH_BAR)
-        .search_prefix(text(">").app_class(Some(SharedString::from(
-            "font-mono text-sm font-bold text-foreground",
-        ))))
+        .search_prefix(pixel_icon_inline(
+            "search",
+            PixelIconSize::Sm,
+            PixelIconTone::Muted,
+        ))
         .search_class(SEARCH)
         .list_class(LIST)
         .item_class(ITEM)
@@ -131,9 +136,11 @@ fn command_row_of(entry: &CommandEntry) -> AnyElement {
         .flex_row()
         .items_center()
         .gap_2()
-        .child(text(">").app_class(Some(SharedString::from(
-            "font-mono text-xs font-bold text-foreground",
-        ))))
+        .child(pixel_icon_inline(
+            "chevron-right",
+            PixelIconSize::Xs,
+            PixelIconTone::Muted,
+        ))
         .child(text(label))
         .child(shortcut.map(|keys| {
             text(keys)
@@ -198,7 +205,9 @@ pub fn CommandRow(props: CommandRowProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                 .clone()
                 .map(|keys| kbd().label(keys).into_element())
         }))
-        .child(dynamic(move || checked.then(|| text("[x]").into_element())))
+        .child(dynamic(move || {
+            checked.then(|| pixel_icon_inline("check", PixelIconSize::Xs, PixelIconTone::Primary))
+        }))
 }
 
 /// Props for [`CommandHeading`].

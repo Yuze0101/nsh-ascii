@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const BASE: &str = "flex flex-col gap-1 font-mono leading-none";
-const FRAMED: &str = "border-2 border-border bg-background p-3 text-xs text-muted-foreground";
+const FRAMED: &str = "border border-border bg-card p-3 text-xs text-muted-foreground";
 const UNFRAMED: &str = "text-[11px] text-border";
 const ROW: &str = "flex flex-row gap-2";
 const CELL: &str = "w-3 text-center";
@@ -102,7 +102,7 @@ mod tests {
     #[test]
     fn the_frame_is_the_default() {
         let framed = grid_classes(true);
-        for framed_only in ["border-2", "border-border", "bg-background", "p-3"] {
+        for framed_only in ["border", "border-border", "bg-card", "p-3"] {
             assert!(
                 framed.split_whitespace().any(|class| class == framed_only),
                 "the framed grid keeps {framed_only}: {framed}"
@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn unframed_drops_the_frame_for_a_quiet_texture() {
         let unframed = grid_classes(false);
-        for framed_only in ["border-2", "bg-background", "p-3"] {
+        for framed_only in ["border", "bg-card", "p-3"] {
             assert!(
                 !unframed
                     .split_whitespace()

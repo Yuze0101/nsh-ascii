@@ -4,9 +4,10 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-3 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground disabled:opacity-40";
-const TRACK: &str = "h-6 w-12 shrink-0 border-2 border-foreground bg-background p-0.5 \
-    checked:bg-accent";
-const THUMB: &str = "block h-4 w-4 bg-foreground checked:translate-x-6 checked:bg-primary";
+const TRACK: &str = "h-6 w-11 shrink-0 border border-border bg-secondary p-0.5 \
+    checked:border-primary checked:bg-primary";
+const THUMB: &str =
+    "block h-4 w-4 bg-foreground checked:translate-x-5 checked:bg-primary-foreground";
 
 /// Props for [`Switch`].
 #[derive(Debug, Clone, PartialEq, Props)]

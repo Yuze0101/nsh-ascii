@@ -5,8 +5,7 @@ use nsh_core::prelude::*;
 mod component {
     use nsh_core::prelude::*;
 
-    const ROOT: &str =
-        "w-full rounded-none border-2 border-foreground bg-background font-mono text-foreground";
+    const ROOT: &str = "w-full rounded-none border border-border bg-card font-mono text-foreground";
     const INNER: &str = "flex w-full flex-row items-center gap-3 px-3 py-2";
     const SLOT: &str = "flex shrink-0 flex-row items-center gap-2";
     const MIDDLE: &str = "flex min-w-0 flex-1 flex-row items-center gap-2 overflow-hidden";
@@ -15,7 +14,7 @@ mod component {
     const MARKER: &str = "font-mono text-xs font-bold text-muted-foreground";
     const TITLE: &str = "min-w-0 truncate font-mono text-xs font-bold \
         text-foreground";
-    const STATUS: &str = "inline-flex shrink-0 flex-row items-center border-2 border-foreground \
+    const STATUS: &str = "inline-flex shrink-0 flex-row items-center border border-border \
         bg-foreground px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider \
         text-background";
 

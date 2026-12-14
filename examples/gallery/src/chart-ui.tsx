@@ -102,7 +102,7 @@ export function ChartCard(props: {
       ? `ANALYSIS / ${props.index}`
       : null;
   return (
-    <View class="flex w-full min-w-0 flex-col gap-4 border-2 border-border bg-card p-4">
+    <View class="flex w-full min-w-0 flex-col gap-4 border border-border bg-card p-4">
       <View class="flex w-full min-w-0 flex-col gap-1">
         {eyebrow ? (
           <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">

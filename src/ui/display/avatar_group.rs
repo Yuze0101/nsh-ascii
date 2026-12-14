@@ -9,7 +9,7 @@ mod component {
 
     const ROOT: &str = "flex w-fit flex-row items-center rounded-none font-mono";
     const OVERFLOW: &str = "inline-flex size-10 shrink-0 items-center justify-center rounded-none \
-        border-2 border-foreground bg-background px-1 font-mono text-xs font-bold uppercase \
+        border border-border bg-card px-1 font-mono text-xs font-bold uppercase \
         tracking-wider text-foreground";
 
     /// How closely the avatars in an [`AvatarGroup`] overlap.
@@ -110,8 +110,8 @@ pub fn AvatarGroupCount(props: AvatarGroupCountProps, _cx: Scope<NoEvent>) -> im
     view()
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(
-            "inline-flex size-10 shrink-0 items-center justify-center border-2 \
-             border-foreground bg-background px-1 font-mono text-xs font-bold text-foreground",
+            "inline-flex size-10 shrink-0 items-center justify-center border \
+             border-border bg-card px-1 font-mono text-xs font-bold text-foreground",
         )))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())

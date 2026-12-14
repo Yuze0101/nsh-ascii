@@ -5,9 +5,14 @@ use std::rc::Rc;
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-const RADIO: &str = "flex cursor-pointer flex-row items-center gap-2 border-0 bg-transparent p-0 \
+use crate::ui::foundation::matrix::{LedTone, pixel_well_3x3};
+
+const RADIO: &str = "flex cursor-pointer flex-row items-center gap-2.5 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground disabled:opacity-40";
-const MARK: &str = "w-8 shrink-0 whitespace-nowrap font-mono text-sm font-bold text-foreground";
+const MARK: &str =
+    "flex size-5 shrink-0 items-center justify-center border border-input bg-secondary";
+const MARK_LIT: &str =
+    "flex size-5 shrink-0 items-center justify-center border border-primary bg-card";
 const GROUP_VERTICAL: &str = "flex flex-col gap-2";
 const GROUP_HORIZONTAL: &str = "flex flex-row flex-wrap items-center gap-4";
 
@@ -156,8 +161,24 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                 .items_center()
                 .gap_2()
                 .child(
-                    text(move || if selected.get() { "(*)" } else { "( )" })
-                        .app_class(Some(SharedString::from(MARK))),
+                    view()
+                        .app_class(move || {
+                            Some(SharedString::from(if selected.get() {
+                                MARK_LIT
+                            } else {
+                                MARK
+                            }))
+                        })
+                        .child(dynamic(move || {
+                            if selected.get() {
+                                pixel_well_3x3(
+                                    [false, true, false, true, true, true, false, true, false],
+                                    LedTone::Primary,
+                                )
+                            } else {
+                                pixel_well_3x3([false; 9], LedTone::Foreground)
+                            }
+                        })),
                 )
                 .child(dynamic(move || {
                     label.get().map(|label| text(label).into_element())

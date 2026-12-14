@@ -23,7 +23,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "glyph",
       "type": "string | null",
-      "doc": "Printable-ASCII repeated glyph.",
+      "doc": "Repeated glyph (`─` horizontally and `│` vertically by default).",
       "event": false
     },
     {
@@ -95,13 +95,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "columns",
       "type": "number",
-      "doc": "Columns of cells.",
+      "doc": "Columns of cells (or sub-dots in `Braille` mode).",
       "event": false
     },
     {
       "name": "rows",
       "type": "number",
-      "doc": "Rows of cells.",
+      "doc": "Rows of cells (or sub-dots in `Braille` mode).",
       "event": false
     },
     {
@@ -111,15 +111,27 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "mode",
+      "type": "DotMatrixMode",
+      "doc": "Rendering mode: character ramp, 2x4 Braille, or physical LED dots.",
+      "event": false
+    },
+    {
       "name": "ramp",
       "type": "DotRamp",
-      "doc": "The glyph ramp.",
+      "doc": "The glyph ramp used in `Characters` mode.",
+      "event": false
+    },
+    {
+      "name": "tone",
+      "type": "DotMatrixTone",
+      "doc": "Foreground tone for lit cells and frame highlight.",
       "event": false
     },
     {
       "name": "dither",
       "type": "boolean",
-      "doc": "Applies a 4x4 Bayer threshold before the ramp: tone becomes a stipple of the ramp's glyphs.",
+      "doc": "Applies a 4x4 Bayer threshold before mapping values.",
       "event": false
     },
     {
@@ -135,6 +147,38 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
+  "DotDigits": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "doc": "Text to render (digits, punctuation and uppercase letters).",
+      "event": false
+    },
+    {
+      "name": "style",
+      "type": "DotDigitsStyle",
+      "doc": "Rendering style (`Led`, `Braille` or `Unicode`).",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "DotDigitsSize",
+      "doc": "Visual scale.",
+      "event": false
+    },
+    {
+      "name": "tone",
+      "type": "DotDigitsTone",
+      "doc": "Lit dot tone.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Optional spoken label override (defaults to `value`).",
+      "event": false
+    }
+  ],
   "Cursor": [
     {
       "name": "mode",
@@ -145,7 +189,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "blink",
       "type": "boolean",
-      "doc": "Adds a pulse while motion is allowed.",
+      "doc": "Toggles hard-cut visibility stepping when true.",
       "event": false
     },
     {
@@ -161,35 +205,29 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
-  "GlyphIcon": [
+  "PixelIcon": [
     {
       "name": "name",
-      "type": "GlyphName",
-      "doc": "Glyph name.",
+      "type": "string",
+      "doc": "Pixelarticons icon name (for example `\"home\"`, `\"terminal\"`, `\"search\"`, `\"wifi\"`).",
       "event": false
     },
     {
       "name": "size",
-      "type": "GlyphSize",
+      "type": "PixelIconSize",
       "doc": "Visual size.",
       "event": false
     },
     {
       "name": "tone",
-      "type": "GlyphTone",
-      "doc": "Semantic tone.",
-      "event": false
-    },
-    {
-      "name": "decorative",
-      "type": "boolean",
-      "doc": "Hides decorative icons from assistive technology.",
+      "type": "PixelIconTone",
+      "doc": "Semantic color tone (`currentColor`).",
       "event": false
     },
     {
       "name": "accessibilityLabel",
       "type": "string | null",
-      "doc": "Spoken label when not decorative.",
+      "doc": "Spoken name when the icon carries meaning without adjacent text.",
       "event": false
     }
   ],
@@ -837,6 +875,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "dot",
+      "type": "boolean",
+      "doc": "Prepends a 2×2 physical LED status cluster.",
+      "event": false
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "doc": "Content after the label.",
@@ -1049,6 +1093,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "style",
+      "type": "MeterStyle",
+      "doc": "Glyph style (`Blocks`, `Braille` or `Ascii`).",
+      "event": false
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label.",
@@ -1064,6 +1114,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     }
   ],
   "Skeleton": [
+    {
+      "name": "animated",
+      "type": "boolean",
+      "doc": "Steps the shade wave horizontally when true.",
+      "event": false
+    },
     {
       "name": "children",
       "type": "JSX.Element",
@@ -1082,6 +1138,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "SpinnerSize",
       "doc": "The spinner size.",
+      "event": false
+    },
+    {
+      "name": "variant",
+      "type": "SpinnerVariant",
+      "doc": "The stepped glyph frame sequence.",
+      "event": false
+    },
+    {
+      "name": "animated",
+      "type": "boolean",
+      "doc": "Advances frames automatically on a stepped interval.",
       "event": false
     }
   ],
@@ -1134,6 +1202,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "StatTone",
       "doc": "The value's tone.",
+      "event": false
+    },
+    {
+      "name": "display",
+      "type": "StatDisplay",
+      "doc": "Renders the numeral as monospace text or 5×7 LED dot-matrix digits.",
       "event": false
     },
     {
@@ -3440,6 +3514,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "string | null",
       "doc": "The mark drawn in the field's square, such as `v`; a chevron by default.",
       "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the disclosure, when the field's is not enough.",
+      "event": false
     }
   ],
   "ComboboxGroup": [
@@ -3967,140 +4047,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
-  "Chart": [
-    {
-      "name": "config",
-      "type": "(ChartConfigItem)[]",
-      "doc": "The configured series, their labels and colors.",
-      "event": false
-    },
-    {
-      "name": "data",
-      "type": "T[]",
-      "doc": "The typed rows: one object per x value, with a field per series.",
-      "event": false
-    },
-    {
-      "name": "labels",
-      "type": "(string)[]",
-      "doc": "What each row is called in the tooltip.",
-      "event": false
-    },
-    {
-      "name": "x",
-      "type": "Extract<keyof T, string> | ((d: T, index: number) => number) | null",
-      "doc": "What places a row along a linear x scale; row index by default.",
-      "event": false
-    },
-    {
-      "name": "xAxisLabels",
-      "type": "(string)[] | null",
-      "doc": "The x-axis tick texts; `labels` are used when these are absent.",
-      "event": false
-    },
-    {
-      "name": "yAxisLabels",
-      "type": "(string)[] | null",
-      "doc": "The y-axis tick texts, in tick order.",
-      "event": false
-    },
-    {
-      "name": "xScale",
-      "type": "Scale | null",
-      "doc": "How the x axis places rows; the plot's point scale by default.",
-      "event": false
-    },
-    {
-      "name": "yScale",
-      "type": "Scale | null",
-      "doc": "How the y axis places values; a linear extent by default.",
-      "event": false
-    },
-    {
-      "name": "grid",
-      "type": "(number)[]",
-      "doc": "Horizontal grid-line values.",
-      "event": false
-    },
-    {
-      "name": "showXAxis",
-      "type": "boolean",
-      "doc": "Shows the x axis.",
-      "event": false
-    },
-    {
-      "name": "showYAxis",
-      "type": "boolean",
-      "doc": "Shows the y axis.",
-      "event": false
-    },
-    {
-      "name": "tooltip",
-      "type": "boolean",
-      "doc": "Shows the hover tooltip.",
-      "event": false
-    },
-    {
-      "name": "tooltipIndicator",
-      "type": "ChartTooltipIndicator",
-      "doc": "The tooltip's indicator.",
-      "event": false
-    },
-    {
-      "name": "tooltipHideLabel",
-      "type": "boolean",
-      "doc": "Hides the tooltip's row label.",
-      "event": false
-    },
-    {
-      "name": "tooltipHideIndicator",
-      "type": "boolean",
-      "doc": "Hides the tooltip's color indicators.",
-      "event": false
-    },
-    {
-      "name": "cursor",
-      "type": "boolean",
-      "doc": "Draws the plot's hover cursor.",
-      "event": false
-    },
-    {
-      "name": "legend",
-      "type": "boolean",
-      "doc": "Shows a legend under the chart.",
-      "event": false
-    },
-    {
-      "name": "marginX",
-      "type": "number",
-      "doc": "Horizontal margin around the plot.",
-      "event": false
-    },
-    {
-      "name": "hoveredIndex",
-      "type": "number | null",
-      "doc": "A controlled hover row; `None` follows the pointer.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "What screen readers say about the chart.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "The marks: `ChartBar`, `ChartArea`, `ChartLine`, or plot marks.",
-      "event": false
-    },
-    {
-      "name": "onHoverChange",
-      "type": "(event: { index: number | null }) => void",
-      "doc": "The hover moved to another row, or left (`None`).",
-      "event": true
-    }
-  ],
   "Plot": [
     {
       "name": "data",
@@ -4233,112 +4179,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "(event: { index: number | null }) => void",
       "doc": "The pointer came over another row (`gpui-base`'s `TooltipState::index`): the index of the row nearest to it along the x axis (the y axis when only that one has bands), of the slice of a `Pie`, the dot of a `Dot`, the cell of a `Cell` or the node of a `Treemap` under it (a leaf, or a group in its band or padding), or of a `RadialLine`'s row nearest to it by angle; `null` once it leaves the plot (or, over a pie, its slices; over a radial line, its outer radius).",
       "event": true
-    }
-  ],
-  "ChartLegend": [
-    {
-      "name": "config",
-      "type": "(ChartConfigItem)[]",
-      "doc": "The series to show; empty uses the chart's config.",
-      "event": false
-    },
-    {
-      "name": "items",
-      "type": "(ChartConfigItem)[]",
-      "doc": "An explicit subset of series; empty uses `config`.",
-      "event": false
-    },
-    {
-      "name": "series",
-      "type": "(ChartSeries)[]",
-      "doc": "The original sparkline-series form.",
-      "event": false
-    },
-    {
-      "name": "align",
-      "type": "ChartLegendAlign",
-      "doc": "Above or below the chart.",
-      "event": false
-    },
-    {
-      "name": "hideIndicator",
-      "type": "boolean",
-      "doc": "Hides the color swatches.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "What screen readers call the legend.",
-      "event": false
-    }
-  ],
-  "ChartTooltip": [
-    {
-      "name": "config",
-      "type": "(ChartConfigItem)[]",
-      "doc": "The configured series; used to resolve item colors.",
-      "event": false
-    },
-    {
-      "name": "items",
-      "type": "(ChartTooltipItem)[]",
-      "doc": "The rows: one per series.",
-      "event": false
-    },
-    {
-      "name": "label",
-      "type": "string | null",
-      "doc": "The row's label.",
-      "event": false
-    },
-    {
-      "name": "indicator",
-      "type": "ChartTooltipIndicator",
-      "doc": "The indicator before each row.",
-      "event": false
-    },
-    {
-      "name": "align",
-      "type": "ChartTooltipAlign",
-      "doc": "The tooltip's text alignment.",
-      "event": false
-    },
-    {
-      "name": "hideLabel",
-      "type": "boolean",
-      "doc": "Hides `label`.",
-      "event": false
-    },
-    {
-      "name": "hideIndicator",
-      "type": "boolean",
-      "doc": "Hides the row indicators.",
-      "event": false
-    },
-    {
-      "name": "title",
-      "type": "string | null",
-      "doc": "Original single-value tooltip title.",
-      "event": false
-    },
-    {
-      "name": "value",
-      "type": "string | null",
-      "doc": "Original single-value tooltip value.",
-      "event": false
-    },
-    {
-      "name": "description",
-      "type": "string | null",
-      "doc": "Original single-value tooltip description.",
-      "event": false
-    },
-    {
-      "name": "tone",
-      "type": "ChartTone",
-      "doc": "Original single-value tooltip tone.",
-      "event": false
     }
   ],
   "DataTable": [
@@ -5338,6 +5178,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "searchMatches",
+      "type": "(TextViewRange)[]",
+      "doc": "Ranges of its plain text (`TextView.plainText`, in UTF-16 code units) to show as search matches: a background behind their glyphs (the `searchMatch` part, a translucent amber), their text and layout as they are. A find bar's results. Ranges in code blocks, formulas and images count but are not drawn; overlapping ranges keep what the ones before leave. They are the text's they were given with: once the text changes they show no more, until new ones are given.",
+      "event": false
+    },
+    {
+      "name": "currentSearchMatch",
+      "type": "number | null",
+      "doc": "The match of `searchMatches` (its place, from 0) the find is on: drawn over its others (the `currentSearchMatch` part, a stronger amber). `revealRange` with its range brings it into view.",
+      "event": false
+    },
+    {
       "name": "links",
       "type": "TextViewLinks",
       "doc": "What a press on a link does: `\"report\"` (the default) reports it (`onLinkPress`) and opens nothing; `\"open\"` also opens a link to another app or site outside the app (`openUrl` of `nsh/device`, under the app's `openUrl` capability; the embedding app may route it), while anchors in the document (`#…`) are only reported.",
@@ -5915,6 +5767,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onDockOpenChange",
       "type": "(event: { placement: DockPlacement; open: boolean }) => void",
       "doc": "A dock opened or closed, as it shows: in the full presentation its `open` changed; at compact width it was presented as a drawer (a sheet at the bottom) or dismissed. At first it reports where what shows differs from the layout's `open` (a compact area presents no dock), so an app that starts from the layout follows it with this event alone.",
+      "event": true
+    },
+    {
+      "name": "onPanelDropOutside",
+      "type": "(event: { panel: string; screenPoint: Point | null }) => void",
+      "doc": "Desktop only (macOS, Windows, Linux): a tab was dragged out of the area's window and released there, outside it. The layout does not change: to tear the panel off, open a window (`Window.open`, placed at `screen_point` when there is one) and move the panel into an area there. `screen_point` is where the pointer lifted, in screen coordinates (`Window.open`'s `defaultPosition`); `None` where the platform does not tell a window where it is on screen (Linux). An area in a modal (a `Dialog`) reports nothing.",
       "event": true
     }
   ],

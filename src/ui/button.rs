@@ -1,13 +1,18 @@
 //! A square-cornered button with dot-pixel spacing and optional ASCII chrome.
 
+use std::time::Duration;
+
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::matrix::BRAILLE_FRAMES;
+
+const STEP_INTERVAL: Duration = Duration::from_millis(90);
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
-    whitespace-nowrap rounded-none border-2 font-mono font-bold uppercase tracking-widest \
+    whitespace-nowrap rounded-none border font-mono font-bold uppercase tracking-widest \
     transition motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
-    aria-busy:animate-pulse focus-visible:outline-none \
+    focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
     disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
     disabled:opacity-100 selected:bg-accent selected:text-accent-foreground";
@@ -37,29 +42,31 @@ impl ButtonVariant {
     fn classes(self) -> &'static str {
         match self {
             ButtonVariant::Default => {
-                "border-foreground bg-foreground text-background hover:bg-background hover:text-foreground"
+                "border-foreground bg-foreground text-background \
+                 hover:border-primary hover:bg-primary hover:text-primary-foreground"
             }
             ButtonVariant::Outline => {
-                "border-foreground bg-background text-foreground hover:bg-foreground hover:text-background"
+                "border-border bg-card text-foreground \
+                 hover:border-foreground hover:bg-secondary hover:text-foreground"
             }
             ButtonVariant::Ghost => {
                 "border-dashed border-border bg-transparent text-foreground \
-                 hover:bg-foreground hover:text-background"
+                 hover:border-foreground hover:bg-secondary hover:text-foreground"
             }
             ButtonVariant::Destructive => {
-                "border-destructive bg-destructive text-background \
-                 hover:bg-background hover:text-destructive"
+                "border-destructive bg-destructive text-primary-foreground \
+                 hover:bg-card hover:text-destructive"
             }
             ButtonVariant::Secondary => {
                 "border-border bg-secondary text-secondary-foreground \
-                 hover:border-foreground hover:bg-background"
+                 hover:border-foreground hover:bg-card hover:text-foreground"
             }
             ButtonVariant::Link => {
-                "border-transparent bg-transparent px-0 text-accent-foreground underline \
+                "border-transparent bg-transparent px-0 text-primary underline \
                  underline-offset-4 hover:text-foreground"
             }
             ButtonVariant::Ascii => {
-                "border-transparent bg-transparent px-0 text-foreground hover:bg-foreground hover:text-background"
+                "border-transparent bg-transparent px-0 text-foreground hover:text-primary"
             }
         }
     }
@@ -92,16 +99,18 @@ fn button_classes(variant: ButtonVariant, size: ButtonSize) -> SharedString {
     cn([BASE, size.classes(), variant.classes()])
 }
 
-fn rendered_label(
+fn rendered_label_frame(
     label: Option<SharedString>,
     variant: ButtonVariant,
     loading: bool,
+    frame: usize,
 ) -> Option<SharedString> {
     if label.is_none() && !loading {
         return None;
     }
+    let glyph = BRAILLE_FRAMES[frame % BRAILLE_FRAMES.len()];
     let label = if loading {
-        format!("[....] {}", label.unwrap_or_default())
+        format!("[{glyph}] {}", label.unwrap_or_default())
             .trim_end()
             .to_owned()
     } else {
@@ -111,6 +120,15 @@ fn rendered_label(
         ButtonVariant::Ascii => format!("> {label}_"),
         _ => label,
     }))
+}
+
+#[cfg(test)]
+fn rendered_label(
+    label: Option<SharedString>,
+    variant: ButtonVariant,
+    loading: bool,
+) -> Option<SharedString> {
+    rendered_label_frame(label, variant, loading, 0)
 }
 
 /// Props for [`Button`].
@@ -162,6 +180,16 @@ pub enum ButtonEvent {
 #[component]
 pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let label = props.label;
+    let tick = signal(0usize);
+    effect(move || {
+        if !props.loading.get() {
+            return;
+        }
+        let task = set_interval(STEP_INTERVAL, move || {
+            tick.update(|n| *n = n.wrapping_add(1));
+        });
+        cleanup(move || task.cancel());
+    });
     view()
         .role(AccessibilityRole::Button)
         .disabled(move || props.disabled.get() || props.loading.get())
@@ -195,8 +223,13 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         })
         .on_press(move || cx.emit(ButtonEvent::Press))
         .child(dynamic(move || {
-            rendered_label(label.get(), props.variant.get(), props.loading.get())
-                .map(|value| text(value).into_element())
+            rendered_label_frame(
+                label.get(),
+                props.variant.get(),
+                props.loading.get(),
+                tick.get(),
+            )
+            .map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -246,7 +279,7 @@ impl ButtonElement {
 // --- IconButton -------------------------------------------------------------
 
 const ICON_BASE: &str = "inline-flex shrink-0 select-none items-center justify-center \
-    rounded-none border-2 font-mono font-bold transition \
+    rounded-none border font-mono font-bold transition \
     motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
@@ -273,19 +306,19 @@ impl IconButtonVariant {
         match self {
             IconButtonVariant::Ghost => {
                 "border-transparent bg-transparent text-foreground \
-                 hover:bg-foreground hover:text-background"
+                 hover:border-border hover:bg-secondary hover:text-foreground"
             }
             IconButtonVariant::Outline => {
-                "border-foreground bg-background text-foreground \
-                 hover:bg-foreground hover:text-background"
+                "border-border bg-card text-foreground \
+                 hover:border-foreground hover:bg-secondary hover:text-foreground"
             }
             IconButtonVariant::Secondary => {
                 "border-border bg-secondary text-secondary-foreground \
-                 hover:border-foreground hover:bg-background"
+                 hover:border-foreground hover:bg-card hover:text-foreground"
             }
             IconButtonVariant::Destructive => {
-                "border-destructive bg-background text-destructive \
-                 hover:bg-destructive hover:text-background"
+                "border-destructive bg-card text-destructive \
+                 hover:bg-destructive hover:text-primary-foreground"
             }
         }
     }
@@ -431,7 +464,7 @@ impl IconButtonElement {
 // --- RoundButton ------------------------------------------------------------
 
 const ROUND_BASE: &str = "inline-flex shrink-0 select-none items-center justify-center \
-    rounded-none border-2 font-mono font-bold transition \
+    rounded-none border font-mono font-bold transition \
     motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
@@ -453,12 +486,12 @@ impl RoundButtonVariant {
     fn classes(self) -> &'static str {
         match self {
             RoundButtonVariant::Default => {
-                "border-primary bg-primary text-primary-foreground \
-                 hover:border-foreground hover:bg-foreground hover:text-background"
+                "border-foreground bg-foreground text-background \
+                 hover:border-primary hover:bg-primary hover:text-primary-foreground"
             }
             RoundButtonVariant::Secondary => {
                 "border-border bg-secondary text-secondary-foreground \
-                 hover:border-foreground hover:bg-background"
+                 hover:border-foreground hover:bg-card hover:text-foreground"
             }
         }
     }
@@ -595,8 +628,8 @@ mod tests {
             "border-border",
             "bg-transparent",
             "text-foreground",
-            "hover:bg-foreground",
-            "hover:text-background",
+            "hover:border-foreground",
+            "hover:bg-secondary",
         ] {
             assert!(
                 classes.split_whitespace().any(|class| class == required),
@@ -614,15 +647,15 @@ mod tests {
                 true
             )
             .as_deref(),
-            Some("[....] Save")
+            Some("[⠋] Save")
         );
         assert_eq!(
             rendered_label(Some(SharedString::from("Run")), ButtonVariant::Ascii, true).as_deref(),
-            Some("> [....] Run_")
+            Some("> [⠋] Run_")
         );
         assert_eq!(
             rendered_label(None, ButtonVariant::Default, true).as_deref(),
-            Some("[....]")
+            Some("[⠋]")
         );
         assert_eq!(rendered_label(None, ButtonVariant::Default, false), None);
     }

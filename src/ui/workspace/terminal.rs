@@ -13,8 +13,8 @@ pub use nsh_base::{
     TerminalRun, TerminalSize, TerminalStyle, VtEmulator,
 };
 
-const ROOT: &str = "relative grid w-full min-h-48 overflow-hidden rounded-none border-2 \
-    border-foreground bg-background p-1 font-mono text-xs text-foreground";
+const ROOT: &str = "relative grid w-full min-h-48 overflow-hidden rounded-none border \
+    border-border bg-card p-1 font-mono text-xs text-foreground";
 
 /// An `nsh-ascii` terminal element.
 pub type TerminalElement = ComponentElement<Terminal>;

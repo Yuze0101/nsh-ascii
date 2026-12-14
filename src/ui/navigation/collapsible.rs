@@ -4,12 +4,14 @@ use std::rc::Rc;
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 use crate::cn::cn;
 
 const ROOT: &str = "flex flex-col";
 const TRIGGER: &str = "flex flex-row cursor-pointer items-center justify-between gap-3 \
     border-b-2 border-border bg-background py-3 text-left font-mono text-xs font-bold \
-    text-foreground transition hover:bg-accent \
+    text-foreground transition hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-40";
 const CONTENT: &str = "overflow-hidden text-sm";
@@ -103,7 +105,11 @@ pub fn CollapsibleTrigger(props: CollapsibleTriggerProps, _cx: Scope<NoEvent>) -
                 .items_center()
                 .gap_2()
                 .child(dynamic(move || {
-                    text(if open.get() { "[-]" } else { "[+]" }).into_element()
+                    if open.get() {
+                        pixel_icon_inline("chevron-down", PixelIconSize::Sm, PixelIconTone::Primary)
+                    } else {
+                        pixel_icon_inline("chevron-right", PixelIconSize::Sm, PixelIconTone::Muted)
+                    }
                 }))
                 .child(dynamic(move || {
                     label.get().map(|value| text(value).into_element())

@@ -8,16 +8,20 @@ all 126 top-level components; the API is still allowed to evolve.
 
 ## Direction
 
-The working visual thesis is **1-bit terminal brutalism on a pixel grid**:
+The working visual thesis is **ASCII + Unicode + Matrix Dot precision UI**:
 
-- monospace type, uppercase controls, hard edges and square corners;
+- monospace type, uppercase control chrome, hard edges and square corners;
 - 2-point pixel rhythm inside a 4-point layout grid;
 - two strong surface colors plus at most one accent;
-- 1- or 2-point borders, stepped shadows and deliberate misalignment;
-- printable ASCII as structure (`> RUN_`, `[x]`, `:: TITLE`, `+----+`),
-  never as the only carrier of meaning;
-- short, deliberate motion: cursor blink, type-on labels, dither transitions,
-  all disabled by reduced-motion settings.
+- Unicode box drawing, corner brackets (`⌜ ⌝ ⌞ ⌟`), shade blocks (`░▒▓█`) and
+  geometric symbols (`▸ ◆ ● ✓ ✕`) for structure and texture;
+- Matrix-dot surfaces — Braille 2×4 dot grids (`⠁⠃⠇⠏⠟⠿⡿⣿`), LED/flip-dot
+  arrays and 5×7 dot-matrix numerals (`DotDigits`) — for focal readouts and
+  stepped frame motion;
+- ASCII prompts and status chrome (`> RUN_`, `[OK]`, `:: TITLE`), never as the
+  only carrier of meaning;
+- stepped, deliberate motion: Braille/dot spinners, hard-cut cursor blink,
+  dither transitions, all disabled by reduced-motion settings.
 
 The design contract and open visual questions are in [DESIGN.md](DESIGN.md).
 The build plan is in [docs/ROADMAP.md](docs/ROADMAP.md).

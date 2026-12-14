@@ -6,7 +6,7 @@ use crate::cn::cn;
 
 use super::{BUBBLE_MAX_WIDTH, META};
 
-const BASE: &str = "flex flex-col gap-1 border-2 p-3 font-mono text-sm leading-relaxed";
+const BASE: &str = "flex flex-col gap-1 border p-3 font-mono text-sm leading-relaxed";
 const CONTENT: &str = "min-w-0 whitespace-normal text-left";
 
 /// Which side a bubble belongs to.

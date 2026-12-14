@@ -61,6 +61,23 @@ Remaining gap: the reference's system-control wrappers (`SystemSwitch`,
 `SystemSegmentedControl`, `SystemDateTimePicker`), which stand in for the
 system's controls on iOS and Android and need `nsh-system-controls`.
 
+## Phase 5.5: ASCII + Unicode + Matrix Dot craft pass (in progress)
+
+- Upgrade `DotMatrix` into the library's core dot-matrix renderer:
+  high-density 2×4 Braille encoding (`U+2800–U+28FF`), lit/unlit LED /
+  flip-dot grid mode, and Unicode shade dithering (` ░▒▓█`), alongside ASCII
+  ramps.
+- Add `DotDigits` for 5×7 dot-matrix numerals and focal telemetry readouts.
+- Replace soft pulse placeholders with stepped Unicode/Braille frame motion
+  in `Spinner` (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, wave, blocks, ASCII) and hard-cut `Cursor`
+  (`█`, `▄`, `⣿`, `_`, `|`).
+- Upgrade `GlyphIcon`, `AsciiMeter`, `DitherSurface`, `AsciiRule`, `AsciiFrame`
+  and `Checkbox` with Unicode geometric symbols, eighth-block meters,
+  adaptive shade textures and corner-bracket (`⌜ ⌝ ⌞ ⌟`) / box-drawing frames,
+  keeping ASCII presets available where needed.
+- Refine `Stat` hierarchy and theme contrast across Graph Paper, Amber
+  Phosphor and Flip-Dot Monochrome.
+
 ## Phase 6: distribution and docs (planned)
 
 - Publish the Rust crate and verify `nsh add` installation.

@@ -13,7 +13,7 @@ const MENU: &str = "flex flex-col gap-0.5";
 const MENU_ITEM: &str = "flex";
 const BUTTON: &str = "flex h-8 w-full cursor-pointer flex-row items-center gap-2 px-2 \
     font-mono text-xs font-bold text-sidebar-foreground \
-    hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 \
+    hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-40";
 const BUTTON_SELECTED: &str = "bg-sidebar-primary text-sidebar-primary-foreground";
 const FOOTER: &str = "border-t-2 border-sidebar-border p-3";

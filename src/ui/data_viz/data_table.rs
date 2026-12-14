@@ -30,8 +30,7 @@ pub use nsh_base::{
 
 use crate::cn::cn;
 
-const ROOT: &str =
-    "flex-1 w-full border-2 border-foreground bg-background font-mono text-foreground";
+const ROOT: &str = "flex-1 w-full border border-border bg-card font-mono text-foreground";
 const ROW_HEIGHT: f32 = 32.0;
 const HEADER_HEIGHT: f32 = 32.0;
 const TABLE_BORDER: f32 = 4.0;
@@ -63,7 +62,7 @@ const ROW_HEADER: &str =
     "border-r border-b border-border bg-muted px-2 text-xs text-muted-foreground";
 const ROW_HEADER_HIGHLIGHTED: &str = "bg-accent text-accent-foreground";
 const ROW_HEADER_CORNER: &str = "border-r border-b border-border bg-foreground";
-const FIXED_EDGE: &str = "border-r-2 border-foreground";
+const FIXED_EDGE: &str = "border-r border-border";
 const SELECTION_FILL: &str = "bg-accent/40";
 const SELECTION_OUTLINE: &str = "border border-primary";
 const EMPTY: &str = "p-8 text-center text-sm text-muted-foreground";

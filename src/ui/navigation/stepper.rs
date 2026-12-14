@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 use crate::cn::cn;
 
 /// The direction of a [`Stepper`].
@@ -49,12 +51,12 @@ pub fn Stepper(props: StepperProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             let last = steps.len().saturating_sub(1);
             let mut content = view().app_class(Some(SharedString::from(root_classes(orientation))));
             for (index, label) in steps.into_iter().enumerate() {
-                let marker = if index < current {
-                    "[x]"
+                let (icon_name, icon_tone) = if index < current {
+                    ("check", PixelIconTone::Primary)
                 } else if index == current {
-                    "[>]"
+                    ("arrow-right", PixelIconTone::Primary)
                 } else {
-                    "[ ]"
+                    ("circle", PixelIconTone::Muted)
                 };
                 let color = if index <= current {
                     "text-foreground"
@@ -67,7 +69,7 @@ pub fn Stepper(props: StepperProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                         .items_center()
                         .gap_2()
                         .label(format!("Step {}: {label}", index + 1))
-                        .child(text(marker).app_class(Some(SharedString::from(color))))
+                        .child(pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone))
                         .child(
                             text(label).app_class(Some(cn(["font-mono text-xs font-bold", color]))),
                         ),
@@ -75,8 +77,8 @@ pub fn Stepper(props: StepperProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                 if index < last {
                     content = content.child(
                         text(match orientation {
-                            StepperOrientation::Horizontal => "---",
-                            StepperOrientation::Vertical => "|",
+                            StepperOrientation::Horizontal => "───",
+                            StepperOrientation::Vertical => "│",
                         })
                         .text_color(move || nsh_base::theme().muted_foreground),
                     );

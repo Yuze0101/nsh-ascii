@@ -5,8 +5,8 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-const ROOT: &str = "flex flex-col overflow-hidden rounded-none border-2 border-foreground \
-    bg-background font-mono text-foreground";
+const ROOT: &str = "flex flex-col overflow-hidden rounded-none border border-border \
+    bg-card font-mono text-foreground";
 const BACKDROP: &str = "relative flex shrink-0 flex-col overflow-hidden border-b-2 \
     border-primary bg-background transition motion-reduce:transition-none";
 const BACKDROP_OPEN: &str = "h-40";

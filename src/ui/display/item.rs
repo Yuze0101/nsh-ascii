@@ -9,7 +9,7 @@ const ITEM: &str =
     "flex flex-row items-center gap-3 border-b border-border bg-background px-3 py-2.5";
 const ITEM_SELECTED: &str = "bg-muted";
 const ITEM_DISABLED: &str = "opacity-40";
-const MEDIA: &str = "flex size-9 shrink-0 items-center justify-center border-2 border-foreground bg-background font-mono text-xs font-bold";
+const MEDIA: &str = "flex size-9 shrink-0 items-center justify-center border border-border bg-card font-mono text-xs font-bold";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold text-foreground";
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";

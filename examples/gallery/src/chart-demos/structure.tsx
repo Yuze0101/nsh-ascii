@@ -1614,7 +1614,7 @@ export function StructureAllocationMap() {
           tooltipPlacement="pointer"
           tooltipOffset={12}
           tooltipContent={
-            <View class="flex flex-col gap-1 border-2 border-border bg-popover p-2">
+            <View class="flex flex-col gap-1 border border-border bg-popover p-2">
               <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 {shown().parent == null
                   ? `${shown().name.toUpperCase()} / ${positionsIn(

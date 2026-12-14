@@ -12,28 +12,30 @@ use nsh_base::{ComboboxEvent as BaseEvent, SelectEntry, SelectGroup, SelectItem}
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::matrix::matrix_check_well;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const ROOT: &str = "flex h-10 w-full flex-row items-center border-2 border-input \
-    bg-background px-2 font-mono text-xs text-foreground focus-within:border-ring \
+const ROOT: &str = "flex h-10 w-full flex-row items-center border border-input \
+    bg-card px-2 font-mono text-xs text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring";
 const INPUT: &str = "h-8 w-full flex-1 border-0 bg-transparent px-1 font-mono text-xs \
     font-bold text-foreground outline-none \
     placeholder:text-muted-foreground";
 const BUTTON: &str = "flex h-8 w-8 shrink-0 items-center justify-center border-0 \
     bg-transparent font-mono text-xs font-bold text-muted-foreground hover:text-foreground";
-const CONTENT: &str = "border-2 border-foreground bg-popover font-mono text-popover-foreground";
+const CONTENT: &str = "border border-border bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-foreground \
-    hover:text-background focus:bg-foreground focus:text-background selected:bg-accent \
+    font-mono text-xs font-bold hover:bg-secondary \
+    hover:text-foreground focus:bg-secondary focus:text-foreground \
+    selected:bg-accent selected:text-accent-foreground \
     disabled:opacity-40";
 const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const EMPTY: &str = "flex w-full items-center justify-center px-3 py-4 text-center font-mono \
     text-xs text-muted-foreground";
-const MARK: &str = "shrink-0 flex-row items-center whitespace-nowrap text-accent-foreground";
 const CHIPS: &str = "flex flex-row flex-wrap items-center gap-1";
-const CHIP: &str = "inline-flex flex-row items-center gap-1 border-2 border-border \
+const CHIP: &str = "inline-flex flex-row items-center gap-1 border border-border \
     bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-bold text-secondary-foreground";
 const CHIP_REMOVE: &str = "cursor-pointer border-0 bg-transparent px-0 font-mono text-[11px] \
     font-bold text-muted-foreground hover:text-destructive";
@@ -316,7 +318,11 @@ pub fn ComboboxChip(props: ComboboxChipProps, _cx: Scope<NoEvent>) -> impl IntoE
                         let remove = remove.clone();
                         move |_: &()| remove()
                     })
-                    .child(text("[x]"))
+                    .child(pixel_icon_inline(
+                        "close",
+                        PixelIconSize::Xs,
+                        PixelIconTone::Muted,
+                    ))
                     .into_element()
             },
         ))
@@ -447,11 +453,15 @@ pub fn ComboboxContent(
         })
     });
     let trigger_mark = dynamic(move || {
-        let mark = trigger.get().unwrap_or_else(|| SharedString::from("v"));
         Some(
             view()
                 .app_class(Some(SharedString::from(BUTTON)))
-                .child(text(format!("[{mark}]")))
+                .child(match trigger.get() {
+                    Some(mark) => text(mark).into_element(),
+                    None => {
+                        pixel_icon_inline("chevron-down", PixelIconSize::Sm, PixelIconTone::Inherit)
+                    }
+                })
                 .into_element(),
         )
     });
@@ -526,11 +536,7 @@ pub fn ComboboxContent(
                         .flex_row()
                         .items_center()
                         .gap_2()
-                        .child(
-                            text(if selected(entry) { "[x]" } else { "[ ]" })
-                                .app_class(Some(SharedString::from(MARK)))
-                                .accessibility_elements_hidden(true),
-                        )
+                        .child(matrix_check_well(selected(entry), false))
                         .child(text(entry.title.clone()))
                         .into_element()
                 }
@@ -758,7 +764,6 @@ mod tests {
             ITEM,
             GROUP,
             EMPTY,
-            MARK,
             CHIPS,
             CHIP,
             CHIP_REMOVE,

@@ -4,13 +4,14 @@ use nsh_base::ContextMenuEvents;
 use nsh_core::prelude::*;
 
 use super::common::{self, MenuItemVariant};
+use crate::ui::foundation::matrix::{matrix_check_well, matrix_radio_well};
 
-const TRIGGER: &str = "flex min-h-20 items-center justify-center border-2 border-dashed \
+const TRIGGER: &str = "flex min-h-20 items-center justify-center border border-dashed \
     border-border bg-background p-4 font-mono text-xs text-muted-foreground";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-foreground hover:text-background \
-    focus:bg-foreground focus:text-background checked:bg-accent disabled:opacity-40";
-const MARK: &str = "w-5 shrink-0 whitespace-nowrap";
+    font-mono text-xs font-bold hover:bg-secondary hover:text-foreground \
+    focus:bg-secondary focus:text-foreground checked:bg-accent checked:text-accent-foreground \
+    disabled:opacity-40";
 
 /// Props for [`ContextMenu`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -186,10 +187,7 @@ pub fn ContextMenuCheckboxItem(
                 !checked.get_untracked(),
             ))
         })
-        .child(
-            text(move || if checked.get() { "[x]" } else { "[ ]" })
-                .app_class(Some(SharedString::from(MARK))),
-        )
+        .child(dynamic(move || matrix_check_well(checked.get(), false)))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))
@@ -230,10 +228,7 @@ pub fn ContextMenuRadioItem(
         .checked(move || Some(checked.get()))
         .app_class(Some(SharedString::from(CHECKABLE)))
         .on_select(move || cx.emit(ContextMenuRadioItemEvent::Select))
-        .child(
-            text(move || if checked.get() { "(*) " } else { "( ) " })
-                .app_class(Some(SharedString::from(MARK))),
-        )
+        .child(dynamic(move || matrix_radio_well(checked.get())))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))
@@ -313,7 +308,6 @@ mod tests {
             common::all_classes().as_ref(),
             TRIGGER,
             CHECKABLE,
-            MARK,
             "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());

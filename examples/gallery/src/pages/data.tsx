@@ -14,7 +14,7 @@ import {
   ChartTooltip,
   DataTable,
   EmptyState,
-  GlyphIcon,
+  PixelIcon,
   Item,
   ItemActions,
   ItemContent,
@@ -155,7 +155,7 @@ export function Data() {
             <ItemGroup>
               <Item>
                 <ItemMedia>
-                  <GlyphIcon name="box" size="md" tone="accent" />
+                  <PixelIcon name="box" size="md" tone="primary" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="Core runtime" />
@@ -168,7 +168,7 @@ export function Data() {
               <ItemSeparator />
               <Item selected>
                 <ItemMedia>
-                  <GlyphIcon name="slash" size="md" />
+                  <PixelIcon name="code" size="md" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="ASCII components" />
@@ -181,7 +181,7 @@ export function Data() {
               <ItemSeparator />
               <Item disabled>
                 <ItemMedia>
-                  <GlyphIcon name="dot" size="md" tone="muted" />
+                  <PixelIcon name="circle" size="md" tone="muted" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="Overlay batch" />
@@ -196,7 +196,7 @@ export function Data() {
           <Card class="min-w-[240px] flex-1">
             <CodeLabel>MEDIA / 4:3</CodeLabel>
             <AspectRatio ratio={4 / 3}>
-              <View class="h-full w-full items-center justify-center border-2 border-foreground bg-background">
+              <View class="h-full w-full items-center justify-center border border-border bg-card">
                 <Text class="font-mono text-2xl font-bold tracking-widest text-foreground">[4:3]</Text>
               </View>
             </AspectRatio>
@@ -351,7 +351,7 @@ export function Data() {
         title="Data table"
         description="Native sorting and selection on a dense terminal grid."
       >
-        <View class="w-full min-w-0 overflow-hidden border-2 border-border bg-card">
+        <View class="w-full min-w-0 overflow-hidden border border-border bg-card">
           <DataTable
             class="w-full min-w-0"
             accessibilityLabel="Component inventory"

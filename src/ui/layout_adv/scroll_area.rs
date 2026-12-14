@@ -2,7 +2,7 @@
 
 use nsh_core::prelude::*;
 
-const ROOT: &str = "relative overflow-hidden border-2 border-foreground bg-background";
+const ROOT: &str = "relative overflow-hidden border border-border bg-card";
 const VIEWPORT: &str = "h-full w-full";
 
 /// Scroll direction.

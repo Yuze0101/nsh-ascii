@@ -8,13 +8,13 @@ const ROOT: &str = "flex w-full items-center select-none disabled:opacity-40";
 const ROOT_VERTICAL: &str = "h-full min-h-44 w-auto flex-col";
 const TRACK: &str = "flex flex-1 items-center";
 const TRACK_VERTICAL: &str = "flex-col self-stretch";
-const RAIL: &str = "relative grow border-2 border-foreground bg-background";
-const RAIL_HORIZONTAL: &str = "h-3 w-full";
-const RAIL_VERTICAL: &str = "h-full w-3";
+const RAIL: &str = "relative grow border border-border bg-secondary";
+const RAIL_HORIZONTAL: &str = "h-2.5 w-full";
+const RAIL_VERTICAL: &str = "h-full w-2.5";
 const RANGE: &str = "absolute bg-primary";
 const RANGE_HORIZONTAL: &str = "h-full";
 const RANGE_VERTICAL: &str = "w-full";
-const THUMB: &str = "block size-4 shrink-0 border-2 border-foreground bg-background \
+const THUMB: &str = "block h-5 w-3 shrink-0 border border-foreground bg-card \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /// The direction of a [`Slider`].

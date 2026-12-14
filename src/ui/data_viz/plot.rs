@@ -66,8 +66,8 @@ pub type Axis = PlotAxis;
 /// A Rust-friendly name for [`PlotLabel`].
 pub type Label = PlotLabel;
 
-const PLOT_ROOT: &str = "relative w-full min-h-40 rounded-none border-2 border-foreground \
-     bg-background font-mono text-foreground";
+const PLOT_ROOT: &str = "relative w-full min-h-40 rounded-none border border-border \
+     bg-card font-mono text-foreground";
 const AXIS_TEXT: &str = MICRO_LABEL;
 const MARK_TEXT: &str = MICRO_MARK;
 const LINE: &str = "fill-none stroke-2";

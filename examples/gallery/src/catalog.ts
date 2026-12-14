@@ -60,12 +60,25 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry(
     "DotMatrix",
     "Foundation",
-    "A character-grid dot matrix: depth values through an ordered ASCII dither.",
+    "Unicode shade, 2x4 Braille and physical LED dot-matrix renderer.",
+    "controls",
+    ["06"],
+  ),
+  entry(
+    "DotDigits",
+    "Foundation",
+    "5x7 matrix-dot numerals and telemetry readouts in LED, Braille or Unicode.",
     "controls",
     ["06"],
   ),
   entry("Cursor", "Foundation", "A block, underscore or bar terminal cursor.", "controls", ["06"]),
-  entry("GlyphIcon", "Foundation", "A compact printable-ASCII glyph vocabulary.", "controls", ["06"]),
+  entry(
+    "PixelIcon",
+    "Foundation",
+    "704 open-source 24x24 pixel icons from Pixelarticons (MIT) with currentColor theme tinting.",
+    "controls",
+    ["06"],
+  ),
 
   entry("Button", "Actions", "Seven treatments, three sizes and visible press feedback.", "controls", ["01"]),
   entry("IconButton", "Actions", "A glyph-only action with four variants and four sizes.", "controls", ["01"]),
@@ -271,21 +284,12 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Submenu", "Menus", "A nested menu row with back-aware sheet presentation.", "navigation", ["07"]),
 
   entry(
-    "Chart",
-    "Data",
-    "A complete Plot-backed chart with axes, grid, marks, hover tooltip and legend.",
-    "data",
-    ["07"],
-  ),
-  entry(
     "Plot",
     "Data",
-    "A complete native chart system: 21 gallery-grade scenarios plus reusable waterfall, funnel, candlestick, heatmap and radar recipes.",
+    "A complete native chart system: 21 live scenarios plus reusable waterfall, funnel, candlestick, heatmap and radar recipes.",
     "data",
     ["07"],
   ),
-  entry("ChartLegend", "Data", "A complete key for configured chart series and tones.", "data", ["07"]),
-  entry("ChartTooltip", "Data", "A complete inline tooltip content primitive with labels and indicators.", "data", ["07"]),
   entry(
     "DataTable",
     "Data",
@@ -397,8 +401,9 @@ const referenceFamily: Record<string, Family> = {
   PixelGrid: "ASCII",
   DitherSurface: "ASCII",
   DotMatrix: "ASCII",
+  DotDigits: "ASCII",
   Cursor: "ASCII",
-  GlyphIcon: "ASCII",
+  PixelIcon: "ASCII",
   Button: "Button",
   IconButton: "Button",
   RoundButton: "Button",
@@ -471,10 +476,7 @@ const referenceFamily: Record<string, Family> = {
   EmojiPicker: "Menus",
   MenuButton: "Menus",
   Submenu: "Menus",
-  Chart: "Data",
   Plot: "Data",
-  ChartLegend: "Data",
-  ChartTooltip: "Data",
   Trace: "Data",
   CodeBlock: "Documents",
   DataTable: "Data",
@@ -692,17 +694,18 @@ const componentArt: Record<string, string> = {
   PixelGrid: `. . . . . . .
 . # . . # . .
 . . . . . . .`,
-  DitherSurface: `:: .. :: .. ::
-.. :: .. :: ..
-:: .. :: .. ::`,
-  DotMatrix: ` .:-=+**#%@
- .oOo.  .oOo.
-  .oOOo..oOOo.`,
-  Cursor: `> build_
-   #
-  ___
-   |`,
-  GlyphIcon: `>  >>  +  !  #  *  @`,
+  DitherSurface: `░▒▓▒░▒▓▒░▒▓▒░▒
+⣿⣶⣤⣀⣤⣶⣿⣶⣤
+░▒▓▒░▒▓▒░▒▓▒░▒`,
+  DotMatrix: `⠀⢀⣴⣿⣶⣄⠀
+⢀⣾⣿⣿⣿⣿⣷⡀
+⠀⠙⢿⣿⣿⡿⠋⠀`,
+  DotDigits: `■ ■ ■   ■ ■ ■
+■ · ■   · · ■
+■ ■ ■   ■ ■ ■`,
+  Cursor: `> build█
+   █  ▄  ⣿  _`,
+  PixelIcon: `[24x24] PIXELARTICONS (704) · MIT`,
   Button: `[ EXECUTE ]
 [ OUTLINE ]
 [ DELETE  ]`,

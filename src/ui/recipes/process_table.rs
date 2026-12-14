@@ -6,6 +6,7 @@ use crate::ui::badge::{BadgeVariant, badge};
 use crate::ui::display::table::{
     table, table_body, table_cell, table_head, table_header, table_row,
 };
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::progress::progress;
 
 const ROOT: &str = "flex w-full flex-col gap-2";
@@ -13,7 +14,7 @@ const META: &str = "flex flex-row items-center justify-between px-1 font-mono te
     font-bold uppercase tracking-widest text-muted-foreground";
 const PID: &str = "flex-none w-14";
 const NAME: &str = "flex-1 min-w-0 truncate";
-const STATE: &str = "flex-none w-24";
+const STATE: &str = "flex-none w-28";
 const PROGRESS: &str = "flex-none w-28";
 
 /// The runtime state of a process.
@@ -34,6 +35,16 @@ pub enum ProcessState {
 }
 
 impl ProcessState {
+    fn icon(self) -> &'static str {
+        match self {
+            ProcessState::Running => "play",
+            ProcessState::Ready => "check",
+            ProcessState::Queued => "clock",
+            ProcessState::Review => "eye",
+            ProcessState::Error => "close",
+        }
+    }
+
     fn label(self) -> &'static str {
         match self {
             ProcessState::Running => "running",
@@ -140,8 +151,13 @@ pub fn ProcessTable(props: ProcessTableProps, _cx: Scope<NoEvent>) -> impl IntoE
                                         .app_class(Some(SharedString::from(STATE)))
                                         .child(
                                             badge()
-                                                .label(Some(SharedString::from(state.label())))
                                                 .variant(state.badge())
+                                                .child(pixel_icon_inline(
+                                                    state.icon(),
+                                                    PixelIconSize::Xs,
+                                                    PixelIconTone::Inherit,
+                                                ))
+                                                .child(text(state.label()))
                                                 .into_element(),
                                         ),
                                 )

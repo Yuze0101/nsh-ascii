@@ -3,14 +3,16 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "flex flex-row flex-wrap items-center gap-2 font-mono";
 const ITEM: &str = "inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center \
-    rounded-none border-2 border-foreground bg-background px-2 font-mono text-xs font-bold \
-    uppercase tracking-widest text-foreground transition hover:bg-foreground hover:text-background \
-    selected:bg-foreground selected:text-background disabled:pointer-events-none disabled:opacity-40 \
+    rounded-none border border-border bg-card px-2 font-mono text-xs font-bold \
+    uppercase tracking-widest text-foreground transition hover:border-foreground hover:bg-secondary \
+    hover:text-foreground selected:border-primary selected:bg-primary selected:text-primary-foreground \
+    disabled:pointer-events-none disabled:opacity-40 \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const LINK_ACTIVE: &str = "bg-foreground text-background";
+const LINK_ACTIVE: &str = "border-primary bg-primary text-primary-foreground";
 const ELLIPSIS: &str = "font-mono text-xs text-muted-foreground";
 
 /// Props for [`Pagination`].
@@ -139,13 +141,43 @@ pub fn PaginationLink(
 /// A previous-page affordance.
 #[component]
 pub fn PaginationPrevious(props: PaginationLinkProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    view_pagination_link(props, "< PREV")
+    let label = props.label;
+    view()
+        .role(AccessibilityRole::Button)
+        .disabled(props.disabled)
+        .app_class(Some(item_classes()))
+        .flex_row()
+        .gap_1()
+        .child(pixel_icon_inline(
+            "chevron-left",
+            PixelIconSize::Xs,
+            PixelIconTone::Inherit,
+        ))
+        .child(text(move || {
+            label.get().unwrap_or_else(|| SharedString::from("PREV"))
+        }))
+        .child(props.children)
 }
 
 /// A next-page affordance.
 #[component]
 pub fn PaginationNext(props: PaginationLinkProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    view_pagination_link(props, "NEXT >")
+    let label = props.label;
+    view()
+        .role(AccessibilityRole::Button)
+        .disabled(props.disabled)
+        .app_class(Some(item_classes()))
+        .flex_row()
+        .gap_1()
+        .child(text(move || {
+            label.get().unwrap_or_else(|| SharedString::from("NEXT"))
+        }))
+        .child(pixel_icon_inline(
+            "chevron-right",
+            PixelIconSize::Xs,
+            PixelIconTone::Inherit,
+        ))
+        .child(props.children)
 }
 
 /// An ellipsis between page runs.
@@ -154,19 +186,11 @@ pub fn PaginationEllipsis(_props: PaginationPartProps, _cx: Scope<NoEvent>) -> i
     view()
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(ELLIPSIS)))
-        .child(text("..."))
-}
-
-fn view_pagination_link(props: PaginationLinkProps, fallback: &'static str) -> View {
-    let label = props.label;
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(props.disabled)
-        .app_class(Some(item_classes()))
-        .child(text(move || {
-            label.get().unwrap_or_else(|| SharedString::from(fallback))
-        }))
-        .child(props.children)
+        .child(pixel_icon_inline(
+            "more-horizontal",
+            PixelIconSize::Sm,
+            PixelIconTone::Muted,
+        ))
 }
 
 #[cfg(test)]

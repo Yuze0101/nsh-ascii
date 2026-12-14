@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 use super::super::button::{ButtonVariant, button};
 use super::super::input::{InputEvent, InputProps, input};
 
-const GROUP: &str = "flex w-full min-w-0 items-center border-2 border-input bg-background \
+const GROUP: &str = "flex w-full min-w-0 items-center border border-input bg-card \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring";
 const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
 const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \

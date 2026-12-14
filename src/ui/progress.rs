@@ -1,13 +1,31 @@
-//! Pixel and ASCII progress indicators.
+//! Pixel, Unicode block and Braille progress indicators.
+
+use std::time::Duration;
 
 use nsh_core::prelude::*;
 
-const ROOT: &str = "h-4 w-full overflow-hidden rounded-none border-2 border-foreground \
-    bg-background p-0.5";
-const TRACK: &str = "h-full w-full";
-const INDICATOR: &str = "h-full bg-primary";
-const INDETERMINATE_INDICATOR: &str = "w-1/3 animate-pulse bg-primary motion-reduce:animate-none";
-const METER: &str = "font-mono text-xs font-bold tracking-wider text-foreground";
+use crate::ui::foundation::matrix::{LedTone, segmented_led_bar};
+
+const ROOT: &str = "h-4 w-full overflow-hidden rounded-none border border-border \
+    bg-secondary p-0.5";
+const TRACK: &str = "hidden";
+const INDICATOR: &str = "hidden";
+const SEGMENTS: usize = 16;
+const SCAN_INTERVAL: Duration = Duration::from_millis(100);
+const METER: &str = "font-mono text-xs font-bold tracking-normal text-foreground tabular-nums";
+
+/// The glyph style of an [`AsciiMeter`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum MeterStyle {
+    /// Sub-character 1/8th Unicode blocks (`█▉▊▋▌▍▎▏` + `░`).
+    #[default]
+    Blocks,
+    /// Matrix-dot Braille fill (`⣿` + `⡇` + `⠀`).
+    Braille,
+    /// Classic 7-bit ASCII (`#` + `.`).
+    Ascii,
+}
 
 /// Props for [`Progress`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -24,22 +42,31 @@ pub struct ProgressProps {
     pub children: Prop<Children>,
 }
 
-/// A hard-edged progress bar.
+/// A segmented physical LED progress bar.
 #[component]
 pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let head = signal(0usize);
+    effect(move || {
+        if !props.indeterminate.get() {
+            return;
+        }
+        let task = set_interval(SCAN_INTERVAL, move || {
+            head.update(|n| *n = n.wrapping_add(1));
+        });
+        cleanup(move || task.cancel());
+    });
+
     nsh_base::progress()
         .value(props.value)
         .indeterminate(props.indeterminate)
         .accessibility_label(props.accessibility_label)
         .app_class(Some(SharedString::from(ROOT)))
         .track_class(Some(SharedString::from(TRACK)))
-        .indicator_class(move || {
-            Some(SharedString::from(if props.indeterminate.get() {
-                INDETERMINATE_INDICATOR
-            } else {
-                INDICATOR
-            }))
-        })
+        .indicator_class(Some(SharedString::from(INDICATOR)))
+        .child(dynamic(move || {
+            let scan = props.indeterminate.get().then(|| head.get());
+            segmented_led_bar(props.value.get(), SEGMENTS, scan, LedTone::Primary)
+        }))
         .child(props.children)
 }
 
@@ -52,11 +79,66 @@ pub struct AsciiMeterProps {
     /// Number of character cells.
     #[prop(default = 24)]
     pub width: Prop<u32>,
+    /// Glyph style (`Blocks`, `Braille` or `Ascii`).
+    #[prop(default)]
+    pub style: Prop<MeterStyle>,
     /// Spoken label.
     pub accessibility_label: Prop<Option<SharedString>>,
 }
 
-/// A text progress meter such as `[##########......] 62%`.
+const EIGHTH_BLOCKS: [char; 8] = ['░', '▏', '▎', '▍', '▌', '▋', '▊', '▉'];
+const BRAILLE_STEPS: [char; 5] = ['⠀', '⡀', '⡄', '⡆', '⡇'];
+
+fn format_meter(value: f32, width: usize, style: MeterStyle) -> String {
+    let value = value.clamp(0.0, 100.0);
+    let pct = value.round() as u32;
+    let exact = (value / 100.0) * width as f32;
+    let bar = match style {
+        MeterStyle::Blocks => {
+            let full = (exact.floor() as usize).min(width);
+            let frac = exact - full as f32;
+            let partial_idx = (frac * 8.0).floor() as usize;
+            let mut s = String::with_capacity(width * 3);
+            for _ in 0..full {
+                s.push('█');
+            }
+            if full < width {
+                s.push(EIGHTH_BLOCKS[partial_idx.min(7)]);
+                for _ in (full + 1)..width {
+                    s.push('░');
+                }
+            }
+            s
+        }
+        MeterStyle::Braille => {
+            let full = (exact.floor() as usize).min(width);
+            let frac = exact - full as f32;
+            let partial_idx = (frac * 5.0).floor() as usize;
+            let mut s = String::with_capacity(width * 3);
+            for _ in 0..full {
+                s.push('⣿');
+            }
+            if full < width {
+                s.push(BRAILLE_STEPS[partial_idx.min(4)]);
+                for _ in (full + 1)..width {
+                    s.push('⠀');
+                }
+            }
+            s
+        }
+        MeterStyle::Ascii => {
+            let filled = exact.round() as usize;
+            format!(
+                "{}{}",
+                "#".repeat(filled.min(width)),
+                ".".repeat(width.saturating_sub(filled))
+            )
+        }
+    };
+    format!("[{bar}] {pct:>3}%")
+}
+
+/// A text progress meter supporting 1/8th Unicode blocks, Braille dots or ASCII.
 #[component]
 pub fn AsciiMeter(props: AsciiMeterProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
@@ -64,17 +146,21 @@ pub fn AsciiMeter(props: AsciiMeterProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .role(AccessibilityRole::Progressbar)
         .label(move || props.accessibility_label.get().unwrap_or_default())
         .child(dynamic(move || {
-            let value = props.value.get().clamp(0.0, 100.0);
             let width = props.width.get().max(4) as usize;
-            let filled = ((value / 100.0) * width as f32).round() as usize;
-            text(format!(
-                "[{}{}] {:>3}%",
-                "#".repeat(filled.min(width)),
-                ".".repeat(width.saturating_sub(filled)),
-                value.round() as u32
-            ))
-            .into_element()
+            text(format_meter(props.value.get(), width, props.style.get())).into_element()
         }))
+}
+
+impl AsciiMeterElement {
+    /// `.style(MeterStyle::Braille)`.
+    pub fn braille(self) -> Self {
+        self.style(MeterStyle::Braille)
+    }
+
+    /// `.style(MeterStyle::Ascii)`.
+    pub fn ascii(self) -> Self {
+        self.style(MeterStyle::Ascii)
+    }
 }
 
 #[cfg(test)]
@@ -93,8 +179,24 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{ROOT} {TRACK} {INDICATOR} {INDETERMINATE_INDICATOR} {METER}");
+        let all = format!("{ROOT} {TRACK} {INDICATOR} {METER}");
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn meter_styles_format_cleanly() {
+        assert_eq!(
+            format_meter(50.0, 10, MeterStyle::Blocks),
+            "[█████░░░░░]  50%"
+        );
+        assert_eq!(
+            format_meter(50.0, 10, MeterStyle::Braille),
+            "[⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀]  50%"
+        );
+        assert_eq!(
+            format_meter(50.0, 10, MeterStyle::Ascii),
+            "[#####.....]  50%"
+        );
     }
 }

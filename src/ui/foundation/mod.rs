@@ -3,9 +3,12 @@
 pub mod ascii_rule;
 pub mod cursor;
 pub mod dither_surface;
+pub mod dot_digits;
 pub mod dot_matrix;
-pub mod glyph_icon;
+pub(crate) mod matrix;
 pub mod pixel_grid;
+pub mod pixel_icon;
+mod pixel_icon_data;
 
 use nsh_core::prelude::*;
 
@@ -14,11 +17,17 @@ pub use cursor::{Cursor, CursorElement, CursorMode, CursorProps};
 pub use dither_surface::{
     DitherPattern, DitherSurface, DitherSurfaceElement, DitherSurfaceProps, DitherTone,
 };
-pub use dot_matrix::{DotMatrix, DotMatrixElement, DotMatrixProps, DotRamp};
-pub use glyph_icon::{
-    GlyphIcon, GlyphIconElement, GlyphIconProps, GlyphName, GlyphSize, GlyphTone,
+pub use dot_digits::{
+    DotDigits, DotDigitsElement, DotDigitsProps, DotDigitsSize, DotDigitsStyle, DotDigitsTone,
+};
+pub use dot_matrix::{
+    DotMatrix, DotMatrixElement, DotMatrixMode, DotMatrixProps, DotMatrixTone, DotRamp,
 };
 pub use pixel_grid::{PixelGrid, PixelGridElement, PixelGridProps};
+pub use pixel_icon::{
+    PixelIcon, PixelIconElement, PixelIconProps, PixelIconSize, PixelIconTone, lookup_pixel_icon,
+    pixel_icon_names,
+};
 
 /// An unlabeled ASCII rule.
 pub fn ascii_rule() -> AsciiRuleElement {
@@ -45,14 +54,19 @@ pub fn dot_matrix(values: Vec<f32>) -> DotMatrixElement {
     dot_matrix::dot_matrix().values(values)
 }
 
+/// A 5x7 dot-matrix readout.
+pub fn dot_digits(value: impl Into<SharedString>) -> DotDigitsElement {
+    dot_digits::dot_digits().value(Some(value.into()))
+}
+
 /// A terminal cursor.
 pub fn cursor() -> CursorElement {
     cursor::cursor()
 }
 
-/// A glyph icon.
-pub fn glyph_icon(name: GlyphName) -> GlyphIconElement {
-    glyph_icon::glyph_icon().name(name)
+/// A 24×24 pixel icon from Pixelarticons.
+pub fn pixel_icon(name: impl Into<SharedString>) -> PixelIconElement {
+    pixel_icon::pixel_icon().name(name.into())
 }
 
 #[cfg(test)]
@@ -64,7 +78,8 @@ pub(crate) fn register(registry: &mut Registry) {
     ascii_rule::register(registry);
     cursor::register(registry);
     dither_surface::register(registry);
+    dot_digits::register(registry);
     dot_matrix::register(registry);
-    glyph_icon::register(registry);
     pixel_grid::register(registry);
+    registry.register::<PixelIcon>();
 }

@@ -7,7 +7,7 @@ use crate::ui::button::ButtonElement;
 use crate::ui::input::InputElement;
 
 const ROOT: &str = "flex w-fit items-stretch";
-const TEXT: &str = "flex items-center gap-2 border-2 border-foreground bg-muted px-3 \
+const TEXT: &str = "flex items-center gap-2 border border-border bg-muted px-3 \
     font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground";
 const SEPARATOR: &str = "flex items-center justify-center font-mono text-xs text-muted-foreground";
 
@@ -152,8 +152,8 @@ pub fn ButtonGroupSeparator(
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(SEPARATOR)))
         .child(text(match props.orientation.get() {
-            ButtonGroupOrientation::Horizontal => "|",
-            ButtonGroupOrientation::Vertical => "---",
+            ButtonGroupOrientation::Horizontal => "│",
+            ButtonGroupOrientation::Vertical => "───",
         }))
 }
 

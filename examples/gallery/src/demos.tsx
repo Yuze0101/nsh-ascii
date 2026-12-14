@@ -108,6 +108,7 @@ import {
   Direction,
   DirectionProvider,
   DitherSurface,
+  DotDigits,
   DotMatrix,
   Drawer,
   DrawerClose,
@@ -140,7 +141,7 @@ import {
   Field,
   FieldGroup,
   FieldSet,
-  GlyphIcon,
+  PixelIcon,
   HoverCard,
   HoverCardContent,
   HoverCardDescription,
@@ -256,6 +257,8 @@ import {
   TraceLine,
   TraceTitle,
   TraceDescription,
+  CodeBlockActions,
+  CodeBlockCopyButton,
   CodeBlockView as CodeBlock,
   CodeBlockContent,
   CodeBlockHeader,
@@ -365,7 +368,7 @@ function StateCell(props: { label: string; note?: string; children: JSX.Element 
 
 function MatrixPanel(props: { title: string; note: string; children: JSX.Element }) {
   return (
-    <View class="gap-3 border-2 border-border bg-card p-4">
+    <View class="gap-3 border border-border bg-card p-4">
       <View class="flex-row flex-wrap items-center justify-between gap-2">
         <View class="flex-row items-center gap-2">
           <View class="h-2 w-2 bg-primary" />
@@ -417,13 +420,13 @@ function NewComponentDemo(props: { kind: string }) {
         <MatrixPanel title="A whole row takes a press" note="NO FILL OF ITS OWN">
           <View class="max-w-[420px] flex-col gap-2">
             <Pressable accessibilityLabel="Open build log" onPress={() => logPress.update((n) => n + 1)}>
-              <View class="flex-row items-center justify-between gap-3 border-2 border-foreground px-3 py-2">
+              <View class="flex-row items-center justify-between gap-3 border border-border px-3 py-2">
                 <Text class="font-mono text-xs font-bold">BUILD.LOG</Text>
                 <Text class="font-mono text-[11px] text-muted-foreground">{`${logPress()}`}</Text>
               </View>
             </Pressable>
             <Pressable accessibilityLabel="Open settings" onPress={() => logPress.update((n) => n + 1)}>
-              <View class="flex-row items-center justify-between gap-3 border-2 border-border px-3 py-2">
+              <View class="flex-row items-center justify-between gap-3 border border-border px-3 py-2">
                 <Text class="font-mono text-xs font-bold">SETTINGS</Text>
                 <Text class="font-mono text-[11px] text-muted-foreground">NOW</Text>
               </View>
@@ -439,6 +442,13 @@ function NewComponentDemo(props: { kind: string }) {
               <Stat label="BUILD" value="42" unit="s" note="last run" />
               <Stat label="FILES" value="128" note="changed" tone="accent" />
               <Stat label="ERRORS" value="0" note="clean" tone="muted" />
+            </StatGroup>
+          </MatrixPanel>
+          <MatrixPanel title="Matrix LED numerals" note="5x7 DOT DIGITS">
+            <StatGroup>
+              <Stat label="UPTIME" value="99.8%" display="matrix" tone="accent" note="30d window" />
+              <Stat label="LATENCY" value="14" unit="ms" display="matrix" note="p95" />
+              <Stat label="ALERTS" value="02" display="matrix" tone="danger" note="active" />
             </StatGroup>
           </MatrixPanel>
           <MatrixPanel title="A failing figure" note="DANGER TONE">
@@ -463,12 +473,21 @@ function NewComponentDemo(props: { kind: string }) {
           </View>
         </MatrixPanel>
       );
-    case "CollapsingHeader":
+    case "CollapsingHeader": {
+      const collapsed = signal(false);
       return (
-        <MatrixPanel title="Full and collapsed" note="BACKDROP SHRINKS TO A BAR">
+        <MatrixPanel title="Full and collapsed" note={collapsed() ? "COLLAPSED BAR" : "EXPANDED BACKDROP"}>
           <View class="flex-col gap-4">
-            <CollapsingHeader collapsed={false}>
-              <View class="flex h-40 items-center justify-center border-2 border-foreground bg-muted">
+            <View class="flex-row items-center gap-2">
+              <Button
+                label={collapsed() ? "Expand header" : "Collapse header"}
+                size="sm"
+                variant="outline"
+                onPress={() => collapsed.update((value) => !value)}
+              />
+            </View>
+            <CollapsingHeader collapsed={collapsed()}>
+              <View class="flex h-40 items-center justify-center border border-border bg-muted">
                 <Text class="font-mono text-2xl font-bold tracking-widest">BACKDROP</Text>
               </View>
               <CollapsingHeaderBar>
@@ -477,12 +496,13 @@ function NewComponentDemo(props: { kind: string }) {
             </CollapsingHeader>
             <CollapsingHeader collapsed>
               <CollapsingHeaderBar>
-                <CollapsingHeaderTitle text="Recent" />
+                <CollapsingHeaderTitle text="Recent (pinned collapsed)" />
               </CollapsingHeaderBar>
             </CollapsingHeader>
           </View>
         </MatrixPanel>
       );
+    }
     case "ImageViewer":
       return (
         <MatrixPanel title="Full-screen image" note="OPEN / CLOSE">
@@ -499,37 +519,42 @@ function NewComponentDemo(props: { kind: string }) {
           <Trace>
             <TraceLine status="done">
               <TraceIcon>{"[v]"}</TraceIcon>
-              <TraceTitle text="Read the build log" />
-              <TraceDescription text="18 lines" />
+              <TraceTitle title="Read the build log" />
+              <TraceDescription>{"18 lines"}</TraceDescription>
             </TraceLine>
             <TraceLine status="running">
               <TraceIcon>{"[ ]"}</TraceIcon>
-              <TraceTitle text="Compiling the crate" />
-              <TraceDescription text="2.4s" />
+              <TraceTitle title="Compiling the crate" />
+              <TraceDescription>{"2.4s"}</TraceDescription>
             </TraceLine>
             <TraceLine status="pending">
               <TraceIcon>{"[ ]"}</TraceIcon>
-              <TraceTitle text="Packaging the app" />
+              <TraceTitle title="Packaging the app" />
             </TraceLine>
             <TraceLine status="error">
               <TraceIcon>{"[!]"}</TraceIcon>
-              <TraceTitle text="Linker failed" />
+              <TraceTitle title="Linker failed" />
             </TraceLine>
           </Trace>
         </MatrixPanel>
       );
-    case "CodeBlock":
+    case "CodeBlock": {
+      const sampleCode = "fn main() {\n    run();\n}";
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Source" note="NUMBERED + COPY">
             <CodeBlock>
               <CodeBlockHeader>
                 <CodeBlockTitle title="main.rs" />
+                <CodeBlockActions>
+                  <CodeBlockCopyButton
+                    value={sampleCode}
+                    accessibilityLabel="Copy main.rs"
+                    onPress={() => showToast("Copied", "main.rs copied to clipboard.", "success")}
+                  />
+                </CodeBlockActions>
               </CodeBlockHeader>
-              <CodeBlockContent
-                code={"fn main() {\n    run();\n}"}
-                lineNumbers
-              />
+              <CodeBlockContent code={sampleCode} lineNumbers />
             </CodeBlock>
           </MatrixPanel>
           <MatrixPanel title="Error output" note="DESTRUCTIVE">
@@ -542,6 +567,7 @@ function NewComponentDemo(props: { kind: string }) {
           </MatrixPanel>
         </View>
       );
+    }
     default:
       return <Muted>{`No demo registered for ${props.kind}.`}</Muted>;
   }
@@ -580,25 +606,25 @@ function ButtonDemo() {
       <MatrixPanel title="With icons" note="GLYPH BEFORE THE LABEL">
         <View class="flex-row flex-wrap items-center gap-3">
           <Button label="New branch" variant="outline" size="sm">
-            <GlyphIcon name="box" size="sm" />
+            <PixelIcon name="box" size="sm" />
           </Button>
           <Button label="Send">
-            <GlyphIcon name="arrowRight" size="sm" />
+            <PixelIcon name="arrow-right" size="sm" />
           </Button>
           <Button label="Add" variant="outline" accessibilityLabel="Add">
-            <GlyphIcon name="check" size="sm" />
+            <PixelIcon name="check" size="sm" />
           </Button>
           <Button label="Submit" variant="ghost" accessibilityLabel="Submit">
-            <GlyphIcon name="arrowUp" size="sm" />
+            <PixelIcon name="arrow-up" size="sm" />
           </Button>
           <Button label="Please wait" disabled loading />
         </View>
       </MatrixPanel>
-      <View class="flex-row flex-wrap items-center gap-3 border-t-2 border-border pt-4">
+      <View class="flex-row flex-wrap items-center gap-3 border-t border-border pt-4">
         <Text class="font-mono text-xs text-muted-foreground">Event counter</Text>
         <Text class="font-mono text-lg font-bold text-accent-foreground">{String(presses()).padStart(2, "0")}</Text>
         <View class="flex-1" />
-        <Badge label="controlled" variant="outline" />
+        <Badge label="controlled" variant="outline" dot />
       </View>
     </View>
   );
@@ -755,7 +781,7 @@ function NewFormDemo(props: { kind: string }) {
               <View class="flex-row flex-wrap gap-2">
                 {(["accent", "surface"] as const).map((target) => (
                   <View
-                    class={`border-2 px-3 py-2 ${
+                    class={`border px-3 py-2 ${
                       colorPreview() === target
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -798,7 +824,7 @@ function ScrollbarDemo() {
   const target = signal<any>(null);
   return (
     <View class="h-[220px] w-full max-w-[520px] gap-2">
-      <View class="relative h-[190px] border-2 border-foreground bg-card">
+      <View class="relative h-[190px] border border-border bg-card">
         <Scroll
           class="h-full pr-3"
           ref={(node) => {
@@ -856,7 +882,7 @@ function SplitViewDemo() {
                   <Eyebrow>MAILBOXES</Eyebrow>
                   {["Inbox", "Sent", "Archive"].map((item) => (
                     <View
-                      class="flex-row items-center gap-2 border border-border px-2 py-1 hover:bg-accent"
+                      class="flex-row items-center gap-2 border border-border px-2 py-1 hover:bg-secondary"
                       role="button"
                       accessibilityLabel={`Open ${item}`}
                       accessibilityState={{ selected: mailbox() === item }}
@@ -896,7 +922,7 @@ function SplitViewDemo() {
                   <Eyebrow>{`MESSAGES / ${mailbox().toUpperCase()}`}</Eyebrow>
                   {["Release notes", "Build report"].map((item) => (
                     <View
-                      class="flex-row items-center gap-2 border border-border px-2 py-1 hover:bg-accent"
+                      class="flex-row items-center gap-2 border border-border px-2 py-1 hover:bg-secondary"
                       role="button"
                       accessibilityLabel={`Open ${item}`}
                       accessibilityState={{ selected: message() === item }}
@@ -1190,21 +1216,50 @@ function AsciiPrimitiveDemo(props: {
       }
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Dot matrix / ordered dither" note="PRINTABLE ASCII RAMP">
+          <MatrixPanel title="Dot matrix / Braille 2x4, LED & shade" note="UNICODE + MATRIX DOT">
             <View class="flex-col gap-4">
               <View class="flex-col gap-4 lg:flex-row">
                 <View class="min-w-0 flex-1 gap-2">
-                  <Eyebrow>DITHERED / 4x4 BAYER</Eyebrow>
+                  <Eyebrow>BRAILLE 2x4 / 8x DENSITY</Eyebrow>
                   <DotMatrix
                     columns={columns}
                     rows={rows}
                     values={dithered}
-                    ramp="dots"
-                    accessibilityLabel="Dithered dot-matrix sphere"
+                    mode="braille"
+                    tone="accent"
+                    accessibilityLabel="Braille 2x4 dot-matrix sphere"
                   />
                 </View>
                 <View class="min-w-0 flex-1 gap-2">
-                  <Eyebrow>QUANTIZED / NO DITHER</Eyebrow>
+                  <Eyebrow>LED / FLIP-DOT PIXELS</Eyebrow>
+                  <DotMatrix
+                    columns={16}
+                    rows={8}
+                    values={Array.from({ length: 16 * 8 }, (_, idx) => {
+                      const x = idx % 16;
+                      const y = Math.floor(idx / 16);
+                      const wave = Math.sin((x / 15) * Math.PI * 2) * 0.35 + 0.5;
+                      return 1 - Math.abs(y / 7 - wave) * 2.2;
+                    })}
+                    mode="led"
+                    tone="accent"
+                    accessibilityLabel="LED dot-matrix waveform"
+                  />
+                </View>
+              </View>
+              <View class="flex-col gap-4 lg:flex-row">
+                <View class="min-w-0 flex-1 gap-2">
+                  <Eyebrow>UNICODE SHADE / 4x4 BAYER</Eyebrow>
+                  <DotMatrix
+                    columns={columns}
+                    rows={rows}
+                    values={dithered}
+                    ramp="shade"
+                    accessibilityLabel="Unicode shade dot-matrix sphere"
+                  />
+                </View>
+                <View class="min-w-0 flex-1 gap-2">
+                  <Eyebrow>ASCII RAMP / NO DITHER</Eyebrow>
                   <DotMatrix
                     columns={columns}
                     rows={rows}
@@ -1216,14 +1271,14 @@ function AsciiPrimitiveDemo(props: {
                 </View>
               </View>
               <View class="flex-row flex-wrap gap-4">
-                <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                <View class="min-w-[220px] flex-1 gap-2 border border-border bg-card p-3">
                   <Eyebrow>REST / SINGLE FRAME</Eyebrow>
                   <Text class="font-mono text-xs leading-relaxed">{`+----------+
 |  REST    |
 +----------+
   ##########`}</Text>
                 </View>
-                <View class="min-w-[220px] flex-1 gap-2 border-2 border-border bg-card p-3">
+                <View class="min-w-[220px] flex-1 gap-2 border border-border bg-card p-3">
                   <Eyebrow>RAISED / DOUBLE FRAME</Eyebrow>
                   <Text class="font-mono text-xs leading-relaxed">{`+==========+
 |  RAISED  |
@@ -1280,15 +1335,15 @@ function AsciiPrimitiveDemo(props: {
           <MatrixPanel title="Sizes" note="SM / MD / LG">
             <View class="flex-row flex-wrap items-end gap-6">
               <View class="items-center gap-2">
-                <GlyphIcon name="prompt" size="sm" />
+                <PixelIcon name="terminal" size="sm" />
                 <Text class="font-mono text-[11px] text-muted-foreground">SM</Text>
               </View>
               <View class="items-center gap-2">
-                <GlyphIcon name="prompt" size="md" />
+                <PixelIcon name="terminal" size="md" />
                 <Text class="font-mono text-[11px] text-muted-foreground">MD</Text>
               </View>
               <View class="items-center gap-2">
-                <GlyphIcon name="prompt" size="lg" />
+                <PixelIcon name="terminal" size="lg" />
                 <Text class="font-mono text-[11px] text-muted-foreground">LG</Text>
               </View>
             </View>
@@ -1296,27 +1351,27 @@ function AsciiPrimitiveDemo(props: {
           <MatrixPanel title="Glyph vocabulary" note="TONES + LABELS">
             <View class="flex-row flex-wrap items-center gap-5">
               <View class="items-center gap-1">
-                <GlyphIcon name="prompt" size="lg" tone="accent" />
+                <PixelIcon name="terminal" size="lg" tone="primary" />
                 <Text class="font-mono text-[11px] text-muted-foreground">PROMPT</Text>
               </View>
               <View class="items-center gap-1">
-                <GlyphIcon name="check" size="lg" />
+                <PixelIcon name="check" size="lg" />
                 <Text class="font-mono text-[11px] text-muted-foreground">CHECK</Text>
               </View>
               <View class="items-center gap-1">
-                <GlyphIcon name="warning" size="lg" tone="danger" />
+                <PixelIcon name="warning-diamond" size="lg" tone="danger" />
                 <Text class="font-mono text-[11px] text-muted-foreground">WARNING</Text>
               </View>
               <View class="items-center gap-1">
-                <GlyphIcon name="arrowRight" size="lg" tone="muted" />
+                <PixelIcon name="arrow-right" size="lg" tone="muted" />
                 <Text class="font-mono text-[11px] text-muted-foreground">ARROW</Text>
               </View>
               <View class="items-center gap-1">
-                <GlyphIcon name="box" size="lg" />
+                <PixelIcon name="box" size="lg" />
                 <Text class="font-mono text-[11px] text-muted-foreground">BOX</Text>
               </View>
               <View class="items-center gap-1">
-                <GlyphIcon name="dot" size="lg" />
+                <PixelIcon name="circle" size="lg" />
                 <Text class="font-mono text-[11px] text-muted-foreground">DOT</Text>
               </View>
             </View>
@@ -1334,7 +1389,7 @@ function EmptyDemo() {
           <Empty class="flex-1">
             <EmptyHeader>
               <EmptyMedia>
-                <GlyphIcon name="box" size="lg" />
+                <PixelIcon name="box" size="lg" />
               </EmptyMedia>
               <EmptyTitle text="No projects yet" />
               <EmptyDescription text="You have not created any projects yet. Get started by creating your first project." />
@@ -1349,7 +1404,7 @@ function EmptyDemo() {
           <Empty class="flex-1 border-dashed">
             <EmptyHeader>
               <EmptyMedia>
-                <GlyphIcon name="dot" size="lg" />
+                <PixelIcon name="circle" size="lg" />
               </EmptyMedia>
               <EmptyTitle text="Cloud storage empty" />
               <EmptyDescription text="Upload files to your cloud storage to access them anywhere." />
@@ -1403,14 +1458,14 @@ function DisplayBasicDemo(props: { kind: string }) {
             <View class="w-full flex-col items-stretch gap-4 md:flex-row">
               <View class="min-w-0 flex-1">
                 <AspectRatio ratio={16 / 9}>
-                  <View class="h-full w-full items-center justify-center border-2 border-foreground bg-muted">
+                  <View class="h-full w-full items-center justify-center border border-border bg-muted">
                     <Text class="font-mono text-2xl font-bold tracking-widest text-accent-foreground">16:9</Text>
                   </View>
                 </AspectRatio>
               </View>
               <View class="w-full md:w-[180px]">
                 <AspectRatio ratio={1}>
-                  <View class="h-full w-full items-center justify-center border-2 border-foreground bg-card">
+                  <View class="h-full w-full items-center justify-center border border-border bg-card">
                     <Text class="font-mono text-xl font-bold tracking-widest">1:1</Text>
                   </View>
                 </AspectRatio>
@@ -1471,7 +1526,7 @@ function DisplayBasicDemo(props: { kind: string }) {
           <MatrixPanel title="With icon and counts" note="LABEL + TRAILING CONTENT">
             <View class="flex-row flex-wrap items-center gap-3">
               <Badge label="verified" variant="secondary">
-                <GlyphIcon name="check" size="sm" />
+                <PixelIcon name="check" size="sm" />
               </Badge>
               <Badge label="8" />
               <Badge label="99" variant="danger" />
@@ -1555,7 +1610,12 @@ function DisplayBasicDemo(props: { kind: string }) {
               <CardHeader
                 action={
                   <CardAction>
-                    <Button label="Sign up" variant="ghost" size="sm" />
+                    <Button
+                      label="Sign up"
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => showToast("Sign up", "Switched to account registration.", "info")}
+                    />
                   </CardAction>
                 }
               >
@@ -1573,8 +1633,16 @@ function DisplayBasicDemo(props: { kind: string }) {
                 </View>
               </CardContent>
               <CardFooter>
-                <Button label="Login" class="w-full" />
-                <Button label="Login with Google" variant="outline" />
+                <Button
+                  label="Login"
+                  class="w-full"
+                  onPress={() => showToast("Signed in", "Session authenticated.", "success")}
+                />
+                <Button
+                  label="Login with Google"
+                  variant="outline"
+                  onPress={() => showToast("OAuth", "Continue with Google selected.", "info")}
+                />
               </CardFooter>
             </Card>
           </MatrixPanel>
@@ -1590,7 +1658,12 @@ function DisplayBasicDemo(props: { kind: string }) {
                   <StatusLine label="STATE" value="READY" tone="success" />
                 </CardContent>
                 <CardFooter>
-                  <Button label="Open log" variant="ascii" size="sm" />
+                  <Button
+                    label="Open log"
+                    variant="ascii"
+                    size="sm"
+                    onPress={() => showToast("Build 042", "Opened bundle verification log.", "info")}
+                  />
                 </CardFooter>
               </Card>
             </StateCell>
@@ -1610,8 +1683,17 @@ function DisplayBasicDemo(props: { kind: string }) {
                   <Muted>Three components changed since the last verified build.</Muted>
                 </CardContent>
                 <CardFooter>
-                  <Button label="Run checks" size="sm" />
-                  <Button label="Review" variant="outline" size="sm" />
+                  <Button
+                    label="Run checks"
+                    size="sm"
+                    onPress={() => showToast("Checks queued", "Running 3 pending checks.", "info")}
+                  />
+                  <Button
+                    label="Review"
+                    variant="outline"
+                    size="sm"
+                    onPress={() => showToast("Review", "Opened diff for 3 components.", "info")}
+                  />
                 </CardFooter>
               </Card>
             </StateCell>
@@ -1625,13 +1707,18 @@ function DisplayBasicDemo(props: { kind: string }) {
             <EmptyState class="w-full">
               <EmptyStateHeader>
                 <EmptyStateMedia>
-                  <GlyphIcon name="box" size="lg" tone="accent" />
+                  <PixelIcon name="box" size="lg" tone="primary" />
                 </EmptyStateMedia>
                 <EmptyStateTitle text="No errors" />
                 <EmptyStateDescription text="The current run has no warnings or failed modules." />
               </EmptyStateHeader>
               <EmptyStateContent>
-                <Button label="View log" variant="outline" size="sm" />
+                <Button
+                  label="View log"
+                  variant="outline"
+                  size="sm"
+                  onPress={() => showToast("Build log", "0 errors, 0 warnings.", "info")}
+                />
                 <Badge label="clean run" variant="accent" />
               </EmptyStateContent>
             </EmptyState>
@@ -1640,13 +1727,17 @@ function DisplayBasicDemo(props: { kind: string }) {
             <EmptyState class="w-full border-solid">
               <EmptyStateHeader>
                 <EmptyStateMedia>
-                  <GlyphIcon name="slash" size="lg" />
+                  <PixelIcon name="code" size="lg" />
                 </EmptyStateMedia>
                 <EmptyStateTitle text="No documents" />
                 <EmptyStateDescription text="Create a document to start editing this workspace." />
               </EmptyStateHeader>
               <EmptyStateContent>
-                <Button label="New document" size="sm" />
+                <Button
+                  label="New document"
+                  size="sm"
+                  onPress={() => showToast("Document created", "Untitled draft opened.", "success")}
+                />
               </EmptyStateContent>
             </EmptyState>
           </MatrixPanel>
@@ -1659,7 +1750,7 @@ function DisplayBasicDemo(props: { kind: string }) {
             <ItemGroup>
               <Item>
                 <ItemMedia>
-                  <GlyphIcon name="box" size="md" tone="accent" />
+                  <PixelIcon name="box" size="md" tone="primary" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="Core runtime" />
@@ -1672,7 +1763,7 @@ function DisplayBasicDemo(props: { kind: string }) {
               <ItemSeparator />
               <Item selected>
                 <ItemMedia>
-                  <GlyphIcon name="slash" size="md" />
+                  <PixelIcon name="code" size="md" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="ASCII components" />
@@ -1685,7 +1776,7 @@ function DisplayBasicDemo(props: { kind: string }) {
               <ItemSeparator />
               <Item disabled>
                 <ItemMedia>
-                  <GlyphIcon name="dot" size="md" tone="muted" />
+                  <PixelIcon name="circle" size="md" tone="muted" />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle text="Overlay batch" />
@@ -1702,14 +1793,19 @@ function DisplayBasicDemo(props: { kind: string }) {
               <ItemGroup>
                 <Item>
                   <ItemMedia>
-                    <GlyphIcon name="prompt" size="md" tone="accent" />
+                    <PixelIcon name="terminal" size="md" tone="primary" />
                   </ItemMedia>
                   <ItemContent>
                     <ItemTitle text="Web bundle" />
                     <ItemDescription text="14.9 MB / ready" />
                   </ItemContent>
                   <ItemActions>
-                    <Button label="Open" size="sm" variant="outline" />
+                    <Button
+                      label="Open"
+                      size="sm"
+                      variant="outline"
+                      onPress={() => showToast("Web bundle", "Opened 14.9 MB build output.", "info")}
+                    />
                   </ItemActions>
                 </Item>
               </ItemGroup>
@@ -1770,21 +1866,22 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Label":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Associated label" note="REQUIRED">
-            <View class="w-full max-w-[480px] gap-3">
-              <Label label="PROJECT NAME" required />
-              <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+          <MatrixPanel title="Associated label" note="ABOVE CONTROL">
+            <View class="w-full max-w-[480px]">
+              <Label label="PROJECT NAME" required>
+                <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+              </Label>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="OPTIONAL" note="No required marker">
-              <View class="w-full gap-2">
+              <View class="w-full gap-1.5">
                 <Label label="DESCRIPTION" />
                 <Input placeholder="Optional note" accessibilityLabel="Description" />
               </View>
             </StateCell>
             <StateCell label="DISABLED" note="Muted but legible">
-              <View class="w-full gap-2">
+              <View class="w-full gap-1.5">
                 <Label label="READ ONLY" disabled />
                 <Input defaultValue="locked" readonly accessibilityLabel="Read only" />
               </View>
@@ -2279,12 +2376,12 @@ function FormDemo(props: { kind: string }) {
           <MatrixPanel title="Choice card" note="RADIO + FIELD CONTENT">
             <RadioGroup value="kubernetes" accessibilityLabel="Compute environment">
               <View class="gap-3">
-                <View class="border-2 border-primary bg-card p-3">
+                <View class="border border-primary bg-card p-3">
                   <Radio value="kubernetes" label="Kubernetes">
                     <Muted>Run GPU workloads on a Kubernetes cluster.</Muted>
                   </Radio>
                 </View>
-                <View class="border-2 border-border bg-background p-3">
+                <View class="border border-border bg-background p-3">
                   <Radio value="vm" label="Virtual machine">
                     <Muted>Access a VM-configured cluster.</Muted>
                   </Radio>
@@ -2530,7 +2627,7 @@ function FormDemo(props: { kind: string }) {
               <Slider defaultValue={66} disabled accessibilityLabel="Locked density" />
             </StateCell>
           </View>
-          <View class="h-48 flex-row items-end gap-8 border-t-2 border-border pt-4">
+          <View class="h-48 flex-row items-end gap-8 border-t border-border pt-4">
             <Slider orientation="vertical" defaultValue={50} accessibilityLabel="Vertical volume" />
             <Slider orientation="vertical" defaultValue={[20, 80]} accessibilityLabel="Vertical range" />
           </View>
@@ -2599,7 +2696,11 @@ function FormDemo(props: { kind: string }) {
           <MatrixPanel title="With button" note="COMPOSED ACTION">
             <View class="w-full max-w-[560px] gap-2">
               <Textarea defaultValue="Please review the release notes." accessibilityLabel="Message draft" />
-              <Button label="Send message" size="sm" />
+              <Button
+                label="Send message"
+                size="sm"
+                onPress={() => showToast("Message sent", "Release notes draft dispatched.", "success")}
+              />
             </View>
           </MatrixPanel>
         </View>
@@ -2760,7 +2861,7 @@ function OverlayDemo(props: { kind: string }) {
                       </View>
                       <Button label="+" size="sm" variant="outline" />
                     </View>
-                    <View class="h-[120px] flex-row items-end gap-1 border-b-2 border-border p-1">
+                    <View class="h-[120px] flex-row items-end gap-1 border-b border-border p-1">
                       {[40, 46, 38, 52, 42, 48, 36, 44, 50, 40, 46, 38, 54].map((height) => (
                         <View class="flex-1 items-center">
                           <View class={`w-[80%] bg-foreground`} style={{ height: `${height}%` }} />
@@ -3076,8 +3177,8 @@ function MenuDemo(props: { kind: string }) {
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
                 <Eyebrow>STATE</Eyebrow>
-                <Mono>SELECTED / {accountSelection()}</Mono>
-                <Mono>MENU / {accountOpen() ? "OPEN" : "CLOSED"}</Mono>
+                <Mono>{`SELECTED / ${accountSelection()}`}</Mono>
+                <Mono>{`MENU / ${accountOpen() ? "OPEN" : "CLOSED"}`}</Mono>
               </View>
             </View>
           </MatrixPanel>
@@ -3119,9 +3220,9 @@ function MenuDemo(props: { kind: string }) {
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
                 <Eyebrow>TRIGGER</Eyebrow>
-                <Mono>GRID / {showGrid() ? "ON" : "OFF"}</Mono>
-                <Mono>SNAP / {snapToPixels() ? "ON" : "OFF"}</Mono>
-                <Mono>DENSITY / {density()}</Mono>
+                <Mono>{`GRID / ${showGrid() ? "ON" : "OFF"}`}</Mono>
+                <Mono>{`SNAP / ${snapToPixels() ? "ON" : "OFF"}`}</Mono>
+                <Mono>{`DENSITY / ${density()}`}</Mono>
               </View>
             </View>
           </MatrixPanel>
@@ -3235,7 +3336,7 @@ function MenuDemo(props: { kind: string }) {
       return (
         <View class="w-full flex-col gap-3">
           <ApplicationMenuBar />
-          <View class="border-2 border-border bg-card p-4">
+          <View class="border border-border bg-card p-4">
             <Text class="font-mono text-xs font-bold text-foreground">
               File   Edit   View   Window   Help
             </Text>
@@ -3296,7 +3397,8 @@ function MenuDemo(props: { kind: string }) {
           </View>
         </View>
       );
-    case "Combobox":
+    case "Combobox": {
+      const singleCombo = signal<string[]>([]);
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Multi-select" note={`${comboValue().length} SELECTED`}>
@@ -3320,13 +3422,19 @@ function MenuDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="SINGLE" note="One selection">
-              <Combobox placeholder="Select a theme" accessibilityLabel="Theme tone">
+            <StateCell label="SINGLE" note={`VALUE / ${singleCombo()[0]?.toUpperCase() ?? "NONE"}`}>
+              <Combobox
+                value={singleCombo()}
+                placeholder="Select a theme"
+                accessibilityLabel="Theme tone"
+                onValueChange={(event) => singleCombo.set(event.value)}
+              >
                 <ComboboxTrigger />
                 <ComboboxContent>
                   <ComboboxItem value="paper" title="Paper" />
                   <ComboboxItem value="ink" title="Ink" />
                   <ComboboxItem value="acid" title="Acid" />
+                  <ComboboxEmpty label="No matching theme" />
                 </ComboboxContent>
               </Combobox>
             </StateCell>
@@ -3342,6 +3450,7 @@ function MenuDemo(props: { kind: string }) {
           </View>
         </View>
       );
+    }
     case "Command":
       return (
         <View class="w-full gap-4">
@@ -3364,8 +3473,6 @@ function MenuDemo(props: { kind: string }) {
               ]}
               placeholder="Search commands..."
               accessibilityLabel="Parts command palette"
-              renderItem={(entry) => <CommandRow entry={entry} />}
-              renderGroup={(group) => <CommandHeading group={group} />}
               renderItem={(entry) => <CommandRow entry={entry} />}
               renderGroup={(group) => <CommandHeading group={group} />}
             />
@@ -3511,8 +3618,8 @@ function NavigationDemo(props: { kind: string }) {
                   <CarouselContent>
                     {[1, 2, 3, 4, 5].map((index) => (
                       <CarouselItem accessibilityLabel={`Release slide ${index}`}>
-                        <View class="border-2 border-border bg-card p-2">
-                          <View class="h-[180px] items-center justify-center border-2 border-foreground bg-muted">
+                        <View class="border border-border bg-card p-2">
+                          <View class="h-[180px] items-center justify-center border border-border bg-muted">
                             <Text class="font-mono text-4xl font-bold tracking-widest text-accent-foreground">
                               {String(index)}
                             </Text>
@@ -3545,7 +3652,7 @@ function NavigationDemo(props: { kind: string }) {
                   <CarouselContent>
                     {["ALPHA", "BETA", "GAMMA"].map((label) => (
                       <CarouselItem accessibilityLabel={`Vertical slide ${label}`}>
-                        <View class="h-[140px] items-center justify-center border-2 border-foreground bg-card p-4">
+                        <View class="h-[140px] items-center justify-center border border-border bg-card p-4">
                           <Text class="font-mono text-lg font-bold tracking-widest">{label}</Text>
                           <Muted>Native vertical movement</Muted>
                         </View>
@@ -3617,15 +3724,15 @@ function NavigationDemo(props: { kind: string }) {
               <CollapsibleTrigger label="Toggle repositories" />
             </View>
             <View class="gap-2 pt-2">
-              <View class="border-2 border-border px-4 py-2">
+              <View class="border border-border px-4 py-2">
                 <Mono>@nsh-ascii/primitives</Mono>
               </View>
               <CollapsibleContent>
                 <View class="gap-2">
-                  <View class="border-2 border-border px-4 py-2">
+                  <View class="border border-border px-4 py-2">
                     <Mono>@nsh-ascii/tokens</Mono>
                   </View>
-                  <View class="border-2 border-border px-4 py-2">
+                  <View class="border border-border px-4 py-2">
                     <Mono>@nsh-ascii/cli</Mono>
                   </View>
                 </View>
@@ -3660,7 +3767,11 @@ function NavigationDemo(props: { kind: string }) {
                     </View>
                   </CardContent>
                   <CardFooter>
-                    <Button label="Save changes" size="sm" />
+                    <Button
+                      label="Save changes"
+                      size="sm"
+                      onPress={() => showToast("Account saved", "Profile settings updated.", "success")}
+                    />
                   </CardFooter>
                 </Card>
               </TabsContent>
@@ -3737,52 +3848,58 @@ function NavigationDemo(props: { kind: string }) {
           </View>
         </View>
       );
-    case "Toolbar":
+    case "Toolbar": {
+      const lastAction = signal("NONE");
+      const fire = (name: string) => () => {
+        lastAction.set(name.toUpperCase());
+        showToast("Toolbar", `Action: ${name}`, "info");
+      };
       return (
         <View class="w-full gap-4" testID="core-toolbar">
-          <MatrixPanel title="Horizontal" note="KEYBOARD + POINTER TOOLBAR">
+          <MatrixPanel title="Horizontal" note={`LAST / ${lastAction()}`}>
             <Toolbar accessibilityLabel="Document actions">
               <View class="w-full flex-row flex-wrap items-center gap-2">
                 <ToolbarGroup accessibilityLabel="History">
-                  <Button label="Back" variant="outline" size="sm" />
-                  <Button label="Forward" variant="outline" size="sm" />
+                  <Button label="Back" variant="outline" size="sm" onPress={fire("Back")} />
+                  <Button label="Forward" variant="outline" size="sm" onPress={fire("Forward")} />
                 </ToolbarGroup>
                 <ToolbarSeparator />
                 <ToolbarGroup accessibilityLabel="Document">
-                  <Button label="Open" variant="ghost" size="sm" />
-                  <Button label="Save" size="sm" />
+                  <Button label="Open" variant="ghost" size="sm" onPress={fire("Open")} />
+                  <Button label="Save" size="sm" onPress={fire("Save")} />
                 </ToolbarGroup>
               </View>
             </Toolbar>
           </MatrixPanel>
           <MatrixPanel title="Publish" note="ACCENT ACTION">
             <View class="flex-row flex-wrap items-center gap-2">
-              <Button label="Preview" variant="outline" size="sm" />
-              <Button label="Ship" variant="ascii" size="sm" />
+              <Button label="Preview" variant="outline" size="sm" onPress={fire("Preview")} />
+              <Button label="Ship" variant="ascii" size="sm" onPress={fire("Ship")} />
             </View>
           </MatrixPanel>
           <MatrixPanel title="Vertical" note="SIDE-RAIL">
             <View class="w-fit">
               <Toolbar orientation="vertical" accessibilityLabel="Vertical document actions">
                 <ToolbarGroup accessibilityLabel="History">
-                  <Button label="Back" variant="outline" size="sm" />
-                  <Button label="Forward" variant="outline" size="sm" />
+                  <Button label="Back" variant="outline" size="sm" onPress={fire("Back")} />
+                  <Button label="Forward" variant="outline" size="sm" onPress={fire("Forward")} />
                 </ToolbarGroup>
                 <ToolbarSeparator orientation="vertical" />
                 <ToolbarGroup accessibilityLabel="Document">
-                  <Button label="Open" variant="ghost" size="sm" />
-                  <Button label="Save" size="sm" />
+                  <Button label="Open" variant="ghost" size="sm" onPress={fire("Open")} />
+                  <Button label="Save" size="sm" onPress={fire("Save")} />
                 </ToolbarGroup>
               </Toolbar>
             </View>
           </MatrixPanel>
         </View>
       );
+    }
     case "Resizable":
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Default" note="NESTED SPLIT">
-            <View class="h-[260px] w-full max-w-[560px] border-2 border-border">
+            <View class="h-[260px] w-full max-w-[560px] border border-border">
               <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize panels">
                 <ResizablePanel size={220} minSize={140}>
                   <View class="h-full gap-2 bg-card p-4">
@@ -3812,7 +3929,7 @@ function NavigationDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <MatrixPanel title="With handle" note="VISIBLE GRIP">
-            <View class="h-[220px] w-full max-w-[560px] border-2 border-border">
+            <View class="h-[220px] w-full max-w-[560px] border border-border">
               <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize workspace">
                 <ResizablePanel size={180} minSize={120}>
                   <View class="h-full gap-2 bg-card p-4">
@@ -3838,7 +3955,7 @@ function NavigationDemo(props: { kind: string }) {
       return (
         <View class="w-full flex-col gap-4 lg:flex-row lg:items-start">
           <MatrixPanel title="Vertical" note="TAGS / 50 ROWS">
-            <ScrollArea class="h-[280px] w-full max-w-[240px] border-2 border-border p-3">
+            <ScrollArea class="h-[280px] w-full max-w-[240px] border border-border p-3">
               <View class="gap-2">
                 <Text class="text-sm font-bold">Tags</Text>
                 {Array.from({ length: 50 }, (_, index) => (
@@ -3851,11 +3968,11 @@ function NavigationDemo(props: { kind: string }) {
             </ScrollArea>
           </MatrixPanel>
           <MatrixPanel title="Horizontal" note="ARTWORK STRIP">
-            <ScrollArea orientation="horizontal" class="w-full max-w-[520px] border-2 border-border p-3">
+            <ScrollArea orientation="horizontal" class="w-full max-w-[520px] border border-border p-3">
               <View class="flex-row gap-3">
                 {["ORNELLA BINNI", "TOM BYROM", "VLADIMIR MALYAVKO"].map((artist, index) => (
                   <View class="w-[220px] shrink-0 gap-2">
-                    <View class="h-[180px] items-center justify-center border-2 border-foreground bg-muted">
+                    <View class="h-[180px] items-center justify-center border border-border bg-muted">
                       <Text class="font-mono text-3xl font-bold tracking-widest text-accent-foreground">
                         {`0${index + 1}`}
                       </Text>
@@ -3870,7 +3987,7 @@ function NavigationDemo(props: { kind: string }) {
       );
     case "Sidebar":
       return (
-        <View class="h-[520px] w-full border-2 border-border">
+        <View class="h-[520px] w-full border border-border">
           <Sidebar class="h-[520px] max-w-[260px]">
             <SidebarHeader>
               <Text class="font-mono text-sm font-bold tracking-widest">NSH://</Text>
@@ -3916,11 +4033,11 @@ function NavigationDemo(props: { kind: string }) {
               <Text class="text-sm text-muted-foreground">Dashboard</Text>
             </View>
             <View class="flex-row gap-3">
-              <View class="h-24 flex-1 border-2 border-border bg-muted" />
-              <View class="h-24 flex-1 border-2 border-border bg-muted" />
-              <View class="h-24 flex-1 border-2 border-border bg-muted" />
+              <View class="h-24 flex-1 border border-border bg-muted" />
+              <View class="h-24 flex-1 border border-border bg-muted" />
+              <View class="h-24 flex-1 border border-border bg-muted" />
             </View>
-            <View class="min-h-[220px] flex-1 border-2 border-border bg-card p-4">
+            <View class="min-h-[220px] flex-1 border border-border bg-card p-4">
               <Eyebrow>INSET</Eyebrow>
               <Muted>The sidebar inset holds the routed workspace content.</Muted>
             </View>
@@ -3933,59 +4050,21 @@ function NavigationDemo(props: { kind: string }) {
 }
 
 function EmojiPickerDemo() {
-  const webEmoji = ["😀", "😄", "😎", "🤖", "👀", "🎉", "🚀", "👍", "❤️", "🔥", "🙏", "✅"];
   return (
     <View class="w-full max-w-[560px] gap-3">
       <View class="flex-row items-center justify-between gap-3">
         <Eyebrow>PICKER / GROUPS + RECENTS</Eyebrow>
         <Text class="font-mono text-xs font-bold uppercase">{`PICKED / ${pickedEmoji()}`}</Text>
       </View>
-      <View class="relative">
-        <EmojiPicker
-          accessibilityLabel="Choose an emoji"
-          placeholder="Search emoji"
-          recent={["🎉", "🚀", "👀", "👍"]}
-          class="flex h-[360px] w-full flex-col border-2 border-foreground bg-background"
-          listClass="h-[260px]"
-          itemClass="size-9 items-center justify-center border border-border hover:bg-accent focus:bg-accent"
-          onSelect={(event) => pickedEmoji.set(event.emoji)}
-        />
-        <View class="absolute left-3 right-3 top-12 flex-col gap-2 bg-background p-2">
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              RECENT
-            </Text>
-            <View class="flex-row flex-wrap gap-1">
-              {webEmoji.map((emoji) => (
-                <View
-                  class="size-9 items-center justify-center border border-border hover:bg-accent"
-                  role="button"
-                  accessibilityLabel={`Choose ${emoji}`}
-                  onPress={() => pickedEmoji.set(emoji)}
-                >
-                  <Text class="text-center text-lg">{emoji}</Text>
-                </View>
-              ))}
-            </View>
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              SMILEYS / PEOPLE
-            </Text>
-            <View class="flex-row flex-wrap gap-1">
-              {webEmoji.slice(4).map((emoji) => (
-                <View
-                  class="size-9 items-center justify-center border border-border hover:bg-accent"
-                  role="button"
-                  accessibilityLabel={`Choose ${emoji}`}
-                  onPress={() => pickedEmoji.set(emoji)}
-                >
-                  <Text class="text-center text-lg">{emoji}</Text>
-                </View>
-              ))}
-            </View>
-            <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-              Web fallback grid; native NSH runtimes show the full searchable catalog.
-            </Text>
-        </View>
-      </View>
+      <EmojiPicker
+        accessibilityLabel="Choose an emoji"
+        placeholder="Search emoji"
+        recent={["🎉", "🚀", "👀", "👍"]}
+        class="flex h-[360px] w-full flex-col border border-border bg-card"
+        listClass="h-[260px]"
+        itemClass="size-9 items-center justify-center border border-border hover:bg-secondary focus:bg-secondary"
+        onSelect={(event) => pickedEmoji.set(event.emoji)}
+      />
     </View>
   );
 }
@@ -4028,7 +4107,7 @@ function DataDemo(props: { kind: string }) {
             <ChartLine dataKey="builds" dot />
             <ChartBar dataKey="errors" />
           </Chart>
-          <View class="border-2 border-border bg-card p-3">
+          <View class="border border-border bg-card p-3">
             <Text class="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               NATIVE MINI CHART / PLOT
             </Text>
@@ -4113,7 +4192,7 @@ function DataDemo(props: { kind: string }) {
               { component: "Chart", family: "data", state: "ready", coverage: "100%" },
             ]}
           />
-          <View class="flex-row flex-wrap items-center gap-2 border-t-2 border-border pt-3">
+          <View class="flex-row flex-wrap items-center gap-2 border-t border-border pt-3">
             <Button
               label="Fit coverage"
               size="sm"
@@ -4198,7 +4277,12 @@ function ChatDemo(props: { kind: string }) {
                 <Attachment name="selected-file.pdf" meta="PDF / 2.4 MB" glyph="PDF" status="ready" />
                 <Attachment name="design-system.zip" meta="Uploading / 64%" glyph="ZIP" status="uploading" />
                 <Attachment name="financial-model.xlsx" meta="Upload failed / retry" glyph="XLS" status="error">
-                  <Button label="Retry" size="sm" variant="outline" />
+                  <Button
+                    label="Retry"
+                    size="sm"
+                    variant="outline"
+                    onPress={() => showToast("Retry queued", "Re-uploading financial-model.xlsx.", "info")}
+                  />
                 </Attachment>
               </View>
             </MatrixPanel>
@@ -4214,7 +4298,12 @@ function ChatDemo(props: { kind: string }) {
                         <AttachmentDescription text="PDF / 2.4 MB" />
                       </AttachmentContent>
                       <AttachmentActions>
-                        <Button label="GET" size="sm" variant="secondary" />
+                        <Button
+                          label="GET"
+                          size="sm"
+                          variant="secondary"
+                          onPress={() => showToast("Download", "Fetching sales-dashboard.pdf (2.4 MB).", "info")}
+                        />
                       </AttachmentActions>
                     </View>
                   }
@@ -4377,10 +4466,10 @@ function ChatDemo(props: { kind: string }) {
           </MatrixPanel>
           <MatrixPanel title="States" note="BORDER / LINK / DANGER">
             <View class="w-full max-w-[560px] gap-2">
-              <View class="border-b-2 border-border pb-2">
+              <View class="border-b border-border pb-2">
                 <Marker label="Switched to release-candidate" rule={false} />
               </View>
-              <View class="border-b-2 border-border pb-2">
+              <View class="border-b border-border pb-2">
                 <Marker label="Reviewed 8 related files" rule={false} />
               </View>
               <Marker label="[L] View the pull request" rule={false} tone="accent" />
@@ -4506,8 +4595,8 @@ function ChatDemo(props: { kind: string }) {
     case "MessageScroller":
       return (
         <MessageScrollerProvider>
-          <View class="h-[360px] w-full flex-col overflow-hidden border-2 border-border bg-card">
-            <View class="flex-row items-start gap-3 border-b-2 border-border px-4 py-3">
+          <View class="h-[360px] w-full flex-col overflow-hidden border border-border bg-card">
+            <View class="flex-row items-start gap-3 border-b border-border px-4 py-3">
               <View class="flex-1 gap-1">
                 <Text class="font-mono text-sm font-bold">New chat</Text>
                 <Text class="text-xs text-muted-foreground">How can I help you today?</Text>
@@ -4598,7 +4687,7 @@ function ChatDemo(props: { kind: string }) {
               </View>
               </MessageScrollerContent>
             </MessageScrollerViewport>
-            <View class="flex-row items-center gap-2 border-t-2 border-border px-4 py-3">
+            <View class="flex-row items-center gap-2 border-t border-border px-4 py-3">
               <Text class="flex-1 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                 STREAM / ANCHOR / SCROLL
               </Text>
@@ -4854,10 +4943,61 @@ function renderDemo(name: string) {
       return <AsciiPrimitiveDemo kind="dither" />;
     case "DotMatrix":
       return <AsciiPrimitiveDemo kind="dots" />;
+    case "DotDigits":
+      return (
+        <View class="w-full gap-4">
+          <MatrixPanel title="Dot digits / 5x7 matrix readouts" note="LED + BRAILLE + UNICODE">
+            <View class="flex-col gap-5">
+              <View class="gap-2">
+                <Eyebrow>LED / ACCENT TELEMETRY</Eyebrow>
+                <View class="flex-row flex-wrap items-center gap-6">
+                  <DotDigits value="98.4%" style="led" tone="accent" size="md" />
+                  <DotDigits value="12:48" style="led" size="lg" />
+                  <DotDigits value="-04" style="led" tone="danger" size="sm" />
+                </View>
+              </View>
+              <View class="gap-2">
+                <Eyebrow>BRAILLE 2x4 / COMPACT TEXT</Eyebrow>
+                <View class="flex-row flex-wrap items-center gap-6">
+                  <DotDigits value="2026" style="braille" tone="accent" size="lg" />
+                  <DotDigits value="OK 99%" style="braille" size="md" />
+                </View>
+              </View>
+              <View class="gap-2">
+                <Eyebrow>UNICODE BLOCK GRID</Eyebrow>
+                <DotDigits value="42MS" style="unicode" size="sm" />
+              </View>
+            </View>
+          </MatrixPanel>
+        </View>
+      );
     case "Cursor":
       return <AsciiPrimitiveDemo kind="cursor" />;
-    case "GlyphIcon":
-      return <AsciiPrimitiveDemo kind="glyph" />;
+    case "PixelIcon":
+      return (
+        <View class="gap-5">
+          <View class="flex-row flex-wrap items-center gap-4 border border-border bg-card p-5">
+            {["home", "terminal", "search", "wifi", "cpu", "sliders", "lock", "bell", "play", "sun", "moon", "check"].map(
+              (iconName) => (
+                <View class="w-[84px] items-center gap-2 border border-border bg-background p-3">
+                  <PixelIcon name={iconName} size="lg" />
+                  <Text class="font-mono text-[10px] text-muted-foreground">{iconName}</Text>
+                </View>
+              ),
+            )}
+          </View>
+          <View class="flex-row flex-wrap items-center gap-4 border border-border bg-card p-4">
+            <PixelIcon name="terminal" size="xs" />
+            <PixelIcon name="terminal" size="sm" />
+            <PixelIcon name="terminal" size="md" />
+            <PixelIcon name="terminal" size="lg" tone="primary" />
+            <PixelIcon name="warning-diamond" size="xl" tone="danger" />
+            <Text class="font-mono text-xs text-muted-foreground">
+              Pixelarticons (704 icons) · Gerrit Halfmann · MIT License · Open the Icons page to browse all
+            </Text>
+          </View>
+        </View>
+      );
     case "Button":
       return <ButtonDemo />;
     case "IconButton":

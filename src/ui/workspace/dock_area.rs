@@ -15,7 +15,7 @@ pub use nsh_base::dock::{
 };
 
 const ROOT: &str = "relative flex h-full min-h-48 w-full overflow-hidden rounded-none \
-    border-2 border-foreground bg-background font-mono text-foreground";
+    border border-border bg-card font-mono text-foreground";
 
 /// A dockable workspace with a square terminal-paper frame.
 pub fn dock_area() -> DockAreaElement {

@@ -9,17 +9,17 @@ const CONTENT_VERTICAL: &str = "flex w-full flex-col gap-3 overflow-hidden";
 const ITEM_HORIZONTAL: &str = "w-full shrink-0";
 const ITEM_VERTICAL: &str = "w-full shrink-0";
 const CONTROL: &str = "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-none \
-    border-2 border-foreground bg-background px-2 font-mono text-xs font-bold uppercase \
-    tracking-wider text-foreground hover:bg-foreground hover:text-background \
+    border border-border bg-card px-2 font-mono text-xs font-bold uppercase \
+    tracking-wider text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:border-border disabled:bg-muted \
     disabled:text-muted-foreground disabled:opacity-100";
 const PAGINATION: &str = "flex flex-row items-center justify-center gap-1";
 const PAGINATION_ITEM: &str = "flex h-6 w-6 cursor-pointer items-center justify-center \
-    rounded-none border-2 border-foreground bg-background font-mono text-[11px] font-bold \
-    text-foreground hover:bg-foreground hover:text-background selected:bg-primary \
-    selected:text-primary-foreground disabled:pointer-events-none disabled:border-border \
-    disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    rounded-none border border-border bg-card font-mono text-[11px] font-bold \
+    text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground selected:border-primary \
+    selected:bg-primary selected:text-primary-foreground disabled:pointer-events-none \
+    disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
 
 /// Direction of a `Carousel`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

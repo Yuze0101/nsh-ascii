@@ -10,14 +10,14 @@ mod component {
     use super::LinkOpenWith;
     use crate::cn::cn;
 
-    const BASE: &str = "inline-flex w-fit shrink-0 self-start cursor-pointer items-center rounded-none border-2 \
+    const BASE: &str = "inline-flex w-fit shrink-0 self-start cursor-pointer items-center rounded-none border \
         border-transparent px-1 font-mono text-sm text-foreground underline decoration-current \
-        decoration-2 underline-offset-4 transition hover:bg-foreground hover:text-background \
-        hover:no-underline focus-visible:outline-none focus-visible:ring-2 \
+        underline-offset-4 transition hover:text-primary \
+        focus-visible:outline-none focus-visible:ring-2 \
         focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background \
         disabled:pointer-events-none disabled:text-muted-foreground disabled:no-underline \
         disabled:opacity-100";
-    const CURRENT: &str = "border-foreground bg-foreground text-background no-underline";
+    const CURRENT: &str = "border-primary bg-accent text-accent-foreground no-underline";
 
     fn link_classes(current: bool) -> SharedString {
         cn([BASE, if current { CURRENT } else { "" }])

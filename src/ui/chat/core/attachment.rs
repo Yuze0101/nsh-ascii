@@ -4,12 +4,13 @@ use nsh_core::element::ImageSrc;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const BASE: &str =
-    "flex w-full flex-row items-center gap-3 rounded-none border-2 bg-background p-3 font-mono";
-const BASE_VERTICAL: &str = "flex w-28 flex-col items-start gap-2 rounded-none border-2 \
+    "flex w-full flex-row items-center gap-3 rounded-none border bg-background p-3 font-mono";
+const BASE_VERTICAL: &str = "flex w-28 flex-col items-start gap-2 rounded-none border \
     bg-background p-2 font-mono";
-const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border-2 \
+const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border \
     font-mono text-[11px] font-bold uppercase tracking-widest";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const NAME: &str = "truncate font-mono text-xs font-bold";
@@ -72,6 +73,14 @@ impl AttachmentStatus {
                 "border-destructive bg-destructive text-background",
                 "text-destructive",
             ),
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            AttachmentStatus::Ready => "file",
+            AttachmentStatus::Uploading => "upload",
+            AttachmentStatus::Error => "warning-diamond",
         }
     }
 
@@ -151,11 +160,20 @@ pub fn Attachment(props: AttachmentProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                 .gap_3()
                 .style_when(structured, |style| style.hidden())
                 .child(
-                    text(move || glyph.get().unwrap_or_else(|| SharedString::from("FILE")))
+                    view()
                         .app_class(move || {
-                            let (_, glyph, _) = props.status.get().classes();
-                            Some(cn([GLYPH, glyph]))
-                        }),
+                            let (_, glyph_cls, _) = props.status.get().classes();
+                            Some(cn([GLYPH, glyph_cls]))
+                        })
+                        .child(dynamic(move || match glyph.get() {
+                            Some(value) => text(value).into_element(),
+                            None => pixel_icon_inline(
+                                props.status.get().icon(),
+                                PixelIconSize::Sm,
+                                PixelIconTone::Inherit,
+                            )
+                            .into_element(),
+                        })),
                 )
                 .child(
                     view()

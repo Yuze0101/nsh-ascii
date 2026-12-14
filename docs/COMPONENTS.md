@@ -34,7 +34,8 @@ below remain the component-by-component implementation checklist.
 | [x] | `AsciiRule` | Labeled rules and repeated ASCII dividers |
 | [x] | `PixelGrid` | Fixed pixel-cell grid surface |
 | [x] | `DitherSurface` | Optional dither/scanline surface |
-| [x] | `DotMatrix` | Depth values through an ordered ASCII dither |
+| [x] | `DotMatrix` | Unicode shade, 2x4 Braille and physical LED dot-matrix renderer |
+| [x] | `DotDigits` | 5x7 matrix-dot numerals and telemetry readouts |
 | [x] | `Cursor` | Blink/static terminal cursor |
 | [x] | `GlyphIcon` | ASCII/pixel glyph lookup |
 

@@ -2,10 +2,12 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 const ROOT: &str = "relative flex flex-1 flex-col";
-const JUMP: &str = "mt-2 self-end border-2 border-foreground bg-background px-2 py-1 \
+const JUMP: &str = "mt-2 self-end border border-border bg-card px-2 py-1 \
     font-mono text-[11px] font-bold uppercase tracking-widest text-foreground \
-    hover:bg-foreground hover:text-background";
+    hover:border-foreground hover:bg-secondary hover:text-foreground";
 
 /// Props for [`MessageScroller`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -50,8 +52,16 @@ pub fn MessageScroller(props: MessageScrollerProps, _cx: Scope<NoEvent>) -> impl
                     .role(AccessibilityRole::Button)
                     .app_class(Some(SharedString::from(JUMP)))
                     .label("Jump to latest message")
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
                     .on_press(move || jump_ref.scroll_to_end(true))
-                    .child(text("[ JUMP TO LATEST ]"))
+                    .child(pixel_icon_inline(
+                        "arrow-down",
+                        PixelIconSize::Xs,
+                        PixelIconTone::Inherit,
+                    ))
+                    .child(text("JUMP TO LATEST"))
                     .into_element()
             })
         }))

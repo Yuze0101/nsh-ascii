@@ -42,10 +42,10 @@ pub fn Toolbar(props: ToolbarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .accessibility_label(props.accessibility_label)
         .app_class(Some(SharedString::from(match orientation {
             ToolbarOrientation::Horizontal => {
-                "flex flex-row items-center gap-2 border-2 border-foreground bg-background p-2"
+                "flex flex-row items-center gap-2 border border-border bg-card p-2"
             }
             ToolbarOrientation::Vertical => {
-                "flex flex-col items-stretch gap-2 border-2 border-foreground bg-background p-2"
+                "flex flex-col items-stretch gap-2 border border-border bg-card p-2"
             }
         })))
         .child(props.children)
@@ -86,8 +86,8 @@ pub struct ToolbarSeparatorProps {
 pub fn ToolbarSeparator(props: ToolbarSeparatorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view().accessibility_elements_hidden(true).child(
         text(match props.orientation.get() {
-            ToolbarOrientation::Horizontal => "|",
-            ToolbarOrientation::Vertical => "---",
+            ToolbarOrientation::Horizontal => "│",
+            ToolbarOrientation::Vertical => "───",
         })
         .app_class(Some(SharedString::from(
             "font-mono text-xs text-muted-foreground",
@@ -106,7 +106,7 @@ impl ToolbarElement {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = "flex items-center gap-2 flex flex-row items-center gap-2 border-2 border-foreground bg-background p-2 \
+        let all = "flex items-center gap-2 flex flex-row items-center gap-2 border border-border bg-card p-2 \
                    flex flex-col items-stretch gap-2 font-mono text-xs text-muted-foreground";
         let unknown = crate::cn::unknown_classes(all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

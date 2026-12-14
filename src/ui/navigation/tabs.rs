@@ -54,8 +54,8 @@ fn list_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Share
             TabsOrientation::Vertical => "flex-col",
         },
         match variant {
-            TabsListVariant::Boxed => "border-2 border-foreground bg-background p-1",
-            TabsListVariant::Line => "gap-2 border-b-2 border-foreground bg-transparent p-0",
+            TabsListVariant::Boxed => "border border-border bg-secondary p-1",
+            TabsListVariant::Line => "gap-2 border-b border-border bg-transparent p-0",
         },
     ])
 }
@@ -63,7 +63,7 @@ fn list_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Share
 fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> SharedString {
     cn([
         "relative inline-flex h-8 flex-auto cursor-pointer items-center justify-center gap-2 \
-         whitespace-nowrap rounded-none px-3 font-mono text-xs font-bold uppercase \
+         overflow-hidden whitespace-nowrap rounded-none px-3 font-mono text-xs font-bold uppercase \
          tracking-widest text-muted-foreground transition hover:text-foreground \
          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
          disabled:pointer-events-none disabled:border-border disabled:bg-muted \
@@ -74,12 +74,12 @@ fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Sh
         },
         match variant {
             TabsListVariant::Boxed => {
-                "border-2 border-transparent selected:border-foreground \
-                 selected:bg-foreground selected:text-background"
+                "border border-transparent border-b-2 selected:border-border \
+                 selected:border-b-primary selected:bg-card selected:text-foreground"
             }
             TabsListVariant::Line => {
-                "border-b-2 border-transparent px-2 selected:border-b-4 \
-                 selected:border-foreground selected:text-foreground"
+                "border-b-2 border-transparent px-2 \
+                 selected:border-primary selected:text-foreground"
             }
         },
     ])

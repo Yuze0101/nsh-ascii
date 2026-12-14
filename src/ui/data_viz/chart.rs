@@ -18,7 +18,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 
 const CHART_ROOT: &str = "relative flex aspect-video min-h-56 w-full flex-col justify-center \
-    border-2 border-foreground bg-background p-3 font-mono text-xs text-foreground";
+    border border-border bg-card p-3 font-mono text-xs text-foreground";
 const PLOT: &str = "relative min-h-40 w-full flex-1 font-mono text-foreground";
 const TICK: &str = "pt-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground";
 const Y_TICK: &str = "pr-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground";
@@ -27,7 +27,7 @@ const CURSOR_BAND: &str = "bg-muted";
 const CURSOR_LINE: &str = "h-full w-px bg-border";
 const HOVER_DOT: &str = "size-2";
 
-const SPARK_ROOT: &str = "flex flex-col gap-3 border-2 border-foreground bg-background p-3 \
+const SPARK_ROOT: &str = "flex flex-col gap-3 border border-border bg-card p-3 \
     font-mono text-foreground";
 const SPARK_ROW: &str = "flex flex-row items-center gap-3";
 const SPARK_LABEL: &str = "w-24 shrink-0 truncate text-[11px] font-bold uppercase tracking-widest";
@@ -39,11 +39,11 @@ const LEGEND: &str = "flex flex-row flex-wrap items-center justify-center gap-4 
 const LEGEND_ITEM: &str = "flex items-center gap-1.5";
 const LEGEND_SWATCH: &str = "h-2 w-3 shrink-0 border border-foreground";
 
-const TOOLTIP: &str = "grid w-fit min-w-[8rem] items-start gap-1.5 border-2 border-foreground \
+const TOOLTIP: &str = "grid w-fit min-w-[8rem] items-start gap-1.5 border border-border \
     bg-popover p-2 font-mono text-xs text-popover-foreground";
 const TOOLTIP_ROW: &str = "flex w-full flex-wrap items-stretch gap-2";
 const TOOLTIP_TEXT: &str = "flex flex-1 items-center justify-between leading-none";
-const LEGACY_TOOLTIP: &str = "flex w-fit flex-col gap-1 border-2 border-foreground bg-popover \
+const LEGACY_TOOLTIP: &str = "flex w-fit flex-col gap-1 border border-border bg-popover \
     p-2 font-mono text-popover-foreground";
 
 /// The semantic tone of a chart series.

@@ -100,11 +100,11 @@ pub fn MessageAvatar(props: MessageAvatarProps, _cx: Scope<NoEvent>) -> impl Int
         })
         .app_class(move || {
             Some(SharedString::from(if props.accent.get() {
-                "flex size-9 shrink-0 items-center justify-center border-2 border-primary \
+                "flex size-9 shrink-0 items-center justify-center border border-primary \
                  bg-primary font-mono text-xs font-bold uppercase text-primary-foreground"
             } else {
-                "flex size-9 shrink-0 items-center justify-center border-2 border-foreground \
-                 bg-background font-mono text-xs font-bold uppercase text-foreground"
+                "flex size-9 shrink-0 items-center justify-center border border-border \
+                 bg-card font-mono text-xs font-bold uppercase text-foreground"
             }))
         })
         .child(dynamic(move || {
@@ -214,12 +214,12 @@ mod tests {
             "w-full justify-start w-full flex-row-reverse justify-start",
         ));
         classes.push(SharedString::from(
-            "flex size-9 shrink-0 items-center justify-center border-2 border-primary \
+            "flex size-9 shrink-0 items-center justify-center border border-primary \
              bg-primary font-mono text-xs font-bold uppercase text-primary-foreground",
         ));
         classes.push(SharedString::from(
-            "flex size-9 shrink-0 items-center justify-center border-2 border-foreground \
-             bg-background font-mono text-xs font-bold uppercase text-foreground",
+            "flex size-9 shrink-0 items-center justify-center border border-border \
+             bg-card font-mono text-xs font-bold uppercase text-foreground",
         ));
         classes.push(SharedString::from(META));
         classes.push(SharedString::from(BUBBLE_MAX_WIDTH));

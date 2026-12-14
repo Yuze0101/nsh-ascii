@@ -7,7 +7,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 use crate::ui::overlays::modal::OpenContext;
 
-const POPUP: &str = "z-50 w-72 border-2 border-foreground bg-popover \
+const POPUP: &str = "z-50 w-72 border border-border bg-popover \
     font-mono text-popover-foreground transition";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
 const HEADER: &str = "flex flex-col gap-1";

@@ -2,10 +2,12 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "flex flex-col items-center justify-center gap-3 border-2 border-dashed \
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
+
+const BASE: &str = "flex flex-col items-center justify-center gap-3 border border-dashed \
     border-border bg-background p-8 text-center";
 const GLYPH: &str = "font-mono text-3xl font-bold tracking-widest text-foreground";
-const TITLE: &str = "font-mono text-sm font-bold";
+const TITLE: &str = "font-[family-name:Doto,monospace] text-base font-bold tracking-tight";
 const DESCRIPTION: &str = "max-w-md text-sm leading-relaxed text-muted-foreground";
 const HEADER: &str = "flex flex-col items-center gap-2";
 const MEDIA: &str = "flex items-center justify-center";
@@ -14,6 +16,8 @@ const CONTENT: &str = "flex flex-row flex-wrap items-center justify-center gap-2
 /// Props for [`EmptyState`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct EmptyStateProps {
+    /// Optional Pixelarticons name shown above the title (takes precedence over `glyph`).
+    pub icon: Prop<Option<SharedString>>,
     /// The large ASCII marker, such as `[ ]` or `//`.
     pub glyph: Prop<Option<SharedString>>,
     /// The state's title.
@@ -43,12 +47,22 @@ pub struct EmptyTextProps {
 /// A dashed, centered empty state with a printable-ASCII marker.
 #[component]
 pub fn EmptyState(props: EmptyStateProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let icon = props.icon;
     let glyph = props.glyph;
     let title = props.title;
     let description = props.description;
     view()
         .app_class(Some(SharedString::from(BASE)))
         .child(dynamic(move || {
+            if let Some(name) = icon.get() {
+                return Some(
+                    pixel_icon()
+                        .name(name)
+                        .size(PixelIconSize::Xl)
+                        .tone(PixelIconTone::Muted)
+                        .into_element(),
+                );
+            }
             glyph.get().map(|value| {
                 text(value)
                     .app_class(Some(SharedString::from(GLYPH)))

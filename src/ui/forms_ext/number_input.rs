@@ -3,21 +3,20 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border-2 border-input \
-    bg-background font-mono text-foreground focus-within:border-ring focus-within:ring-2 \
+const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border border-input \
+    bg-card font-mono text-foreground focus-within:border-ring focus-within:ring-2 \
     focus-within:ring-ring disabled:opacity-40";
 const INPUT: &str = "h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-2 text-center \
     font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
     focus-visible:ring-0";
 const BUTTON: &str = "flex h-full w-8 shrink-0 items-center justify-center rounded-none border-0 \
-    bg-transparent px-0 font-mono text-sm font-bold text-foreground hover:bg-foreground \
-    hover:text-background focus-visible:outline-none focus-visible:ring-2 \
+    bg-transparent px-0 font-mono text-sm font-bold text-foreground hover:bg-secondary \
+    hover:text-foreground focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:bg-muted \
     disabled:text-muted-foreground disabled:opacity-100";
-const CONTROLS: &str = "flex h-full shrink-0 flex-row items-stretch border-l-2 border-foreground";
-const DECREMENT_LABEL: &str = "[-]";
-const INCREMENT_LABEL: &str = "[+]";
+const CONTROLS: &str = "flex h-full shrink-0 flex-row items-stretch border-l border-border";
 
 /// Props for [`NumberInput`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -83,8 +82,16 @@ pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl
         .decrement_button_class(Some(cn([BUTTON])))
         .increment_button_class(Some(cn([BUTTON])))
         .controls_class(move || controls_right.get().then(|| cn([CONTROLS])))
-        .decrement_button(text(DECREMENT_LABEL))
-        .increment_button(text(INCREMENT_LABEL))
+        .decrement_button(pixel_icon_inline(
+            "minus",
+            PixelIconSize::Sm,
+            PixelIconTone::Inherit,
+        ))
+        .increment_button(pixel_icon_inline(
+            "plus",
+            PixelIconSize::Sm,
+            PixelIconTone::Inherit,
+        ))
         .on_change(move |value: &Option<f64>| cx.emit(NumberInputEvent::Change(*value)))
         .on_submit(move |value: &Option<f64>| cx.emit(NumberInputEvent::Submit(*value)))
         .on_focus(move || cx.emit(NumberInputEvent::Focus))
@@ -112,11 +119,11 @@ mod tests {
     }
 
     #[test]
-    fn step_buttons_use_printable_ascii() {
-        for glyph in [DECREMENT_LABEL, INCREMENT_LABEL] {
+    fn step_buttons_use_bundled_pixel_icons() {
+        for name in ["minus", "plus"] {
             assert!(
-                glyph.bytes().all(|byte| (0x20..=0x7e).contains(&byte)),
-                "button content is not printable ASCII: {glyph:?}"
+                crate::ui::foundation::pixel_icon::lookup_pixel_icon(name).is_some(),
+                "missing bundled pixel icon: {name}"
             );
         }
     }

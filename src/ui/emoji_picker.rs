@@ -11,8 +11,8 @@ pub use nsh_base::{
     EmojiPickerElement, EmojiPickerEvent, EmojiPickerProps, EmojiSkinTone, emoji_picker,
 };
 
-const ROOT: &str = "flex h-[360px] w-full flex-col overflow-hidden border-2 border-foreground \
-    bg-background font-mono text-foreground";
+const ROOT: &str = "flex h-[360px] w-full flex-col overflow-hidden border border-border \
+    bg-card font-mono text-foreground";
 
 /// An emoji picker with a square terminal frame.
 pub fn emoji_picker_view() -> EmojiPickerElement {

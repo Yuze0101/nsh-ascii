@@ -7,6 +7,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+
 #[cfg(test)]
 use super::open::TRIGGER;
 use super::open::{OpenContext, close, trigger, trigger_button};
@@ -15,15 +17,15 @@ use crate::cn::cn;
 
 pub(crate) const OVERLAY: &str = "fixed inset-0 z-50 bg-muted-foreground/50";
 pub(crate) const CENTER: &str = "fixed inset-0 z-50 flex items-center justify-center p-4";
-const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border-2 \
-    border-foreground bg-background p-4 font-mono text-foreground outline-none sm:max-w-lg";
+const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border \
+    border-border bg-popover p-5 font-mono text-popover-foreground outline-none sm:max-w-lg";
 const CLOSE: &str = "absolute right-4 top-4 h-8 w-8 cursor-pointer items-center justify-center \
-    border-2 border-foreground bg-background font-mono text-xs font-bold text-foreground \
-    hover:bg-foreground hover:text-background active:translate-y-px \
+    border border-border bg-card font-mono text-xs font-bold text-foreground \
+    hover:border-foreground hover:bg-secondary hover:text-foreground active:translate-y-px \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const HEADER: &str = "flex flex-col gap-1 pr-10";
 const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
-const TITLE: &str = "font-mono text-base font-bold";
+const TITLE: &str = "font-[family-name:Doto,monospace] text-lg font-bold tracking-tight";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 
 /// Shows the modal overlay while `state` is open; `content` draws the card.
@@ -147,7 +149,11 @@ pub(crate) fn close_button(state: OpenContext) -> View {
         .cursor_pointer()
         .app_class(Some(SharedString::from(CLOSE)))
         .on_press(move || state.set(false))
-        .child(text("[x]"))
+        .child(pixel_icon_inline(
+            "close",
+            PixelIconSize::Sm,
+            PixelIconTone::Inherit,
+        ))
 }
 
 /// The hard-edged panel inside a [`Dialog`]. It draws the dialog overlay

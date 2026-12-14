@@ -15,8 +15,8 @@ pub use nsh_base::rich_editor::view::{
     SessionJs, Subscriber, SubscriptionId, ViewGeometry, ViewRequest, set_session_js,
 };
 
-const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border-2 \
-    border-foreground bg-background font-mono text-foreground";
+const ROOT: &str = "relative w-full min-h-48 overflow-hidden rounded-none border \
+    border-border bg-card font-mono text-foreground";
 
 /// A rich text editor with a square terminal-paper surface.
 pub fn rich_editor() -> RichEditorElement {

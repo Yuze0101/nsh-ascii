@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::overlays::modal::OpenContext;
 
 const ROOT: &str = "flex w-full min-w-0 flex-col items-stretch";
@@ -15,8 +16,6 @@ const TITLE: &str = "min-w-0 shrink font-mono text-xs";
 const DESCRIPTION: &str = "shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground";
 const TRIGGER: &str = "flex max-w-full min-w-0 flex-row items-center gap-2 self-start \
     rounded-none cursor-pointer hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const CHEVRON: &str = "flex size-4 shrink-0 items-center justify-center font-mono text-xs \
-    text-muted-foreground";
 const CONTENT: &str = "flex flex-col items-stretch gap-1 pt-1 pl-6 text-xs text-muted-foreground";
 
 /// The state of a trace line.
@@ -213,16 +212,7 @@ pub fn TraceCollapsibleTrigger(
         let state = state.clone();
         move || state.set(!state.get())
     };
-    let marker = {
-        let state = state.clone();
-        move || {
-            if state.get() {
-                SharedString::from("[v]")
-            } else {
-                SharedString::from("[>]")
-            }
-        }
-    };
+    let chevron_state = state.clone();
     view()
         .role(AccessibilityRole::Button)
         .disabled(props.disabled)
@@ -234,7 +224,13 @@ pub fn TraceCollapsibleTrigger(
         .app_class(Some(SharedString::from(TRIGGER)))
         .on_press(move |_: &()| toggle())
         .child(props.children)
-        .child(text(marker).app_class(Some(SharedString::from(CHEVRON))))
+        .child(dynamic(move || {
+            if chevron_state.get() {
+                pixel_icon_inline("chevron-down", PixelIconSize::Xs, PixelIconTone::Primary)
+            } else {
+                pixel_icon_inline("chevron-right", PixelIconSize::Xs, PixelIconTone::Muted)
+            }
+        }))
 }
 
 /// The panel under the line; a string child is muted text.
@@ -284,7 +280,6 @@ mod tests {
             super::TITLE,
             super::DESCRIPTION,
             super::TRIGGER,
-            super::CHEVRON,
             super::CONTENT,
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());

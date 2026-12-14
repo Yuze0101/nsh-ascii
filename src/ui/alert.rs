@@ -3,8 +3,10 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const BASE: &str = "flex flex-col gap-2 rounded-none border-2 bg-background p-3 font-mono";
+const BASE: &str =
+    "flex flex-col gap-2 rounded-none border border-border border-l-2 bg-card p-3 font-mono";
 const TITLE_BASE: &str = "flex flex-row items-center gap-2 text-xs font-bold";
 const DESCRIPTION: &str = "flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground";
 
@@ -24,12 +26,32 @@ pub enum AlertTone {
 }
 
 impl AlertTone {
-    fn classes(self) -> (&'static str, &'static str, &'static str) {
+    fn classes(self) -> (&'static str, &'static str, &'static str, PixelIconTone) {
         match self {
-            AlertTone::Info => ("border-foreground", "text-foreground", "::"),
-            AlertTone::Success => ("border-primary", "text-foreground", "OK"),
-            AlertTone::Warning => ("border-foreground", "text-foreground", "!!"),
-            AlertTone::Danger => ("border-destructive", "text-foreground", "ERR"),
+            AlertTone::Info => (
+                "border-foreground",
+                "text-foreground",
+                "circle-info",
+                PixelIconTone::Default,
+            ),
+            AlertTone::Success => (
+                "border-primary",
+                "text-foreground",
+                "check",
+                PixelIconTone::Primary,
+            ),
+            AlertTone::Warning => (
+                "border-primary",
+                "text-foreground",
+                "warning-diamond",
+                PixelIconTone::Primary,
+            ),
+            AlertTone::Danger => (
+                "border-destructive",
+                "text-destructive",
+                "square-alert",
+                PixelIconTone::Danger,
+            ),
         }
     }
 }
@@ -72,16 +94,17 @@ pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let title = props.title;
     view()
         .app_class(move || {
-            let (border, _, _) = props.tone.get().classes();
+            let (border, _, _, _) = props.tone.get().classes();
             Some(cn([BASE, border]))
         })
         .child(props.icon.place(|slot| slot))
         .child(dynamic(move || {
-            let (_, color, mark) = props.tone.get().classes();
+            let (_, color, icon_name, icon_tone) = props.tone.get().classes();
             title.get().map(|title| {
                 view()
                     .app_class(Some(cn([TITLE_BASE, color])))
-                    .child(text(format!("[{mark}] {title}")))
+                    .child(pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone))
+                    .child(text(title))
                     .into_element()
             })
         }))
@@ -158,7 +181,7 @@ mod tests {
         ]
         .into_iter()
         .flat_map(|tone| {
-            let (border, color, _) = tone.classes();
+            let (border, color, _, _) = tone.classes();
             let all = format!("{BASE} {border} {TITLE_BASE} {DESCRIPTION} {color}");
             crate::cn::unknown_classes(&all)
         })

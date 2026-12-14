@@ -3,14 +3,14 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const ROOT: &str = "flex w-full flex-col gap-3 border-2 border-foreground bg-background \
+const ROOT: &str = "flex w-full flex-col gap-3 border border-border bg-card \
     p-4 font-mono text-foreground";
 const LINE: &str = "flex flex-row items-center gap-2 text-xs";
 const LABEL: &str = "w-28 shrink-0 font-bold uppercase tracking-wider text-muted-foreground";
 const DOTS: &str = "text-muted-foreground";
 const MESSAGE: &str = "font-bold uppercase tracking-wider";
-const MARKER: &str = "w-12 shrink-0 font-bold";
 
 /// The state of one boot line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -40,13 +40,13 @@ impl BootState {
         }
     }
 
-    fn marker(self) -> &'static str {
+    fn icon(self) -> (&'static str, PixelIconTone) {
         match self {
-            BootState::Ok => "[OK]",
-            BootState::Active => "[> ]",
-            BootState::Warning => "[! ]",
-            BootState::Error => "[ERR]",
-            BootState::Muted => "[ ]",
+            BootState::Ok => ("check", PixelIconTone::Primary),
+            BootState::Active => ("arrow-right", PixelIconTone::Default),
+            BootState::Warning => ("warning-diamond", PixelIconTone::Primary),
+            BootState::Error => ("close", PixelIconTone::Danger),
+            BootState::Muted => ("circle", PixelIconTone::Muted),
         }
     }
 }
@@ -92,8 +92,11 @@ pub fn BootSequence(props: BootSequenceProps, _cx: Scope<NoEvent>) -> impl IntoE
                         .role(AccessibilityRole::Text)
                         .label(format!("{}: {}", line.label, line.message))
                         .child(text(line.label).app_class(Some(SharedString::from(LABEL))))
-                        .child(text(state.marker()).app_class(Some(cn([state.classes(), MARKER]))))
-                        .child(text("........").app_class(Some(SharedString::from(DOTS))))
+                        .child({
+                            let (name, tone) = state.icon();
+                            pixel_icon_inline(name, PixelIconSize::Xs, tone)
+                        })
+                        .child(text("········").app_class(Some(SharedString::from(DOTS))))
                         .child(text(line.message).app_class(Some(cn([state.classes(), MESSAGE])))),
                 );
             }
@@ -131,7 +134,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = vec![ROOT, LINE, LABEL, DOTS, MESSAGE, MARKER];
+        let mut all = vec![ROOT, LINE, LABEL, DOTS, MESSAGE];
         for state in [
             BootState::Ok,
             BootState::Active,

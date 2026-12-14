@@ -15,8 +15,9 @@ A dot-pixel and ASCII-art component library for NSH 0.9.x.
 - Keep component behavior on `nsh/base` where a counterpart exists.
 - Use semantic theme tokens or named design tokens. Do not scatter color
   literals through components.
-- First-party glyphs use printable 7-bit ASCII. Decorative glyphs must not be
-  the only label.
+- First-party glyphs combine Unicode (box drawing, block/shade elements,
+  geometric symbols), Braille/LED matrix-dot graphics and ASCII prompts.
+  Decorative glyphs must not be the only label.
 - Code, comments, documentation, commit titles and pull requests are in
   English.
 - Add a unit test proving every Tailwind class used by a component is known to

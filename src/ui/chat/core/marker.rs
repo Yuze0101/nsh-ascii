@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "flex w-full flex-row items-center gap-2 font-mono";
 const RULE: &str = "h-px min-w-4 flex-1 bg-border";
@@ -25,12 +26,12 @@ pub enum MarkerTone {
 }
 
 impl MarkerTone {
-    fn glyph(self) -> &'static str {
+    fn icon(self) -> (&'static str, PixelIconTone) {
         match self {
-            MarkerTone::Default => "[.]",
-            MarkerTone::Accent => "[>]",
-            MarkerTone::Warning => "[!]",
-            MarkerTone::Danger => "[x]",
+            MarkerTone::Default => ("circle", PixelIconTone::Muted),
+            MarkerTone::Accent => ("arrow-right", PixelIconTone::Primary),
+            MarkerTone::Warning => ("warning-diamond", PixelIconTone::Primary),
+            MarkerTone::Danger => ("close", PixelIconTone::Danger),
         }
     }
 
@@ -73,12 +74,12 @@ pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .app_class(Some(SharedString::from(ROOT)))
         .label(move || label.get().unwrap_or_default())
         .child(props.icon.place(|slot| slot))
-        .child(
-            text(move || props.tone.get().glyph())
-                .app_class(move || Some(cn([LABEL, props.tone.get().classes()])))
-                .accessibility_elements_hidden(true),
-        )
-        .style_when(custom_icon, |style| style.hidden())
+        .child(dynamic(move || {
+            (!custom_icon).then(|| {
+                let (name, tone) = props.tone.get().icon();
+                pixel_icon_inline(name, PixelIconSize::Xs, tone)
+            })
+        }))
         .child(dynamic(move || {
             label.get().map(|label| {
                 text(label)
