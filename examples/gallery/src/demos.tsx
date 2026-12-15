@@ -2521,7 +2521,7 @@ function FormDemo(props: { kind: string }) {
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="HORIZONTAL" note="Compact choice row">
-              <RadioGroup value="day" orientation="horizontal" accessibilityLabel="Period">
+              <RadioGroup defaultValue="day" orientation="horizontal" accessibilityLabel="Period">
                 <View class="flex-row flex-wrap gap-4">
                   <Radio value="day" label="Day" />
                   <Radio value="week" label="Week" />
