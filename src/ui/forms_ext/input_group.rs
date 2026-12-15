@@ -10,7 +10,7 @@ const GROUP: &str = "flex w-full min-w-0 items-center border border-input bg-car
 const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
 const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
     focus-visible:ring-0";
-const ADDON: &str = "flex shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase \
+const ADDON: &str = "flex shrink-0 items-center gap-2 font-mono text-xs font-bold \
     tracking-wider text-muted-foreground";
 const TEXT: &str = "flex items-center gap-2 font-mono text-xs text-muted-foreground";
 const BUTTON: &str = "h-7 px-2 text-[11px]";
@@ -33,8 +33,8 @@ pub enum InputGroupAddonAlign {
 impl InputGroupAddonAlign {
     fn classes(self) -> &'static str {
         match self {
-            InputGroupAddonAlign::InlineStart => "h-full px-3",
-            InputGroupAddonAlign::InlineEnd => "h-full px-3",
+            InputGroupAddonAlign::InlineStart => "h-full pl-3",
+            InputGroupAddonAlign::InlineEnd => "h-full pr-3",
             InputGroupAddonAlign::BlockStart => "w-full justify-start px-3 pt-2",
             InputGroupAddonAlign::BlockEnd => "w-full justify-start px-3 pb-2",
         }

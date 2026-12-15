@@ -59,6 +59,10 @@ import {
   EmptyTitle,
   Field,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   InputOtp,
   Kbd,
   Label,
@@ -483,6 +487,21 @@ function PreviewBody(props: { name: string }): JSX.Element {
           <Caption>FOCUS / INVALID / DISABLED</Caption>
         </View>
       );
+    case "InputGroup":
+      return (
+        <View class="w-full items-center gap-2">
+          <InputGroup>
+            <InputGroupAddon>
+              <PixelIcon name="search" size="sm" tone="muted" />
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Search..." accessibilityLabel="Search components" />
+            <InputGroupAddon align="inlineEnd">
+              <InputGroupText label="12 results" />
+            </InputGroupAddon>
+          </InputGroup>
+          <Caption>ICON / CONTROL / RESULTS</Caption>
+        </View>
+      );
     case "Textarea":
       return (
         <Textarea
@@ -541,7 +560,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <InputOtp
           length={6}
           groups={3}
-          defaultValue="204815"
+          defaultValue="A7K9Q2"
           compact
           separators
           accessibilityLabel="One-time code"

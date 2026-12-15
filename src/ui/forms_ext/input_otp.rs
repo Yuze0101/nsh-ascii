@@ -1,18 +1,20 @@
 //! Fixed-cell one-time-code input on `nsh/base`.
+//!
+//! Digits and ASCII letters are accepted; letters are stored upper-cased.
 
 use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-fit max-w-full flex-wrap items-center gap-1 sm:gap-2";
 const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
 const CELL: &str = "flex h-10 w-10 items-center justify-center border border-input \
-    bg-card font-mono text-sm font-bold text-foreground focus:border-primary \
-    focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
+    bg-card font-mono text-sm font-bold text-foreground disabled:pointer-events-none \
     disabled:opacity-50";
-const INVALID: &str = "border-destructive";
 const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border border-input \
-    bg-card font-mono text-sm font-bold text-foreground focus:border-primary \
-    focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
+    bg-card font-mono text-sm font-bold text-foreground disabled:pointer-events-none \
     disabled:opacity-50";
+const FOCUS: &str = "focus:border-primary focus:ring-1 focus:ring-ring";
+const INVALID: &str =
+    "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive";
 const CARET: &str = "h-4 w-0.5 bg-primary";
 
 /// Props for [`InputOtp`].
@@ -67,6 +69,7 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
     let separators = props.separators;
     let field = nsh_base::otp_input()
         .length(props.length)
+        .validation_type(nsh_base::OtpInputValidationType::Alphanumeric)
         .groups(props.groups)
         .default_value(props.default_value)
         .masked(props.masked)
@@ -89,11 +92,8 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
         })
         .cell_class(move || {
             let cell = if compact.get() { COMPACT_CELL } else { CELL };
-            Some(SharedString::from(if invalid.get() {
-                format!("{cell} {INVALID}")
-            } else {
-                cell.to_string()
-            }))
+            let state = if invalid.get() { INVALID } else { FOCUS };
+            Some(SharedString::from(format!("{cell} {state}")))
         })
         .caret_class(Some(SharedString::from(CARET)));
     if controlled.get_untracked().is_some() {
@@ -117,11 +117,12 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {}",
             super::ROOT,
             super::GROUP,
             super::CELL,
             super::COMPACT_CELL,
+            super::FOCUS,
             super::INVALID,
             super::CARET,
             "flex items-center gap-2 border-r-2 border-border pr-2 last:border-r-0 last:pr-0"

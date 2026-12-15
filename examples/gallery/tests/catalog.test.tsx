@@ -24,7 +24,7 @@ test("the planned catalog is complete with no partial entries", () => {
   expect(catalog.length).toBe(121);
   expect(componentCount).toBe(121);
   expect(componentCount).toBe(catalog.length);
-  expect(catalogPages.length).toBe(90);
+  expect(catalogPages.length).toBe(91);
   expect(variantCount).toBe(121);
   expect(catalog.filter((item) => item.partial)).toHaveLength(0);
 });

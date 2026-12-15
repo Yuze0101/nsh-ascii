@@ -16,6 +16,7 @@ import {
   InputOtp,
   Label,
   NativeSelect,
+  PixelIcon,
   Radio,
   RadioGroup,
   Slider,
@@ -269,11 +270,11 @@ export function Forms() {
             <Label label="SEARCH MODULE" required />
             <InputGroup>
               <InputGroupAddon>
-                <InputGroupText label=">" />
+                <PixelIcon name="search" size="sm" tone="muted" />
               </InputGroupAddon>
-              <InputGroupInput placeholder="filter components" accessibilityLabel="Search modules" />
+              <InputGroupInput placeholder="Search..." accessibilityLabel="Search modules" />
               <InputGroupAddon align="inlineEnd">
-                <InputGroupButton label="GO" variant="ascii" accessibilityLabel="Search" />
+                <InputGroupText label="12 results" />
               </InputGroupAddon>
             </InputGroup>
             <Label label="TARGET" />

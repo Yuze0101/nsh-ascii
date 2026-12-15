@@ -1263,7 +1263,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "onChange",
       "type": "(event: { value: string }) => void",
-      "doc": "The code changed.",
+      "doc": "The code changed. Digits and ASCII letters are accepted; letters are upper-cased.",
       "event": true
     },
     {

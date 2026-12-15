@@ -149,6 +149,7 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  InputGroupTextarea,
   InputOtp,
   Item,
   ItemActions,
@@ -332,6 +333,7 @@ const navigationOpen = signal(true);
 const navigationSelection = signal("NONE");
 const menuSelection = signal("READY");
 const menuOpen = signal(false);
+const inputGroupCopied = signal(0);
 const calendarPreview = signal<"single" | "range" | "outside">("single");
 const colorPreview = signal<"accent" | "surface">("accent");
 let dataTableRef:
@@ -2411,40 +2413,109 @@ function FormDemo(props: { kind: string }) {
     case "InputGroup":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Demo" note="ADDON / FIELD / ACTION">
+          <MatrixPanel title="Demo" note="SEARCH / URL / CONFIRM">
             <View class="w-full max-w-[560px] gap-3">
               <InputGroup>
                 <InputGroupAddon>
-                  <InputGroupText label=">" />
+                  <PixelIcon name="search" size="sm" tone="muted" />
                 </InputGroupAddon>
-                <InputGroupInput placeholder="filter components" accessibilityLabel="Search modules" />
+                <InputGroupInput placeholder="Search..." accessibilityLabel="Search components" />
                 <InputGroupAddon align="inlineEnd">
-                  <InputGroupButton label="GO" variant="ascii" accessibilityLabel="Search" />
+                  <InputGroupText label="12 results" />
+                </InputGroupAddon>
+              </InputGroup>
+              <InputGroup>
+                <InputGroupAddon>
+                  <InputGroupText label="https://" />
+                </InputGroupAddon>
+                <InputGroupInput placeholder="example.com" accessibilityLabel="Website URL" />
+                <InputGroupAddon align="inlineEnd">
+                  <InputGroupButton label="INFO" accessibilityLabel="URL information" />
+                </InputGroupAddon>
+              </InputGroup>
+              <InputGroup>
+                <InputGroupInput placeholder="@nsh" accessibilityLabel="Handle" />
+                <InputGroupAddon align="inlineEnd">
+                  <PixelIcon name="check" size="sm" tone="primary" />
                 </InputGroupAddon>
               </InputGroup>
             </View>
           </MatrixPanel>
+
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="TEXT" note="Units around a value">
-              <InputGroup>
-                <InputGroupAddon>
-                  <InputGroupText label="$" />
-                </InputGroupAddon>
-                <InputGroupInput defaultValue="1,280" accessibilityLabel="Budget" />
-                <InputGroupAddon align="inlineEnd">
-                  <InputGroupText label="USD" />
-                </InputGroupAddon>
-              </InputGroup>
+              <View class="gap-3">
+                <InputGroup>
+                  <InputGroupAddon>
+                    <InputGroupText label="$" />
+                  </InputGroupAddon>
+                  <InputGroupInput placeholder="0.00" accessibilityLabel="Amount" />
+                  <InputGroupAddon align="inlineEnd">
+                    <InputGroupText label="USD" />
+                  </InputGroupAddon>
+                </InputGroup>
+                <InputGroup>
+                  <InputGroupInput placeholder="Enter your username" accessibilityLabel="Username" />
+                  <InputGroupAddon align="inlineEnd">
+                    <InputGroupText label="@company.com" />
+                  </InputGroupAddon>
+                </InputGroup>
+              </View>
             </StateCell>
-            <StateCell label="BUTTON" note="Copy action">
-              <InputGroup>
-                <InputGroupInput defaultValue="nsh-7f3a" readonly accessibilityLabel="Build key" />
-                <InputGroupAddon align="inlineEnd">
-                  <InputGroupButton label="COPY" accessibilityLabel="Copy build key" />
-                </InputGroupAddon>
-              </InputGroup>
+
+            <StateCell label="BUTTON" note="Copy and search actions">
+              <View class="gap-3">
+                <InputGroup>
+                  <InputGroupInput
+                    defaultValue="https://nsh.dev"
+                    readonly
+                    accessibilityLabel="Documentation URL"
+                  />
+                  <InputGroupAddon align="inlineEnd">
+                    <InputGroupButton
+                      label="COPY"
+                      accessibilityLabel="Copy documentation URL"
+                      onPress={() => inputGroupCopied.update((count) => count + 1)}
+                    />
+                  </InputGroupAddon>
+                </InputGroup>
+                <InputGroup>
+                  <InputGroupInput placeholder="Type to search..." accessibilityLabel="Search query" />
+                  <InputGroupAddon align="inlineEnd">
+                    <InputGroupButton
+                      label="SEARCH"
+                      variant="secondary"
+                      accessibilityLabel="Search"
+                    />
+                  </InputGroupAddon>
+                </InputGroup>
+                <Text class="font-mono text-xs text-muted-foreground">
+                  {`COPIED / ${inputGroupCopied()}`}
+                </Text>
+              </View>
             </StateCell>
           </View>
+
+          <MatrixPanel title="Textarea" note="BLOCK ADDON / ACTIONS">
+            <View class="w-full max-w-[560px]">
+              <InputGroup>
+                <InputGroupTextarea placeholder="Ask, search or chat..." accessibilityLabel="Prompt" />
+                <InputGroupAddon align="blockEnd">
+                  <InputGroupButton label="+" variant="outline" accessibilityLabel="Attach file" />
+                  <InputGroupButton label="AUTO" accessibilityLabel="Automatic mode" />
+                  <View class="ml-auto flex-row items-center gap-2">
+                    <InputGroupText label="52% used" />
+                    <InputGroupButton
+                      label="SEND"
+                      variant="default"
+                      disabled
+                      accessibilityLabel="Send prompt"
+                    />
+                  </View>
+                </InputGroupAddon>
+              </InputGroup>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "InputOtp":

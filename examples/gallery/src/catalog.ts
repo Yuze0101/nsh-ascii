@@ -365,7 +365,6 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
 const groups: string[][] = [
   ["toggle", "toggle-group"],
   ["progress", "ascii-meter"],
-  ["input", "input-group"],
   ["accordion", "collapsible"],
   ["dialog", "alert-dialog", "sheet", "drawer"],
   ["popover", "tooltip", "hover-card"],

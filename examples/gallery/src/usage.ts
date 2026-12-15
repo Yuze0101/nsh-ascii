@@ -263,11 +263,22 @@ const examples: Record<string, string> = {
   placeholder="Enter a command"
   onChange={(event) => command.set(event.value)}
 />`,
-  InputGroup: `import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "nsh-ascii";
+  InputGroup: `import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+  PixelIcon,
+} from "nsh-ascii";
 
 <InputGroup>
-  <InputGroupAddon><InputGroupText label=">" /></InputGroupAddon>
-  <InputGroupInput placeholder="Filter components" />
+  <InputGroupAddon>
+    <PixelIcon name="search" size="sm" tone="muted" />
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Search..." accessibilityLabel="Search components" />
+  <InputGroupAddon align="inlineEnd">
+    <InputGroupText label="12 results" />
+  </InputGroupAddon>
 </InputGroup>`,
   InputOtp: `import { InputOtp } from "nsh-ascii";
 
