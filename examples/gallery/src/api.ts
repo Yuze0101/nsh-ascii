@@ -251,6 +251,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "icon",
+      "type": "string | null",
+      "doc": "Pixelarticons icon name drawn before the label.",
+      "event": false
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "doc": "Blocks presses and applies the muted disabled surface.",
@@ -275,9 +281,9 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "selected",
-      "type": "boolean",
-      "doc": "It is the chosen one of a set.",
+      "name": "leading",
+      "type": "JSX.Element",
+      "doc": "Additional content drawn before the label.",
       "event": false
     },
     {
@@ -308,192 +314,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onPress",
       "type": "() => void",
       "doc": "The button was pressed.",
-      "event": true
-    }
-  ],
-  "IconButton": [
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "The accessible name; an icon alone has no text to derive one from.",
-      "event": false
-    },
-    {
-      "name": "glyph",
-      "type": "string | null",
-      "doc": "A glyph drawn as the button's surface, in printable ASCII.",
-      "event": false
-    },
-    {
-      "name": "variant",
-      "type": "IconButtonVariant",
-      "doc": "The visual treatment.",
-      "event": false
-    },
-    {
-      "name": "size",
-      "type": "IconButtonSize",
-      "doc": "The control size.",
-      "event": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "doc": "Blocks presses and applies the muted disabled surface.",
-      "event": false
-    },
-    {
-      "name": "loading",
-      "type": "boolean",
-      "doc": "Marks the action as running, blocks presses.",
-      "event": false
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "doc": "It is the chosen one of a set.",
-      "event": false
-    },
-    {
-      "name": "expanded",
-      "type": "boolean",
-      "doc": "What it opens is open.",
-      "event": false
-    },
-    {
-      "name": "hasPopup",
-      "type": "boolean",
-      "doc": "It opens a popup the app shows itself.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Additional content, drawn after the glyph.",
-      "event": false
-    },
-    {
-      "name": "onPress",
-      "type": "() => void",
-      "doc": "The button was pressed.",
-      "event": true
-    }
-  ],
-  "RoundButton": [
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "The accessible name; a glyph alone has no text to derive one from, so this is required in practice.",
-      "event": false
-    },
-    {
-      "name": "glyph",
-      "type": "string | null",
-      "doc": "A glyph drawn as the button's surface, in printable ASCII.",
-      "event": false
-    },
-    {
-      "name": "variant",
-      "type": "RoundButtonVariant",
-      "doc": "The visual treatment.",
-      "event": false
-    },
-    {
-      "name": "size",
-      "type": "ButtonSize",
-      "doc": "The control size, reused from `ButtonSize`.",
-      "event": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "doc": "Blocks presses and applies the muted disabled surface.",
-      "event": false
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "doc": "It is the chosen one of a set.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Additional content, drawn after the glyph.",
-      "event": false
-    },
-    {
-      "name": "onPress",
-      "type": "() => void",
-      "doc": "The button was pressed.",
-      "event": true
-    }
-  ],
-  "Pressable": [
-    {
-      "name": "label",
-      "type": "string | null",
-      "doc": "The region's visible content when it is a string, and its name for screen readers.",
-      "event": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "doc": "Blocks presses but keeps the content readable.",
-      "event": false
-    },
-    {
-      "name": "selected",
-      "type": "boolean",
-      "doc": "It is the chosen one of a set.",
-      "event": false
-    },
-    {
-      "name": "busy",
-      "type": "boolean",
-      "doc": "It is busy, and screen readers say so.",
-      "event": false
-    },
-    {
-      "name": "expanded",
-      "type": "boolean | null",
-      "doc": "What it opens is open.",
-      "event": false
-    },
-    {
-      "name": "hasPopup",
-      "type": "boolean",
-      "doc": "It opens a popup the app shows itself.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Overrides the spoken name when the content is not enough.",
-      "event": false
-    },
-    {
-      "name": "accessibilityHint",
-      "type": "string | null",
-      "doc": "What activating it does, for screen readers.",
-      "event": false
-    },
-    {
-      "name": "role",
-      "type": "AccessibilityRole | null",
-      "doc": "What it is for screen readers, when it is not a plain button.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Content drawn inside the region.",
-      "event": false
-    },
-    {
-      "name": "onPress",
-      "type": "() => void",
-      "doc": "The region was pressed.",
       "event": true
     }
   ],
@@ -632,74 +452,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onValueChange",
       "type": "(event: { value: (string)[] }) => void",
       "doc": "The pressed values changed.",
-      "event": true
-    }
-  ],
-  "Link": [
-    {
-      "name": "href",
-      "type": "string | null",
-      "doc": "Where the link goes.",
-      "event": false
-    },
-    {
-      "name": "title",
-      "type": "string | null",
-      "doc": "Optional page title shown in the native link hint.",
-      "event": false
-    },
-    {
-      "name": "label",
-      "type": "string | null",
-      "doc": "The visible label.",
-      "event": false
-    },
-    {
-      "name": "openWith",
-      "type": "LinkOpenWith",
-      "doc": "Whether the destination opens through the app or the system.",
-      "event": false
-    },
-    {
-      "name": "disabled",
-      "type": "boolean",
-      "doc": "Blocks presses and removes the link from keyboard focus.",
-      "event": false
-    },
-    {
-      "name": "current",
-      "type": "boolean",
-      "doc": "Marks the link as pointing to the current page.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label when the visible content is not enough.",
-      "event": false
-    },
-    {
-      "name": "accessibilityHint",
-      "type": "string | null",
-      "doc": "What activating the link does.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Additional content after the label.",
-      "event": false
-    },
-    {
-      "name": "onOpen",
-      "type": "(event: { href: string }) => void",
-      "doc": "The link opens its destination.",
-      "event": true
-    },
-    {
-      "name": "onPress",
-      "type": "() => void",
-      "doc": "The link was pressed.",
       "event": true
     }
   ],
@@ -859,13 +611,19 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "The text inside the brackets.",
+      "doc": "The visible label.",
       "event": false
     },
     {
       "name": "variant",
       "type": "BadgeVariant",
       "doc": "The badge tone.",
+      "event": false
+    },
+    {
+      "name": "icon",
+      "type": "string | null",
+      "doc": "Pixelarticons icon name drawn before the label.",
       "event": false
     },
     {
@@ -917,9 +675,15 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "EmptyState": [
     {
+      "name": "icon",
+      "type": "string | null",
+      "doc": "Optional Pixelarticons name shown above the title (takes precedence over `glyph`).",
+      "event": false
+    },
+    {
       "name": "glyph",
       "type": "string | null",
-      "doc": "The large ASCII marker, such as `[ ]` or `//`.",
+      "doc": "A large decorative ASCII marker, such as `[ ]` or `//`; use `icon` for PixelIcon iconography.",
       "event": false
     },
     {
@@ -6139,6 +5903,44 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "doc": "Optional footer content.",
+      "event": false
+    }
+  ],
+  "PixelMotion": [
+    {
+      "name": "pattern",
+      "type": "PixelMotionPattern",
+      "doc": "The 5x5 LED frame pattern.",
+      "event": false
+    },
+    {
+      "name": "size",
+      "type": "PixelMotionSize",
+      "doc": "Physical cell scale.",
+      "event": false
+    },
+    {
+      "name": "tone",
+      "type": "PixelMotionTone",
+      "doc": "Tone of lit cells.",
+      "event": false
+    },
+    {
+      "name": "animated",
+      "type": "boolean",
+      "doc": "Advances frames while the environment allows motion.",
+      "event": false
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "doc": "Hides decorative motion from assistive technology.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken label when the motion is not decorative.",
       "event": false
     }
   ]

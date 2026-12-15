@@ -1,21 +1,17 @@
 //! A square-cornered button with dot-pixel spacing and optional ASCII chrome.
 
-use std::time::Duration;
-
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::matrix::BRAILLE_FRAMES;
-
-const STEP_INTERVAL: Duration = Duration::from_millis(90);
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
+use crate::ui::foundation::pixel_motion::{STEP_INTERVAL, motion_active};
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
-    whitespace-nowrap rounded-none border font-mono font-semibold \
+    whitespace-nowrap rounded-none border font-mono text-sm font-semibold \
     transition motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
     focus-visible:outline-none \
-    focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
-    disabled:opacity-100 selected:bg-accent selected:text-accent-foreground";
+    focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// The visual treatment of a button.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -54,8 +50,8 @@ impl ButtonVariant {
                  hover:border-foreground hover:bg-secondary hover:text-foreground"
             }
             ButtonVariant::Destructive => {
-                "border-destructive bg-destructive text-primary-foreground \
-                 hover:bg-card hover:text-destructive"
+                "border-destructive bg-destructive text-white dark:bg-destructive/60 dark:text-white \
+                 hover:bg-card hover:text-destructive dark:hover:bg-card dark:hover:text-destructive"
             }
             ButtonVariant::Secondary => {
                 "border-border bg-secondary text-secondary-foreground \
@@ -76,27 +72,56 @@ impl ButtonVariant {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum ButtonSize {
-    /// Compact.
-    Sm,
-    /// Standard.
+    /// 36 points high.
     #[default]
-    Md,
-    /// Prominent.
+    Default,
+    /// 24 points high, extra small text.
+    Xs,
+    /// 32 points high.
+    Sm,
+    /// 40 points high.
     Lg,
+    /// A 36-point square, for an icon alone.
+    Icon,
+    /// A 24-point square.
+    #[prop(rename = "icon-xs")]
+    IconXs,
+    /// A 32-point square.
+    #[prop(rename = "icon-sm")]
+    IconSm,
+    /// A 40-point square.
+    #[prop(rename = "icon-lg")]
+    IconLg,
 }
 
 impl ButtonSize {
-    fn classes(self) -> &'static str {
+    fn classes(self, has_icon: bool) -> &'static str {
+        match (self, has_icon) {
+            (ButtonSize::Default, false) => "h-9 px-4 py-2",
+            (ButtonSize::Default, true) => "h-9 px-3 py-2",
+            (ButtonSize::Xs, false) => "h-6 gap-1 px-2 text-xs",
+            (ButtonSize::Xs, true) => "h-6 gap-1 px-1.5 text-xs",
+            (ButtonSize::Sm, false) => "h-8 gap-1.5 px-3",
+            (ButtonSize::Sm, true) => "h-8 gap-1.5 px-2.5",
+            (ButtonSize::Lg, false) => "h-10 px-6",
+            (ButtonSize::Lg, true) => "h-10 px-4",
+            (ButtonSize::Icon, _) => "size-9",
+            (ButtonSize::IconXs, _) => "size-6",
+            (ButtonSize::IconSm, _) => "size-8",
+            (ButtonSize::IconLg, _) => "size-10",
+        }
+    }
+
+    fn pixel_size(self) -> PixelIconSize {
         match self {
-            ButtonSize::Sm => "h-8 px-2 text-xs",
-            ButtonSize::Md => "h-10 px-3 text-sm",
-            ButtonSize::Lg => "h-12 px-4 text-base",
+            ButtonSize::Xs | ButtonSize::IconXs => PixelIconSize::Xs,
+            _ => PixelIconSize::Sm,
         }
     }
 }
 
-fn button_classes(variant: ButtonVariant, size: ButtonSize) -> SharedString {
-    cn([BASE, size.classes(), variant.classes()])
+fn button_classes(variant: ButtonVariant, size: ButtonSize, has_icon: bool) -> SharedString {
+    cn([BASE, size.classes(has_icon), variant.classes()])
 }
 
 fn rendered_label_frame(
@@ -142,6 +167,8 @@ pub struct ButtonProps {
     /// The control size.
     #[prop(default)]
     pub size: Prop<ButtonSize>,
+    /// Pixelarticons icon name drawn before the label.
+    pub icon: Prop<Option<SharedString>>,
     /// Blocks presses and applies the muted disabled surface.
     #[prop(default)]
     pub disabled: Prop<bool>,
@@ -153,9 +180,8 @@ pub struct ButtonProps {
     pub accessibility_label: Prop<Option<SharedString>>,
     /// What activating it does, for screen readers.
     pub accessibility_hint: Prop<Option<SharedString>>,
-    /// It is the chosen one of a set.
-    #[prop(default)]
-    pub selected: Prop<bool>,
+    /// Additional content drawn before the label.
+    pub leading: Prop<Option<Slot>>,
     /// What it opens is open.
     #[prop(default)]
     pub expanded: Prop<bool>,
@@ -180,9 +206,12 @@ pub enum ButtonEvent {
 #[component]
 pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let label = props.label;
+    let icon = props.icon;
+    let leading = props.leading;
     let tick = signal(0usize);
     effect(move || {
-        if !props.loading.get() {
+        if !motion_active(props.loading.get()) {
+            tick.set(0);
             return;
         }
         let task = set_interval(STEP_INTERVAL, move || {
@@ -194,10 +223,16 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .role(AccessibilityRole::Button)
         .disabled(move || props.disabled.get() || props.loading.get())
         .cursor_pointer()
-        .app_class(move || Some(button_classes(props.variant.get(), props.size.get())))
+        .app_class(move || {
+            let has_icon = icon.get().is_some() || leading.get().is_some();
+            Some(button_classes(
+                props.variant.get(),
+                props.size.get(),
+                has_icon,
+            ))
+        })
         .accessibility_state(move || AccessibilityState {
             busy: props.loading.get(),
-            selected: props.selected.get(),
             expanded: if props.expanded.get() || props.has_popup.get() {
                 Some(props.expanded.get())
             } else {
@@ -223,13 +258,23 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         })
         .on_press(move || cx.emit(ButtonEvent::Press))
         .child(dynamic(move || {
-            rendered_label_frame(
-                label.get(),
-                props.variant.get(),
-                props.loading.get(),
-                tick.get(),
-            )
-            .map(|value| text(value).into_element())
+            icon.get().map(|name| {
+                crate::ui::foundation::pixel_icon::pixel_icon()
+                    .name(name)
+                    .size(props.size.get().pixel_size())
+                    .tone(PixelIconTone::Inherit)
+                    .into_element()
+            })
+        }))
+        .child(leading.place(|content| content))
+        .child(dynamic(move || {
+            let tick = if motion_active(props.loading.get()) {
+                tick.get()
+            } else {
+                0
+            };
+            rendered_label_frame(label.get(), props.variant.get(), props.loading.get(), tick)
+                .map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -265,308 +310,9 @@ impl ButtonElement {
         self.variant(ButtonVariant::Ascii)
     }
 
-    /// `.size(ButtonSize::Sm)`.
-    pub fn sm(self) -> Self {
-        self.size(ButtonSize::Sm)
-    }
-
-    /// `.size(ButtonSize::Lg)`.
-    pub fn lg(self) -> Self {
-        self.size(ButtonSize::Lg)
-    }
-}
-
-// --- IconButton -------------------------------------------------------------
-
-const ICON_BASE: &str = "inline-flex shrink-0 select-none items-center justify-center \
-    rounded-none border font-mono font-bold transition \
-    motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:pointer-events-none disabled:border-border disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100 selected:bg-accent \
-    selected:text-accent-foreground";
-
-/// The visual treatment of an [`IconButton`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
-#[non_exhaustive]
-pub enum IconButtonVariant {
-    /// Bare until the pointer is over it.
-    Ghost,
-    /// A bordered action on the page surface.
-    #[default]
-    Outline,
-    /// A quieter fill.
-    Secondary,
-    /// A destructive action.
-    Destructive,
-}
-
-impl IconButtonVariant {
-    fn classes(self) -> &'static str {
-        match self {
-            IconButtonVariant::Ghost => {
-                "border-transparent bg-transparent text-foreground \
-                 hover:border-border hover:bg-secondary hover:text-foreground"
-            }
-            IconButtonVariant::Outline => {
-                "border-border bg-card text-foreground \
-                 hover:border-foreground hover:bg-secondary hover:text-foreground"
-            }
-            IconButtonVariant::Secondary => {
-                "border-border bg-secondary text-secondary-foreground \
-                 hover:border-foreground hover:bg-card hover:text-foreground"
-            }
-            IconButtonVariant::Destructive => {
-                "border-destructive bg-card text-destructive \
-                 hover:bg-destructive hover:text-primary-foreground"
-            }
-        }
-    }
-}
-
-/// The size of an [`IconButton`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
-#[non_exhaustive]
-pub enum IconButtonSize {
-    /// 24 points square.
-    Xs,
-    /// 28 points square.
-    Sm,
-    /// 32 points square.
-    #[default]
-    Md,
-    /// 40 points square.
-    Lg,
-}
-
-impl IconButtonSize {
-    fn classes(self) -> &'static str {
-        match self {
-            IconButtonSize::Xs => "size-6 text-[11px]",
-            IconButtonSize::Sm => "size-7 text-xs",
-            IconButtonSize::Md => "size-8 text-xs",
-            IconButtonSize::Lg => "size-10 text-sm",
-        }
-    }
-}
-
-/// Props for [`IconButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct IconButtonProps {
-    /// The accessible name; an icon alone has no text to derive one from.
-    pub accessibility_label: Prop<Option<SharedString>>,
-    /// A glyph drawn as the button's surface, in printable ASCII.
-    pub glyph: Prop<Option<SharedString>>,
-    /// The visual treatment.
-    #[prop(default)]
-    pub variant: Prop<IconButtonVariant>,
-    /// The control size.
-    #[prop(default)]
-    pub size: Prop<IconButtonSize>,
-    /// Blocks presses and applies the muted disabled surface.
-    #[prop(default)]
-    pub disabled: Prop<bool>,
-    /// Marks the action as running, blocks presses.
-    #[prop(default)]
-    pub loading: Prop<bool>,
-    /// It is the chosen one of a set.
-    #[prop(default)]
-    pub selected: Prop<bool>,
-    /// What it opens is open.
-    #[prop(default)]
-    pub expanded: Prop<bool>,
-    /// It opens a popup the app shows itself.
-    #[prop(default)]
-    pub has_popup: Prop<bool>,
-    /// Additional content, drawn after the glyph.
-    pub children: Prop<Children>,
-}
-
-/// Events emitted by [`IconButton`].
-#[derive(Debug, Clone, PartialEq, Event)]
-pub enum IconButtonEvent {
-    /// The button was pressed.
-    Press,
-}
-
-/// A square glyph-only button that requires an accessible name.
-#[component]
-pub fn IconButton(props: IconButtonProps, cx: Scope<IconButtonEvent>) -> impl IntoElement {
-    let glyph = props.glyph;
-    let label = props.accessibility_label;
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(move || props.disabled.get() || props.loading.get())
-        .cursor_pointer()
-        .optional_label(props.accessibility_label)
-        .app_class(move || {
-            Some(cn([
-                ICON_BASE,
-                props.size.get().classes(),
-                props.variant.get().classes(),
-            ]))
-        })
-        .accessibility_state(move || AccessibilityState {
-            busy: props.loading.get(),
-            selected: props.selected.get(),
-            expanded: if props.expanded.get() || props.has_popup.get() {
-                Some(props.expanded.get())
-            } else {
-                None
-            },
-            has_popup: props.has_popup.get(),
-            ..AccessibilityState::default()
-        })
-        .on_press(move || cx.emit(IconButtonEvent::Press))
-        .child(dynamic(move || {
-            glyph.get().map(|value| text(value).into_element())
-        }))
-        .child(props.children)
-}
-
-impl IconButtonElement {
-    /// `.variant(IconButtonVariant::Ghost)`.
-    pub fn ghost(self) -> Self {
-        self.variant(IconButtonVariant::Ghost)
-    }
-
-    /// `.variant(IconButtonVariant::Outline)`.
-    pub fn outline(self) -> Self {
-        self.variant(IconButtonVariant::Outline)
-    }
-
-    /// `.variant(IconButtonVariant::Secondary)`.
-    pub fn secondary(self) -> Self {
-        self.variant(IconButtonVariant::Secondary)
-    }
-
-    /// `.variant(IconButtonVariant::Destructive)`.
-    pub fn destructive(self) -> Self {
-        self.variant(IconButtonVariant::Destructive)
-    }
-
-    /// `.size(IconButtonSize::Xs)`.
+    /// `.size(ButtonSize::Xs)`.
     pub fn xs(self) -> Self {
-        self.size(IconButtonSize::Xs)
-    }
-
-    /// `.size(IconButtonSize::Sm)`.
-    pub fn sm(self) -> Self {
-        self.size(IconButtonSize::Sm)
-    }
-
-    /// `.size(IconButtonSize::Lg)`.
-    pub fn lg(self) -> Self {
-        self.size(IconButtonSize::Lg)
-    }
-}
-
-// --- RoundButton ------------------------------------------------------------
-
-const ROUND_BASE: &str = "inline-flex shrink-0 select-none items-center justify-center \
-    rounded-none border font-mono font-bold transition \
-    motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:pointer-events-none disabled:border-border disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100 selected:bg-accent \
-    selected:text-accent-foreground";
-
-/// The visual treatment of a [`RoundButton`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
-#[non_exhaustive]
-pub enum RoundButtonVariant {
-    /// The accent fill, the strongest glyph-only action.
-    #[default]
-    Default,
-    /// A quieter fill on the page surface.
-    Secondary,
-}
-
-impl RoundButtonVariant {
-    fn classes(self) -> &'static str {
-        match self {
-            RoundButtonVariant::Default => {
-                "border-foreground bg-foreground text-background \
-                 hover:border-primary hover:bg-primary hover:text-primary-foreground"
-            }
-            RoundButtonVariant::Secondary => {
-                "border-border bg-secondary text-secondary-foreground \
-                 hover:border-foreground hover:bg-card hover:text-foreground"
-            }
-        }
-    }
-}
-
-fn round_button_classes(variant: RoundButtonVariant, size: ButtonSize) -> SharedString {
-    cn([ROUND_BASE, round_size_classes(size), variant.classes()])
-}
-
-fn round_size_classes(size: ButtonSize) -> &'static str {
-    match size {
-        ButtonSize::Sm => "size-8 text-xs",
-        ButtonSize::Md => "size-10 text-sm",
-        ButtonSize::Lg => "size-12 text-base",
-    }
-}
-
-/// Props for [`RoundButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct RoundButtonProps {
-    /// The accessible name; a glyph alone has no text to derive one from, so
-    /// this is required in practice.
-    pub accessibility_label: Prop<Option<SharedString>>,
-    /// A glyph drawn as the button's surface, in printable ASCII.
-    pub glyph: Prop<Option<SharedString>>,
-    /// The visual treatment.
-    #[prop(default)]
-    pub variant: Prop<RoundButtonVariant>,
-    /// The control size, reused from [`ButtonSize`].
-    #[prop(default)]
-    pub size: Prop<ButtonSize>,
-    /// Blocks presses and applies the muted disabled surface.
-    #[prop(default)]
-    pub disabled: Prop<bool>,
-    /// It is the chosen one of a set.
-    #[prop(default)]
-    pub selected: Prop<bool>,
-    /// Additional content, drawn after the glyph.
-    pub children: Prop<Children>,
-}
-
-/// Events emitted by [`RoundButton`].
-#[derive(Debug, Clone, PartialEq, Event)]
-pub enum RoundButtonEvent {
-    /// The button was pressed.
-    Press,
-}
-
-/// A square, glyph-only round action that requires an accessible name. The
-/// reference draws a circle; in this square-cornered language it keeps
-/// `rounded-none` and reads as a compact glyph chip.
-#[component]
-pub fn RoundButton(props: RoundButtonProps, cx: Scope<RoundButtonEvent>) -> impl IntoElement {
-    let glyph = props.glyph;
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(props.disabled)
-        .cursor_pointer()
-        .optional_label(props.accessibility_label)
-        .app_class(move || Some(round_button_classes(props.variant.get(), props.size.get())))
-        .accessibility_state(move || AccessibilityState {
-            selected: props.selected.get(),
-            ..AccessibilityState::default()
-        })
-        .on_press(move || cx.emit(RoundButtonEvent::Press))
-        .child(dynamic(move || {
-            glyph.get().map(|value| text(value).into_element())
-        }))
-        .child(props.children)
-}
-
-impl RoundButtonElement {
-    /// `.variant(RoundButtonVariant::Secondary)`.
-    pub fn secondary(self) -> Self {
-        self.variant(RoundButtonVariant::Secondary)
+        self.size(ButtonSize::Xs)
     }
 
     /// `.size(ButtonSize::Sm)`.
@@ -577,18 +323,17 @@ impl RoundButtonElement {
     /// `.size(ButtonSize::Lg)`.
     pub fn lg(self) -> Self {
         self.size(ButtonSize::Lg)
+    }
+
+    /// `.size(ButtonSize::Icon)`.
+    pub fn size_icon(self) -> Self {
+        self.size(ButtonSize::Icon)
     }
 }
 
 #[cfg(test)]
-#[allow(
-    dead_code,
-    reason = "the whole set for a lone module's tests; the crate root registers each component itself"
-)]
-pub(crate) fn register(registry: &mut Registry) {
+pub(crate) fn register(registry: &mut nsh_core::element::Registry) {
     registry.register::<Button>();
-    registry.register::<IconButton>();
-    registry.register::<RoundButton>();
 }
 
 #[cfg(test)]
@@ -606,13 +351,23 @@ mod tests {
             ButtonVariant::Link,
             ButtonVariant::Ascii,
         ];
-        let sizes = [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg];
+        let sizes = [
+            ButtonSize::Default,
+            ButtonSize::Xs,
+            ButtonSize::Sm,
+            ButtonSize::Lg,
+            ButtonSize::Icon,
+            ButtonSize::IconXs,
+            ButtonSize::IconSm,
+            ButtonSize::IconLg,
+        ];
         let unknown: Vec<String> = variants
             .into_iter()
             .flat_map(|variant| {
                 sizes
                     .into_iter()
-                    .map(move |size| button_classes(variant, size))
+                    .flat_map(|size| [(size, false), (size, true)])
+                    .map(move |(size, has_icon)| button_classes(variant, size, has_icon))
             })
             .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
             .collect();
@@ -621,7 +376,7 @@ mod tests {
 
     #[test]
     fn ghost_rests_on_a_dashed_quiet_frame() {
-        let ghost = button_classes(ButtonVariant::Ghost, ButtonSize::Md);
+        let ghost = button_classes(ButtonVariant::Ghost, ButtonSize::Default, false);
         let classes = ghost.as_ref();
         for required in [
             "border-dashed",
@@ -658,33 +413,5 @@ mod tests {
             Some("[⠋]")
         );
         assert_eq!(rendered_label(None, ButtonVariant::Default, false), None);
-    }
-
-    #[test]
-    fn round_button_classes_are_known_and_square() {
-        let variants = [RoundButtonVariant::Default, RoundButtonVariant::Secondary];
-        let sizes = [ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg];
-        let unknown: Vec<String> = variants
-            .into_iter()
-            .flat_map(|variant| {
-                sizes
-                    .into_iter()
-                    .map(move |size| round_button_classes(variant, size))
-            })
-            .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
-            .collect();
-        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
-        let classes = round_button_classes(RoundButtonVariant::Default, ButtonSize::Md);
-        let classes = classes.as_ref();
-        assert!(
-            classes
-                .split_whitespace()
-                .any(|class| class == "rounded-none"),
-            "a round button keeps square corners in this language: {classes}"
-        );
-        assert!(
-            classes.split_whitespace().any(|class| class == "size-10"),
-            "middle size is a 10-point square: {classes}"
-        );
     }
 }

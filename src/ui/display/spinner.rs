@@ -1,17 +1,19 @@
 //! A stepped Unicode / Braille matrix-dot activity indicator.
-
-use std::time::Duration;
+//!
+//! It inherits the surrounding text color, so it stays legible in light, dark
+//! and filled surfaces without a separate accent.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_motion::{
+    PixelMotionPattern, PixelMotionSize, PixelMotionTone, STEP_INTERVAL, motion_active,
+    pixel_motion_frame,
+};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center gap-1.5 \
-    font-mono font-bold uppercase tracking-widest text-foreground";
-const FRAME: &str = "tabular-nums leading-none text-foreground";
-const FRAME_ACCENT: &str = "tabular-nums leading-none text-primary";
-
-const STEP_INTERVAL: Duration = Duration::from_millis(90);
+    font-mono font-bold uppercase tracking-widest text-current";
+const FRAME: &str = "tabular-nums leading-none";
 
 /// The frame sequence of a [`Spinner`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -26,6 +28,8 @@ pub enum SpinnerVariant {
     Blocks,
     /// Single-dot orbit: `⠁⠂⠄⡀⢀⠠⠐⠈`.
     Dots,
+    /// A 5x5 LED arc orbiting the perimeter.
+    Led,
     /// Printable 7-bit ASCII fallback: `|/-\`.
     Ascii,
 }
@@ -39,6 +43,7 @@ impl SpinnerVariant {
                 "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█", "▉", "▊", "▋", "▌", "▍", "▎",
             ],
             SpinnerVariant::Dots => &["⠁", "⠂", "⠄", "⡀", "⢀", "⠠", "⠐", "⠈"],
+            SpinnerVariant::Led => &[],
             SpinnerVariant::Ascii => &["|", "/", "-", "\\"],
         }
     }
@@ -65,6 +70,14 @@ impl SpinnerSize {
             SpinnerSize::Lg => "text-sm",
         }
     }
+
+    fn pixel_size(self) -> PixelMotionSize {
+        match self {
+            SpinnerSize::Sm => PixelMotionSize::Xs,
+            SpinnerSize::Md => PixelMotionSize::Sm,
+            SpinnerSize::Lg => PixelMotionSize::Md,
+        }
+    }
 }
 
 /// Props for [`Spinner`].
@@ -89,7 +102,8 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     let tick = signal(0usize);
     effect(move || {
-        if !props.animated.get() {
+        if !motion_active(props.animated.get()) {
+            tick.set(0);
             return;
         }
         let task = set_interval(STEP_INTERVAL, move || {
@@ -103,19 +117,32 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .label(move || label.get().unwrap_or_else(|| SharedString::from("Loading")))
         .app_class(move || Some(cn([BASE, props.size.get().classes()])))
         .child(dynamic(move || {
-            let frames = props.variant.get().frames();
-            let glyph = frames[tick.get() % frames.len()];
-            let frame_cls = if props.variant.get() == SpinnerVariant::Ascii {
-                FRAME
-            } else {
-                FRAME_ACCENT
-            };
+            let variant = props.variant.get();
             let content = label.get();
+            let tick = if motion_active(props.animated.get()) {
+                tick.get()
+            } else {
+                0
+            };
+            let frame = if variant == SpinnerVariant::Led {
+                pixel_motion_frame(
+                    PixelMotionPattern::Orbit,
+                    tick,
+                    props.size.get().pixel_size(),
+                    PixelMotionTone::Inherit,
+                )
+            } else {
+                let frames = variant.frames();
+                let glyph = frames[tick % frames.len()];
+                text(glyph)
+                    .app_class(Some(SharedString::from(FRAME)))
+                    .into_element()
+            };
             view()
                 .flex_row()
                 .items_center()
                 .gap_1()
-                .child(text(glyph).app_class(Some(SharedString::from(frame_cls))))
+                .child(frame)
                 .child(dynamic(move || {
                     content
                         .as_ref()
@@ -146,6 +173,11 @@ impl SpinnerElement {
         self.variant(SpinnerVariant::Blocks)
     }
 
+    /// `.variant(SpinnerVariant::Led)`.
+    pub fn led(self) -> Self {
+        self.variant(SpinnerVariant::Led)
+    }
+
     /// `.variant(SpinnerVariant::Ascii)`.
     pub fn ascii(self) -> Self {
         self.variant(SpinnerVariant::Ascii)
@@ -169,9 +201,7 @@ mod tests {
     fn every_class_is_known_to_nsh() {
         let unknown: Vec<String> = [SpinnerSize::Sm, SpinnerSize::Md, SpinnerSize::Lg]
             .into_iter()
-            .flat_map(|size| {
-                crate::cn::unknown_classes(&cn([BASE, FRAME, FRAME_ACCENT, size.classes()]))
-            })
+            .flat_map(|size| crate::cn::unknown_classes(&cn([BASE, FRAME, size.classes()])))
             .collect();
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
@@ -183,9 +213,14 @@ mod tests {
             SpinnerVariant::Matrix,
             SpinnerVariant::Blocks,
             SpinnerVariant::Dots,
+            SpinnerVariant::Led,
             SpinnerVariant::Ascii,
         ] {
-            assert!(!variant.frames().is_empty());
+            if variant == SpinnerVariant::Led {
+                assert!(PixelMotionPattern::Orbit.frame_count() > 1);
+            } else {
+                assert!(!variant.frames().is_empty());
+            }
         }
     }
 }

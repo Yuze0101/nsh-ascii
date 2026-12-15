@@ -58,7 +58,7 @@ impl ProcessState {
     fn badge(self) -> BadgeVariant {
         match self {
             ProcessState::Ready => BadgeVariant::Accent,
-            ProcessState::Error => BadgeVariant::Danger,
+            ProcessState::Error => BadgeVariant::Destructive,
             _ => BadgeVariant::Outline,
         }
     }

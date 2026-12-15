@@ -1,14 +1,13 @@
 //! Decorative stepped Unicode dot-matrix loading placeholders.
 
-use std::time::Duration;
-
 use nsh_core::prelude::*;
+
+use crate::ui::foundation::pixel_motion::{WAVE_INTERVAL, motion_active};
 
 const SKELETON: &str = "flex min-h-4 w-full items-center overflow-hidden \
     border border-border bg-muted px-1";
 const TEXTURE: &str = "w-full overflow-hidden whitespace-nowrap font-mono text-[11px] \
     leading-none tracking-[0.15em] text-muted-foreground opacity-50";
-const SCAN_INTERVAL: Duration = Duration::from_millis(140);
 const WAVE_CELLS: [char; 8] = ['░', '░', '▒', '▓', '█', '▓', '▒', '░'];
 
 fn stepped_wave(phase: usize) -> String {
@@ -36,10 +35,11 @@ pub struct SkeletonProps {
 pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let phase = signal(0usize);
     effect(move || {
-        if !props.animated.get() {
+        if !motion_active(props.animated.get()) {
+            phase.set(0);
             return;
         }
-        let task = set_interval(SCAN_INTERVAL, move || {
+        let task = set_interval(WAVE_INTERVAL, move || {
             phase.update(|n| *n = n.wrapping_add(1));
         });
         cleanup(move || task.cancel());
@@ -48,7 +48,17 @@ pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
         .accessibility_elements_hidden(true)
         .app_class(Some(SharedString::from(SKELETON)))
-        .child(text(move || stepped_wave(phase.get())).app_class(Some(SharedString::from(TEXTURE))))
+        .child(
+            text(move || {
+                let phase = if motion_active(props.animated.get()) {
+                    phase.get()
+                } else {
+                    0
+                };
+                stepped_wave(phase)
+            })
+            .app_class(Some(SharedString::from(TEXTURE))),
+        )
         .child(props.children)
 }
 

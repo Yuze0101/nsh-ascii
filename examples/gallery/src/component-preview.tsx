@@ -1,0 +1,1431 @@
+import type { JSX } from "nsh";
+import { Text, View } from "nsh";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Area,
+  AsciiFrame,
+  AsciiRule,
+  AspectRatio,
+  Attachment,
+  Avatar,
+  Badge,
+  BootSequence,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Bubble,
+  BubbleContent,
+  Button,
+  Card,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  Checkbox,
+  CodeBlockContent,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockView,
+  CollapsingHeader,
+  CollapsingHeaderBar,
+  CollapsingHeaderTitle,
+  Combobox,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxTrigger,
+  Cursor,
+  DataTable,
+  DatePicker,
+  DiffView,
+  DitherSurface,
+  DotDigits,
+  DotMatrix,
+  EmptyState,
+  Field,
+  Input,
+  InputOtp,
+  Kbd,
+  Label,
+  Line,
+  Marker,
+  MenuButton,
+  Menubar,
+  MenubarItem,
+  MenubarMenu,
+  Message,
+  MessageAvatar,
+  MessageContent,
+  NativeSelect,
+  NumberInput,
+  PixelGrid,
+  PixelIcon,
+  PixelMotion,
+  Plot,
+  Progress,
+  Radio,
+  RadioGroup,
+  RefreshIndicator,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  ScrollArea,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  Skeleton,
+  Slider,
+  Spinner,
+  Stat,
+  StatusDashboard,
+  StatusLine,
+  Stepper,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  TextView,
+  TimeField,
+  Toast,
+  Toggle,
+  Toolbar,
+  Trace,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+  TitleBar,
+} from "nsh-ascii";
+import type { CatalogEntry, Family } from "./catalog";
+
+const FAMILY_GLYPH: Record<Family, string> = {
+  Actions: "▸",
+  Basics: "◇",
+  Forms: "▰",
+  Overlays: "▣",
+  Menus: "≡",
+  Layout: "▦",
+  Chat: "◫",
+  Data: "▥",
+  Documents: "¶",
+  Workspace: "⊞",
+  Recipes: "⌘",
+  ASCII: "█",
+  Motion: "⠿",
+};
+
+const FAMILY_BACKDROP: Record<Family, string> = {
+  Actions: [
+    "▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸",
+    "[EXECUTE] [CANCEL] [SAVE] [RUN] [STOP] [COPY]",
+    "┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐",
+    "│ ░░░░ │ │ ▒▒▒▒ │ │ ▓▓▓▓ │ │ ████ │",
+    "└──────┘ └──────┘ └──────┘ └──────┘",
+  ].join("\n"),
+  Basics: [
+    "┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐",
+    "│ ░ CARD │ │ ▒ ITEM │ │ ▓ KBD  │ │ █ BADGE│",
+    "├────────┤ ├────────┤ ├────────┤ ├────────┤",
+    "│ [OPEN] │ │ [READ] │ │ [⌘K]   │ │ [NEW]  │",
+    "└────────┘ └────────┘ └────────┘ └────────┘",
+  ].join("\n"),
+  Forms: [
+    "[x] ENABLE  [ ] DEBUG  [o] PIXEL  ( ) PAPER",
+    "> INPUT_______________________________",
+    "▰▰▰▰▰▰▱▱▱▱ 60%   ▰▰▰▰▰▰▰▰▱▱ 80%",
+    "┌──────────┐ ┌──────────┐ [ENTER]",
+    "> nsh-ascii_ > password_ > value____",
+  ].join("\n"),
+  Overlays: [
+    "┌─ MODAL ───────────┐ ┌─ POPOVER ─────────┐",
+    "│   ░░ FOCUS ░░     │ │  ▒▒▒▒ FILTER ▒▒▒▒ │",
+    "│   [CANCEL] [OK]   │ │  [x]  [ ]  [x]    │",
+    "└───────────────────┘ └───────────────────┘",
+    "   ESC / ENTER / BACKDROP       ░░░░░░░░░░",
+  ].join("\n"),
+  Menus: [
+    "┌────────┬────────┬────────┬────────┬────────┐",
+    "│  FILE  │  EDIT  │  VIEW  │  RUN   │  HELP  │",
+    "├────────┴────────┴────────┴────────┴────────┤",
+    "│ ▸ OPEN        > SAVE        > EXPORT     │",
+    "│   CLOSE         COPY           MORE ▸    │",
+  ].join("\n"),
+  Layout: [
+    "┌──────────┬──────────┬──────────┬──────────┐",
+    "│ ░░ NAV   │ ▒▒ LIST  │ ▓▓ PANE  │ ██ VIEW  │",
+    "├──────────┼──────────┼──────────┼──────────┤",
+    "│ ◫ TAB    │ ◫ TAB    │ ◫ TAB    │ ◫ TAB    │",
+    "├──────────┴──────────┴──────────┴──────────┤",
+    "│ ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫  ◫ │",
+  ].join("\n"),
+  Chat: [
+    "╭──────────────────────╮  ╭──────────────────────╮",
+    "│ > outgoing message_  │  │ ░░ incoming reply    │",
+    "╰──────────────────────╯  ╰──────────────────────╯",
+    "  [12:04] [DELIVERED]      [OP] [AVATAR] [REACT]",
+    "╭──────╮ ╭──────╮ ╭──────╮ ╭──────╮ ╭──────╮",
+    "│ FILE │ │ PDF  │ │ IMG  │ │ NOTE │ │ [OK] │",
+    "╰──────╯ ╰──────╯ ╰──────╯ ╰──────╯ ╰──────╯",
+  ].join("\n"),
+  Data: [
+    "┌─────┬────────┬────────┬────────┬────────┐",
+    "│  #  │ ░░ A   │ ▒▒ B   │ ▓▓ C   │ ██ D   │",
+    "├─────┼────────┼────────┼────────┼────────┤",
+    "│ 001 │ 82.4%  │ 64.0%  │ 92.8%  │ 12.6%  │",
+    "│ 002 │ 48.2%  │ 76.5%  │ 53.1%  │ 88.0%  │",
+    "└─────┴────────┴────────┴────────┴────────┘",
+  ].join("\n"),
+  Documents: [
+    "01 ┌──────────────────────────────────────┐",
+    "02 │ fn main() {                          │",
+    "03 │     ░░░░░░░░  ▒▒▒▒▒▒▒▒  ▓▓▓▓▓▓▓▓    │",
+    "04 │     ████████  ░░░░░░░░  ▒▒▒▒▒▒▒▒    │",
+    "05 │ }                                    │",
+    "06 └──────────────────────────────────────┘",
+  ].join("\n"),
+  Workspace: [
+    "┌──────────┬─────────────────────────────┐",
+    "│ ░ FILES  │ ▒ EDITOR / MAIN.RS          │",
+    "├──────────┼─────────────────────────────┤",
+    "│ > src    │ 01 fn main() {              │",
+    "│ > ui     │ 02     ░░░░░  ▒▒▒▒▒▒       │",
+    "├──────────┴─────────────────────────────┤",
+    "│ > TERMINAL_                             │",
+    "└────────────────────────────────────────┘",
+  ].join("\n"),
+  Recipes: [
+    "[OK] native ready  [> ] tsx emit  [! ] web wait",
+    "12:04:01 INFO  ░░░░░░░░░░░░░░░░░░░░░░",
+    "12:04:02 WARN  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+    "▰▰▰▰▰▰▰▱▱▱ 70%   PID 001  READY  82%",
+    "┌────┬──────┬────────┬──────┬────────┐",
+    "│001 │ core │ RUNNING│ 82%  │ ░░░░░ │",
+    "└────┴──────┴────────┴──────┴────────┘",
+  ].join("\n"),
+  ASCII: [
+    "╔═════╦═════╦═════╦═════╦═════╦═════╗",
+    "║ ░░░ ║ ▒▒▒ ║ ▓▓▓ ║ ███ ║ ░▒▓ ║ ██░ ║",
+    "╚═════╩═════╩═════╩═════╩═════╩═════╝",
+    "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏  ▖▘▝▗▖▘▝▗  +----+",
+    "> prompt_  ┃  ░▒▓█  ┃  [ OK ]  ┃  END",
+  ].join("\n"),
+  Motion: [
+    "⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏  ▖ ▘ ▝ ▗ ▖ ▘ ▝ ▗",
+    "░ ▒ ▓ █ ░ ▒ ▓ █ ░ ▒  ▓ █ ░ ▒ ▓ █ ░ ▒",
+    "┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐",
+    "│  ●  │ │  ○  │ │  ●  │ │  ○  │",
+    "└─────┘ └─────┘ └─────┘ └─────┘",
+  ].join("\n"),
+};
+
+const PLOT_ROWS = [{ v: 3 }, { v: 5 }, { v: 4 }, { v: 8 }, { v: 6 }, { v: 10 }, { v: 9 }, { v: 12 }];
+const DOT_VALUES = Array.from({ length: 28 * 8 }, (_, index) => {
+  const x = index % 28;
+  const y = Math.floor(index / 28);
+  return Math.max(0, 1 - Math.abs(y / 7 - (Math.sin((x / 27) * Math.PI * 2) * 0.35 + 0.5)) * 2.4);
+});
+const WEEK = ["S", "M", "T", "W", "T", "F", "S"];
+const SHORT_DATES = [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27];
+function Caption(props: { children: string }) {
+  return <Text class="font-mono text-[11px] text-muted-foreground">{props.children}</Text>;
+}
+
+function PreviewBody(props: { name: string }): JSX.Element {
+  switch (props.name) {
+    case "Button":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-2">
+            <Button label="Execute" size="sm" />
+            <Button label="Cancel" size="sm" variant="outline" />
+            <Button label="RUN_" size="sm" variant="ascii" />
+          </View>
+          <Caption>DEFAULT / OUTLINE / ASCII</Caption>
+        </View>
+      );
+    case "Badge":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row flex-wrap items-center justify-center gap-2">
+            <Badge label="new" dot />
+            <Badge label="live" variant="secondary" />
+            <Badge label="err" variant="destructive" />
+          </View>
+          <Caption>DEFAULT / SECONDARY / ERROR</Caption>
+        </View>
+      );
+    case "Card":
+      return (
+        <Card title="Build 042" class="w-full">
+          <View class="flex-row items-center justify-between gap-2">
+            <Badge label="ready" variant="accent" />
+            <Text class="font-mono text-[11px] text-muted-foreground">14.9 MB</Text>
+          </View>
+        </Card>
+      );
+    case "Separator":
+      return (
+        <View class="w-full gap-2">
+          <Text class="font-mono text-[11px] text-muted-foreground">ABOVE</Text>
+          <Separator />
+          <Text class="font-mono text-[11px] text-muted-foreground">BELOW</Text>
+        </View>
+      );
+    case "Label":
+      return (
+        <View class="w-full gap-1.5">
+          <Label label="PROJECT NAME" required />
+          <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+        </View>
+      );
+    case "Kbd":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-2">
+            <Kbd label="CMD" />
+            <Kbd label="K" />
+            <Text class="font-mono text-[11px] text-muted-foreground">/</Text>
+            <Kbd label="ESC" />
+          </View>
+          <Caption>SHORTCUT / SEQUENCE / KEY CAP</Caption>
+        </View>
+      );
+    case "Skeleton":
+      return (
+        <View class="w-full gap-2">
+          <Skeleton class="h-4 w-full" />
+          <Skeleton class="h-4 w-4/5" />
+          <Skeleton class="h-4 w-3/5" />
+        </View>
+      );
+    case "Spinner":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-4">
+            <Spinner label="sync" size="sm" animated={false} />
+            <Spinner variant="led" label="led" size="sm" animated={false} />
+          </View>
+          <Caption>BRAILLE / LED / ASCII</Caption>
+        </View>
+      );
+    case "Alert":
+      return (
+        <Alert title="Build ready" tone="success" class="w-full">
+          <AlertTitle title="Native runtime ready" />
+          <AlertDescription description="25 tests passed." />
+        </Alert>
+      );
+    case "Avatar":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-3">
+            <Avatar label="CL" size="sm" />
+            <Avatar label="AY" tone="accent" />
+            <Avatar label="NS" size="lg" />
+            <Avatar label="!!" tone="danger" />
+          </View>
+          <Caption>SM / MD / LG / TONES</Caption>
+        </View>
+      );
+    case "AspectRatio":
+      return (
+        <AspectRatio ratio={16 / 9} class="w-[172px]">
+          <View class="h-full w-full items-center justify-center border border-border bg-muted">
+            <Text class="font-mono text-lg font-bold tracking-widest text-primary">16:9</Text>
+          </View>
+        </AspectRatio>
+      );
+    case "EmptyState":
+      return (
+        <EmptyState
+          glyph="[ ]"
+          title="No builds"
+          class="w-full gap-1 border-solid p-2"
+        />
+      );
+    case "Item":
+      return (
+        <View class="w-full flex-row items-center gap-2 border border-border bg-card px-2 py-2">
+          <PixelIcon name="box" size="sm" tone="primary" />
+          <View class="min-w-0 flex-1 gap-0.5">
+            <Text class="font-mono text-[11px] font-bold">Core</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">web runtime</Text>
+          </View>
+          <Badge label="ready" variant="accent" />
+        </View>
+      );
+    case "Breadcrumb":
+      return (
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink label="docs" href="#/components" />
+            </BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbSeparator symbol="::" />
+            </BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbLink label="components" href="#/components" />
+            </BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbSeparator />
+            </BreadcrumbItem>
+            <BreadcrumbItem>
+              <BreadcrumbPage label="Button" />
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      );
+    case "Pagination":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-2">
+            <Button label="<" size="sm" variant="outline" />
+            <Button label="2" size="sm" />
+            <Button label=">" size="sm" variant="outline" />
+          </View>
+          <Caption>PREVIOUS / CURRENT / NEXT</Caption>
+        </View>
+      );
+    case "Progress":
+      return (
+        <View class="w-full gap-3">
+          <Progress value={68} accessibilityLabel="Build progress">
+            <Text class="font-mono text-[11px] font-bold text-muted-foreground">68%</Text>
+          </Progress>
+          <Progress value={100} accessibilityLabel="Tests complete" />
+        </View>
+      );
+    case "Table":
+      return (
+        <Table accessibilityLabel="Build table preview" class="w-full">
+          <TableHeader>
+            <TableRow>
+              <TableHead text="MODULE" class="px-2 py-1" />
+              <TableHead text="STATE" class="px-2 py-1" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell class="px-2 py-1">
+                <Text class="font-mono text-[11px] font-bold">core</Text>
+              </TableCell>
+              <TableCell class="px-2 py-1">
+                <Badge label="ready" variant="accent" />
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell class="px-2 py-1">
+                <Text class="font-mono text-[11px] font-bold">forms</Text>
+              </TableCell>
+              <TableCell class="px-2 py-1">
+                <Badge label="running" variant="outline" />
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      );
+    case "Input":
+      return (
+        <View class="w-full gap-2">
+          <Input defaultValue="nsh-ascii" accessibilityLabel="Package name" />
+          <Caption>FOCUS / INVALID / DISABLED</Caption>
+        </View>
+      );
+    case "Textarea":
+      return (
+        <Textarea
+          defaultValue={"Release ready.\nNo blockers."}
+          accessibilityLabel="Release notes"
+          class="w-full"
+        />
+      );
+    case "Checkbox":
+      return (
+        <View class="w-full gap-3">
+          <Checkbox label="Enable telemetry" defaultChecked />
+          <Checkbox label="Publish preview" />
+        </View>
+      );
+    case "RadioGroup":
+      return (
+        <RadioGroup value="pixel" accessibilityLabel="Theme direction">
+          <Radio value="pixel" label="Pixel terminal" />
+          <Radio value="paper" label="Printed system" />
+        </RadioGroup>
+      );
+    case "Switch":
+      return (
+        <View class="w-full gap-3">
+          <Switch label="Auto deploy" defaultChecked />
+          <Switch label="Preview builds" />
+        </View>
+      );
+    case "Slider":
+      return (
+        <View class="w-full gap-3">
+          <Slider defaultValue={68} accessibilityLabel="Output density" />
+          <View class="flex-row items-center justify-between">
+            <Caption>DENSITY</Caption>
+            <Text class="font-mono text-[11px] font-bold">68</Text>
+          </View>
+        </View>
+      );
+    case "NativeSelect":
+      return (
+        <View class="w-full">
+          <NativeSelect
+            options={[
+              { value: "core", title: "Core" },
+              { value: "forms", title: "Forms" },
+              { value: "overlays", title: "Overlays" },
+            ]}
+            defaultValue="forms"
+            accessibilityLabel="Component family"
+          />
+        </View>
+      );
+    case "InputOtp":
+      return (
+        <InputOtp
+          length={6}
+          groups={3}
+          defaultValue="204815"
+          compact
+          separators
+          accessibilityLabel="One-time code"
+        />
+      );
+    case "Field":
+      return (
+        <View class="w-full">
+          <Field label="Email" description="Build notifications">
+            <Input defaultValue="dev@nsh.dev" accessibilityLabel="Email" />
+          </Field>
+        </View>
+      );
+    case "RefreshIndicator":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="relative h-7 w-full items-center justify-center">
+            <RefreshIndicator label="Syncing" refreshing />
+          </View>
+          <Caption>PULL / SYNC / READY</Caption>
+        </View>
+      );
+    case "Stat":
+      return (
+        <Stat
+          label="UPTIME"
+          value="99"
+          unit="%"
+          display="matrix"
+          tone="accent"
+          note="30d window"
+        />
+      );
+    case "StatusLine":
+      return (
+        <View class="w-full gap-1.5">
+          <StatusLine label="ENGINE" value="READY" tone="success" />
+          <StatusLine label="QUEUE" value="03 JOBS" tone="warning" />
+          <StatusLine label="ASSETS" value="LOCAL" tone="muted" />
+        </View>
+      );
+    case "Toggle":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-2">
+            <Toggle label="Bold" size="sm" defaultPressed />
+            <Toggle label="Italic" variant="outline" size="sm" />
+          </View>
+          <Caption>PRESSED / OUTLINE</Caption>
+        </View>
+      );
+    case "NumberInput":
+      return (
+        <View class="w-full gap-2">
+          <NumberInput defaultValue={4} min={0} max={12} accessibilityLabel="Worker count" />
+          <Caption>MIN 0 / MAX 12 / STEP 1</Caption>
+        </View>
+      );
+    case "DatePicker":
+      return (
+        <View class="w-full">
+          <DatePicker label="START" defaultValue="2026-12-15" />
+        </View>
+      );
+    case "TimeField":
+      return (
+        <View class="w-full">
+          <TimeField label="ALARM" defaultValue="09:30" hourCycle="h12" />
+        </View>
+      );
+    case "ColorPicker":
+      return (
+        <View class="w-full gap-2 border border-border bg-card p-2">
+          <View class="flex-row items-center justify-between">
+            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+              SURFACE
+            </Text>
+            <Text class="font-mono text-[11px] font-bold">#22261C</Text>
+          </View>
+          <View class="h-8 w-full flex-row">
+            <View class="flex-1 bg-primary" />
+            <View class="flex-1 bg-foreground" />
+            <View class="flex-1 bg-muted" />
+            <View class="flex-1 bg-secondary" />
+            <View class="flex-1 bg-destructive" />
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Progress value={64} accessibilityLabel="Hue" class="flex-1" />
+            <PixelIcon name="eyedropper" size="sm" tone="muted" />
+          </View>
+        </View>
+      );
+    case "Dialog":
+      return (
+        <AsciiFrame title="Archive build" class="w-full">
+          <View class="gap-2 p-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">Ship this release?</Text>
+            <View class="flex-row justify-end gap-1.5">
+              <Button label="Cancel" size="sm" variant="outline" />
+              <Button label="Confirm" size="sm" />
+            </View>
+          </View>
+        </AsciiFrame>
+      );
+    case "Popover":
+      return (
+        <View class="w-full items-center gap-1.5">
+          <AsciiFrame title="Filters" style="brackets" class="w-full">
+            <View class="flex-row items-center gap-3 px-2 pb-2">
+              <Checkbox label="Grid" defaultChecked />
+              <Checkbox label="Snap" />
+            </View>
+          </AsciiFrame>
+        </View>
+      );
+    case "Toast":
+      return (
+        <Toast
+          title="Build ready"
+          description="Web bundle compiled."
+          tone="success"
+          duration={0}
+          closable={false}
+          class="w-full"
+        />
+      );
+    case "ImageViewer":
+      return (
+        <View class="h-[84px] w-full flex-row overflow-hidden border border-border bg-muted">
+          <View class="h-full w-[96px] items-center justify-center bg-card">
+            <PixelIcon name="image" size="xl" tone="muted" />
+          </View>
+          <View class="min-w-0 flex-1 gap-1 p-2">
+            <Text class="font-mono text-[11px] font-bold">COVER.PNG</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">1200 x 800</Text>
+            <Badge label="1 / 3" variant="outline" />
+          </View>
+        </View>
+      );
+    case "DropdownMenu":
+      return (
+        <View class="w-full gap-1.5">
+          <View class="flex-row items-center justify-between gap-2">
+            <Button label="Actions" size="sm" variant="outline" />
+            <Badge label="OPEN" variant="accent" />
+          </View>
+          <View class="w-full gap-1 border border-border bg-card p-1.5">
+            <View class="flex-row items-center justify-between">
+              <Text class="font-mono text-[11px] font-bold">{"> Run build"}</Text>
+              <Kbd label="CMD R" />
+            </View>
+            <View class="flex-row items-center justify-between">
+              <Text class="font-mono text-[11px] text-muted-foreground">  Save</Text>
+              <Kbd label="CMD S" />
+            </View>
+          </View>
+        </View>
+      );
+    case "Menubar":
+      return (
+        <View class="w-full items-center gap-2">
+          <Menubar accessibilityLabel="Menubar preview" class="w-full">
+            <MenubarMenu label="File">
+              <MenubarItem label="New tab" shortcut="CMD+T" />
+            </MenubarMenu>
+            <MenubarMenu label="Edit">
+              <MenubarItem label="Undo" shortcut="CMD+Z" />
+            </MenubarMenu>
+            <MenubarMenu label="View">
+              <MenubarItem label="Reload" shortcut="CMD+R" />
+            </MenubarMenu>
+          </Menubar>
+          <Caption>FILE / EDIT / VIEW</Caption>
+        </View>
+      );
+    case "Select":
+      return (
+        <View class="w-full">
+          <Select defaultValue="forms" placeholder="Choose a family">
+            <SelectTrigger accessibilityLabel="Component family">
+              <SelectValue placeholder="Choose a family" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="core" title="Core" />
+              <SelectItem value="forms" title="Forms" />
+              <SelectItem value="overlays" title="Overlays" />
+            </SelectContent>
+          </Select>
+        </View>
+      );
+    case "Combobox":
+      return (
+        <View class="w-full">
+          <Combobox
+            defaultValue={["forms"]}
+            placeholder="Select a family"
+            accessibilityLabel="Component family"
+          >
+            <ComboboxTrigger />
+            <ComboboxContent>
+              <ComboboxItem value="core" title="Core" />
+              <ComboboxItem value="forms" title="Forms" />
+              <ComboboxItem value="overlays" title="Overlays" />
+            </ComboboxContent>
+          </Combobox>
+        </View>
+      );
+    case "Command":
+      return (
+        <View class="w-full gap-1 border border-border bg-popover p-1.5">
+          <Input placeholder="Search commands..." accessibilityLabel="Search commands" />
+          <View class="flex-row items-center justify-between px-1">
+            <Text class="font-mono text-[11px] font-bold">{"> Run build"}</Text>
+            <Kbd label="CMD R" />
+          </View>
+          <View class="flex-row items-center justify-between px-1">
+            <Text class="font-mono text-[11px] text-muted-foreground">  Open docs</Text>
+            <Kbd label="ENTER" />
+          </View>
+        </View>
+      );
+    case "NavigationMenu":
+      return (
+        <View class="w-full gap-2">
+          <View class="flex-row items-center gap-1 border-b border-border pb-1.5">
+            <Button label="Components v" size="sm" variant="ghost" />
+            <Button label="Reference v" size="sm" variant="ghost" />
+          </View>
+          <View class="gap-1 border border-border bg-card p-1.5">
+            <Text class="font-mono text-[11px] font-bold">{"> Components"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">Forms / Overlays</Text>
+          </View>
+        </View>
+      );
+    case "EmojiPicker":
+      return (
+        <View class="w-full gap-2 border border-border bg-card p-2">
+          <Input placeholder="Search emoji" accessibilityLabel="Search emoji" />
+          <View class="flex-row items-center justify-between gap-1">
+            <Button label="🎉" size="sm" variant="ghost" />
+            <Button label="🚀" size="sm" variant="ghost" />
+            <Button label="👀" size="sm" variant="ghost" />
+            <Button label="👍" size="sm" variant="ghost" />
+          </View>
+        </View>
+      );
+    case "MenuButton":
+      return (
+        <View class="w-full items-center gap-2">
+          <MenuButton
+            label="Actions"
+            accessibilityLabel="Actions menu"
+            items={[
+              { id: "run", label: "Run" },
+              { id: "save", label: "Save" },
+            ]}
+          />
+          <Caption>SYSTEM MENU / NATIVE / ITEMS</Caption>
+        </View>
+      );
+    case "Tabs":
+      return (
+        <Tabs defaultValue="preview" class="w-full">
+          <TabsList accessibilityLabel="Preview tabs">
+            <TabsTrigger value="preview" label="Preview" />
+            <TabsTrigger value="api" label="API" />
+          </TabsList>
+          <TabsContent value="preview">
+            <View class="pt-2">
+              <Text class="font-mono text-[11px] font-bold">LIVE COMPONENT PANEL</Text>
+            </View>
+          </TabsContent>
+          <TabsContent value="api">
+            <View class="pt-2">
+              <Text class="font-mono text-[11px] font-bold">PROPS / EVENTS</Text>
+            </View>
+          </TabsContent>
+        </Tabs>
+      );
+    case "Accordion":
+      return (
+        <Accordion collapsible defaultValue={["one"]} class="w-full">
+          <AccordionItem value="one">
+            <AccordionTrigger label="Build details" />
+            <AccordionContent>
+              <Text class="font-mono text-[11px] text-muted-foreground">25 tests passed.</Text>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="two">
+            <AccordionTrigger label="Release notes" />
+          </AccordionItem>
+        </Accordion>
+      );
+    case "ScrollArea":
+      return (
+        <ScrollArea class="h-[88px] w-full border border-border p-2">
+          <View class="gap-1">
+            <Text class="font-mono text-[11px] font-bold">{"> row 01 / native"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> row 02 / pixel"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> row 03 / matrix"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> row 04 / ascii"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> row 05 / scroll"}</Text>
+          </View>
+        </ScrollArea>
+      );
+    case "Resizable":
+      return (
+        <View class="h-[88px] w-full overflow-hidden border border-border">
+          <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize preview">
+            <ResizablePanel size={82} minSize={52}>
+              <View class="h-full gap-1 bg-card p-2">
+                <Text class="font-mono text-[11px] font-bold">SRC</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">ui/</Text>
+              </View>
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel size={104} minSize={60}>
+              <View class="h-full gap-1 bg-background p-2">
+                <Text class="font-mono text-[11px] font-bold">VIEW</Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">ready</Text>
+              </View>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </View>
+      );
+    case "Sidebar":
+      return (
+        <View class="h-[88px] w-full flex-row overflow-hidden border border-border">
+          <Sidebar class="h-full w-[108px] border-r border-sidebar-border">
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Overview" selected />
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton label="Components" />
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+            </SidebarContent>
+          </Sidebar>
+          <View class="min-w-0 flex-1 gap-1 p-2">
+            <Text class="font-mono text-[11px] font-bold">DASHBOARD</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> workspace"}</Text>
+          </View>
+        </View>
+      );
+    case "Carousel":
+      return (
+        <Carousel accessibilityLabel="Carousel preview" class="w-full">
+          <CarouselContent>
+            <CarouselItem accessibilityLabel="Slide 1">
+              <View class="h-[54px] w-full items-center justify-center border border-border bg-card">
+                <Text class="font-display text-xl font-bold">01</Text>
+              </View>
+            </CarouselItem>
+            <CarouselItem accessibilityLabel="Slide 2">
+              <View class="h-[54px] w-full items-center justify-center border border-border bg-card">
+                <Text class="font-display text-xl font-bold">02</Text>
+              </View>
+            </CarouselItem>
+          </CarouselContent>
+          <View class="mt-1 flex-row items-center justify-between">
+            <CarouselPrevious>
+              <Text class="font-mono text-[11px]">{"<"}</Text>
+            </CarouselPrevious>
+            <Caption>1 / 3</Caption>
+            <CarouselNext>
+              <Text class="font-mono text-[11px]">{">"}</Text>
+            </CarouselNext>
+          </View>
+        </Carousel>
+      );
+    case "Calendar":
+      return (
+        <View class="w-full gap-1.5">
+          <View class="flex-row items-center justify-between">
+            <Text class="font-mono text-[11px] font-bold">DEC 2026</Text>
+            <View class="flex-row items-center gap-2">
+              <PixelIcon name="chevron-left" size="xs" tone="muted" />
+              <PixelIcon name="chevron-right" size="xs" tone="muted" />
+            </View>
+          </View>
+          <View class="w-full flex-row">
+            {WEEK.map((day) => (
+              <View class="w-[14.28%] items-center">
+                <Text class="font-mono text-[11px] font-bold text-muted-foreground">{day}</Text>
+              </View>
+            ))}
+          </View>
+          <View class="w-full flex-row flex-wrap">
+            {SHORT_DATES.map((day) => (
+              <View class="w-[14.28%] items-center py-0.5">
+                <View class={`h-5 w-5 items-center justify-center ${day === 15 ? "bg-primary" : ""}`}>
+                  <Text
+                    class={`font-mono text-[11px] font-bold ${
+                      day === 15 ? "text-primary-foreground" : "text-foreground"
+                    }`}
+                  >
+                    {String(day)}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+    case "NavStack":
+      return (
+        <View class="w-full gap-1.5">
+          <View class="w-full overflow-hidden border border-border bg-card">
+            <TitleBar title="ROOT" status="01" />
+          </View>
+          <View class="w-full border border-border bg-card px-2 py-1.5">
+            <Text class="font-mono text-[11px] font-bold">{"> DETAIL"}</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Badge label="PUSH" variant="outline" />
+            <Caption>2 PAGES / STACK</Caption>
+          </View>
+        </View>
+      );
+    case "NavPage":
+      return (
+        <View class="w-full overflow-hidden border border-border bg-card">
+          <TitleBar title="RELEASE" status="LIVE" />
+          <View class="gap-1 p-2">
+            <Text class="font-mono text-[11px] font-bold">{"> Overview"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">native page content</Text>
+          </View>
+        </View>
+      );
+    case "Stepper":
+      return (
+        <View class="w-full items-center gap-2">
+          <Stepper steps={["Plan", "Build", "Ship"]} current={2} />
+          <Caption>STEP 02 / 03</Caption>
+        </View>
+      );
+    case "Toolbar":
+      return (
+        <Toolbar accessibilityLabel="Toolbar preview" class="w-full">
+          <View class="w-full flex-row items-center justify-between gap-2">
+            <Button label="Back" size="sm" variant="outline" />
+            <Button label="Forward" size="sm" variant="ghost" />
+            <Button label="Save" size="sm" />
+          </View>
+        </Toolbar>
+      );
+    case "TitleBar":
+      return (
+        <View class="w-full overflow-hidden border border-border bg-card">
+          <TitleBar
+            title="WORKSPACE"
+            status="READY"
+            trailing={<Badge label="3" variant="outline" />}
+          />
+        </View>
+      );
+    case "Scrollbar":
+      return (
+        <View class="h-[88px] w-full flex-row items-stretch gap-2">
+          <ScrollArea class="h-full flex-1 border border-border p-2">
+            <View class="gap-1">
+              <Text class="font-mono text-[11px] font-bold">01 / overview</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">02 / components</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">03 / tokens</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">04 / patterns</Text>
+            </View>
+          </ScrollArea>
+          <View class="h-full w-2 border border-border bg-muted">
+            <View class="h-7 w-full bg-foreground" />
+          </View>
+        </View>
+      );
+    case "SplitView":
+      return (
+        <View class="h-[88px] w-full flex-row overflow-hidden border border-border bg-card">
+          <View class="flex-1 gap-1 p-2">
+            <Text class="font-mono text-[11px] font-bold">LIST</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> inbox"}</Text>
+          </View>
+          <Separator orientation="vertical" />
+          <View class="flex-1 gap-1 p-2">
+            <Text class="font-mono text-[11px] font-bold">DETAIL</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">release</Text>
+          </View>
+          <Separator orientation="vertical" />
+          <View class="flex-1 gap-1 bg-muted p-2">
+            <Text class="font-mono text-[11px] font-bold">PREVIEW</Text>
+          </View>
+        </View>
+      );
+    case "CollapsingHeader":
+      return (
+        <CollapsingHeader collapsed={false} class="w-full">
+          <View class="h-12 w-full items-center justify-center border border-border bg-muted">
+            <Text class="font-display text-sm font-bold">BACKDROP</Text>
+          </View>
+          <CollapsingHeaderBar>
+            <CollapsingHeaderTitle text="Recent" />
+          </CollapsingHeaderBar>
+        </CollapsingHeader>
+      );
+    case "Message":
+      return (
+        <Message direction="incoming" class="w-full">
+          <MessageAvatar label="OP" />
+          <MessageContent
+            bubble={
+              <Bubble tone="muted">
+                <BubbleContent>
+                  <Text class="font-mono text-[11px]">Build is ready.</Text>
+                </BubbleContent>
+              </Bubble>
+            }
+          />
+        </Message>
+      );
+    case "Bubble":
+      return (
+        <View class="w-full gap-2">
+          <Bubble direction="outgoing">
+            <BubbleContent>
+              <Text class="font-mono text-[11px]">Ship it.</Text>
+            </BubbleContent>
+          </Bubble>
+          <Bubble tone="muted">
+            <BubbleContent>
+              <Text class="font-mono text-[11px]">Checks passed.</Text>
+            </BubbleContent>
+          </Bubble>
+        </View>
+      );
+    case "Attachment":
+      return (
+        <Attachment
+          name="release-notes.pdf"
+          meta="PDF / 2.4 MB"
+          glyph="PDF"
+          status="ready"
+          class="w-full"
+        />
+      );
+    case "Marker":
+      return (
+        <View class="w-full gap-2">
+          <Marker label="TODAY" time="12:04" rule />
+          <Marker label="BUILD READY" rule={false} />
+        </View>
+      );
+    case "AsciiRule":
+      return (
+        <View class="w-full gap-2">
+          <AsciiRule label="SECTION" length={10} />
+          <AsciiRule length={16} glyph="=" decorative />
+        </View>
+      );
+    case "PixelGrid":
+      return <PixelGrid columns={18} rows={4} glyph="+" />;
+    case "DitherSurface":
+      return (
+        <DitherSurface pattern="dots" tone="accent" class="w-full">
+          <View class="p-3">
+            <Text class="font-mono text-[11px] font-bold">DITHER SURFACE</Text>
+          </View>
+        </DitherSurface>
+      );
+    case "DotMatrix":
+      return (
+        <DotMatrix
+          columns={28}
+          rows={8}
+          values={DOT_VALUES}
+          mode="braille"
+          tone="accent"
+          decorative
+        />
+      );
+    case "DotDigits":
+      return (
+        <View class="w-full items-center gap-2">
+          <DotDigits value="82%" style="led" size="md" tone="accent" />
+          <Caption>5x7 MATRIX / LED / BRAILLE</Caption>
+        </View>
+      );
+    case "Cursor":
+      return (
+        <View class="w-full items-center gap-2">
+          <View class="flex-row items-center gap-2">
+            <Cursor mode="block" />
+            <Text class="font-mono text-[11px] font-bold">READY_</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Cursor mode="underscore" />
+            <Text class="font-mono text-[11px] text-muted-foreground">WAITING_</Text>
+          </View>
+        </View>
+      );
+    case "PixelIcon":
+      return (
+        <View class="w-full items-center gap-3">
+          <View class="flex-row items-center gap-4">
+            <PixelIcon name="terminal" size="lg" tone="primary" />
+            <PixelIcon name="check" size="lg" />
+            <PixelIcon name="warning-diamond" size="lg" tone="danger" />
+            <PixelIcon name="arrow-right" size="lg" tone="muted" />
+          </View>
+          <Caption>704 ICONS / THEME AWARE</Caption>
+        </View>
+      );
+    case "Plot":
+      return (
+        <View class="h-[88px] w-full overflow-hidden">
+          <Plot
+            data={PLOT_ROWS}
+            y="v"
+            yScale={{ type: "linear", domain: [0, 12] }}
+            accessibilityLabel="Build throughput plot"
+            style={{ height: 86, width: "100%" }}
+          >
+            <Area />
+            <Line />
+          </Plot>
+        </View>
+      );
+    case "DataTable":
+      return (
+        <DataTable
+          columns={[
+            { key: "name", title: "NAME", width: 96 },
+            { key: "state", title: "STATE", width: 80 },
+          ]}
+          data={[
+            { name: "Button", state: "ready" },
+            { name: "Dialog", state: "ready" },
+          ]}
+          rowHeight={24}
+          headerHeight={24}
+          class="w-full"
+        />
+      );
+    case "Tree":
+      return (
+        <View class="w-full gap-1 border border-border bg-card p-2">
+          <View class="flex-row items-center gap-2">
+            <PixelIcon name="folder" size="xs" tone="primary" />
+            <Text class="font-mono text-[11px] font-bold uppercase">src</Text>
+          </View>
+          <View class="flex-row items-center gap-2 pl-4">
+            <PixelIcon name="file" size="xs" tone="muted" />
+            <Text class="font-mono text-[11px] uppercase">data</Text>
+          </View>
+          <View class="flex-row items-center gap-2 pl-4">
+            <PixelIcon name="file" size="xs" tone="muted" />
+            <Text class="font-mono text-[11px] uppercase">lib.rs</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <PixelIcon name="folder" size="xs" tone="muted" />
+            <Text class="font-mono text-[11px] uppercase">docs</Text>
+          </View>
+        </View>
+      );
+    case "Trace":
+      return (
+        <Trace class="w-full">
+          <TraceLine status="done">
+            <TraceIcon>{"[v]"}</TraceIcon>
+            <TraceTitle title="Read the build log" />
+            <TraceDescription>{"18 lines"}</TraceDescription>
+          </TraceLine>
+          <TraceLine status="running">
+            <TraceIcon>{"[ ]"}</TraceIcon>
+            <TraceTitle title="Compiling the crate" />
+            <TraceDescription>{"2.4s"}</TraceDescription>
+          </TraceLine>
+        </Trace>
+      );
+    case "DiffView":
+      return (
+        <DiffView
+          oldValue={"fn build() {\n    run(false);\n}\n"}
+          newValue={"fn build() {\n    run(true);\n}\n"}
+          layout="unified"
+          contextLines={0}
+          class="h-[86px] w-full"
+        />
+      );
+    case "CodeBlock":
+      return (
+        <CodeBlockView class="w-full">
+          <CodeBlockHeader>
+            <CodeBlockTitle title="main.rs" />
+          </CodeBlockHeader>
+          <CodeBlockContent code={"fn main() {\n    run();\n}"} />
+        </CodeBlockView>
+      );
+    case "Editor":
+      return (
+        <View class="w-full overflow-hidden border border-border bg-card">
+          <View class="flex-row items-center justify-between border-b border-border px-2 py-1">
+            <Text class="font-mono text-[11px] font-bold">MAIN.RS</Text>
+            <Badge label="EDIT" variant="outline" />
+          </View>
+          <View class="flex-row gap-2 p-2">
+            <View class="gap-0.5">
+              <Text class="font-mono text-[11px] text-muted-foreground">1</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">2</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">3</Text>
+            </View>
+            <View class="gap-0.5">
+              <Text class="font-mono text-[11px] font-bold">fn main() {"{"}</Text>
+              <View class="flex-row items-center gap-1">
+                <Cursor mode="bar" />
+                <Text class="font-mono text-[11px]">    run();</Text>
+              </View>
+              <Text class="font-mono text-[11px]">{"}"}</Text>
+            </View>
+          </View>
+        </View>
+      );
+    case "TextView":
+      return (
+        <TextView
+          markdown={"Build notes\n\n- ready\n- verified"}
+          class="w-full"
+        />
+      );
+    case "RichEditor":
+      return (
+        <View class="w-full gap-1.5 border border-border bg-card p-2">
+          <View class="flex-row items-center gap-1.5">
+            <Badge label="B" variant="outline" />
+            <Badge label="I" variant="outline" />
+            <Badge label="H2" variant="outline" />
+          </View>
+          <Text class="font-display text-sm font-bold">Release notes</Text>
+          <Text class="text-xs text-muted-foreground">Web bundle ready.</Text>
+        </View>
+      );
+    case "DockArea":
+      return (
+        <View class="h-[88px] w-full flex-row overflow-hidden border border-border bg-card">
+          <View class="w-[74px] flex-col gap-1 border-r border-border p-1.5">
+            <Text class="font-mono text-[11px] font-bold">FILES</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> src"}</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> ui"}</Text>
+          </View>
+          <View class="min-w-0 flex-1 flex-col gap-1">
+            <View class="h-6 flex-row items-center justify-between border-b border-border px-2">
+              <Text class="font-mono text-[11px] font-bold">PREVIEW</Text>
+              <Badge label="LIVE" variant="outline" />
+            </View>
+            <View class="flex-1 p-2">
+              <Text class="font-mono text-[11px] text-muted-foreground">/notes</Text>
+            </View>
+          </View>
+        </View>
+      );
+    case "Terminal":
+      return (
+        <View class="w-full gap-1 overflow-hidden border border-border bg-foreground p-2">
+          <Text class="font-mono text-[11px] font-bold text-background">$ nsh test</Text>
+          <Text class="font-mono text-[11px] text-background">[OK] 25 passed</Text>
+          <View class="flex-row items-center gap-1">
+            <Text class="font-mono text-[11px] font-bold text-background">$</Text>
+            <Cursor mode="block" />
+          </View>
+        </View>
+      );
+    case "TerminalWindow":
+      return (
+        <View class="w-full overflow-hidden border border-border bg-card">
+          <View class="flex-row items-center justify-between bg-foreground px-2 py-1">
+            <Text class="font-mono text-[11px] font-bold text-background">:: NSH / BUILD</Text>
+            <Badge label="READY" variant="outline" />
+          </View>
+          <View class="p-2">
+            <Text class="font-mono text-[11px]">14.9 MB / 25 tests passed</Text>
+          </View>
+          <View class="flex-row items-center justify-between border-t border-border px-2 py-1">
+            <Text class="font-mono text-[11px] text-muted-foreground">{"> nsh package"}</Text>
+            <Cursor mode="block" />
+          </View>
+        </View>
+      );
+    case "BootSequence":
+      return (
+        <BootSequence
+          progress={78}
+          lines={[
+            { label: "native", message: "ready", state: "ok" },
+            { label: "rust", message: "linked", state: "ok" },
+            { label: "tsx", message: "emitted", state: "active" },
+            { label: "web", message: "waiting", state: "warning" },
+          ]}
+          class="w-full"
+        />
+      );
+    case "LogViewer":
+      return (
+        <View class="w-full gap-1.5 border border-border bg-card p-2">
+          <View class="flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">12:04</Text>
+            <Badge label="ok" variant="accent" />
+            <Text class="font-mono text-[11px] font-bold">ready</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">12:05</Text>
+            <Badge label="warn" variant="outline" />
+            <Text class="font-mono text-[11px] text-muted-foreground">docs</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">12:06</Text>
+            <Badge label="ok" variant="accent" />
+            <Text class="font-mono text-[11px] font-bold">live</Text>
+          </View>
+        </View>
+      );
+    case "ProcessTable":
+      return (
+        <View class="w-full gap-1.5 border border-border bg-card p-2">
+          <View class="flex-row items-center gap-2">
+            <Text class="w-8 font-mono text-[11px] font-bold text-muted-foreground">PID</Text>
+            <Text class="flex-1 font-mono text-[11px] font-bold text-muted-foreground">NAME</Text>
+            <Text class="font-mono text-[11px] font-bold text-muted-foreground">STATE</Text>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="w-8 font-mono text-[11px] font-bold">001</Text>
+            <Text class="flex-1 font-mono text-[11px] font-bold">core</Text>
+            <Badge label="run" variant="outline" />
+          </View>
+          <View class="flex-row items-center gap-2">
+            <Text class="w-8 font-mono text-[11px] font-bold">002</Text>
+            <Text class="flex-1 font-mono text-[11px] font-bold">ascii</Text>
+            <Badge label="ready" variant="accent" />
+          </View>
+        </View>
+      );
+    case "StatusDashboard":
+      return (
+        <StatusDashboard
+          eyebrow="SYSTEM / HEALTH"
+          title="Runtime"
+          progress={82}
+          metrics={[
+            { label: "CPU", value: "18%", tone: "success" },
+            { label: "QUEUE", value: "03", tone: "warning" },
+            { label: "ERRORS", value: "00", tone: "muted" },
+          ]}
+          class="w-full"
+        />
+      );
+    case "PixelMotion":
+      return (
+        <View class="w-full items-center gap-3">
+          <View class="flex-row items-center gap-4">
+            <PixelMotion pattern="orbit" size="md" tone="accent" animated={false} decorative />
+            <PixelMotion pattern="scan" size="md" animated={false} decorative />
+            <PixelMotion pattern="wave" size="md" tone="muted" animated={false} decorative />
+          </View>
+          <Caption>ORBIT / SCAN / WAVE</Caption>
+        </View>
+      );
+    default:
+      return <Caption>{props.name}</Caption>;
+  }
+}
+
+export function ComponentPreview(props: { item: CatalogEntry; index: number }) {
+  const number = String(props.index + 1).padStart(3, "0");
+  return (
+    <View
+      class="relative h-[176px] flex-none overflow-hidden border-b border-border bg-muted/40"
+      disabled
+      accessibilityElementsHidden
+    >
+      <View class="pointer-events-none absolute inset-0 overflow-hidden">
+        <Text
+          class="absolute -right-2 -top-5 font-display text-[82px] font-bold leading-none text-foreground"
+          style={{ opacity: 0.075 }}
+        >
+          {FAMILY_GLYPH[props.item.family]}
+        </Text>
+        <View class="absolute inset-0 px-3.5 py-2.5">
+          <Text
+            class="font-mono text-[10px] leading-[17px] tracking-[0.08em] text-muted-foreground"
+            style={{ opacity: 0.24 }}
+          >
+            {FAMILY_BACKDROP[props.item.family]}
+          </Text>
+        </View>
+      </View>
+
+      <View class="pointer-events-none absolute left-3.5 top-2.5 flex-row items-center gap-2">
+        <View class="h-1.5 w-1.5 bg-primary" />
+        <Text class="font-mono text-[11px] font-bold tracking-[0.18em] text-muted-foreground">
+          {`SPECIMEN ${number}`}
+        </Text>
+      </View>
+
+      <View class="pointer-events-none absolute inset-x-4 bottom-3 top-8 items-center justify-center">
+        <View class="relative h-[112px] w-[216px] items-center justify-center overflow-hidden border border-border bg-background px-2.5">
+          <View class="absolute left-0 top-0 h-2 w-2 border-l border-t border-primary" />
+          <View class="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-primary" />
+          <PreviewBody name={props.item.name} />
+        </View>
+      </View>
+    </View>
+  );
+}

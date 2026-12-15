@@ -109,13 +109,13 @@ export function Controls() {
       <Section
         index="02"
         title="Labels and keys"
-        description="Brackets make short status labels feel like commands instead of pills."
+        description="Compact labels keep short status text clear without extra chrome."
       >
         <View class="flex-row flex-wrap items-center gap-4">
-          <Badge label="new" variant="accent" />
-          <Badge label="stable" />
+          <Badge label="new" dot />
+          <Badge label="stable" variant="secondary" />
           <Badge label="draft" variant="outline" />
-          <Badge label="error" variant="danger" />
+          <Badge label="error" variant="destructive" />
           <View class="flex-row items-center gap-1">
             <Kbd label="CTRL" />
             <Text class="text-xs text-muted-foreground">+</Text>

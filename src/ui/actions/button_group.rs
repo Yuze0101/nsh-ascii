@@ -67,9 +67,10 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
             Some(cn([
                 group_classes(props.orientation.get()).as_ref(),
                 match props.size.get() {
-                    crate::ButtonSize::Sm => "text-xs",
-                    crate::ButtonSize::Md => "",
-                    crate::ButtonSize::Lg => "text-base",
+                    crate::ButtonSize::Xs | crate::ButtonSize::IconXs => "text-xs",
+                    crate::ButtonSize::Sm | crate::ButtonSize::IconSm => "text-xs",
+                    crate::ButtonSize::Default | crate::ButtonSize::Icon => "",
+                    crate::ButtonSize::Lg | crate::ButtonSize::IconLg => "text-base",
                 },
             ]))
         })

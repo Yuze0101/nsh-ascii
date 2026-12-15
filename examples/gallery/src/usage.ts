@@ -18,6 +18,10 @@ const examples: Record<string, string> = {
 
 <DotDigits value="98.4%" style="led" tone="accent" size="md" />
 <DotDigits value="12:48" style="braille" size="lg" />`,
+  PixelMotion: `import { PixelMotion } from "nsh-ascii";
+
+<PixelMotion pattern="orbit" size="md" tone="accent" />
+<PixelMotion pattern="dither" size="sm" tone="default" />`,
   DitherSurface: `import { DitherSurface } from "nsh-ascii";
 
 <DitherSurface pattern="dots" tone="accent">
@@ -37,17 +41,6 @@ const examples: Record<string, string> = {
   onPress={runAudit}
 />`,
 
-  IconButton: `import { IconButton } from "nsh-ascii";
-
-<IconButton glyph="[+]" accessibilityLabel="Add file" variant="outline" />`,
-  RoundButton: `import { RoundButton } from "nsh-ascii";
-
-<RoundButton glyph=">" accessibilityLabel="Play" variant="default" />`,
-  Pressable: `import { Pressable } from "nsh-ascii";
-
-<Pressable accessibilityLabel="Open the log" onPress={openLog}>
-  <Text>Open the log</Text>
-</Pressable>`,
   Stat: `import { Stat, StatGroup } from "nsh-ascii";
 
 <StatGroup>
@@ -108,9 +101,6 @@ const examples: Record<string, string> = {
   <ToggleGroupItem value="grid" label="Grid" />
   <ToggleGroupItem value="ascii" label="ASCII" />
 </ToggleGroup>`,
-  Link: `import { Link } from "nsh-ascii";
-
-<Link label="Open the docs" href="https://nsh.dev" openWith="system" />`,
   Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-ascii";
 
 <Alert title="Build failed" tone="danger">
@@ -149,7 +139,8 @@ import { Text } from "nsh";
 </AvatarGroup>`,
   Badge: `import { Badge } from "nsh-ascii";
 
-<Badge label="stable" variant="accent" />`,
+<Badge label="stable" />
+<Badge label="verified" variant="secondary" icon="check" />`,
   Breadcrumb: `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "nsh-ascii";
 
 <Breadcrumb>

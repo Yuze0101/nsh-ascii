@@ -9,6 +9,7 @@ pub(crate) mod matrix;
 pub mod pixel_grid;
 pub mod pixel_icon;
 mod pixel_icon_data;
+pub mod pixel_motion;
 
 use nsh_core::prelude::*;
 
@@ -27,6 +28,10 @@ pub use pixel_grid::{PixelGrid, PixelGridElement, PixelGridProps};
 pub use pixel_icon::{
     PixelIcon, PixelIconElement, PixelIconProps, PixelIconSize, PixelIconTone, lookup_pixel_icon,
     pixel_icon_names,
+};
+pub use pixel_motion::{
+    PixelMotion, PixelMotionElement, PixelMotionPattern, PixelMotionProps, PixelMotionSize,
+    PixelMotionTone,
 };
 
 /// An unlabeled ASCII rule.
@@ -64,6 +69,11 @@ pub fn cursor() -> CursorElement {
     cursor::cursor()
 }
 
+/// A 5x5 LED motion indicator.
+pub fn pixel_motion(pattern: PixelMotionPattern) -> PixelMotionElement {
+    pixel_motion::pixel_motion().pattern(pattern)
+}
+
 /// A 24×24 pixel icon from Pixelarticons.
 pub fn pixel_icon(name: impl Into<SharedString>) -> PixelIconElement {
     pixel_icon::pixel_icon().name(name.into())
@@ -82,4 +92,5 @@ pub(crate) fn register(registry: &mut Registry) {
     dot_matrix::register(registry);
     pixel_grid::register(registry);
     registry.register::<PixelIcon>();
+    pixel_motion::register(registry);
 }

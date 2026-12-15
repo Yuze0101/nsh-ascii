@@ -77,7 +77,7 @@ pub(crate) const TRIGGER: &str = "inline-flex cursor-pointer items-center justif
     font-bold uppercase tracking-widest text-foreground transition hover:border-foreground \
     hover:bg-secondary hover:text-foreground active:translate-y-px focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    disabled:opacity-50";
 
 /// The pressable a `DialogTrigger`, `AlertDialogTrigger`, `SheetTrigger` or
 /// `DrawerTrigger` part draws: it toggles the shared open state and reports

@@ -62,7 +62,9 @@ fn bubble_classes(direction: BubbleDirection, tone: BubbleTone) -> SharedString 
             (_, BubbleTone::Tinted) => "border-primary bg-accent text-accent-foreground",
             (_, BubbleTone::Ghost) => "border-transparent bg-transparent p-0 text-foreground",
             (_, BubbleTone::Outline) => "border-border bg-background text-foreground",
-            (_, BubbleTone::Danger) => "border-destructive bg-destructive text-background",
+            (_, BubbleTone::Danger) => {
+                "border-destructive bg-destructive text-white dark:bg-destructive/60 dark:text-white"
+            }
         },
     ])
 }

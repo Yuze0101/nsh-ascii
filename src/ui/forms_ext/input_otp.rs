@@ -7,14 +7,12 @@ const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
 const CELL: &str = "flex h-10 w-10 items-center justify-center border border-input \
     bg-card font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
-    disabled:opacity-100";
+    disabled:opacity-50";
 const INVALID: &str = "border-destructive";
 const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border border-input \
     bg-card font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
-    disabled:opacity-100";
+    disabled:opacity-50";
 const CARET: &str = "h-4 w-0.5 bg-primary";
 
 /// Props for [`InputOtp`].

@@ -5,8 +5,7 @@ use nsh_core::prelude::*;
 const TEXTAREA: &str = "flex min-h-24 w-full shrink rounded-none border border-input \
     bg-card p-3 font-mono text-sm leading-relaxed text-foreground outline-none \
     placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-1 \
-    focus-visible:ring-ring disabled:pointer-events-none disabled:border-border \
-    disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
 
 /// Props for [`Textarea`].

@@ -3,8 +3,10 @@ import {
   Clipboard,
   cleanup,
   effect,
+  Image,
   keymap,
   mount,
+  openUrl,
   Scroll,
   setColorScheme,
   signal,
@@ -13,6 +15,7 @@ import {
   View,
 } from "nsh";
 import { Window } from "nsh/desktop";
+import brandIcon from "./icon.png";
 import {
   AsciiMeter,
   Badge,
@@ -24,7 +27,6 @@ import {
   DotDigits,
   Input,
   Kbd,
-  Link,
   PixelIcon,
   showToast,
   Slider,
@@ -40,12 +42,12 @@ import {
   componentGroups,
   families,
   familyMembers,
-  previewArt,
   shownPages,
   type CatalogEntry,
   type Family,
 } from "./src/catalog";
 import { apiByComponent } from "./src/api";
+import { ComponentPreview } from "./src/component-preview";
 import { ComponentDemo } from "./src/demos";
 import { Controls } from "./src/pages/controls";
 import { Data } from "./src/pages/data";
@@ -230,23 +232,26 @@ function Feature(props: { glyph: string; title: string; children: string }) {
   );
 }
 
-function ComponentCard(props: { item: CatalogEntry; hidden?: boolean; onOpen: () => void }) {
+function ComponentCard(props: {
+  item: CatalogEntry;
+  index: number;
+  hidden?: boolean;
+  onOpen: () => void;
+}) {
   return (
     <View
-      class={`min-w-[260px] flex-1 basis-[280px] overflow-hidden border border-border bg-card hover:border-foreground ${props.hidden ? "hidden" : ""}`}
+      class={`min-w-[260px] flex-1 basis-[280px] cursor-pointer overflow-hidden border border-border bg-card transition hover:border-foreground active:translate-y-px ${props.hidden ? "hidden" : ""}`}
       role="button"
       accessibilityLabel={`Open ${props.item.title}`}
       onPress={props.onOpen}
     >
-      <View class="h-[144px] overflow-hidden border-b border-border bg-muted/50 p-4">
-        <Text class="font-mono text-xs leading-none text-muted-foreground">
-          {previewArt(props.item)}
-        </Text>
-      </View>
+      <ComponentPreview item={props.item} index={props.index} />
       <View class="gap-2 p-4">
         <View class="flex-row items-baseline justify-between gap-3">
-          <Text class="font-display text-sm font-bold tracking-tight text-foreground">{props.item.title}</Text>
-          <Text class="font-mono text-[11px] text-muted-foreground">{props.item.family}</Text>
+          <Text class="font-display text-base font-bold tracking-tight text-foreground">{props.item.title}</Text>
+          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            {props.item.family}
+          </Text>
         </View>
         <Muted class="text-xs leading-relaxed">{props.item.description}</Muted>
       </View>
@@ -275,7 +280,7 @@ function SideItem(props: {
   });
   return (
     <View
-      class={`flex-row items-center px-3 py-1.5 ${
+      class={`cursor-pointer flex-row items-center px-3 py-1.5 ${
         props.active
           ? "border-l border-primary bg-sidebar-accent text-foreground"
           : "border-l border-transparent text-muted-foreground hover:text-foreground"
@@ -311,7 +316,9 @@ function Sidebar(props: {
         props.mobile
           ? "flex h-[480px] w-full min-h-0"
           : "hidden xl:flex w-[228px] flex-none border-r"
-      } flex-col border-sidebar-border bg-sidebar text-sidebar-foreground`}
+      } flex-col border-sidebar-border bg-sidebar text-sidebar-foreground ${
+        props.mobile ? "bg-popover text-popover-foreground" : ""
+      }`}
     >
       <Scroll class="flex-1">
         <View class="gap-6 px-3 py-5">
@@ -355,18 +362,13 @@ function Header(props: {
   const inComponents = () => props.route() === "components" || props.route() === "component";
   return (
     <View class="h-14 flex-none flex-row items-center gap-2 border-b border-border bg-background px-3 sm:gap-4 sm:px-6">
-      <View class="xl:hidden">
-        <Button label="MENU" size="sm" variant="outline" onPress={props.onMenu} />
-      </View>
       <View
-        class="flex-row items-center gap-2.5"
+        class="flex-row items-center gap-2.5 cursor-pointer"
         role="button"
         accessibilityLabel="NSH ASCII home"
         onPress={props.onIntro}
       >
-        <View class="h-7 w-7 items-center justify-center bg-primary">
-          <Text class="font-display text-sm font-bold text-primary-foreground">N</Text>
-        </View>
+        <Image src={brandIcon} class="h-7 w-7" accessibilityElementsHidden />
         <View class="hidden sm:flex flex-row items-baseline gap-1.5">
           <Text class="font-display text-base font-bold tracking-tight">NSH</Text>
           <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">ASCII</Text>
@@ -375,7 +377,7 @@ function Header(props: {
 
       <View class="hidden xl:flex ml-4 flex-row items-center gap-1">
         <View
-          class={`px-3 py-2 ${
+          class={`cursor-pointer px-3 py-2 ${
             props.route() === "intro" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
           role="button"
@@ -386,7 +388,7 @@ function Header(props: {
           <Text class="font-mono text-xs font-bold">Home</Text>
         </View>
         <View
-          class={`px-3 py-2 ${
+          class={`cursor-pointer px-3 py-2 ${
             inComponents() ? "text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
           role="button"
@@ -397,7 +399,7 @@ function Header(props: {
           <Text class="font-mono text-xs font-bold">Components</Text>
         </View>
         <View
-          class={`px-3 py-2 ${
+          class={`cursor-pointer px-3 py-2 ${
             props.route() === "icons" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
           role="button"
@@ -412,7 +414,7 @@ function Header(props: {
       <View class="flex-1" />
 
       <View
-        class="hidden md:flex h-8 w-[220px] flex-row items-center gap-2 border border-border bg-card px-2.5 hover:border-foreground"
+        class="hidden md:flex h-8 w-[220px] cursor-pointer flex-row items-center gap-2 border border-border bg-card px-2.5 hover:border-foreground"
         role="button"
         accessibilityLabel="Search components"
         onPress={props.onSearch}
@@ -424,7 +426,7 @@ function Header(props: {
         <Kbd label="K" />
       </View>
       <View
-        class="md:hidden h-8 items-center justify-center border border-border bg-card px-2.5"
+        class="md:hidden h-8 cursor-pointer items-center justify-center border border-border bg-card px-2.5"
         role="button"
         accessibilityLabel="Search components"
         onPress={props.onSearch}
@@ -432,17 +434,22 @@ function Header(props: {
         <PixelIcon name="search" size="xs" tone="muted" />
       </View>
 
-      <Link
-        href={REPO_URL}
-        openWith="system"
+      <View
+        class="h-8 cursor-pointer flex-row items-center justify-center gap-1.5 border border-border bg-card px-2.5 hover:border-foreground"
+        role="button"
         accessibilityLabel="GitHub repository"
-        class="h-8 items-center justify-center gap-1.5 border border-border bg-card px-2.5 text-xs no-underline hover:border-foreground"
+        onPress={() => {
+          void openUrl(REPO_URL);
+        }}
       >
         <PixelIcon name="github" size="xs" />
         <Text class="hidden sm:flex font-mono text-xs font-medium">GitHub</Text>
-      </Link>
+      </View>
 
       <Button label={isDark() ? "Light" : "Dark"} size="sm" variant="outline" onPress={props.onTheme} />
+      <View class="xl:hidden">
+        <Button label="MENU" size="sm" variant="outline" onPress={props.onMenu} />
+      </View>
     </View>
   );
 }
@@ -456,6 +463,7 @@ function SearchDialog(props: {
     <Dialog open={props.open()} onOpenChange={(event) => props.onChange(event.open)}>
       <DialogContent showCloseButton={false}>
         <Command
+          class="border-0 bg-transparent"
           items={[
             {
               id: "page:intro",
@@ -711,7 +719,7 @@ function ComponentsPage(props: {
         <View class="flex-row flex-wrap gap-1.5 border-y border-border py-3">
           {["All", ...families].map((family) => (
             <View
-              class={`px-2.5 py-1.5 ${
+              class={`cursor-pointer px-2.5 py-1.5 ${
                 props.filter() === family
                   ? "border border-primary bg-primary text-primary-foreground"
                   : "border border-border bg-card text-muted-foreground hover:text-foreground"
@@ -732,9 +740,10 @@ function ComponentsPage(props: {
       <DraftingBand />
 
       <View class="flex-row flex-wrap gap-4 px-6 py-8 sm:px-8 lg:px-10">
-        {shownPages.map((item) => (
+        {shownPages.map((item, index) => (
           <ComponentCard
             item={item}
+            index={index}
             hidden={props.filter() !== "All" && props.filter() !== item.family}
             onOpen={() => props.onComponent(item)}
           />
@@ -821,7 +830,7 @@ function ComponentPage(props: {
         {/* Header */}
         <View class="gap-3">
           <Text
-            class="w-fit font-mono text-xs text-muted-foreground hover:text-foreground"
+            class="w-fit cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
             testID="component-breadcrumb-link"
             role="button"
             accessibilityLabel="Components"
@@ -942,7 +951,7 @@ function ComponentPage(props: {
       <View class="flex-row items-center justify-between gap-4 px-6 py-6 sm:px-8 lg:px-10">
         {previous() ? (
           <View
-            class="gap-0.5 py-1 hover:opacity-80"
+            class="cursor-pointer gap-0.5 py-1 hover:opacity-80"
             role="button"
             accessibilityLabel={`Previous ${previous()!.title}`}
             onPress={() => {
@@ -960,7 +969,7 @@ function ComponentPage(props: {
         )}
         {next() ? (
           <View
-            class="items-end gap-0.5 py-1 hover:opacity-80"
+            class="cursor-pointer items-end gap-0.5 py-1 hover:opacity-80"
             role="button"
             accessibilityLabel={`Next ${next()!.title}`}
             onPress={() => {
@@ -994,7 +1003,7 @@ function PlaygroundPage(props: {
       <View class="gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <View class="flex-row flex-wrap items-center gap-2">
         <Text
-          class="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
+          class="cursor-pointer font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
           role="button"
           accessibilityLabel="Components"
           onPress={props.onComponents}
@@ -1016,7 +1025,7 @@ function PlaygroundPage(props: {
       <View class="flex-row flex-wrap gap-2">
         {playgroundPages.map((entry) => (
           <View
-            class={`px-3 py-2 border ${
+            class={`cursor-pointer px-3 py-2 border ${
               entry.id === page().id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -1061,9 +1070,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
         <View class="flex-row flex-wrap items-start justify-between gap-10">
           <View class="max-w-[340px] gap-2.5">
             <View class="flex-row items-center gap-2.5">
-              <View class="h-6 w-6 items-center justify-center bg-primary">
-                <Text class="font-display text-xs font-bold text-primary-foreground">N</Text>
-              </View>
+              <Image src={brandIcon} class="h-6 w-6" accessibilityElementsHidden />
               <Text class="font-display text-base font-bold tracking-tight text-foreground">NSH ASCII</Text>
             </View>
             <Text class="font-mono text-xs leading-relaxed text-muted-foreground">
@@ -1075,7 +1082,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
             <View class="gap-2">
               <Text class="font-mono text-xs font-bold text-foreground">Docs</Text>
               <Text
-                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
                 role="button"
                 accessibilityLabel="Home"
                 onPress={props.onIntro}
@@ -1083,7 +1090,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
                 Home
               </Text>
               <Text
-                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
                 role="button"
                 accessibilityLabel="Components"
                 onPress={props.onComponents}
@@ -1091,7 +1098,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
                 Components
               </Text>
               <Text
-                class="font-mono text-xs text-muted-foreground hover:text-foreground"
+                class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
                 role="button"
                 accessibilityLabel="Pixel Icons"
                 onPress={props.onIcons}
@@ -1102,27 +1109,37 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
 
             <View class="gap-2">
               <Text class="font-mono text-xs font-bold text-foreground">Project</Text>
-              <Link
-                href={REPO_URL}
-                openWith="system"
+              <View
+                class="cursor-pointer flex-row items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                role="button"
                 accessibilityLabel="GitHub repository"
-                class="gap-1.5 px-0 text-xs text-muted-foreground hover:text-foreground"
+                onPress={() => {
+                  void openUrl(REPO_URL);
+                }}
               >
                 <PixelIcon name="github" size="xs" />
                 <Text class="font-mono text-xs">GitHub</Text>
-              </Link>
-              <Link
-                href={`${REPO_URL}/issues`}
-                openWith="system"
-                label="Issues"
-                class="px-0 text-xs text-muted-foreground hover:text-foreground"
-              />
-              <Link
-                href={`${REPO_URL}/blob/main/LICENSE`}
-                openWith="system"
-                label="MIT License"
-                class="px-0 text-xs text-muted-foreground hover:text-foreground"
-              />
+              </View>
+              <Text
+                class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
+                role="button"
+                accessibilityLabel="Issues"
+                onPress={() => {
+                  void openUrl(`${REPO_URL}/issues`);
+                }}
+              >
+                Issues
+              </Text>
+              <Text
+                class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
+                role="button"
+                accessibilityLabel="MIT License"
+                onPress={() => {
+                  void openUrl(`${REPO_URL}/blob/main/LICENSE`);
+                }}
+              >
+                MIT License
+              </Text>
             </View>
           </View>
         </View>

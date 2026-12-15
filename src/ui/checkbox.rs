@@ -7,7 +7,7 @@ use crate::ui::foundation::matrix::{LedTone, pixel_well_3x3};
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    disabled:pointer-events-none disabled:opacity-50";
 const INDICATOR: &str =
     "flex size-5 shrink-0 items-center justify-center border border-input bg-secondary";
 const INDICATOR_LIT: &str =

@@ -35,7 +35,7 @@ layers work together with clear roles:
 | Meta type | 11 points at the smallest; eyebrows, group labels and shortcuts never shrink below it |
 | Contrast | Matte stone-aluminum (light) and matte carbon (dark) with a single restrained signal-red accent |
 | Shadows | None or hard flat surface stepping; no soft blurred elevation |
-| Icons | Unicode geometric symbols, dot-matrix glyphs or ASCII, never mixed with smooth vector line icons |
+| Icons | Pixelarticons via `PixelIcon`; Unicode and ASCII remain for structure and data marks, never mixed with smooth line icons |
 | Decoration | Braille matrices, LED dot arrays, dither (`░▒▓█`) and rules are first-class expressive surfaces |
 
 Hierarchy comes from matte surface stepping, quiet 1-point hairlines and
@@ -150,13 +150,19 @@ still reads in grayscale.
   nearly invisible.
 - Motion is optional: cursor blink, type-on labels, stepped progress and
   dither reveal. Reduced motion turns all of it off.
+- Pixel motion is frame-based rather than interpolated: a fixed 5×5 LED grid
+  can orbit, scan, wave, flip, dither or hard-blink at 8–12 fps. Loops keep a
+  stable lit-cell density, and reduced motion freezes a pattern on its resting
+  frame without creating a timer.
+- Busy indicators honor the platform reduced-motion setting in their frame
+  schedulers, not only through Tailwind classes.
 
 ## Component layers
 
 1. **Foundation**: tokens, spacing, typography, ASCII glyphs, focus and press
    behavior, motion guards.
 2. **Primitives**: `AsciiFrame`, `AsciiRule`, `PixelGrid`, `DitherSurface`,
-   `Cursor`, `GlyphIcon`, `StatusLine`.
+   `Cursor`, `PixelIcon`, `StatusLine`.
 3. **Controls**: Button, IconButton, Badge, Checkbox, Radio, Switch, Input,
    Textarea, Select, Slider, Tabs.
 4. **Surfaces**: Card, Table, Dialog, Menu, Tooltip, Toast, Command palette.

@@ -23,9 +23,9 @@ A component or family is complete only when all of these exist:
 Legend: `[x]` complete, `[ ]` missing.
 
 The showcase catalogs these components in the reference `nsh-shadcn` order:
-Button, Basics, Forms, Overlays, Menus, Layout and Chat, followed by the
-extended Data, Documents, Workspace, Recipes and ASCII families. The sections
-below remain the component-by-component implementation checklist.
+Actions, Basics, Forms, Overlays, Menus, Layout and Chat, followed by the
+extended Data, Documents, Workspace, Recipes, ASCII and Motion families. The
+sections below remain the component-by-component implementation checklist.
 
 ### Foundation primitives
 
@@ -36,26 +36,23 @@ below remain the component-by-component implementation checklist.
 | [x] | `DitherSurface` | Optional dither/scanline surface |
 | [x] | `DotMatrix` | Unicode shade, 2x4 Braille and physical LED dot-matrix renderer |
 | [x] | `DotDigits` | 5x7 matrix-dot numerals and telemetry readouts |
+| [x] | `PixelMotion` | 5x5 LED frame motion: orbit, scan, wave, flip, dither and blink |
 | [x] | `Cursor` | Blink/static terminal cursor |
-| [x] | `GlyphIcon` | ASCII/pixel glyph lookup |
+| [x] | `PixelIcon` | Pixelarticons 24×24 pixel icons |
 
 ### Actions and basics
 
 | Status | Component | Notes |
 |---|---|---|
 | [x] | `Button` | Default, secondary, outline, ghost, destructive, link and ASCII |
-| [x] | `IconButton` | Glyph-only action with four variants and four sizes |
-| [x] | `RoundButton` | Glyph-only default/secondary action |
-| [x] | `Pressable` | Press region with its own content and no fill |
 | [x] | `ButtonGroup` | Joined action groups |
 | [x] | `Toggle` | Pressed state |
 | [x] | `ToggleGroup` | Single/multiple pressed group |
-| [x] | `Link` | Native routing, current and disabled states |
 | [x] | `Alert` | Info/success/warning/danger |
 | [x] | `AspectRatio` | Fixed-ratio media surface |
 | [x] | `Avatar` | Initials and tones |
 | [x] | `AvatarGroup` | Overlap and overflow count |
-| [x] | `Badge` | Bracketed labels |
+| [x] | `Badge` | Compact status labels |
 | [x] | `Breadcrumb` | ASCII path |
 | [x] | `Card` | Terminal-header surface |
 | [x] | `EmptyState` | ASCII empty state |
@@ -260,6 +257,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **126 top-level components** plus the exported compound parts
+The catalog has **121 top-level components** plus the exported compound parts
 listed above.
 

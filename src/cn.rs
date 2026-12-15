@@ -96,7 +96,8 @@ mod tests {
                     matches!(text, "text-foreground" | "text-destructive")
                 }
                 "bg-accent" => text == "text-accent-foreground",
-                "bg-destructive" => text == "text-primary-foreground",
+                "bg-destructive" => text == "text-white",
+                other if other.starts_with("bg-destructive/") => text == "text-white",
                 "bg-foreground" => text == "text-background",
                 "bg-sidebar-accent" => {
                     matches!(

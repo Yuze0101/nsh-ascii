@@ -62,11 +62,6 @@ test("new component demos keep their documented interactions", async () => {
   expect(app.value("Build count")).toBe("");
   expect(app.texts()).toContain("VALUE / empty");
 
-  await openComponent(app, "link", "LINK");
-  const currentLink = app.layout("role:link[Current component]");
-  expect(currentLink).not.toBeNull();
-  if (currentLink) expect(currentLink.width).toBeLessThan(300);
-
   await openComponent(app, "avatar group", "AVATAR GROUP");
   expect(app.shows("text:+5")).toBe(true);
   const avatarNames = accessibleNames(app.accessibility());

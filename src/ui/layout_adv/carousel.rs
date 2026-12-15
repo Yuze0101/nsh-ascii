@@ -12,14 +12,13 @@ const CONTROL: &str = "flex h-8 min-w-8 cursor-pointer items-center justify-cent
     border border-border bg-card px-2 font-mono text-xs font-bold uppercase \
     tracking-wider text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:pointer-events-none disabled:border-border disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100";
+    disabled:pointer-events-none disabled:opacity-50";
 const PAGINATION: &str = "flex flex-row items-center justify-center gap-1";
 const PAGINATION_ITEM: &str = "flex h-6 w-6 cursor-pointer items-center justify-center \
     rounded-none border border-border bg-card font-mono text-[11px] font-bold \
     text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground selected:border-primary \
     selected:bg-primary selected:text-primary-foreground disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    disabled:opacity-50";
 
 /// Direction of a `Carousel`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

@@ -113,7 +113,7 @@ export function Overview() {
 
       <Section
         index="02"
-        title="Glyph inventory"
+        title="ASCII vocabulary"
         description="A compact vocabulary for prompts, state, rules and progress."
       >
         <View class="flex-row flex-wrap gap-4">

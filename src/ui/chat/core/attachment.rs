@@ -70,7 +70,7 @@ impl AttachmentStatus {
             ),
             AttachmentStatus::Error => (
                 "border-destructive",
-                "border-destructive bg-destructive text-background",
+                "border-destructive bg-destructive text-white dark:bg-destructive/60 dark:text-white",
                 "text-destructive",
             ),
         }

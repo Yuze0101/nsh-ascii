@@ -12,7 +12,7 @@
 - Define design tokens for pixel size, spacing, border widths, focus rings,
   control heights, motion durations and the ASCII palette.
 - Add light and dark themes with a grayscale accessibility pass.
-- Build `AsciiRule`, `PixelGrid`, `DitherSurface`, `Cursor`, `GlyphIcon` and
+- Build `AsciiRule`, `PixelGrid`, `DitherSurface`, `Cursor`, `PixelIcon` and
   `StatusLine`.
 - Decide the font strategy: system monospace only, or a bundled licensed pixel
   or terminal font.
@@ -20,7 +20,7 @@
 
 ## Phase 2: core controls (complete)
 
-- Button and IconButton: variants, sizes, loading, selected, expanded.
+- Button: variants, sizes, icons, loading and expanded.
 - Badge, Kbd, Checkbox, Radio, Switch, Toggle.
 - Input, Textarea, Select, Slider and field composition.
 - Tabs, Progress, Separator and Skeleton.
@@ -47,9 +47,9 @@ light/dark gallery states and an interaction test.
 - Split every compound control into flat parts (`Select`, `Combobox`,
   `Command`, `Popover`, the modal family and their triggers), so the API
   matches the reference library.
-- Add the missing reference components: `Stat`, `IconButton`, `RoundButton`,
-  `Pressable`, `RefreshIndicator`, `ImageViewer`, `CodeBlock`, `Trace`,
-  `CollapsingHeader`, and the `Combobox`, `Command` and `Popup` parts.
+- Add the useful extended components: `Stat`, `RefreshIndicator`,
+  `ImageViewer`, `CodeBlock`, `Trace`, `CollapsingHeader`, and the
+  `Combobox`, `Command` and `Popup` parts.
 - Add a runtime theme module with built-in palettes, alongside the app's
   `theme.json`, and switch between them with `selectTheme`.
 - Register every component as its own statement of the `#[native_module]` set,
@@ -68,13 +68,17 @@ system's controls on iOS and Android and need `nsh-system-controls`.
   flip-dot grid mode, and Unicode shade dithering (` ░▒▓█`), alongside ASCII
   ramps.
 - Add `DotDigits` for 5×7 dot-matrix numerals and focal telemetry readouts.
+- Add `PixelMotion` as the shared 5×5 LED frame primitive—orbit, scan, wave,
+  flip, dither and blink—and adopt it across busy indicators, including
+  `Spinner`’s LED variant.
 - Replace soft pulse placeholders with stepped Unicode/Braille frame motion
   in `Spinner` (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, wave, blocks, ASCII) and hard-cut `Cursor`
   (`█`, `▄`, `⣿`, `_`, `|`).
-- Upgrade `GlyphIcon`, `AsciiMeter`, `DitherSurface`, `AsciiRule`, `AsciiFrame`
-  and `Checkbox` with Unicode geometric symbols, eighth-block meters,
-  adaptive shade textures and corner-bracket (`⌜ ⌝ ⌞ ⌟`) / box-drawing frames,
-  keeping ASCII presets available where needed.
+- Replace the legacy `GlyphIcon` set with `PixelIcon`, and upgrade `AsciiMeter`,
+  `DitherSurface`, `AsciiRule`, `AsciiFrame` and `Checkbox` with Unicode
+  geometric symbols, eighth-block meters, adaptive shade textures and
+  corner-bracket (`⌜ ⌝ ⌞ ⌟`) / box-drawing frames, keeping ASCII presets
+  available where needed.
 - Refine `Stat` hierarchy and theme contrast across Graph Paper, Amber
   Phosphor and Flip-Dot Monochrome.
 

@@ -57,7 +57,9 @@ impl AsciiFrameTone {
         match self {
             AsciiFrameTone::Default => "border-border bg-secondary text-foreground",
             AsciiFrameTone::Accent => "border-b-2 border-primary bg-card text-foreground",
-            AsciiFrameTone::Danger => "border-destructive bg-destructive text-primary-foreground",
+            AsciiFrameTone::Danger => {
+                "border-destructive bg-destructive text-white dark:bg-destructive/60 dark:text-white"
+            }
         }
     }
 

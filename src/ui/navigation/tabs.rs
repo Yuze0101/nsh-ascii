@@ -66,8 +66,7 @@ fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Sh
          overflow-hidden whitespace-nowrap rounded-none px-3 font-mono text-xs font-bold uppercase \
          tracking-widest text-muted-foreground transition hover:text-foreground \
          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-         disabled:pointer-events-none disabled:border-border disabled:bg-muted \
-         disabled:text-muted-foreground disabled:opacity-100",
+         disabled:pointer-events-none disabled:opacity-50",
         match orientation {
             TabsOrientation::Horizontal => "",
             TabsOrientation::Vertical => "w-full justify-start",

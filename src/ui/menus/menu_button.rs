@@ -9,8 +9,7 @@ const TRIGGER: &str = "inline-flex h-9 w-fit cursor-pointer items-center justify
     border border-border bg-card px-3 font-mono text-xs font-bold \
     text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:pointer-events-none disabled:border-border disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100";
+    disabled:pointer-events-none disabled:opacity-50";
 
 pub use nsh_base::MenuButtonItem;
 

@@ -28,11 +28,7 @@ pub use ui::alert::{
     AlertTitleProps, AlertTone,
 };
 pub use ui::badge::{Badge, BadgeElement, BadgeProps, BadgeVariant};
-pub use ui::button::{
-    Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant, IconButton,
-    IconButtonElement, IconButtonEvent, IconButtonProps, IconButtonSize, IconButtonVariant,
-    RoundButton, RoundButtonElement, RoundButtonEvent, RoundButtonProps, RoundButtonVariant,
-};
+pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant};
 pub use ui::calendar::*;
 pub use ui::chat::core::*;
 pub use ui::chat::thread::*;
@@ -49,13 +45,11 @@ pub use ui::frame::{
 pub use ui::input::{Input, InputAutoFill, InputElement, InputEvent, InputProps};
 pub use ui::kbd::{Kbd, KbdElement, KbdGroup, KbdGroupElement, KbdGroupProps, KbdProps};
 pub use ui::layout_adv::*;
-pub use ui::link::*;
 pub use ui::menus::context_menu::ContextMenuEvent;
 pub use ui::menus::*;
 pub use ui::navigation::*;
 pub use ui::overlays::modal::*;
 pub use ui::overlays::popup::*;
-pub use ui::pressable::*;
 pub use ui::progress::{
     AsciiMeter, AsciiMeterElement, AsciiMeterProps, MeterStyle, Progress, ProgressElement,
     ProgressProps,
@@ -72,7 +66,15 @@ pub fn button(label: impl Into<SharedString>) -> ButtonElement {
     ui::button::button().label(Some(label.into()))
 }
 
-/// A bracketed label.
+/// A button showing only an icon, 36 points square.
+pub fn icon_button(icon: impl Into<SharedString>, label: impl Into<SharedString>) -> ButtonElement {
+    ui::button::button()
+        .icon(Some(icon.into()))
+        .size(ButtonSize::Icon)
+        .accessibility_label(Some(label.into()))
+}
+
+/// A compact status label.
 pub fn badge(label: impl Into<SharedString>) -> BadgeElement {
     ui::badge::badge().label(Some(label.into()))
 }
@@ -123,8 +125,6 @@ pub fn status_line(
 )]
 fn native(registry: &mut Registry) {
     registry.register::<crate::ui::button::Button>();
-    registry.register::<crate::ui::button::IconButton>();
-    registry.register::<crate::ui::button::RoundButton>();
     registry.register::<crate::ui::actions::button_group::ButtonGroup>();
     registry.register::<crate::ui::actions::button_group::ButtonGroupText>();
     registry.register::<crate::ui::actions::button_group::ButtonGroupSeparator>();
@@ -320,6 +320,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::foundation::dot_matrix::DotMatrix>();
     registry.register::<crate::ui::foundation::pixel_grid::PixelGrid>();
     registry.register::<crate::ui::foundation::pixel_icon::PixelIcon>();
+    registry.register::<crate::ui::foundation::pixel_motion::PixelMotion>();
     registry.register::<crate::ui::input::Input>();
     registry.register::<crate::ui::kbd::Kbd>();
     registry.register::<crate::ui::kbd::KbdGroup>();
@@ -351,7 +352,6 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::layout_adv::sidebar::SidebarProvider>();
     registry.register::<crate::ui::layout_adv::sidebar::SidebarTrigger>();
     registry.register::<crate::ui::layout_adv::split_view::SplitView>();
-    registry.register::<crate::ui::link::Link>();
     registry.register::<crate::ui::menus::application_menu_bar::ApplicationMenuBar>();
     registry.register::<crate::ui::menus::combobox::Combobox>();
     registry.register::<crate::ui::menus::combobox::ComboboxTrigger>();
@@ -496,7 +496,6 @@ fn native(registry: &mut Registry) {
     registry.module::<crate::ui::overlays::popup::toaster::ToastApi>();
     registry.register::<crate::ui::overlays::popup::tooltip::Tooltip>();
     registry.register::<crate::ui::overlays::popup::tooltip::TooltipContent>();
-    registry.register::<crate::ui::pressable::Pressable>();
     registry.register::<crate::ui::progress::Progress>();
     registry.register::<crate::ui::progress::AsciiMeter>();
     registry.register::<crate::ui::recipes::boot_sequence::BootSequence>();

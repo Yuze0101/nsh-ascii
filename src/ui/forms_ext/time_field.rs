@@ -14,8 +14,7 @@ const LABEL: &str = "shrink-0 font-mono text-xs font-bold uppercase tracking-wid
 const FIELD: &str = "flex flex-row items-center font-mono text-sm text-foreground";
 const SEGMENT: &str = "flex h-6 items-center justify-center rounded-none border border-border \
     bg-background px-1 font-mono text-sm font-bold text-foreground focus:border-primary \
-    focus:bg-primary focus:text-primary-foreground disabled:border-border disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100";
+    focus:bg-primary focus:text-primary-foreground disabled:opacity-50";
 const SEPARATOR: &str = "px-1 font-mono text-sm font-bold text-muted-foreground";
 const DEFAULT_LABEL: &str = "TIME";
 const DEFAULT_ACCESSIBILITY_LABEL: &str = "Time";

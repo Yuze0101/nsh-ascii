@@ -24,21 +24,24 @@ ui::button("Open log").ascii();
 - `destructive`: destructive action.
 - `ascii`: text-only `> LABEL_` treatment for low-emphasis command actions.
 
-`IconButton` and `RoundButton` are the glyph-only forms: `IconButton` has
-`outline`, `ghost`, `secondary` and `destructive` variants in four sizes; `RoundButton`
-has `default` and `secondary`. Both require an accessible name.
+Icon-only buttons use `Button` with the `icon` prop and one of the four
+`icon*` sizes; provide `accessibility_label` because the icon is decorative.
 
 ## Sizes
 
+- `default`: 36 points high.
+- `xs`: 24 points high.
 - `sm`: 32 points high.
-- `md`: 40 points high.
-- `lg`: 48 points high.
+- `lg`: 40 points high.
+- `icon`, `icon-xs`, `icon-sm`, `icon-lg`: 36, 24, 32 and 40 point square
+  icon-only controls.
 
 ## Accessibility
 
 The root is announced as a button. `accessibility_label` overrides visible
-text when needed. ASCII decoration is added visually and is not required to
-understand the action.
+text when needed. `loading` blocks presses, keeps the spoken label, and shows
+the stepped Braille spinner. ASCII decoration is added visually and is not
+required to understand the action.
 
 ## Open questions
 

@@ -10,15 +10,19 @@
 
 use nsh_core::prelude::*;
 
+#[cfg(test)]
 use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+use crate::ui::foundation::pixel_motion::{
+    PixelMotionPattern, PixelMotionSize, PixelMotionTone, STEP_INTERVAL, motion_active,
+    pixel_motion_frame,
+};
 
 const ROOT: &str =
     "pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center py-2";
 const CHIP: &str = "inline-flex items-center justify-center gap-2 border border-border \
     bg-card px-2 py-1 font-mono text-xs font-bold uppercase tracking-widest \
     text-foreground";
-const REFRESHING: &str = "animate-pulse motion-reduce:animate-none";
 
 /// Props for [`RefreshIndicator`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -48,6 +52,17 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
     let strip_pulling = pulling;
     let strip_refreshing = refreshing;
     let strip_label = label;
+    let phase = signal(0usize);
+    effect(move || {
+        if !motion_active(refreshing.get()) {
+            phase.set(0);
+            return;
+        }
+        let task = set_interval(STEP_INTERVAL, move || {
+            phase.update(|n| *n = n.wrapping_add(1));
+        });
+        cleanup(move || task.cancel());
+    });
     view()
         .role(AccessibilityRole::Progressbar)
         .accessibility_state(move || AccessibilityState {
@@ -69,20 +84,16 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
             move || {
                 view()
                     .accessibility_elements_hidden(true)
-                    .app_class(move || {
-                        Some(cn([
-                            CHIP,
-                            if strip_refreshing.get() {
-                                REFRESHING
-                            } else {
-                                ""
-                            },
-                        ]))
-                    })
+                    .app_class(Some(SharedString::from(CHIP)))
                     .child(dynamic(move || {
                         if strip_refreshing.get() {
-                            pixel_icon_inline("reload", PixelIconSize::Xs, PixelIconTone::Primary)
-                                .into_element()
+                            let phase = if motion_active(true) { phase.get() } else { 0 };
+                            pixel_motion_frame(
+                                PixelMotionPattern::Orbit,
+                                phase,
+                                PixelMotionSize::Xs,
+                                PixelMotionTone::Accent,
+                            )
                         } else {
                             pixel_icon_inline(
                                 "arrow-down",
@@ -116,11 +127,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let refreshing = cn([CHIP, REFRESHING]);
-        let unknown: Vec<String> = [ROOT, CHIP, REFRESHING, refreshing.as_ref()]
-            .into_iter()
-            .flat_map(crate::cn::unknown_classes)
-            .collect();
+        let unknown = crate::cn::unknown_classes(&cn([ROOT, CHIP]));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

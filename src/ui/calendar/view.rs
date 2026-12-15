@@ -25,8 +25,7 @@ const NAV: &str = "inline-flex h-8 w-8 items-center justify-center border border
     bg-card font-mono text-xs font-bold text-foreground hover:border-foreground \
     hover:bg-secondary hover:text-foreground focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-ring focus-visible:ring-offset-2 \
-    focus-visible:ring-offset-background disabled:pointer-events-none disabled:border-border \
-    disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100";
+    focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
 const CAPTION: &str = "px-2 font-mono text-xs font-bold";
 const WEEKDAY: &str = "min-w-0 flex-1 text-center text-[11px] font-bold uppercase tracking-wider \
     text-muted-foreground";
@@ -38,9 +37,8 @@ const RANGE_END: &str = "w-2 shrink-0 text-center invisible group-data-range-end
 const PICKER: &str = "flex h-8 items-center justify-center border border-border px-2 \
     font-mono text-xs hover:bg-secondary hover:text-foreground focus-visible:z-10 focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 \
-    focus-visible:ring-offset-background disabled:pointer-events-none \
-    disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
-    disabled:opacity-100 group-selected:bg-primary group-selected:text-primary-foreground";
+    focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 \
+    group-selected:bg-primary group-selected:text-primary-foreground";
 
 /// What a press picks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -112,8 +110,8 @@ fn item_classes(show_outside_days: bool) -> SharedString {
          focus-visible:z-10 focus-visible:outline-none \
          focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 \
          focus-visible:ring-offset-background disabled:pointer-events-none \
-         disabled:border-border disabled:bg-muted disabled:text-muted-foreground \
-         disabled:opacity-100 data-today:border-primary data-today:font-bold \
+         disabled:text-muted-foreground disabled:opacity-50 \
+         data-today:border-primary data-today:font-bold \
          data-range-middle:bg-accent data-range-middle:text-accent-foreground",
         if show_outside_days {
             "data-outside:text-muted-foreground"

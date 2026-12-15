@@ -1,16 +1,13 @@
 //! A hard-cut Unicode / matrix-dot terminal cursor.
 
-use std::time::Duration;
-
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_motion::{BLINK_INTERVAL, motion_active};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center font-mono text-sm \
     font-bold leading-none text-foreground";
 const HIDDEN: &str = "opacity-0";
-const BLINK_INTERVAL: Duration = Duration::from_millis(530);
-
 /// The cursor shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -64,7 +61,7 @@ pub struct CursorProps {
 pub fn Cursor(props: CursorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let visible = signal(true);
     effect(move || {
-        if !props.blink.get() {
+        if !motion_active(props.blink.get()) {
             visible.set(true);
             return;
         }
@@ -80,7 +77,7 @@ pub fn Cursor(props: CursorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .app_class(move || {
             Some(cn([
                 BASE,
-                if props.blink.get() && !visible.get() {
+                if props.blink.get() && motion_active(true) && !visible.get() {
                     HIDDEN
                 } else {
                     ""

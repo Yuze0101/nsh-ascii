@@ -1,13 +1,13 @@
-//! Compact ASCII labels.
+//! Compact status labels.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
 
-const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-none border \
-    px-2 py-0.5 font-mono text-[11px] font-medium";
+const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-none \
+    border border-transparent px-2 py-0.5 font-mono text-xs font-medium leading-4 whitespace-nowrap";
 const SIGNAL_DOT: &str = "size-1.5 shrink-0";
-const INVALID: &str = "border-destructive text-destructive";
 
 /// The tone of a [`Badge`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -16,48 +16,71 @@ pub enum BadgeVariant {
     /// Reverse video.
     #[default]
     Default,
-    /// The theme accent.
-    Accent,
-    /// A border only.
-    Outline,
     /// A quiet surface between the background and ink.
     Secondary,
-    /// No border and no fill until it is used in context.
+    /// A destructive state.
+    Destructive,
+    /// A transparent label with a hairline border.
+    Outline,
+    /// Plain text with no fill or border.
     Ghost,
     /// Inline link styling.
     Link,
-    /// A destructive state.
-    Danger,
+    /// The theme accent.
+    Accent,
 }
 
 impl BadgeVariant {
     fn classes(self) -> &'static str {
         match self {
-            BadgeVariant::Default => "border-foreground bg-foreground text-background",
-            BadgeVariant::Accent => "border-primary bg-primary text-primary-foreground",
-            BadgeVariant::Outline => "border-border bg-card text-foreground",
-            BadgeVariant::Secondary => "border-border bg-secondary text-secondary-foreground",
-            BadgeVariant::Ghost => "border-transparent bg-transparent text-foreground",
-            BadgeVariant::Link => {
-                "border-transparent bg-transparent text-accent-foreground underline"
+            BadgeVariant::Default => "bg-foreground text-background",
+            BadgeVariant::Secondary => "bg-secondary text-secondary-foreground",
+            BadgeVariant::Destructive => {
+                "bg-destructive text-white dark:bg-destructive/60 dark:text-white"
             }
-            BadgeVariant::Danger => "border-destructive bg-destructive text-background",
+            BadgeVariant::Outline => "bg-transparent text-foreground",
+            BadgeVariant::Ghost => "bg-transparent text-foreground",
+            BadgeVariant::Link => "bg-transparent text-primary underline-offset-4",
+            BadgeVariant::Accent => "bg-primary text-primary-foreground",
+        }
+    }
+
+    fn border(self, invalid: bool) -> &'static str {
+        if invalid {
+            return "border-destructive";
+        }
+        match self {
+            BadgeVariant::Outline => "border-border",
+            _ => "border-transparent",
+        }
+    }
+
+    fn dot_tone(self) -> &'static str {
+        match self {
+            BadgeVariant::Default => "bg-background",
+            BadgeVariant::Secondary => "bg-secondary-foreground",
+            BadgeVariant::Destructive => "bg-white",
+            BadgeVariant::Outline | BadgeVariant::Ghost => "bg-foreground",
+            BadgeVariant::Link => "bg-primary",
+            BadgeVariant::Accent => "bg-primary-foreground",
         }
     }
 }
 
-fn badge_classes(variant: BadgeVariant) -> SharedString {
-    cn([BASE, variant.classes()])
+fn badge_classes(variant: BadgeVariant, invalid: bool) -> SharedString {
+    cn([BASE, variant.classes(), variant.border(invalid)])
 }
 
 /// Props for [`Badge`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct BadgeProps {
-    /// The text inside the brackets.
+    /// The visible label.
     pub label: Prop<Option<SharedString>>,
     /// The badge tone.
     #[prop(default)]
     pub variant: Prop<BadgeVariant>,
+    /// Pixelarticons icon name drawn before the label.
+    pub icon: Prop<Option<SharedString>>,
     /// Marks the badge as invalid.
     #[prop(default)]
     pub invalid: Prop<bool>,
@@ -68,57 +91,54 @@ pub struct BadgeProps {
     pub children: Prop<Children>,
 }
 
-/// A bracketed label such as `[ NEW ]` with an optional 2×2 LED cluster.
+/// A compact label with an optional icon and trailing content.
 #[component]
 pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
+    let icon = props.icon;
     view()
-        .app_class(move || {
-            Some(cn([
-                badge_classes(props.variant.get()).as_ref(),
-                if props.invalid.get() { INVALID } else { "" },
-            ]))
-        })
-        .label(move || label.get().unwrap_or_default())
+        .app_class(move || Some(badge_classes(props.variant.get(), props.invalid.get())))
+        .optional_label(label)
+        .child(dynamic(move || {
+            icon.get().map(|name| {
+                pixel_icon()
+                    .name(name)
+                    .size(PixelIconSize::Xs)
+                    .tone(PixelIconTone::Inherit)
+                    .into_element()
+            })
+        }))
         .child(dynamic(move || {
             if !props.dot.get() {
                 return None;
             }
-            let tone = match props.variant.get() {
-                BadgeVariant::Default | BadgeVariant::Accent | BadgeVariant::Danger => {
-                    "bg-background"
-                }
-                _ => "bg-primary",
-            };
             Some(
                 view()
                     .accessibility_elements_hidden(true)
-                    .app_class(Some(cn([SIGNAL_DOT, tone])))
+                    .app_class(Some(cn([SIGNAL_DOT, props.variant.get().dot_tone()])))
                     .into_element(),
             )
         }))
         .child(dynamic(move || {
-            label
-                .get()
-                .map(|label| text(format!("[ {label} ]")).into_element())
+            label.get().map(|label| text(label).into_element())
         }))
         .child(props.children)
 }
 
 impl BadgeElement {
-    /// `.variant(BadgeVariant::Accent)`.
-    pub fn accent(self) -> Self {
-        self.variant(BadgeVariant::Accent)
+    /// `.variant(BadgeVariant::Secondary)`.
+    pub fn secondary(self) -> Self {
+        self.variant(BadgeVariant::Secondary)
+    }
+
+    /// `.variant(BadgeVariant::Destructive)`.
+    pub fn destructive(self) -> Self {
+        self.variant(BadgeVariant::Destructive)
     }
 
     /// `.variant(BadgeVariant::Outline)`.
     pub fn outline(self) -> Self {
         self.variant(BadgeVariant::Outline)
-    }
-
-    /// `.variant(BadgeVariant::Secondary)`.
-    pub fn secondary(self) -> Self {
-        self.variant(BadgeVariant::Secondary)
     }
 
     /// `.variant(BadgeVariant::Ghost)`.
@@ -131,9 +151,9 @@ impl BadgeElement {
         self.variant(BadgeVariant::Link)
     }
 
-    /// `.variant(BadgeVariant::Danger)`.
-    pub fn danger(self) -> Self {
-        self.variant(BadgeVariant::Danger)
+    /// `.variant(BadgeVariant::Accent)`.
+    pub fn accent(self) -> Self {
+        self.variant(BadgeVariant::Accent)
     }
 }
 
@@ -152,19 +172,25 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown: Vec<String> = [
+        let variants = [
             BadgeVariant::Default,
-            BadgeVariant::Accent,
-            BadgeVariant::Outline,
             BadgeVariant::Secondary,
+            BadgeVariant::Destructive,
+            BadgeVariant::Outline,
             BadgeVariant::Ghost,
             BadgeVariant::Link,
-            BadgeVariant::Danger,
-        ]
-        .into_iter()
-        .flat_map(|variant| crate::cn::unknown_classes(badge_classes(variant).as_ref()))
-        .chain(crate::cn::unknown_classes(INVALID))
-        .collect();
+            BadgeVariant::Accent,
+        ];
+        let mut classes: Vec<SharedString> = vec![SharedString::from(SIGNAL_DOT)];
+        for variant in variants {
+            classes.push(badge_classes(variant, false));
+            classes.push(badge_classes(variant, true));
+            classes.push(SharedString::from(variant.dot_tone()));
+        }
+        let unknown: Vec<String> = classes
+            .iter()
+            .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
+            .collect();
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

@@ -142,6 +142,7 @@ import {
   FieldGroup,
   FieldSet,
   PixelIcon,
+  PixelMotion,
   HoverCard,
   HoverCardContent,
   HoverCardDescription,
@@ -165,7 +166,6 @@ import {
   Kbd,
   KbdGroup,
   Label,
-  Link,
   LogViewer,
   Marker,
   MarkerContent,
@@ -244,14 +244,11 @@ import {
   Spinner,
   Stat,
   StatGroup,
-  IconButton,
-  RoundButton,
   RefreshIndicator,
   ImageViewer,
   CollapsingHeader,
   CollapsingHeaderBar,
   CollapsingHeaderTitle,
-  Pressable,
   Trace,
   TraceIcon,
   TraceLine,
@@ -316,7 +313,6 @@ import {
   progress,
   radioChoice,
   selectValue,
-  logPress,
   viewer,
   slider,
   step,
@@ -389,56 +385,6 @@ function MatrixPanel(props: { title: string; note: string; children: JSX.Element
 
 function NewComponentDemo(props: { kind: string }) {
   switch (props.kind) {
-    case "IconButton":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Variants" note="GHOST / OUTLINE / SECONDARY / DESTRUCTIVE">
-            <View class="flex-row flex-wrap items-center gap-3">
-              <IconButton glyph="[+]" accessibilityLabel="Add file" variant="outline" />
-              <IconButton glyph="[x]" accessibilityLabel="Remove file" variant="destructive" />
-              <IconButton glyph="[v]" accessibilityLabel="Confirm" variant="secondary" />
-              <IconButton glyph="[?]" accessibilityLabel="Help" variant="ghost" />
-            </View>
-          </MatrixPanel>
-          <MatrixPanel title="Sizes" note="XS / SM / MD / LG">
-            <View class="flex-row flex-wrap items-center gap-3">
-              <IconButton glyph=">" accessibilityLabel="Next" size="xs" />
-              <IconButton glyph=">" accessibilityLabel="Next" size="sm" />
-              <IconButton glyph=">" accessibilityLabel="Next" />
-              <IconButton glyph=">" accessibilityLabel="Next" size="lg" />
-            </View>
-          </MatrixPanel>
-        </View>
-      );
-    case "RoundButton":
-      return (
-        <MatrixPanel title="Default and secondary" note="GLYPH-ONLY ACTION">
-          <View class="flex-row flex-wrap items-center gap-3">
-            <RoundButton glyph=">" accessibilityLabel="Play" variant="default" />
-            <RoundButton glyph="||" accessibilityLabel="Pause" variant="secondary" />
-            <RoundButton glyph="[+]" accessibilityLabel="Add" variant="default" />
-          </View>
-        </MatrixPanel>
-      );
-    case "Pressable":
-      return (
-        <MatrixPanel title="A whole row takes a press" note="NO FILL OF ITS OWN">
-          <View class="max-w-[420px] flex-col gap-2">
-            <Pressable accessibilityLabel="Open build log" onPress={() => logPress.update((n) => n + 1)}>
-              <View class="flex-row items-center justify-between gap-3 border border-border px-3 py-2">
-                <Text class="font-mono text-xs font-bold">BUILD.LOG</Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">{`${logPress()}`}</Text>
-              </View>
-            </Pressable>
-            <Pressable accessibilityLabel="Open settings" onPress={() => logPress.update((n) => n + 1)}>
-              <View class="flex-row items-center justify-between gap-3 border border-border px-3 py-2">
-                <Text class="font-mono text-xs font-bold">SETTINGS</Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">NOW</Text>
-              </View>
-            </Pressable>
-          </View>
-        </MatrixPanel>
-      );
     case "Stat":
       return (
         <View class="w-full gap-4">
@@ -579,79 +525,59 @@ function NewComponentDemo(props: { kind: string }) {
 }
 
 function ButtonDemo() {
+  const press = () => presses.update((value) => value + 1);
   return (
     <View class="w-full gap-4">
       <MatrixPanel title="Variants" note="CLICK TO COUNT">
         <View class="flex-row flex-wrap items-center gap-3">
-          <Button label="Execute" onPress={() => presses.update((value) => value + 1)} />
-          <Button label="Secondary" variant="secondary" />
-          <Button label="Outline" variant="outline" />
-          <Button label="Ghost" variant="ghost" />
-          <Button label="Delete" variant="destructive" />
-          <Button label="Link" variant="link" />
-          <Button label="Open log" variant="ascii" />
+          <Button label="Button" onPress={press} />
+          <Button label="Secondary" variant="secondary" onPress={press} />
+          <Button label="Destructive" variant="destructive" onPress={press} />
+          <Button label="Outline" variant="outline" onPress={press} />
+          <Button label="Ghost" variant="ghost" onPress={press} />
+          <Button label="Link" variant="link" onPress={press} />
+          <Button label="Open log" variant="ascii" onPress={press} />
         </View>
       </MatrixPanel>
-      <View class="w-full flex-col gap-4 md:flex-row">
-        <MatrixPanel title="Sizes" note="SM / MD / LG">
+      <MatrixPanel title="Sizes" note="TEXT AND ICON SIZES">
+        <View class="gap-3">
           <View class="flex-row flex-wrap items-center gap-3">
-            <Button label="Small" size="sm" />
-            <Button label="Medium" />
-            <Button label="Large" size="lg" />
+            <Button label="Extra small" size="xs" onPress={press} />
+            <Button label="Small" size="sm" onPress={press} />
+            <Button label="Default" onPress={press} />
+            <Button label="Large" size="lg" onPress={press} />
           </View>
-        </MatrixPanel>
-        <MatrixPanel title="States" note="DISABLED / LOADING / SELECTED">
           <View class="flex-row flex-wrap items-center gap-3">
-            <Button label="Disabled" disabled />
-            <Button label="Loading" loading />
-            <Button label="Selected" selected />
+            <Button icon="plus" accessibilityLabel="Icon extra small" size="icon-xs" variant="outline" onPress={press} />
+            <Button icon="plus" accessibilityLabel="Icon small" size="icon-sm" variant="outline" onPress={press} />
+            <Button icon="plus" accessibilityLabel="Icon default" size="icon" variant="outline" onPress={press} />
+            <Button icon="plus" accessibilityLabel="Icon large" size="icon-lg" variant="outline" onPress={press} />
           </View>
-        </MatrixPanel>
-      </View>
+        </View>
+      </MatrixPanel>
       <MatrixPanel title="With icons" note="GLYPH BEFORE THE LABEL">
         <View class="flex-row flex-wrap items-center gap-3">
-          <Button label="New branch" variant="outline" size="sm">
-            <PixelIcon name="box" size="sm" />
-          </Button>
-          <Button label="Send">
-            <PixelIcon name="arrow-right" size="sm" />
-          </Button>
-          <Button label="Add" variant="outline" accessibilityLabel="Add">
-            <PixelIcon name="check" size="sm" />
-          </Button>
-          <Button label="Submit" variant="ghost" accessibilityLabel="Submit">
-            <PixelIcon name="arrow-up" size="sm" />
-          </Button>
+          <Button label="New branch" icon="box" variant="outline" size="sm" onPress={press} />
+          <Button label="Send" icon="arrow-right" onPress={press} />
+          <Button icon="check" variant="outline" accessibilityLabel="Add" size="icon" onPress={press} />
+          <Button icon="arrow-up" variant="secondary" accessibilityLabel="Submit" size="icon-sm" onPress={press} />
           <Button label="Please wait" disabled loading />
         </View>
       </MatrixPanel>
+      <MatrixPanel title="Disabled" note="NO PRESS EVENTS">
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Button label="Button" disabled />
+          <Button label="Secondary" variant="secondary" disabled />
+          <Button label="Destructive" variant="destructive" disabled />
+          <Button label="Outline" variant="outline" disabled />
+        </View>
+      </MatrixPanel>
       <View class="flex-row flex-wrap items-center gap-3 border-t border-border pt-4">
-        <Text class="font-mono text-xs text-muted-foreground">Event counter</Text>
+        <Text class="font-mono text-xs text-muted-foreground">Pressed</Text>
         <Text class="font-mono text-lg font-bold text-accent-foreground">{String(presses()).padStart(2, "0")}</Text>
         <View class="flex-1" />
         <Badge label="controlled" variant="outline" dot />
       </View>
-    </View>
-  );
-}
-
-function LinkDemo() {
-  return (
-    <View class="w-full gap-4">
-      <MatrixPanel title="Links / routes" note="CURRENT + EXTERNAL">
-        <View class="gap-4">
-          <Link label="Open NSH documentation" href="https://nsh.dev" openWith="system" />
-          <Link label="Current component" href="#/c/link" current />
-          <Link label="Disabled destination" href="#/disabled" disabled />
-        </View>
-      </MatrixPanel>
-      <MatrixPanel title="Inline" note="LINK INSIDE COPY">
-        <Text class="text-sm text-muted-foreground">
-          {"Read the "}
-          <Link label="component contract" href="#/c/link" />
-          {" before changing a public surface."}
-        </Text>
-      </MatrixPanel>
     </View>
   );
 }
@@ -1123,6 +1049,58 @@ function sphereValues(columns: number, rows: number, time: number): number[] {
   return values;
 }
 
+function PixelMotionDemo() {
+  const patterns = [
+    { name: "Orbit", pattern: "orbit", note: "90 MS / 3 DOTS", tone: "accent" },
+    { name: "Scan", pattern: "scan", note: "100 MS / COLUMN", tone: "default" },
+    { name: "Wave", pattern: "wave", note: "140 MS / 5 FRAMES", tone: "accent" },
+    { name: "Flip", pattern: "flip", note: "70 MS / DIAGONAL", tone: "default" },
+    { name: "Dither", pattern: "dither", note: "80 MS / BAYER", tone: "default" },
+    { name: "Blink", pattern: "blink", note: "530 MS / HARD CUT", tone: "accent" },
+  ] as const;
+  return (
+    <View class="w-full gap-4" testID="pixel-motion-demo">
+      <MatrixPanel title="LED frame library / 5x5" note="ORBIT / SCAN / WAVE / FLIP / DITHER / BLINK">
+        <View class="flex-col gap-3">
+          {[patterns.slice(0, 3), patterns.slice(3)].map((row) => (
+            <View class="flex-row flex-wrap gap-3">
+              {row.map((item) => (
+                <View class="min-w-[150px] flex-1 gap-2 border border-border bg-background p-3">
+                  <View class="flex-row items-center justify-between gap-2">
+                    <Text class="font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
+                      {item.name}
+                    </Text>
+                    <Text class="font-mono text-[10px] text-muted-foreground">{item.note}</Text>
+                  </View>
+                  <View class="h-14 flex-row items-center justify-center">
+                    <PixelMotion pattern={item.pattern} size="lg" tone={item.tone} />
+                  </View>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      </MatrixPanel>
+      <MatrixPanel
+        title="Applied signals"
+        note="FIXED CELL FOOTPRINT / REST FRAME UNDER REDUCED MOTION"
+      >
+        <View class="flex-row flex-wrap items-center gap-6">
+          <View class="flex-row items-center gap-2">
+            <PixelMotion pattern="orbit" size="xs" tone="accent" />
+            <Text class="font-mono text-xs font-bold uppercase tracking-wider">Syncing</Text>
+          </View>
+          <Spinner variant="led" label="building" />
+          <View class="flex-row items-center gap-2">
+            <PixelMotion pattern="blink" size="sm" tone="accent" />
+            <Text class="font-mono text-xs font-bold uppercase tracking-wider">Live</Text>
+          </View>
+        </View>
+      </MatrixPanel>
+    </View>
+  );
+}
+
 function AsciiPrimitiveDemo(props: {
   kind: "rule" | "grid" | "dither" | "dots" | "cursor" | "glyph";
 }) {
@@ -1353,7 +1331,7 @@ function AsciiPrimitiveDemo(props: {
               </View>
             </View>
           </MatrixPanel>
-          <MatrixPanel title="Glyph vocabulary" note="TONES + LABELS">
+          <MatrixPanel title="Pixel icon vocabulary" note="TONES + LABELS">
             <View class="flex-row flex-wrap items-center gap-5">
               <View class="items-center gap-1">
                 <PixelIcon name="terminal" size="lg" tone="primary" />
@@ -1518,37 +1496,35 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Badge":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Variants" note="DEFAULT / SECONDARY / OUTLINE / DANGER">
-            <View class="flex-row flex-wrap items-center gap-4">
-              <Badge label="new" />
-              <Badge label="secondary" variant="secondary" />
-              <Badge label="outline" variant="outline" />
-              <Badge label="error" variant="danger" />
-              <Badge label="ghost" variant="ghost" />
-              <Badge label="link" variant="link" />
+          <MatrixPanel title="Variants" note="DEFAULT / SECONDARY / DESTRUCTIVE / OUTLINE">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Badge label="Badge" />
+              <Badge label="Secondary" variant="secondary" />
+              <Badge label="Destructive" variant="destructive" />
+              <Badge label="Outline" variant="outline" />
             </View>
           </MatrixPanel>
-          <MatrixPanel title="With icon and counts" note="LABEL + TRAILING CONTENT">
+          <MatrixPanel title="With icon and counts" note="ICON BEFORE LABEL / COUNTS">
             <View class="flex-row flex-wrap items-center gap-3">
-              <Badge label="verified" variant="secondary">
-                <PixelIcon name="check" size="sm" />
-              </Badge>
+              <Badge label="Verified" variant="secondary" icon="check" />
               <Badge label="8" />
-              <Badge label="99" variant="danger" />
+              <Badge label="99" variant="destructive" />
               <Badge label="20+" variant="outline" />
-              <Badge label="invalid" variant="outline" invalid />
             </View>
           </MatrixPanel>
           <MatrixPanel title="With spinner" note="ASYNC STATUS">
             <View class="flex-row flex-wrap items-center gap-3">
-              <Badge label="syncing">
+              <Badge variant="default">
                 <Spinner size="sm" />
+                <Text>Syncing</Text>
               </Badge>
-              <Badge label="updating" variant="secondary">
+              <Badge variant="secondary">
                 <Spinner size="sm" />
+                <Text>Updating</Text>
               </Badge>
-              <Badge label="processing" variant="outline">
+              <Badge variant="outline">
                 <Spinner size="sm" />
+                <Text>Processing</Text>
               </Badge>
             </View>
           </MatrixPanel>
@@ -1677,7 +1653,7 @@ function DisplayBasicDemo(props: { kind: string }) {
                 <CardHeader
                   action={
                     <CardAction>
-                      <Badge label="3" variant="danger" />
+                      <Badge label="3" variant="destructive" />
                     </CardAction>
                   }
                 >
@@ -2019,6 +1995,13 @@ function DisplayBasicDemo(props: { kind: string }) {
               <Spinner label="deploying" size="lg" />
             </View>
           </MatrixPanel>
+          <MatrixPanel title="Frame families" note="MATRIX / LED ORBIT / ASCII">
+            <View class="flex-row flex-wrap items-center gap-6">
+              <Spinner variant="matrix" label="matrix" />
+              <Spinner variant="led" label="led orbit" />
+              <Spinner variant="ascii" label="ascii" />
+            </View>
+          </MatrixPanel>
           <StateCell label="IN CONTEXT" note="Inline activity">
             <View class="flex-row flex-wrap items-center justify-between gap-3">
               <Text class="font-mono text-xs">Bundle 14.9 MB</Text>
@@ -2077,7 +2060,7 @@ function DisplayBasicDemo(props: { kind: string }) {
                   </TableCell>
                   <TableCell>
                     <View class="gap-2">
-                      <Badge label="error" variant="danger" />
+                      <Badge label="error" variant="destructive" />
                       <Progress value={12} accessibilityLabel="Forms progress" />
                     </View>
                   </TableCell>
@@ -4940,6 +4923,8 @@ function RecipeDemo(props: { kind: string }) {
 
 function renderDemo(name: string) {
   switch (name) {
+    case "PixelMotion":
+      return <PixelMotionDemo />;
     case "AsciiRule":
       return <AsciiPrimitiveDemo kind="rule" />;
     case "PixelGrid":
@@ -5005,9 +4990,6 @@ function renderDemo(name: string) {
       );
     case "Button":
       return <ButtonDemo />;
-    case "IconButton":
-    case "RoundButton":
-    case "Pressable":
     case "Stat":
     case "RefreshIndicator":
     case "ImageViewer":
@@ -5021,8 +5003,6 @@ function renderDemo(name: string) {
       return <ToggleDemo group={false} />;
     case "ToggleGroup":
       return <ToggleDemo group />;
-    case "Link":
-      return <LinkDemo />;
     case "Alert":
     case "AspectRatio":
     case "Avatar":

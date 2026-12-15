@@ -11,8 +11,9 @@ pub(crate) const ITEMS: &str = "flex flex-col p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 rounded-none px-2 py-1.5 \
     font-mono text-xs font-bold hover:bg-secondary hover:text-foreground \
     focus:bg-secondary focus:text-foreground disabled:pointer-events-none disabled:opacity-40";
-const DESTRUCTIVE: &str = "text-destructive hover:bg-destructive hover:text-primary-foreground \
-    focus:bg-destructive focus:text-primary-foreground";
+const DESTRUCTIVE: &str = "text-destructive hover:bg-destructive hover:text-white \
+    focus:bg-destructive focus:text-white dark:hover:bg-destructive/60 dark:hover:text-white \
+    dark:focus:bg-destructive/60 dark:focus:text-white";
 const INSET: &str = "pl-6";
 const SEPARATOR: &str = "my-1 h-px bg-border";
 const SHORTCUT: &str =

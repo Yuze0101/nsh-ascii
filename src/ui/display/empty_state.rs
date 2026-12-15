@@ -18,7 +18,8 @@ const CONTENT: &str = "flex flex-row flex-wrap items-center justify-center gap-2
 pub struct EmptyStateProps {
     /// Optional Pixelarticons name shown above the title (takes precedence over `glyph`).
     pub icon: Prop<Option<SharedString>>,
-    /// The large ASCII marker, such as `[ ]` or `//`.
+    /// A large decorative ASCII marker, such as `[ ]` or `//`; use `icon` for
+    /// PixelIcon iconography.
     pub glyph: Prop<Option<SharedString>>,
     /// The state's title.
     pub title: Prop<Option<SharedString>>,

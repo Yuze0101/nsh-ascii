@@ -249,7 +249,7 @@ export function Data() {
             <Muted>Placeholders keep the final rhythm before data arrives.</Muted>
           </Card>
           <EmptyState
-            glyph="[ ]"
+            icon="check"
             title="No errors"
             description="The current run has no warnings or failed modules."
             class="min-w-[280px] flex-1"

@@ -1,5 +1,5 @@
 export const families = [
-  "Button",
+  "Actions",
   "Basics",
   "Forms",
   "Overlays",
@@ -11,6 +11,7 @@ export const families = [
   "Workspace",
   "Recipes",
   "ASCII",
+  "Motion",
 ] as const;
 
 export type Family = (typeof families)[number];
@@ -80,20 +81,16 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     ["06"],
   ),
 
-  entry("Button", "Actions", "Seven treatments, three sizes and visible press feedback.", "controls", ["01"]),
-  entry("IconButton", "Actions", "A glyph-only action with four variants and four sizes.", "controls", ["01"]),
-  entry("RoundButton", "Actions", "A glyph-only default or secondary action.", "controls", ["01"]),
-  entry("Pressable", "Actions", "A press region with its own content and no fill of its own.", "controls", ["01"]),
+  entry("Button", "Actions", "Seven treatments, eight sizes and visible press feedback.", "controls", ["01"]),
   entry("ButtonGroup", "Actions", "Joined actions with separators and shared context.", "controls", ["07"]),
   entry("Toggle", "Actions", "A two-state action with a durable pressed state.", "controls", ["07"]),
   entry("ToggleGroup", "Actions", "Single or multiple pressed options in one control.", "controls", ["07"]),
-  entry("Link", "Actions", "An underlined ASCII link with native routing and disabled states.", "controls", ["01"]),
 
   entry("Alert", "Display", "A callout for attention, with semantic tone and ASCII state.", "controls", ["05"]),
   entry("AspectRatio", "Display", "A fixed-ratio surface for media and diagrams.", "data", ["04"]),
   entry("Avatar", "Display", "Initials, tones and placeholders in a square pixel cell.", "data", ["06"]),
   entry("AvatarGroup", "Display", "Overlapping avatars with a compact overflow count.", "data", ["06"]),
-  entry("Badge", "Display", "Bracketed labels for state, provenance and counts.", "controls", ["02"]),
+  entry("Badge", "Display", "Compact labels for state, provenance and counts.", "controls", ["02"]),
   entry("Breadcrumb", "Display", "A compact path with printable-ASCII separators.", "navigation", ["01"]),
   entry("Card", "Display", "A terminal-header surface for grouped content.", "data", ["06"]),
   entry(
@@ -363,10 +360,17 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("LogViewer", "Recipes", "A dense, stable log stream with semantic levels.", "terminal", ["04"]),
   entry("ProcessTable", "Recipes", "Processes, state badges and progress in one grid.", "terminal", ["04"]),
   entry("StatusDashboard", "Recipes", "Metrics, queue health and progress in one panel.", "terminal", ["04"]),
+
+  entry(
+    "PixelMotion",
+    "Motion",
+    "A 5x5 LED frame primitive for orbit, scan, wave, flip, dither and blink motion.",
+    "controls",
+    ["06"],
+  ),
 ];
 
 const groups: string[][] = [
-  ["button", "button-group"],
   ["toggle", "toggle-group"],
   ["avatar", "avatar-group"],
   ["progress", "ascii-meter"],
@@ -404,14 +408,22 @@ const referenceFamily: Record<string, Family> = {
   DotDigits: "ASCII",
   Cursor: "ASCII",
   PixelIcon: "ASCII",
-  Button: "Button",
-  IconButton: "Button",
-  RoundButton: "Button",
-  Pressable: "Button",
-  Link: "Button",
+  PixelMotion: "Motion",
+  Button: "Actions",
   ButtonGroup: "Forms",
   Toggle: "Forms",
   ToggleGroup: "Forms",
+  Checkbox: "Forms",
+  Empty: "Basics",
+  Field: "Forms",
+  Input: "Forms",
+  InputGroup: "Forms",
+  InputOtp: "Forms",
+  NativeSelect: "Forms",
+  RadioGroup: "Forms",
+  Slider: "Forms",
+  Switch: "Forms",
+  Textarea: "Forms",
   Alert: "Basics",
   AspectRatio: "Basics",
   Avatar: "Basics",
@@ -525,7 +537,7 @@ export const componentGroups: CatalogEntry[] = catalog.map((item) => ({
 }));
 
 export const referenceFamilyOrder: Family[] = [
-  "Button",
+  "Actions",
   "Basics",
   "Forms",
   "Overlays",
@@ -643,7 +655,7 @@ export function resolveComponent(id: string): CatalogEntry | undefined {
 }
 
 export const familyArt: Record<Family, string> = {
-  Button: `> ready_
+  Actions: `> ready_
 [ EXECUTE ]
 [ CANCEL  ]`,
   Basics: `+----------+
@@ -685,6 +697,9 @@ export const familyArt: Record<Family, string> = {
  +--[##]--+
  | GLYPH  |
  +--------+`,
+  Motion: `■ □ ■ □ ■
+□ ■ ■ ■ □
+■ □ ■ □ ■`,
 };
 
 const componentArt: Record<string, string> = {
@@ -703,6 +718,9 @@ const componentArt: Record<string, string> = {
   DotDigits: `■ ■ ■   ■ ■ ■
 ■ · ■   · · ■
 ■ ■ ■   ■ ■ ■`,
+  PixelMotion: `■ □ ■ □ ■
+□ ■ ■ ■ □
+■ □ ■ □ ■`,
   Cursor: `> build█
    █  ▄  ⣿  _`,
   PixelIcon: `[24x24] PIXELARTICONS (704) · MIT`,
@@ -713,8 +731,6 @@ const componentArt: Record<string, string> = {
   Toggle: `[x] COMPACT MODE
 STATE / ON`,
   ToggleGroup: `[ GRID ][ ASCII ][ MOTION ]`,
-  Link: `DOCS / COMPONENTS
-> OPEN ROUTE_`,
   Alert: `[OK]  SYSTEM READY
 [!]   INPUT REQUIRED
 [ERR] LINK DOWN`,
@@ -723,7 +739,7 @@ STATE / ON`,
 +----------------+`,
   Avatar: `[CL]   [AY]   [!!]`,
   AvatarGroup: `[CL][AY][NS][+4]`,
-  Badge: `[ NEW ]  [ DRAFT ]  [ ERR ]`,
+  Badge: `NEW  DRAFT  ERR`,
   Breadcrumb: `ROOT / DOCS :: CURRENT`,
   Card: `+-- MODULE ----+
 | NATIVE CORE  |

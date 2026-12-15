@@ -1,17 +1,15 @@
 //! Pixel, Unicode block and Braille progress indicators.
 
-use std::time::Duration;
-
 use nsh_core::prelude::*;
 
 use crate::ui::foundation::matrix::{LedTone, segmented_led_bar};
+use crate::ui::foundation::pixel_motion::{SCAN_INTERVAL, motion_active};
 
 const ROOT: &str = "h-4 w-full overflow-hidden rounded-none border border-border \
     bg-secondary p-0.5";
 const TRACK: &str = "hidden";
 const INDICATOR: &str = "hidden";
 const SEGMENTS: usize = 16;
-const SCAN_INTERVAL: Duration = Duration::from_millis(100);
 const METER: &str = "font-mono text-xs font-bold tracking-normal text-foreground tabular-nums";
 
 /// The glyph style of an [`AsciiMeter`].
@@ -47,7 +45,8 @@ pub struct ProgressProps {
 pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let head = signal(0usize);
     effect(move || {
-        if !props.indeterminate.get() {
+        if !motion_active(props.indeterminate.get()) {
+            head.set(0);
             return;
         }
         let task = set_interval(SCAN_INTERVAL, move || {
@@ -64,7 +63,10 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .track_class(Some(SharedString::from(TRACK)))
         .indicator_class(Some(SharedString::from(INDICATOR)))
         .child(dynamic(move || {
-            let scan = props.indeterminate.get().then(|| head.get());
+            let scan = props
+                .indeterminate
+                .get()
+                .then(|| if motion_active(true) { head.get() } else { 0 });
             segmented_led_bar(props.value.get(), SEGMENTS, scan, LedTone::Primary)
         }))
         .child(props.children)

@@ -59,7 +59,9 @@ impl AvatarTone {
         match self {
             AvatarTone::Default => "bg-foreground text-background",
             AvatarTone::Accent => "bg-primary text-primary-foreground",
-            AvatarTone::Danger => "bg-destructive text-background",
+            AvatarTone::Danger => {
+                "bg-destructive text-white dark:bg-destructive/60 dark:text-white"
+            }
         }
     }
 }

@@ -130,7 +130,7 @@ export function Navigation() {
                 <Badge label="paper" variant="outline" />
                 <Badge label="ink" />
                 <Badge label="acid" variant="accent" />
-                <Badge label="danger" variant="danger" />
+                <Badge label="danger" variant="destructive" />
               </View>
               <Muted>Color tokens stay semantic; the visual system decides how loudly to use them.</Muted>
             </Card>

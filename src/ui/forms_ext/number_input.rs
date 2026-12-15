@@ -14,8 +14,7 @@ const INPUT: &str = "h-full min-w-0 flex-1 rounded-none border-0 bg-transparent 
 const BUTTON: &str = "flex h-full w-8 shrink-0 items-center justify-center rounded-none border-0 \
     bg-transparent px-0 font-mono text-sm font-bold text-foreground hover:bg-secondary \
     hover:text-foreground focus-visible:outline-none focus-visible:ring-2 \
-    focus-visible:ring-ring disabled:pointer-events-none disabled:bg-muted \
-    disabled:text-muted-foreground disabled:opacity-100";
+    focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CONTROLS: &str = "flex h-full shrink-0 flex-row items-stretch border-l border-border";
 
 /// Props for [`NumberInput`].
