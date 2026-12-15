@@ -1819,8 +1819,22 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Kbd":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Demo" note="GROUPED KEYS">
+          <MatrixPanel title="Demo" note="UNICODE / GROUPED KEYS">
             <View class="gap-4">
+              <KbdGroup>
+                <Kbd label="⌘" />
+                <Kbd label="⇧" />
+                <Kbd label="⌥" />
+                <Kbd label="⌃" />
+              </KbdGroup>
+              <KbdGroup>
+                <Kbd label="⏎" />
+                <Kbd label="⌫" />
+                <Kbd label="↑" />
+                <Kbd label="↓" />
+                <Kbd label="←" />
+                <Kbd label="→" />
+              </KbdGroup>
               <KbdGroup>
                 <Kbd label="CMD" />
                 <Kbd label="SHIFT" />
@@ -1851,6 +1865,9 @@ function DisplayBasicDemo(props: { kind: string }) {
               </Button>
               <Button label="Cancel" variant="outline" size="sm">
                 <Kbd label="ESC" />
+              </Button>
+              <Button label="Submit" variant="outline" size="sm">
+                <Kbd label="⏎" />
               </Button>
             </View>
           </MatrixPanel>

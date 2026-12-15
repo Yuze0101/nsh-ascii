@@ -48,6 +48,7 @@ import {
 } from "./src/catalog";
 import { apiByComponent } from "./src/api";
 import { ComponentPreview } from "./src/component-preview";
+import { CodeLines, type CodeLanguage } from "./src/code-highlight";
 import { ComponentDemo } from "./src/demos";
 import { Controls } from "./src/pages/controls";
 import { Data } from "./src/pages/data";
@@ -196,7 +197,11 @@ const pagesByFamily = new Map(
   families.map((family) => [family, shownPages.filter((item) => item.family === family)]),
 );
 
-function CodeBlock(props: { label: string; children: string }) {
+function CodeBlock(props: {
+  label: string;
+  children: string;
+  language?: CodeLanguage;
+}) {
   const copied = signal(false);
   return (
     <View class="w-full overflow-hidden border border-border bg-card">
@@ -214,7 +219,7 @@ function CodeBlock(props: { label: string; children: string }) {
         />
       </View>
       <View class="p-4">
-        <Text class="font-mono text-xs leading-relaxed text-foreground">{props.children}</Text>
+        <CodeLines code={props.children} language={props.language} />
       </View>
     </View>
   );
@@ -679,14 +684,14 @@ function IntroPage(props: {
         </View>
         <View class="flex-row flex-wrap gap-4">
           <View class="min-w-[280px] flex-1">
-            <CodeBlock label="Rust">{`cargo add nsh-ascii
+            <CodeBlock label="Rust" language="rust">{`cargo add nsh-ascii
 
 use nsh_ascii as ui;
 
 ui::button("Save changes")`}</CodeBlock>
           </View>
           <View class="min-w-[280px] flex-1">
-            <CodeBlock label="TSX">{`nsh add nsh-ascii
+            <CodeBlock label="TSX" language="tsx">{`nsh add nsh-ascii
 
 import { Button } from "nsh-ascii";
 
@@ -937,8 +942,10 @@ function ComponentPage(props: {
           </View>
         ) : props.tab() === "usage" ? (
           <View class="gap-5">
-            <CodeBlock label={`${item().name}.tsx`}>{usageFor(item().name)}</CodeBlock>
-            <CodeBlock label="Install">{`cargo add nsh-ascii\n\nnsh add nsh-ascii`}</CodeBlock>
+            <CodeBlock label={`${item().name}.tsx`} language="tsx">
+              {usageFor(item().name)}
+            </CodeBlock>
+            <CodeBlock label="Install" language="shell">{`cargo add nsh-ascii\n\nnsh add nsh-ascii`}</CodeBlock>
           </View>
         ) : (
           <ApiPanel name={item().name} />

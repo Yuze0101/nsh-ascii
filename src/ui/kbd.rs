@@ -2,9 +2,10 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "inline-flex h-6 min-w-6 items-center justify-center rounded-none border \
-    border-b-2 border-border bg-card px-1.5 font-mono text-[11px] font-bold \
-    uppercase tracking-wider text-foreground";
+const COMMON: &str = "inline-flex h-6 min-w-6 items-center justify-center rounded-none border \
+    border-b-2 border-border bg-card px-1.5 text-foreground";
+const ASCII: &str = "font-mono text-[11px] font-bold uppercase tracking-wider";
+const SYMBOL: &str = "font-[family-name:system-ui] text-sm font-semibold";
 
 /// Props for [`Kbd`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -13,12 +14,21 @@ pub struct KbdProps {
     pub label: Prop<Option<SharedString>>,
 }
 
-/// A keyboard key such as `CTRL` or `K`.
+/// A keyboard key such as `CTRL`, `K` or `⌘`.
 #[component]
 pub fn Kbd(props: KbdProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     view()
-        .app_class(Some(SharedString::from(BASE)))
+        .app_class(move || {
+            let is_symbol = label
+                .get()
+                .as_ref()
+                .is_some_and(|value| !value.is_empty() && value.chars().all(|c| !c.is_ascii()));
+            Some(crate::cn::cn([
+                COMMON,
+                if is_symbol { SYMBOL } else { ASCII },
+            ]))
+        })
         .accessibility_elements_hidden(true)
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
@@ -56,7 +66,11 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown = crate::cn::unknown_classes(super::BASE);
+        let unknown = crate::cn::unknown_classes(&crate::cn::cn([
+            super::COMMON,
+            super::ASCII,
+            super::SYMBOL,
+        ]));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }
