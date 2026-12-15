@@ -1,168 +1,148 @@
-//! A square initials avatar.
+//! [`Avatar`], [`AvatarBadge`], [`AvatarGroup`] and [`AvatarGroupCount`],
+//! after shadcn/ui's avatar family.
+//!
+//! The square NSH surface keeps the image, fallback and group behavior on
+//! `nsh_base`'s native avatar loading state.
 
 use nsh_core::element::ImageSrc;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-pub use nsh_base::AvatarStatus;
+use crate::ui::foundation::pixel_icon::{PixelIconTone, pixel_icon};
 
-const BASE: &str = "relative inline-flex shrink-0 items-center justify-center overflow-hidden \
-    rounded-none border font-mono font-bold uppercase";
-const IMAGE: &str = "h-full w-full object-cover";
+const ROOT: &str = "relative inline-flex shrink-0 overflow-hidden rounded-none \
+    font-mono font-bold uppercase select-none";
+const IMAGE: &str = "aspect-square size-full object-cover";
+const FALLBACK: &str = "flex size-full items-center justify-center \
+    bg-muted text-sm text-muted-foreground";
+const IN_GROUP: &str = "ring-2 ring-background";
+const BADGE: &str = "absolute right-0 bottom-0 z-10 inline-flex items-center justify-center \
+    rounded-none bg-primary text-primary-foreground ring-2 ring-background select-none";
+const GROUP: &str = "flex -space-x-2";
+const GROUP_COUNT: &str = "relative flex size-8 shrink-0 items-center justify-center rounded-none \
+    bg-muted font-mono text-sm font-bold uppercase text-muted-foreground ring-2 ring-background";
 
 /// The size of an [`Avatar`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum AvatarSize {
-    /// 32 points square.
+    /// 24 points square.
     Sm,
-    /// 40 points square.
+    /// 32 points square.
     #[default]
     Md,
-    /// 48 points square.
+    /// 40 points square.
     Lg,
 }
 
 impl AvatarSize {
-    fn classes(self) -> &'static str {
-        match self {
-            AvatarSize::Sm => "size-8 text-xs",
-            AvatarSize::Md => "size-10 text-sm",
-            AvatarSize::Lg => "size-12 text-base",
-        }
-    }
-}
-
-/// The tone of an [`Avatar`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
-#[non_exhaustive]
-pub enum AvatarTone {
-    /// Reverse video.
-    #[default]
-    Default,
-    /// The theme accent.
-    Accent,
-    /// A destructive tone.
-    Danger,
-}
-
-impl AvatarTone {
     fn root_classes(self) -> &'static str {
         match self {
-            AvatarTone::Default => "border-foreground",
-            AvatarTone::Accent => "border-primary",
-            AvatarTone::Danger => "border-destructive",
+            AvatarSize::Sm => "size-6",
+            AvatarSize::Md => "size-8",
+            AvatarSize::Lg => "size-10",
         }
     }
 
     fn fallback_classes(self) -> &'static str {
         match self {
-            AvatarTone::Default => "bg-foreground text-background",
-            AvatarTone::Accent => "bg-primary text-primary-foreground",
-            AvatarTone::Danger => {
-                "bg-destructive text-white dark:bg-destructive/60 dark:text-white"
-            }
+            AvatarSize::Sm => "text-xs",
+            AvatarSize::Md | AvatarSize::Lg => "",
+        }
+    }
+
+    fn badge_classes(self) -> &'static str {
+        match self {
+            AvatarSize::Sm => "size-2",
+            AvatarSize::Md => "size-2.5",
+            AvatarSize::Lg => "size-3",
+        }
+    }
+
+    fn badge_icon_classes(self) -> &'static str {
+        match self {
+            AvatarSize::Sm => "hidden",
+            AvatarSize::Md | AvatarSize::Lg => "size-2",
+        }
+    }
+
+    fn count_classes(self) -> &'static str {
+        match self {
+            AvatarSize::Sm => "size-6 text-xs",
+            AvatarSize::Md => "",
+            AvatarSize::Lg => "size-10",
+        }
+    }
+
+    fn count_icon_classes(self) -> &'static str {
+        match self {
+            AvatarSize::Sm => "size-3",
+            AvatarSize::Md => "size-4",
+            AvatarSize::Lg => "size-5",
         }
     }
 }
 
+/// The avatar's size, shared with its [`AvatarBadge`].
+#[derive(Clone, Copy)]
+struct AvatarContext(Prop<AvatarSize>);
+
+/// Marks an [`Avatar`] inside an [`AvatarGroup`].
+#[derive(Clone, Copy)]
+struct InAvatarGroup;
+
 /// Props for [`Avatar`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct AvatarProps {
-    /// The visible initials, usually one or two characters.
-    pub label: Prop<Option<SharedString>>,
-    /// An image URL, asset URI or data URI.
+    /// The picture: a URL, an `asset:/` URI or a `data:` URI.
     pub src: Prop<Option<ImageSrc>>,
-    /// The person's full name: spoken by screen readers and used for
-    /// automatic initials when no label or fallback is supplied.
-    pub name: Prop<Option<SharedString>>,
+    /// The person's name: what screen readers say.
+    pub alt: Prop<Option<SharedString>>,
+    /// The visible initials while loading, on error, or without a picture.
+    pub fallback: Prop<Option<SharedString>>,
     /// The avatar size.
     #[prop(default)]
     pub size: Prop<AvatarSize>,
-    /// The avatar tone.
-    #[prop(default)]
-    pub tone: Prop<AvatarTone>,
-    /// Waits this many milliseconds before showing the fallback while the
-    /// image loads.
-    #[prop(default)]
-    pub fallback_delay: Prop<f64>,
-    /// The full name spoken by screen readers.
-    pub accessibility_label: Prop<Option<SharedString>>,
-    /// Custom fallback content in place of the label.
-    pub fallback: Prop<Option<Slot>>,
-    /// Additional content over the picture, such as a presence badge.
+    /// Additional classes for the picture.
+    pub image_class: Prop<Option<SharedString>>,
+    /// Additional classes for the initials fallback.
+    pub fallback_class: Prop<Option<SharedString>>,
+    /// Content over the picture, such as an [`AvatarBadge`].
     pub children: Prop<Children>,
-}
-
-/// Events emitted by [`Avatar`].
-#[derive(Debug, Clone, PartialEq, Event)]
-pub enum AvatarEvent {
-    /// The image started loading, loaded, failed, or was removed.
-    #[args(status)]
-    StatusChange(AvatarStatus),
 }
 
 /// A square avatar that shows an image or an accessible initials fallback.
 #[component]
-pub fn Avatar(props: AvatarProps, cx: Scope<AvatarEvent>) -> impl IntoElement {
-    let label = props.label;
+pub fn Avatar(props: AvatarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let in_group = use_context::<InAvatarGroup>().is_some();
+    let src = props.src;
+    let alt = props.alt;
     let fallback = props.fallback;
-    let custom_fallback = label.get_untracked().is_some() || fallback.get_untracked().is_some();
-    let avatar = nsh_base::avatar()
-        .src(props.src)
-        .name(props.name)
-        .fallback_delay(props.fallback_delay)
-        .accessibility_label(move || {
-            props
-                .accessibility_label
-                .get()
-                .or_else(|| props.name.get())
-                .or_else(|| label.get())
-        })
-        .image_class(Some(SharedString::from(IMAGE)))
-        .fallback_class(move || Some(SharedString::from(props.tone.get().fallback_classes())))
+    let size = props.size;
+    let image_class = props.image_class;
+    let fallback_class = props.fallback_class;
+    let children = props.children;
+    provide_context(AvatarContext(size));
+    nsh_base::avatar()
+        .src(src)
+        .accessibility_label(alt)
         .app_class(move || {
             Some(cn([
-                BASE,
-                props.size.get().classes(),
-                props.tone.get().root_classes(),
+                ROOT,
+                size.get().root_classes(),
+                if in_group { IN_GROUP } else { "" },
             ]))
         })
-        .on_status_change(move |status: &AvatarStatus| cx.emit(AvatarEvent::StatusChange(*status)))
-        .child(props.children);
-    if custom_fallback {
-        avatar.fallback(
-            view()
-                .size_full()
-                .items_center()
-                .justify_center()
-                .child(fallback.place(|slot| slot))
-                .child(dynamic(move || {
-                    label.get().map(|value| text(value).into_element())
-                }))
-                .into_element(),
-        )
-    } else {
-        avatar
-    }
-}
-
-/// Props for [`AvatarBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct AvatarBadgeProps {
-    /// The dot or short mark.
-    pub children: Prop<Children>,
-}
-
-/// A presence dot anchored at the avatar's lower-right corner.
-#[component]
-pub fn AvatarBadge(props: AvatarBadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    view()
-        .app_class(Some(SharedString::from(
-            "absolute right-0 bottom-0 size-3 border border-background bg-primary",
-        )))
-        .accessibility_elements_hidden(true)
-        .child(props.children)
+        .image_class(move || Some(cn([IMAGE, image_class.get().as_deref().unwrap_or("")])))
+        .fallback_class(move || {
+            Some(cn([
+                FALLBACK,
+                size.get().fallback_classes(),
+                fallback_class.get().as_deref().unwrap_or(""),
+            ]))
+        })
+        .fallback(text(move || fallback.get().unwrap_or_default()))
+        .child(children)
 }
 
 impl AvatarElement {
@@ -175,16 +155,95 @@ impl AvatarElement {
     pub fn lg(self) -> Self {
         self.size(AvatarSize::Lg)
     }
+}
 
-    /// `.tone(AvatarTone::Accent)`.
-    pub fn accent(self) -> Self {
-        self.tone(AvatarTone::Accent)
-    }
+/// Props for [`AvatarBadge`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarBadgeProps {
+    /// A Pixelarticons glyph in the badge.
+    pub icon: Prop<Option<SharedString>>,
+    /// Content of the badge.
+    pub children: Prop<Children>,
+}
 
-    /// `.tone(AvatarTone::Danger)`.
-    pub fn danger(self) -> Self {
-        self.tone(AvatarTone::Danger)
-    }
+/// A status badge anchored at the avatar's lower-right corner.
+#[component]
+pub fn AvatarBadge(props: AvatarBadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let size = use_context::<AvatarContext>().map(|context| context.0);
+    let size = move || size.map(|value| value.get()).unwrap_or_default();
+    let icon = props.icon;
+    let children = props.children;
+    view()
+        .app_class(move || Some(cn([BADGE, size().badge_classes()])))
+        .accessibility_elements_hidden(true)
+        .child(dynamic(move || {
+            icon.get().map(|name| {
+                pixel_icon()
+                    .name(name)
+                    .tone(PixelIconTone::Inherit)
+                    .app_class(Some(SharedString::from(size().badge_icon_classes())))
+                    .into_element()
+            })
+        }))
+        .child(children)
+}
+
+/// Props for [`AvatarGroup`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarGroupProps {
+    /// What screen readers say of the group.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// The avatars, followed by an optional [`AvatarGroupCount`].
+    pub children: Prop<Children>,
+}
+
+/// A row of avatars overlapping in the background color gap.
+#[component]
+pub fn AvatarGroup(props: AvatarGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    provide_context(InAvatarGroup);
+    nsh_base::avatar_group()
+        .limit(u32::MAX)
+        .accessibility_label(props.accessibility_label)
+        .app_class(Some(SharedString::from(GROUP)))
+        .child(props.children)
+}
+
+/// Props for [`AvatarGroupCount`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarGroupCountProps {
+    /// The count, for example `+3`.
+    pub count: Prop<Option<SharedString>>,
+    /// The size matching the group's avatars.
+    #[prop(default)]
+    pub size: Prop<AvatarSize>,
+    /// A Pixelarticons glyph in place of the count.
+    pub icon: Prop<Option<SharedString>>,
+    /// Content after the count.
+    pub children: Prop<Children>,
+}
+
+/// The trailing count of an [`AvatarGroup`].
+#[component]
+pub fn AvatarGroupCount(props: AvatarGroupCountProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let count = props.count;
+    let size = props.size;
+    let icon = props.icon;
+    let children = props.children;
+    view()
+        .app_class(move || Some(cn([GROUP_COUNT, size.get().count_classes()])))
+        .child(dynamic(move || {
+            icon.get().map(|name| {
+                pixel_icon()
+                    .name(name)
+                    .tone(PixelIconTone::Inherit)
+                    .app_class(Some(SharedString::from(size.get().count_icon_classes())))
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            count.get().map(|value| text(value).into_element())
+        }))
+        .child(children)
 }
 
 #[cfg(test)]
@@ -195,6 +254,8 @@ impl AvatarElement {
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Avatar>();
     registry.register::<AvatarBadge>();
+    registry.register::<AvatarGroup>();
+    registry.register::<AvatarGroupCount>();
 }
 
 #[cfg(test)]
@@ -203,21 +264,19 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown: Vec<String> = [AvatarSize::Sm, AvatarSize::Md, AvatarSize::Lg]
-            .into_iter()
-            .flat_map(|size| {
-                [AvatarTone::Default, AvatarTone::Accent, AvatarTone::Danger].map(move |tone| {
-                    cn([
-                        BASE,
-                        size.classes(),
-                        tone.root_classes(),
-                        tone.fallback_classes(),
-                        IMAGE,
-                    ])
-                })
-            })
-            .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
-            .collect();
+        let mut all = cn([ROOT, IMAGE, FALLBACK, IN_GROUP, BADGE, GROUP, GROUP_COUNT]).to_string();
+        for size in [AvatarSize::Sm, AvatarSize::Md, AvatarSize::Lg] {
+            all.push(' ');
+            all.push_str(&cn([
+                size.root_classes(),
+                size.fallback_classes(),
+                size.badge_classes(),
+                size.badge_icon_classes(),
+                size.count_classes(),
+                size.count_icon_classes(),
+            ]));
+        }
+        let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

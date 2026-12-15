@@ -112,30 +112,16 @@ const examples: Record<string, string> = {
 <AspectRatio ratio={16 / 9}>
   <View class="h-full w-full" />
 </AspectRatio>`,
-  Avatar: `import { Avatar } from "nsh-ascii";
+  Avatar: `import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "nsh-ascii";
 
-<Avatar
-  src={avatarUrl}
-  name="Ada Lovelace"
-  tone="accent"
-  size="lg"
-  fallbackDelay={150}
-  onStatusChange={(event) => setStatus(event.status)}
-/>`,
-  AvatarGroup: `import { Avatar, AvatarGroup } from "nsh-ascii";
-import { Text } from "nsh";
-
-<AvatarGroup
-  limit={3}
-  total={7}
-  overlap="medium"
-  accessibilityLabel="Project members"
-  overflow={<Text>+4</Text>}
-  overflowAccessibilityLabel="4 more project members"
->
-  <Avatar label="CL" accessibilityLabel="Clara Lee" />
-  <Avatar label="AY" accessibilityLabel="Avery Yang" />
-  <Avatar label="NS" accessibilityLabel="Noah Smith" />
+<Avatar src={avatarUrl} alt="Ada Lovelace" fallback="AL" size="lg" />
+<Avatar fallback="CN">
+  <AvatarBadge />
+</Avatar>
+<AvatarGroup accessibilityLabel="Project members">
+  <Avatar fallback="CL" alt="Clara Lee" />
+  <Avatar fallback="AY" alt="Avery Yang" />
+  <AvatarGroupCount count="+3" />
 </AvatarGroup>`,
   Badge: `import { Badge } from "nsh-ascii";
 

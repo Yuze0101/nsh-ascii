@@ -14,6 +14,7 @@ import {
   AspectRatio,
   Attachment,
   Avatar,
+  AvatarBadge,
   Badge,
   BootSequence,
   Breadcrumb,
@@ -349,13 +350,14 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Avatar":
       return (
         <View class="w-full items-center gap-2">
-          <View class="flex-row items-center gap-3">
-            <Avatar label="CL" size="sm" />
-            <Avatar label="AY" tone="accent" />
-            <Avatar label="NS" size="lg" />
-            <Avatar label="!!" tone="danger" />
+          <View class="flex-row items-end gap-3">
+            <Avatar fallback="CN" size="sm" />
+            <Avatar fallback="AY" />
+            <Avatar fallback="ER" size="lg">
+              <AvatarBadge icon="plus" />
+            </Avatar>
           </View>
-          <Caption>SM / MD / LG / TONES</Caption>
+          <Caption>SM 24 / MD 32 / LG 40</Caption>
         </View>
       );
     case "AspectRatio":

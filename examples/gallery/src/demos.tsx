@@ -32,6 +32,7 @@ import {
   Avatar,
   AvatarBadge,
   AvatarGroup,
+  AvatarGroupCount,
   Badge,
   BootSequence,
   Breadcrumb,
@@ -588,46 +589,8 @@ function ButtonDemo() {
   );
 }
 
-function AvatarGroupDemo() {
-  return (
-    <View class="w-full gap-4">
-      <MatrixPanel title="Overflow / medium" note="FOUR VISIBLE + FIVE MORE">
-        <View class="gap-3">
-          <AvatarGroup
-            limit={4}
-            total={9}
-            overlap="medium"
-            accessibilityLabel="Project members"
-            overflow={<Text class="font-mono text-xs font-bold">+5</Text>}
-            overflowAccessibilityLabel="5 more project members"
-          >
-            <Avatar label="CL" accessibilityLabel="Clara Lee" />
-            <Avatar label="AY" accessibilityLabel="Avery Yang" tone="accent" />
-            <Avatar label="NS" accessibilityLabel="Noah Smith" />
-            <Avatar label="!!" accessibilityLabel="Pending member" tone="danger" />
-          </AvatarGroup>
-          <Muted>Four visible members and a compact `+5` overflow badge.</Muted>
-        </View>
-      </MatrixPanel>
-      <View class="w-full flex-col gap-4 md:flex-row">
-        <StateCell label="SMALL OVERLAP" note="Dense row">
-          <AvatarGroup limit={3} total={4} overlap="small" accessibilityLabel="Reviewers">
-            <Avatar label="MC" />
-            <Avatar label="AY" tone="accent" />
-            <Avatar label="OP" />
-          </AvatarGroup>
-        </StateCell>
-        <StateCell label="LARGE OVERLAP" note="Loose row">
-          <AvatarGroup limit={3} total={3} overlap="large" accessibilityLabel="Authors">
-            <Avatar label="CL" />
-            <Avatar label="NS" />
-            <Avatar label="AI" tone="accent" />
-          </AvatarGroup>
-        </StateCell>
-      </View>
-    </View>
-  );
-}
+const AVATAR_PHOTO =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23cbd5e1'/%3E%3Ccircle cx='48' cy='36' r='18' fill='%231e293b'/%3E%3Cpath d='M16 96c3-23 15-35 32-35s29 12 32 35' fill='%231e293b'/%3E%3C/svg%3E";
 
 function NewFormDemo(props: { kind: string }) {
   switch (props.kind) {
@@ -1466,37 +1429,54 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Avatar":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Sizes" note="SM / MD / LG">
+          <MatrixPanel title="Demo" note="IMAGE / FALLBACK / GROUP">
+            <View class="flex-row flex-wrap items-center gap-8">
+              <Avatar src={AVATAR_PHOTO} alt="Ada Lovelace" fallback="AL" />
+              <Avatar fallback="CN" alt="@shadcn" />
+              <AvatarGroup accessibilityLabel="Contributors">
+                <Avatar fallback="CN" alt="@shadcn" />
+                <Avatar fallback="LR" alt="@maxleiter" />
+                <Avatar fallback="ER" alt="@evilrabbit" />
+              </AvatarGroup>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="Sizes" note="SM 24 / MD 32 / LG 40">
             <View class="flex-row flex-wrap items-end gap-5">
               <View class="items-center gap-2">
-                <Avatar label="CL" size="sm" />
+                <Avatar fallback="CN" alt="@shadcn" size="sm" />
                 <Text class="font-mono text-[11px] text-muted-foreground">SM</Text>
               </View>
               <View class="items-center gap-2">
-                <Avatar label="AY" />
+                <Avatar fallback="CN" alt="@shadcn" />
                 <Text class="font-mono text-[11px] text-muted-foreground">MD</Text>
               </View>
               <View class="items-center gap-2">
-                <Avatar label="NS" size="lg" />
+                <Avatar fallback="CN" alt="@shadcn" size="lg" />
                 <Text class="font-mono text-[11px] text-muted-foreground">LG</Text>
               </View>
             </View>
           </MatrixPanel>
-          <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="TONES" note="Neutral / accent / danger">
-              <View class="flex-row items-center gap-3">
-                <Avatar label="AI" />
-                <Avatar label="AY" tone="accent" />
-                <Avatar label="!!" tone="danger" />
-              </View>
-            </StateCell>
-            <StateCell label="NAMED FALLBACK" note="Initials from a full name">
-              <View class="flex-row items-center gap-3">
-                <Avatar name="Mira Chen" />
-                <Avatar name="Avery Yang" tone="accent" />
-              </View>
-            </StateCell>
-          </View>
+          <MatrixPanel title="Badge" note="DOT / CUSTOM / ICON">
+            <View class="flex-row flex-wrap items-center gap-6">
+              <Avatar fallback="CN" alt="@shadcn" size="sm">
+                <AvatarBadge />
+              </Avatar>
+              <Avatar fallback="CN" alt="@shadcn">
+                <AvatarBadge class="bg-secondary text-foreground" />
+              </Avatar>
+              <Avatar fallback="CN" alt="@shadcn" size="lg">
+                <AvatarBadge icon="plus" />
+              </Avatar>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="Group with count" note="OVERLAP / RING / COUNT">
+            <AvatarGroup accessibilityLabel="Project members">
+              <Avatar fallback="CN" alt="@shadcn" />
+              <Avatar fallback="LR" alt="@maxleiter" />
+              <Avatar fallback="ER" alt="@evilrabbit" />
+              <AvatarGroupCount count="+3" />
+            </AvatarGroup>
+          </MatrixPanel>
         </View>
       );
     case "Badge":
@@ -2986,7 +2966,7 @@ function OverlayDemo(props: { kind: string }) {
             <HoverCard trigger={<Button label="@nextjs" variant="link" />}>
               <HoverCardContent>
                 <View class="flex-row gap-4">
-                  <Avatar label="VC" />
+                  <Avatar fallback="VC" alt="@nextjs" />
                   <View class="flex-1 gap-1">
                     <Text class="text-sm font-bold">@nextjs</Text>
                     <Muted>The React Framework, created and maintained by @vercel.</Muted>
@@ -5037,7 +5017,6 @@ function renderDemo(name: string) {
     case "Alert":
     case "AspectRatio":
     case "Avatar":
-    case "AvatarGroup":
     case "Badge":
     case "Breadcrumb":
     case "Card":
@@ -5054,9 +5033,7 @@ function renderDemo(name: string) {
     case "Spinner":
     case "Table":
     case "StatusLine":
-      return name === "AvatarGroup" ? (
-        <AvatarGroupDemo />
-      ) : name === "Empty" ? (
+      return name === "Empty" ? (
         <EmptyDemo />
       ) : (
         <DisplayBasicDemo kind={name} />

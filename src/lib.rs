@@ -209,8 +209,8 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::display::aspect_ratio::AspectRatio>();
     registry.register::<crate::ui::display::avatar::Avatar>();
     registry.register::<crate::ui::display::avatar::AvatarBadge>();
-    registry.register::<crate::ui::display::avatar_group::AvatarGroup>();
-    registry.register::<crate::ui::display::avatar_group::AvatarGroupCount>();
+    registry.register::<crate::ui::display::avatar::AvatarGroup>();
+    registry.register::<crate::ui::display::avatar::AvatarGroupCount>();
     registry.register::<crate::ui::display::card::Card>();
     registry.register::<crate::ui::display::card::CardHeader>();
     registry.register::<crate::ui::display::card::CardTitle>();

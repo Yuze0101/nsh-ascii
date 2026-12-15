@@ -503,21 +503,21 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Avatar": [
     {
-      "name": "label",
-      "type": "string | null",
-      "doc": "The visible initials, usually one or two characters.",
-      "event": false
-    },
-    {
       "name": "src",
       "type": "string | ImageAsset | null",
-      "doc": "An image URL, asset URI or data URI.",
+      "doc": "The picture: a URL, an `asset:/` URI or a `data:` URI.",
       "event": false
     },
     {
-      "name": "name",
+      "name": "alt",
       "type": "string | null",
-      "doc": "The person's full name: spoken by screen readers and used for automatic initials when no label or fallback is supplied.",
+      "doc": "The person's name: what screen readers say.",
+      "event": false
+    },
+    {
+      "name": "fallback",
+      "type": "string | null",
+      "doc": "The visible initials while loading, on error, or without a picture.",
       "event": false
     },
     {
@@ -527,83 +527,21 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
-      "name": "tone",
-      "type": "AvatarTone",
-      "doc": "The avatar tone.",
-      "event": false
-    },
-    {
-      "name": "fallbackDelay",
-      "type": "number",
-      "doc": "Waits this many milliseconds before showing the fallback while the image loads.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
+      "name": "imageClass",
       "type": "string | null",
-      "doc": "The full name spoken by screen readers.",
+      "doc": "Additional classes for the picture.",
       "event": false
     },
     {
-      "name": "fallback",
-      "type": "JSX.Element",
-      "doc": "Custom fallback content in place of the label.",
+      "name": "fallbackClass",
+      "type": "string | null",
+      "doc": "Additional classes for the initials fallback.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Additional content over the picture, such as a presence badge.",
-      "event": false
-    },
-    {
-      "name": "onStatusChange",
-      "type": "(event: { status: AvatarStatus }) => void",
-      "doc": "The image started loading, loaded, failed, or was removed.",
-      "event": true
-    }
-  ],
-  "AvatarGroup": [
-    {
-      "name": "limit",
-      "type": "number",
-      "doc": "The maximum number of avatars shown.",
-      "event": false
-    },
-    {
-      "name": "total",
-      "type": "number | null",
-      "doc": "How many people the group represents.",
-      "event": false
-    },
-    {
-      "name": "overlap",
-      "type": "AvatarGroupOverlap",
-      "doc": "The overlap between avatars.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label for the group.",
-      "event": false
-    },
-    {
-      "name": "overflowAccessibilityLabel",
-      "type": "string | null",
-      "doc": "Accessible label for the overflow indicator.",
-      "event": false
-    },
-    {
-      "name": "overflow",
-      "type": "JSX.Element",
-      "doc": "Content shown when more people exist than the group displays.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "The avatars, in order.",
+      "doc": "Content over the picture, such as an `AvatarBadge`.",
       "event": false
     }
   ],

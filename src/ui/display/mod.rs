@@ -2,7 +2,6 @@
 
 pub mod aspect_ratio;
 pub mod avatar;
-pub mod avatar_group;
 pub mod card;
 pub mod empty_state;
 pub mod item;
@@ -16,12 +15,9 @@ pub mod table;
 
 pub use aspect_ratio::{AspectRatio, AspectRatioElement, AspectRatioProps};
 pub use avatar::{
-    Avatar, AvatarBadge, AvatarBadgeElement, AvatarBadgeProps, AvatarElement, AvatarEvent,
-    AvatarProps, AvatarSize, AvatarStatus, AvatarTone,
-};
-pub use avatar_group::{
-    AvatarGroup, AvatarGroupCount, AvatarGroupCountElement, AvatarGroupCountProps,
-    AvatarGroupElement, AvatarGroupOverlap, AvatarGroupProps, avatar_group_overlap,
+    Avatar, AvatarBadge, AvatarBadgeElement, AvatarBadgeProps, AvatarElement, AvatarGroup,
+    AvatarGroupCount, AvatarGroupCountElement, AvatarGroupCountProps, AvatarGroupElement,
+    AvatarGroupProps, AvatarProps, AvatarSize,
 };
 pub use card::{
     Card, CardAction, CardActionElement, CardContent, CardContentElement, CardDescription,
@@ -110,13 +106,23 @@ pub fn empty_state(
 }
 
 /// A square initials avatar.
-pub fn avatar(label: impl Into<SharedString>) -> AvatarElement {
-    avatar::avatar().label(Some(label.into()))
+pub fn avatar(fallback: impl Into<SharedString>) -> AvatarElement {
+    avatar::avatar().fallback(Some(fallback.into()))
 }
 
-/// An overlapping avatar group showing at most `limit` avatars.
-pub fn avatar_group(limit: u32) -> AvatarGroupElement {
-    avatar_group::avatar_group(limit)
+/// A status dot for an [`Avatar`].
+pub fn avatar_badge() -> AvatarBadgeElement {
+    avatar::avatar_badge()
+}
+
+/// Overlapping avatars in a row.
+pub fn avatar_group() -> AvatarGroupElement {
+    avatar::avatar_group()
+}
+
+/// The trailing count of an [`AvatarGroup`].
+pub fn avatar_group_count(count: impl Into<SharedString>) -> AvatarGroupCountElement {
+    avatar::avatar_group_count().count(Some(count.into()))
 }
 
 /// A loading placeholder block.
@@ -182,7 +188,6 @@ pub fn table_caption(label: impl Into<SharedString>) -> TableCaptionElement {
 pub(crate) fn register(registry: &mut Registry) {
     aspect_ratio::register(registry);
     avatar::register(registry);
-    avatar_group::register(registry);
     card::register(registry);
     empty_state::register(registry);
     item::register(registry);

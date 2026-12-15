@@ -229,9 +229,9 @@ export function Data() {
                 One implementation renders through AppKit, Android, Win32 and the web runtime.
               </Text>
               <View class="flex-row items-center gap-2">
-                <Avatar label="CL" size="sm" />
-                <Avatar label="AY" tone="accent" />
-                <Avatar label="!!" tone="danger" size="lg" />
+                <Avatar fallback="CL" alt="Clara Lee" size="sm" />
+                <Avatar fallback="AY" alt="Avery Yang" />
+                <Avatar fallback="!!" alt="Pending member" size="lg" />
               </View>
               <View class="flex-row items-center gap-3">
                 <Spinner label="syncing" size="sm" />

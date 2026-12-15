@@ -88,8 +88,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
 
   entry("Alert", "Display", "A callout for attention, with semantic tone and ASCII state.", "controls", ["05"]),
   entry("AspectRatio", "Display", "A fixed-ratio surface for media and diagrams.", "data", ["04"]),
-  entry("Avatar", "Display", "Initials, tones and placeholders in a square pixel cell.", "data", ["06"]),
-  entry("AvatarGroup", "Display", "Overlapping avatars with a compact overflow count.", "data", ["06"]),
+  entry("Avatar", "Display", "Images, initials, badges and overlapping groups in one avatar family.", "data", ["06"]),
   entry("Badge", "Display", "Compact labels for state, provenance and counts.", "controls", ["02"]),
   entry("Breadcrumb", "Display", "A compact path with printable-ASCII separators.", "navigation", ["01"]),
   entry("Card", "Display", "A terminal-header surface for grouped content.", "data", ["06"]),
@@ -427,7 +426,6 @@ const referenceFamily: Record<string, Family> = {
   Alert: "Basics",
   AspectRatio: "Basics",
   Avatar: "Basics",
-  AvatarGroup: "Basics",
   Badge: "Basics",
   Breadcrumb: "Basics",
   Card: "Basics",
@@ -737,8 +735,7 @@ STATE / ON`,
   AspectRatio: `+-- 16:9 --------+
 |     MEDIA      |
 +----------------+`,
-  Avatar: `[CL]   [AY]   [!!]`,
-  AvatarGroup: `[CL][AY][NS][+4]`,
+  Avatar: `[CN]   [AY]   [ER]   [+3]`,
   Badge: `NEW  DRAFT  ERR`,
   Breadcrumb: `ROOT / DOCS :: CURRENT`,
   Card: `+-- MODULE ----+
