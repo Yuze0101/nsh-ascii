@@ -6,7 +6,7 @@ use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const WRAPPER: &str = "relative flex w-full shrink flex-row items-center";
-const INPUT: &str = "h-10 w-full shrink rounded-none border border-input bg-card \
+const INPUT: &str = "h-9 w-full shrink rounded-none border border-input bg-card \
     px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground \
     focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring";
 const MASKED_PADDING: &str = "pr-10";
@@ -15,6 +15,7 @@ const REVEAL_BUTTON: &str = "absolute right-0 top-0 bottom-0 flex w-10 cursor-po
     disabled:opacity-40";
 const INVALID: &str =
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive";
+const READONLY: &str = "border-border bg-muted text-foreground";
 const DISABLED: &str =
     "pointer-events-none border-border bg-muted text-muted-foreground opacity-100";
 
@@ -188,11 +189,19 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
         .optional_label(props.accessibility_label)
         .optional_hint(props.accessibility_hint)
         .app_class(move || {
+            let state = if props.disabled.get() {
+                DISABLED
+            } else if props.invalid.get() {
+                INVALID
+            } else if props.readonly.get() {
+                READONLY
+            } else {
+                ""
+            };
             Some(cn([
                 INPUT,
                 if is_masked_field { MASKED_PADDING } else { "" },
-                if props.invalid.get() { INVALID } else { "" },
-                if props.disabled.get() { DISABLED } else { "" },
+                state,
             ]))
         })
         .on_change(move |value: &str| {
@@ -291,12 +300,13 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let unknown = crate::cn::unknown_classes(&format!(
-            "{} {} {} {} {} {}",
+            "{} {} {} {} {} {} {}",
             super::WRAPPER,
             super::INPUT,
             super::MASKED_PADDING,
             super::REVEAL_BUTTON,
             super::INVALID,
+            super::READONLY,
             super::DISABLED
         ));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

@@ -260,7 +260,6 @@ import {
   StatusLine,
   Stepper,
   Switch,
-  Theme,
   Table,
   TableBody,
   TableCaption,
@@ -399,14 +398,6 @@ function NewComponentDemo(props: { kind: string }) {
           </MatrixPanel>
           <MatrixPanel title="A failing figure" note="DANGER TONE">
             <Stat label="FAILED" value="3" note="retry pending" tone="danger" />
-          </MatrixPanel>
-          <MatrixPanel title="Runtime themes" note="ASCII / AMBER / MONO">
-            <View class="flex-row flex-wrap items-center gap-2">
-              <Button label="ASCII" size="sm" variant="outline" onPress={() => Theme.selectTheme("ascii")} />
-              <Button label="AMBER" size="sm" variant="outline" onPress={() => Theme.selectTheme("amber")} />
-              <Button label="MONO" size="sm" variant="outline" onPress={() => Theme.selectTheme("monochrome")} />
-              <Button label="DEFAULT" size="sm" variant="ghost" onPress={() => Theme.selectTheme("default")} />
-            </View>
           </MatrixPanel>
         </View>
       );
@@ -2371,7 +2362,7 @@ function FormDemo(props: { kind: string }) {
                 <View class="min-w-0 flex-1">
                   <Input defaultValue="m@example.com" accessibilityLabel="Subscribe email" />
                 </View>
-                <Button label="Subscribe" variant="outline" size="sm" />
+                <Button label="Subscribe" variant="outline" />
               </View>
             </StateCell>
             <StateCell label="WITH TEXT" note="Help copy">

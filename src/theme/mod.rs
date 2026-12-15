@@ -5,7 +5,15 @@
 //! core's tokens: the components follow at once, and so do the classes and
 //! platform controls that name them.
 
+use std::sync::{Mutex, OnceLock};
+
 use nsh_core::prelude::*;
+
+static CURRENT_THEME: OnceLock<Mutex<String>> = OnceLock::new();
+
+fn current_theme() -> &'static Mutex<String> {
+    CURRENT_THEME.get_or_init(|| Mutex::new(String::from("default")))
+}
 
 /// A built-in theme: its id, its name and its theme file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,26 +94,21 @@ impl Theme {
     /// The id of the theme `select_theme` last picked (`"default"` until
     /// one is: the app's own `theme.json`).
     pub fn current_theme_id() -> String {
-        current().get().0.clone()
+        current_theme()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
     }
 
     /// Draws the app with the built-in theme `id`, such as `"amber"`; an
     /// unknown id changes nothing.
-    pub fn select_theme(id: String) {
+    pub fn select_theme(id: String, _cx: &mut ModuleCx) {
         select_theme(&id);
-        current().set(ThemeCurrent(id));
+        *current_theme()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = id;
     }
 }
-
-/// The id the app draws with, `"default"` until `select_theme` changes it.
-fn current() -> Signal<ThemeCurrent> {
-    global::<ThemeCurrent>()
-}
-
-/// A newtype so the global signal holds the theme id rather than every
-/// `String` the app keeps.
-#[derive(Debug, Clone, Default)]
-struct ThemeCurrent(String);
 
 #[cfg(test)]
 #[allow(
