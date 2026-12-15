@@ -1988,30 +1988,24 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Skeleton":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Text placeholder" note="PRESERVES FINAL RHYTHM">
-            <View class="gap-3">
-              <Skeleton class="h-4 w-full" />
-              <Skeleton class="h-4 w-4/5" />
-              <Skeleton class="h-4 w-2/3" />
+          <MatrixPanel title="Demo" note="AVATAR / TWO LINES">
+            <View class="flex-row items-center gap-4">
+              <Skeleton class="h-12 w-12 shrink-0" />
+              <View class="flex-1 gap-2">
+                <Skeleton class="h-4 w-full max-w-[250px]" />
+                <Skeleton class="h-4 w-full max-w-[200px]" />
+              </View>
             </View>
           </MatrixPanel>
-          <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="CARD" note="Media + copy">
-              <View class="gap-3">
-                <Skeleton class="h-20 w-full" />
-                <Skeleton class="h-3 w-2/3" />
-                <Skeleton class="h-3 w-full" />
-              </View>
-            </StateCell>
-            <StateCell label="TABLE" note="Rows + columns">
+          <MatrixPanel title="Card" note="MEDIA / TITLE / DESCRIPTION">
+            <View class="gap-3">
+              <Skeleton class="h-[125px] w-[250px] max-w-full" />
               <View class="gap-2">
-                <Skeleton class="h-5 w-full" />
-                <Skeleton class="h-3 w-full" />
-                <Skeleton class="h-3 w-full" />
-                <Skeleton class="h-3 w-4/5" />
+                <Skeleton class="h-4 w-[250px] max-w-full" />
+                <Skeleton class="h-4 w-[200px] max-w-full" />
               </View>
-            </StateCell>
-          </View>
+            </View>
+          </MatrixPanel>
         </View>
       );
     case "Spinner":

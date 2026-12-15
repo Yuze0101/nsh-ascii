@@ -318,10 +318,12 @@ function PreviewBody(props: { name: string }): JSX.Element {
       );
     case "Skeleton":
       return (
-        <View class="w-full gap-2">
-          <Skeleton class="h-4 w-full" />
-          <Skeleton class="h-4 w-4/5" />
-          <Skeleton class="h-4 w-3/5" />
+        <View class="w-full flex-row items-center gap-3">
+          <Skeleton class="h-10 w-10 shrink-0" />
+          <View class="flex-1 gap-2">
+            <Skeleton class="h-3 w-full" />
+            <Skeleton class="h-3 w-3/4" />
+          </View>
         </View>
       );
     case "Spinner":

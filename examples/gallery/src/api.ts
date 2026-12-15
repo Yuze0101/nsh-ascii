@@ -879,12 +879,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Skeleton": [
     {
-      "name": "animated",
-      "type": "boolean",
-      "doc": "Steps the shade wave horizontally when true.",
-      "event": false
-    },
-    {
       "name": "children",
       "type": "JSX.Element",
       "doc": "Optional content is hidden with the placeholder.",

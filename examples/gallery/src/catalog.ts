@@ -114,7 +114,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Progress", "Display", "A solid native progress indicator on the pixel grid.", "controls", ["04"]),
   entry("AsciiMeter", "Display", "A selectable, copyable text meter for logs and screenshots.", "controls", ["04"]),
   entry("Separator", "Display", "A quiet semantic division between groups.", "controls", ["07"]),
-  entry("Skeleton", "Display", "A loading placeholder that keeps the final rhythm.", "data", ["06"]),
+  entry("Skeleton", "Display", "A simple pulsing placeholder for loading content.", "data", ["06"]),
   entry("Spinner", "Display", "A small native activity indicator with an ASCII label.", "data", ["06"]),
   entry("RefreshIndicator", "Display", "The ASCII chip a pull-to-refresh shows.", "data", ["06"]),
   entry("Stat", "Display", "A muted label over a figure, with a unit and a note.", "overview", ["01"]),
