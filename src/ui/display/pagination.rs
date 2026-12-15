@@ -1,5 +1,6 @@
 //! ASCII pagination on `nsh/base`'s page behavior.
 
+use nsh_base::{PaginationItemKind, PaginationItemState};
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
@@ -51,6 +52,19 @@ fn item_classes() -> SharedString {
     SharedString::from(ITEM)
 }
 
+fn render_pagination_item(item: &PaginationItemState) -> AnyElement {
+    match item.kind {
+        PaginationItemKind::Previous => {
+            pixel_icon_inline("chevron-left", PixelIconSize::Sm, PixelIconTone::Inherit)
+        }
+        PaginationItemKind::Next => {
+            pixel_icon_inline("chevron-right", PixelIconSize::Sm, PixelIconTone::Inherit)
+        }
+        PaginationItemKind::Page => text(item.page.to_string()).into_element(),
+        PaginationItemKind::Ellipsis => text("…").into_element(),
+    }
+}
+
 /// A row of one-based page controls.
 #[component]
 pub fn Pagination(props: PaginationProps, cx: Scope<PaginationEvent>) -> impl IntoElement {
@@ -64,6 +78,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PaginationEvent>) -> impl In
         .previous_accessibility_label(Some(SharedString::from("Previous page")))
         .next_accessibility_label(Some(SharedString::from("Next page")))
         .item_class(Some(item_classes()))
+        .render_item(move |item: &PaginationItemState| render_pagination_item(item))
         .on_change(move |page: &u32| cx.emit(PaginationEvent::Change(*page)))
         .app_class(Some(SharedString::from(ROOT)))
         .child(props.children)

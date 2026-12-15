@@ -419,9 +419,9 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <View class="w-full items-center gap-2">
           <View class="flex-row items-center gap-2">
-            <Button label="<" size="sm" variant="outline" />
+            <Button icon="chevron-left" size="icon-sm" variant="outline" accessibilityLabel="Previous page" />
             <Button label="2" size="sm" />
-            <Button label=">" size="sm" variant="outline" />
+            <Button icon="chevron-right" size="icon-sm" variant="outline" accessibilityLabel="Next page" />
           </View>
           <Caption>PREVIOUS / CURRENT / NEXT</Caption>
         </View>
