@@ -9,13 +9,11 @@ const HEADER_TEXT: &str = "flex min-w-0 flex-col gap-1";
 const PARTS_HEADER: &str =
     "flex flex-row items-start gap-3 border-b border-border bg-card px-5 py-4";
 const EYEBROW: &str = "font-mono text-[11px] font-medium text-muted-foreground";
-const TITLE: &str =
-    "font-[family-name:Doto,monospace] text-base font-bold tracking-tight text-foreground";
+const TITLE: &str = "text-base font-semibold leading-none";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto shrink-0";
 const CONTENT: &str = "flex flex-col gap-3 p-5";
-const FOOTER: &str =
-    "flex flex-row flex-wrap items-center gap-2 border-t border-border px-5 py-3.5";
+const FOOTER: &str = "flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5";
 
 /// Props for [`Card`].
 #[derive(Debug, Clone, PartialEq, Props)]

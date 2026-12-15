@@ -1608,12 +1608,23 @@ function DisplayBasicDemo(props: { kind: string }) {
                   <Field label="Email" description="Used for build notifications.">
                     <Input placeholder="you@example.com" accessibilityLabel="Email" />
                   </Field>
-                  <Field label="Password">
+                  <View class="gap-2">
+                    <View class="flex-row items-center justify-between gap-2">
+                      <Label label="Password" />
+                      <Button
+                        label="Forgot your password?"
+                        variant="link"
+                        size="xs"
+                        onPress={() =>
+                          showToast("Password reset", "Reset link selected.", "info")
+                        }
+                      />
+                    </View>
                     <Input placeholder="password" masked accessibilityLabel="Password" />
-                  </Field>
+                  </View>
                 </View>
               </CardContent>
-              <CardFooter>
+              <CardFooter class="flex-col">
                 <Button
                   label="Login"
                   class="w-full"
@@ -1622,6 +1633,7 @@ function DisplayBasicDemo(props: { kind: string }) {
                 <Button
                   label="Login with Google"
                   variant="outline"
+                  class="w-full"
                   onPress={() => showToast("OAuth", "Continue with Google selected.", "info")}
                 />
               </CardFooter>
