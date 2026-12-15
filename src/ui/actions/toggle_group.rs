@@ -4,16 +4,12 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::forms_ext::toggle::{ToggleSize, ToggleVariant, toggle_classes};
+use crate::ui::foundation::pixel_icon::{PixelIconTone, pixel_icon};
 
 const GROUP: &str = "flex w-fit items-center";
-const GROUP_HORIZONTAL: &str = "flex-row gap-1";
-const GROUP_VERTICAL: &str = "flex-col gap-1";
-const GROUP_SPACED: &str = "gap-2";
-const ITEM: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 \
-    rounded-none border px-3 font-mono text-xs font-bold uppercase tracking-wider \
-    transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
-    disabled:opacity-40 aria-pressed:border-foreground aria-pressed:bg-foreground \
-    aria-pressed:text-background border-foreground bg-background text-foreground";
+const GROUP_HORIZONTAL: &str = "flex-row";
+const GROUP_VERTICAL: &str = "flex-col";
 
 /// Whether one or any number of items can be pressed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -56,7 +52,8 @@ impl ToggleGroupOrientation {
 #[derive(Clone)]
 struct ToggleGroupContext {
     kind: Prop<ToggleGroupType>,
-    size: Prop<ToggleGroupSize>,
+    variant: Prop<ToggleVariant>,
+    size: Prop<ToggleSize>,
     value: Memo<Vec<SharedString>>,
     set: std::rc::Rc<dyn Fn(Vec<SharedString>)>,
 }
@@ -78,27 +75,17 @@ pub struct ToggleGroupProps {
     /// Blocks all items.
     #[prop(default)]
     pub disabled: Prop<bool>,
-    /// Item size.
+    /// The visual treatment shared by the items.
     #[prop(default)]
-    pub size: Prop<ToggleGroupSize>,
+    pub variant: Prop<ToggleVariant>,
+    /// The control size shared by the items.
+    #[prop(default)]
+    pub size: Prop<ToggleSize>,
     /// Space between items.
     #[prop(default)]
     pub spacing: Prop<ToggleGroupSpacing>,
     /// The items.
     pub children: Prop<Children>,
-}
-
-/// The size of a [`ToggleGroup`] item.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
-#[non_exhaustive]
-pub enum ToggleGroupSize {
-    /// Compact.
-    Sm,
-    /// Standard.
-    #[default]
-    Md,
-    /// Prominent.
-    Lg,
 }
 
 /// The spacing between [`ToggleGroup`] items.
@@ -110,6 +97,15 @@ pub enum ToggleGroupSpacing {
     Tight,
     /// Spaced.
     Spaced,
+}
+
+impl ToggleGroupSpacing {
+    fn classes(self) -> &'static str {
+        match self {
+            ToggleGroupSpacing::Tight => "gap-1",
+            ToggleGroupSpacing::Spaced => "gap-2",
+        }
+    }
 }
 
 /// Events emitted by [`ToggleGroup`].
@@ -127,6 +123,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
     let value = computed(move || props.value.get().unwrap_or_else(|| own.get()));
     provide_context(ToggleGroupContext {
         kind: props.r#type,
+        variant: props.variant,
         size: props.size,
         value,
         set: std::rc::Rc::new(move |next: Vec<SharedString>| {
@@ -141,11 +138,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
             Some(cn([
                 GROUP,
                 props.orientation.get().classes(),
-                if props.spacing.get() == ToggleGroupSpacing::Spaced {
-                    GROUP_SPACED
-                } else {
-                    ""
-                },
+                props.spacing.get().classes(),
             ]))
         })
         .child(props.children)
@@ -156,6 +149,8 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
 pub struct ToggleGroupItemProps {
     /// The value this item contributes.
     pub value: Prop<SharedString>,
+    /// A Pixelarticons glyph drawn before the label.
+    pub icon: Prop<Option<SharedString>>,
     /// The visible label.
     pub label: Prop<Option<SharedString>>,
     /// Blocks the item.
@@ -180,6 +175,8 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
         })
     };
     let label = props.label;
+    let icon = props.icon;
+    let variant = group.as_ref().map(|value| value.variant);
     let size = group.as_ref().map(|value| value.size);
     nsh_base::toggle()
         .pressed(move || pressed.get())
@@ -205,13 +202,20 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
             (group.set)(values);
         })
         .app_class(move || {
-            let size = match size.map(|value| value.get()) {
-                Some(ToggleGroupSize::Sm) => "h-7 text-[11px]",
-                Some(ToggleGroupSize::Lg) => "h-11 text-sm",
-                _ => "",
-            };
-            Some(SharedString::from(format!("{ITEM} {size}")))
+            let variant = variant.map_or(ToggleVariant::Default, |value| value.get());
+            let size = size.map_or(ToggleSize::Md, |value| value.get());
+            Some(toggle_classes(variant, size, label.get().is_some()))
         })
+        .child(dynamic(move || {
+            icon.get().map(|name| {
+                let icon_size = size.map_or(ToggleSize::Md, |value| value.get()).icon_size();
+                pixel_icon()
+                    .name(name)
+                    .size(icon_size)
+                    .tone(PixelIconTone::Inherit)
+                    .into_element()
+            })
+        }))
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
         }))
@@ -241,8 +245,25 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{GROUP} {GROUP_HORIZONTAL} {GROUP_VERTICAL} {ITEM}");
-        let unknown = crate::cn::unknown_classes(&all);
+        let all = format!(
+            "{GROUP} {GROUP_HORIZONTAL} {GROUP_VERTICAL} {} {}",
+            ToggleGroupSpacing::Tight.classes(),
+            ToggleGroupSpacing::Spaced.classes()
+        );
+        let mut unknown = crate::cn::unknown_classes(&all);
+        for variant in [ToggleVariant::Default, ToggleVariant::Outline] {
+            for size in [
+                ToggleSize::Xs,
+                ToggleSize::Sm,
+                ToggleSize::Md,
+                ToggleSize::Lg,
+            ] {
+                for has_label in [false, true] {
+                    let item = toggle_classes(variant, size, has_label);
+                    unknown.extend(crate::cn::unknown_classes(item.as_ref()));
+                }
+            }
+        }
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

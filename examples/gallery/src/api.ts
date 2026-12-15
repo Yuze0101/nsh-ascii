@@ -335,18 +335,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "JSX.Element",
       "doc": "The joined items.",
       "event": false
-    },
-    {
-      "name": "size",
-      "type": "ButtonSize",
-      "doc": "The control size shared by the group.",
-      "event": false
-    },
-    {
-      "name": "nested",
-      "type": "boolean",
-      "doc": "Keeps the group in one line when nested in another group.",
-      "event": false
     }
   ],
   "Toggle": [
@@ -360,6 +348,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "defaultPressed",
       "type": "boolean",
       "doc": "Initial state when uncontrolled.",
+      "event": false
+    },
+    {
+      "name": "icon",
+      "type": "string | null",
+      "doc": "A Pixelarticons glyph drawn before the label.",
       "event": false
     },
     {
@@ -390,6 +384,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "ToggleSize",
       "doc": "The requested size.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Content after the label.",
       "event": false
     },
     {
@@ -431,9 +431,15 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "variant",
+      "type": "ToggleVariant",
+      "doc": "The visual treatment shared by the items.",
+      "event": false
+    },
+    {
       "name": "size",
-      "type": "ToggleGroupSize",
-      "doc": "Item size.",
+      "type": "ToggleSize",
+      "doc": "The control size shared by the items.",
       "event": false
     },
     {

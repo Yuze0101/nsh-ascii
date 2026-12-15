@@ -81,25 +81,34 @@ const examples: Record<string, string> = {
   </CodeBlockHeader>
   <CodeBlockContent code={"fn main() {\n    run();\n}"} lineNumbers />
 </CodeBlock>`,
-  ButtonGroup: `import { Button, ButtonGroup, ButtonGroupSeparator } from "nsh-ascii";
+  ButtonGroup: `import { Button, ButtonGroup } from "nsh-ascii";
 
 <ButtonGroup accessibilityLabel="Document actions">
   <Button label="Back" variant="outline" size="sm" />
-  <ButtonGroupSeparator />
-  <Button label="Save" size="sm" />
+  <Button label="Save" variant="outline" size="sm" />
+  <Button label="Run" variant="outline" size="sm" />
 </ButtonGroup>`,
   Toggle: `import { Toggle } from "nsh-ascii";
 
 <Toggle
-  label="Compact mode"
-  pressed={compact()}
-  onPressedChange={(event) => compact.set(event.pressed)}
+  icon="bookmark"
+  label="Bookmark"
+  variant="outline"
+  size="sm"
+  pressed={saved()}
+  onPressedChange={(event) => saved.set(event.pressed)}
 />`,
   ToggleGroup: `import { ToggleGroup, ToggleGroupItem } from "nsh-ascii";
 
-<ToggleGroup type="multiple" value={selected()} onValueChange={(event) => selected.set(event.value)}>
-  <ToggleGroupItem value="grid" label="Grid" />
-  <ToggleGroupItem value="ascii" label="ASCII" />
+<ToggleGroup
+  type="multiple"
+  variant="outline"
+  size="sm"
+  value={selected()}
+  onValueChange={(event) => selected.set(event.value)}
+>
+  <ToggleGroupItem value="grid" icon="grid-2x2-2" label="Grid" />
+  <ToggleGroupItem value="ascii" icon="terminal" label="ASCII" />
 </ToggleGroup>`,
   Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-ascii";
 

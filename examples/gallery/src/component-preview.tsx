@@ -26,6 +26,7 @@ import {
   Bubble,
   BubbleContent,
   Button,
+  ButtonGroup,
   Card,
   Carousel,
   CarouselContent,
@@ -272,6 +273,17 @@ function PreviewBody(props: { name: string }): JSX.Element {
             <Button label="RUN_" size="sm" variant="ascii" />
           </View>
           <Caption>DEFAULT / OUTLINE / ASCII</Caption>
+        </View>
+      );
+    case "ButtonGroup":
+      return (
+        <View class="w-full items-center gap-2">
+          <ButtonGroup accessibilityLabel="Preview actions">
+            <Button label="Back" variant="outline" size="sm" />
+            <Button label="Save" variant="outline" size="sm" />
+            <Button label="Run" variant="outline" size="sm" />
+          </ButtonGroup>
+          <Caption>JOINED OUTLINE SEGMENTS</Caption>
         </View>
       );
     case "Badge":
@@ -575,10 +587,10 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <View class="w-full items-center gap-2">
           <View class="flex-row items-center gap-2">
-            <Toggle label="Bold" size="sm" defaultPressed />
-            <Toggle label="Italic" variant="outline" size="sm" />
+            <Toggle icon="bookmark" label="Bookmark" size="sm" defaultPressed />
+            <Toggle icon="heart" variant="outline" size="sm" accessibilityLabel="Heart" />
           </View>
-          <Caption>PRESSED / OUTLINE</Caption>
+          <Caption>ICON + LABEL / ICON ONLY</Caption>
         </View>
       );
     case "NumberInput":

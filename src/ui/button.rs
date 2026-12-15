@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::actions::button_group::{ButtonGroupContext, joined_classes};
 use crate::ui::display::SpinnerSize;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
 
@@ -183,17 +184,18 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let label = props.label;
     let icon = props.icon;
     let leading = props.leading;
+    let group = use_context::<ButtonGroupContext>();
     view()
         .role(AccessibilityRole::Button)
         .disabled(move || props.disabled.get() || props.loading.get())
         .cursor_pointer()
         .app_class(move || {
             let has_icon = icon.get().is_some() || leading.get().is_some() || props.loading.get();
-            Some(button_classes(
-                props.variant.get(),
-                props.size.get(),
-                has_icon,
-            ))
+            let classes = button_classes(props.variant.get(), props.size.get(), has_icon);
+            Some(cn([
+                classes.as_ref(),
+                group.map_or("", |group| joined_classes(group.orientation.get())),
+            ]))
         })
         .accessibility_state(move || AccessibilityState {
             busy: props.loading.get(),

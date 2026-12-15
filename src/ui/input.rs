@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::actions::button_group::{ButtonGroupContext, input_joined_classes};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const WRAPPER: &str = "relative flex w-full shrink flex-row items-center";
@@ -161,6 +162,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     let controlled = props.value;
     let is_masked_field = props.masked.get_untracked();
     let revealed = signal(false);
+    let group = use_context::<ButtonGroupContext>();
     let field = field_with_max_length(props.max_length)
         .placeholder(move || {
             props
@@ -202,6 +204,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 INPUT,
                 if is_masked_field { MASKED_PADDING } else { "" },
                 state,
+                group.map_or("", |group| input_joined_classes(group.orientation.get())),
             ]))
         })
         .on_change(move |value: &str| {

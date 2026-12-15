@@ -82,9 +82,9 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   ),
 
   entry("Button", "Actions", "Seven treatments, eight sizes and visible press feedback.", "controls", ["01"]),
-  entry("ButtonGroup", "Actions", "Joined actions with separators and shared context.", "controls", ["07"]),
-  entry("Toggle", "Actions", "A two-state action with a durable pressed state.", "controls", ["07"]),
-  entry("ToggleGroup", "Actions", "Single or multiple pressed options in one control.", "controls", ["07"]),
+  entry("ButtonGroup", "Actions", "Joined actions with collapsed interior borders and shared seams.", "controls", ["07"]),
+  entry("Toggle", "Actions", "A two-state action with icon, label, variants and four sizes.", "controls", ["07"]),
+  entry("ToggleGroup", "Actions", "Single or multiple pressed options sharing icon, variant and size.", "controls", ["07"]),
 
   entry("Alert", "Display", "A callout for attention, with semantic tone and ASCII state.", "controls", ["05"]),
   entry("AspectRatio", "Display", "A fixed-ratio surface for media and diagrams.", "data", ["04"]),
@@ -715,7 +715,7 @@ const componentArt: Record<string, string> = {
   Button: `[ EXECUTE ]
 [ OUTLINE ]
 [ DELETE  ]`,
-  ButtonGroup: `[ < ] | [ SAVE ] | [ > ]`,
+  ButtonGroup: `[<][SAVE][>]`,
   Toggle: `[x] COMPACT MODE
 STATE / ON`,
   ToggleGroup: `[ GRID ][ ASCII ][ MOTION ]`,

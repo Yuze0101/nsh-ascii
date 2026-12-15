@@ -6,14 +6,14 @@ pub mod toggle_group;
 use nsh_core::prelude::*;
 
 pub use button_group::{
-    ButtonGroup, ButtonGroupElement, ButtonGroupItem, ButtonGroupOrientation, ButtonGroupProps,
+    ButtonGroup, ButtonGroupElement, ButtonGroupOrientation, ButtonGroupProps,
     ButtonGroupSeparator, ButtonGroupSeparatorElement, ButtonGroupSeparatorProps, ButtonGroupText,
     ButtonGroupTextElement, ButtonGroupTextProps,
 };
 pub use toggle_group::{
     ToggleGroup, ToggleGroupElement, ToggleGroupEvent, ToggleGroupItem, ToggleGroupItemElement,
-    ToggleGroupItemProps, ToggleGroupOrientation, ToggleGroupProps, ToggleGroupSize,
-    ToggleGroupSpacing, ToggleGroupType,
+    ToggleGroupItemProps, ToggleGroupOrientation, ToggleGroupProps, ToggleGroupSpacing,
+    ToggleGroupType,
 };
 
 /// A horizontal button group.

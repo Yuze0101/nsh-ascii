@@ -1,15 +1,14 @@
-//! Joined button groups.
+//! Joined button groups with collapsed interior borders.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::button::ButtonElement;
-use crate::ui::input::InputElement;
 
 const ROOT: &str = "flex w-fit items-stretch";
-const TEXT: &str = "flex items-center gap-2 border border-border bg-muted px-3 \
+const TEXT: &str = "flex items-center gap-2 rounded-none border border-border bg-muted px-3 \
     font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground";
-const SEPARATOR: &str = "flex items-center justify-center font-mono text-xs text-muted-foreground";
+const SEPARATOR_VERTICAL: &str = "w-px shrink-0 self-stretch -ml-px bg-input";
+const SEPARATOR_HORIZONTAL: &str = "h-px w-full shrink-0 -mt-px bg-input";
 
 /// The direction of a [`ButtonGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -22,21 +21,30 @@ pub enum ButtonGroupOrientation {
     Vertical,
 }
 
-fn group_classes(orientation: ButtonGroupOrientation) -> SharedString {
-    cn([
-        ROOT,
-        match orientation {
-            ButtonGroupOrientation::Horizontal => "flex-row",
-            ButtonGroupOrientation::Vertical => "flex-col",
-        },
-    ])
+fn orientation_class(orientation: ButtonGroupOrientation) -> &'static str {
+    match orientation {
+        ButtonGroupOrientation::Horizontal => "flex-row",
+        ButtonGroupOrientation::Vertical => "flex-col",
+    }
 }
 
-fn joined_classes(orientation: ButtonGroupOrientation) -> &'static str {
+pub(crate) fn joined_classes(orientation: ButtonGroupOrientation) -> &'static str {
     match orientation {
-        ButtonGroupOrientation::Horizontal => "border-l-0 first:border-l-2 focus-visible:z-10",
-        ButtonGroupOrientation::Vertical => "border-t-0 first:border-t-2 focus-visible:z-10",
+        ButtonGroupOrientation::Horizontal => "border-l-0 first:border-l focus-visible:z-10",
+        ButtonGroupOrientation::Vertical => "border-t-0 first:border-t focus-visible:z-10",
     }
+}
+
+pub(crate) fn input_joined_classes(orientation: ButtonGroupOrientation) -> &'static str {
+    match orientation {
+        ButtonGroupOrientation::Horizontal => "flex-1 border-l-0 first:border-l focus-visible:z-10",
+        ButtonGroupOrientation::Vertical => "flex-1 border-t-0 first:border-t focus-visible:z-10",
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct ButtonGroupContext {
+    pub(crate) orientation: Prop<ButtonGroupOrientation>,
 }
 
 /// Props for [`ButtonGroup`].
@@ -49,63 +57,30 @@ pub struct ButtonGroupProps {
     pub accessibility_label: Prop<Option<SharedString>>,
     /// The joined items.
     pub children: Prop<Children>,
-    /// The control size shared by the group.
-    #[prop(default)]
-    pub size: Prop<crate::ButtonSize>,
-    /// Keeps the group in one line when nested in another group.
-    #[prop(default)]
-    pub nested: Prop<bool>,
 }
 
-/// A group of buttons, inputs and text sharing a border.
+/// A group of buttons, inputs and text sharing joined borders.
 #[component]
 pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    provide_context(ButtonGroupContext {
+        orientation: props.orientation,
+    });
     view()
         .role(AccessibilityRole::Group)
         .optional_label(props.accessibility_label)
         .app_class(move || {
-            Some(cn([
-                group_classes(props.orientation.get()).as_ref(),
-                match props.size.get() {
-                    crate::ButtonSize::Xs | crate::ButtonSize::IconXs => "text-xs",
-                    crate::ButtonSize::Sm | crate::ButtonSize::IconSm => "text-xs",
-                    crate::ButtonSize::Default | crate::ButtonSize::Icon => "",
-                    crate::ButtonSize::Lg | crate::ButtonSize::IconLg => "text-base",
-                },
-            ]))
+            Some(SharedString::from(format!(
+                "{ROOT} {}",
+                orientation_class(props.orientation.get())
+            )))
         })
         .child(props.children)
 }
 
-/// An element that can join a [`ButtonGroup`].
-pub trait ButtonGroupItem: Element {
-    /// Applies the group's joined-edge classes.
-    fn joined(self, orientation: ButtonGroupOrientation) -> Self;
-}
-
-impl ButtonGroupItem for ButtonElement {
-    fn joined(self, orientation: ButtonGroupOrientation) -> Self {
-        self.app_class(Some(SharedString::from(joined_classes(orientation))))
-    }
-}
-
-impl ButtonGroupItem for InputElement {
-    fn joined(self, orientation: ButtonGroupOrientation) -> Self {
-        self.app_class(Some(cn(["flex-1", joined_classes(orientation)])))
-    }
-}
-
-impl ButtonGroupItem for ButtonGroupTextElement {
-    fn joined(self, orientation: ButtonGroupOrientation) -> Self {
-        self.app_class(Some(SharedString::from(joined_classes(orientation))))
-    }
-}
-
 impl ButtonGroupElement {
-    /// Adds `item` with the joined-edge classes of the group's direction.
-    pub fn item<E: ButtonGroupItem + IntoElement>(mut self, item: E) -> Self {
-        let orientation = self.0.__props_mut().orientation.get_untracked();
-        self.child(item.joined(orientation))
+    /// Adds an item; direct children join automatically inside the group.
+    pub fn item<E: IntoElement>(self, item: E) -> Self {
+        self.child(item)
     }
 
     /// `.orientation(ButtonGroupOrientation::Vertical)`.
@@ -126,9 +101,15 @@ pub struct ButtonGroupTextProps {
 /// A text segment joined to a button group.
 #[component]
 pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let group = use_context::<ButtonGroupContext>();
     let label = props.label;
     view()
-        .app_class(Some(SharedString::from(TEXT)))
+        .app_class(move || {
+            Some(cn([
+                TEXT,
+                group.map_or("", |group| joined_classes(group.orientation.get())),
+            ]))
+        })
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
         }))
@@ -138,24 +119,28 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
 /// Props for [`ButtonGroupSeparator`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct ButtonGroupSeparatorProps {
-    /// The group's direction.
+    /// The group direction when the separator is not inside a group.
     #[prop(default)]
     pub orientation: Prop<ButtonGroupOrientation>,
 }
 
-/// An ASCII divider between group items.
+/// A one-point divider between group items.
 #[component]
 pub fn ButtonGroupSeparator(
     props: ButtonGroupSeparatorProps,
     _cx: Scope<NoEvent>,
 ) -> impl IntoElement {
+    let group = use_context::<ButtonGroupContext>();
     view()
         .accessibility_elements_hidden(true)
-        .app_class(Some(SharedString::from(SEPARATOR)))
-        .child(text(match props.orientation.get() {
-            ButtonGroupOrientation::Horizontal => "│",
-            ButtonGroupOrientation::Vertical => "───",
-        }))
+        .app_class(move || {
+            let orientation =
+                group.map_or_else(|| props.orientation.get(), |group| group.orientation.get());
+            Some(SharedString::from(match orientation {
+                ButtonGroupOrientation::Horizontal => SEPARATOR_VERTICAL,
+                ButtonGroupOrientation::Vertical => SEPARATOR_HORIZONTAL,
+            }))
+        })
 }
 
 #[cfg(test)]
@@ -180,9 +165,10 @@ mod tests {
             ButtonGroupOrientation::Vertical,
         ] {
             let all = format!(
-                "{} {} flex-1 {TEXT} {SEPARATOR}",
-                group_classes(orientation),
-                joined_classes(orientation)
+                "{ROOT} {TEXT} {SEPARATOR_VERTICAL} {SEPARATOR_HORIZONTAL} {} {} {}",
+                orientation_class(orientation),
+                joined_classes(orientation),
+                input_joined_classes(orientation),
             );
             let unknown = crate::cn::unknown_classes(&all);
             assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

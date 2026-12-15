@@ -45,9 +45,9 @@ sections below remain the component-by-component implementation checklist.
 | Status | Component | Notes |
 |---|---|---|
 | [x] | `Button` | Default, secondary, outline, ghost, destructive, link and ASCII |
-| [x] | `ButtonGroup` | Joined action groups |
-| [x] | `Toggle` | Pressed state |
-| [x] | `ToggleGroup` | Single/multiple pressed group |
+| [x] | `ButtonGroup` | Joined action groups with collapsed interior borders |
+| [x] | `Toggle` | Pressed state with icon, label, outline and four sizes |
+| [x] | `ToggleGroup` | Single/multiple pressed group with inherited variant and size |
 | [x] | `Alert` | Info/success/warning/danger |
 | [x] | `AspectRatio` | Fixed-ratio media surface |
 | [x] | `Avatar` | Initials and tones |

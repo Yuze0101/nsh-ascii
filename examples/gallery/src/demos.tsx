@@ -2088,14 +2088,12 @@ function DisplayBasicDemo(props: { kind: string }) {
 function ButtonGroupDemo() {
   return (
     <View class="w-full gap-4">
-      <MatrixPanel title="Joined actions" note="SHARED BORDER + CONTEXT">
+      <MatrixPanel title="Joined actions" note="COLLAPSED INTERIOR BORDERS">
         <View class="flex-row flex-wrap items-center gap-4">
           <ButtonGroup accessibilityLabel="Document controls">
             <Button label="Back" variant="outline" size="sm" />
-            <ButtonGroupSeparator />
-            <Button label="Save" size="sm" />
-            <ButtonGroupSeparator />
-            <Button label="Run" variant="ascii" size="sm" />
+            <Button label="Save" variant="outline" size="sm" />
+            <Button label="Run" variant="outline" size="sm" />
           </ButtonGroup>
           <ButtonGroup accessibilityLabel="Format controls">
             <ButtonGroupText label="FMT" />
@@ -2105,40 +2103,54 @@ function ButtonGroupDemo() {
           </ButtonGroup>
         </View>
       </MatrixPanel>
-      <MatrixPanel title="Size + input + nested" note="ONE SHARED BORDER">
-        <View class="flex-row flex-wrap items-center gap-4">
-          <ButtonGroup size="sm" accessibilityLabel="Small actions">
+      <MatrixPanel title="Sizes" note="SET SIZE ON THE ITEMS">
+        <View class="flex-row flex-wrap items-end gap-4">
+          <ButtonGroup accessibilityLabel="Extra small actions">
+            <Button label="Cut" variant="outline" size="xs" />
+            <Button label="Copy" variant="outline" size="xs" />
+            <Button label="Paste" variant="outline" size="xs" />
+          </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Small actions">
             <Button label="Cut" variant="outline" size="sm" />
             <Button label="Copy" variant="outline" size="sm" />
             <Button label="Paste" variant="outline" size="sm" />
           </ButtonGroup>
-          <ButtonGroup accessibilityLabel="Search group">
-            <InputGroupInput placeholder="Search components" accessibilityLabel="Search components" />
-            <Button label="Go" size="sm" />
+          <ButtonGroup accessibilityLabel="Default actions">
+            <Button label="Cut" variant="outline" />
+            <Button label="Copy" variant="outline" />
+            <Button label="Paste" variant="outline" />
           </ButtonGroup>
-          <ButtonGroup orientation="vertical" size="sm" accessibilityLabel="Nested stack">
-            <Button label="Top" variant="outline" size="sm" />
-            <ButtonGroupSeparator orientation="vertical" />
-            <ButtonGroup accessibilityLabel="Nested actions">
-              <Button label="Left" variant="ghost" size="sm" />
-              <Button label="Right" variant="ghost" size="sm" />
-            </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Large actions">
+            <Button label="Cut" variant="outline" size="lg" />
+            <Button label="Copy" variant="outline" size="lg" />
+            <Button label="Paste" variant="outline" size="lg" />
+          </ButtonGroup>
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="Input and separator" note="ONE SHARED FRAME">
+        <View class="flex-row flex-wrap items-center gap-4">
+          <ButtonGroup class="w-64" accessibilityLabel="Search group">
+            <Input placeholder="Search components" accessibilityLabel="Search components" />
+            <Button label="Go" />
+          </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Split actions">
+            <Button label="Copy" variant="secondary" size="sm" />
+            <ButtonGroupSeparator />
+            <Button label="Paste" variant="secondary" size="sm" />
           </ButtonGroup>
         </View>
       </MatrixPanel>
       <View class="w-full flex-col gap-4 md:flex-row">
-        <StateCell label="VERTICAL" note="Stacked group">
+        <StateCell label="VERTICAL" note="Stacked joined items">
           <ButtonGroup orientation="vertical" accessibilityLabel="Vertical navigation">
             <Button label="Up" variant="outline" size="sm" />
-            <ButtonGroupSeparator orientation="vertical" />
             <Button label="Down" variant="outline" size="sm" />
           </ButtonGroup>
         </StateCell>
-        <StateCell label="DISABLED" note="Group-wide inert state">
+        <StateCell label="DISABLED ITEMS" note="Group stays visually joined">
           <ButtonGroup accessibilityLabel="Disabled group">
-            <Button label="Save" size="sm" disabled />
-            <ButtonGroupSeparator />
-            <Button label="Ship" variant="ascii" size="sm" disabled />
+            <Button label="Save" variant="outline" size="sm" disabled />
+            <Button label="Ship" variant="outline" size="sm" disabled />
           </ButtonGroup>
         </StateCell>
       </View>
@@ -2150,50 +2162,62 @@ function ToggleDemo(props: { group: boolean }) {
   if (props.group) {
     return (
       <View class="w-full gap-4">
-        <MatrixPanel title="Multiple selection" note="ONE OR MORE PRESSED">
-          <ToggleGroup type="multiple" value={toggleGroup()} onValueChange={(event) => toggleGroup.set(event.value)}>
-            <ToggleGroupItem value="grid" label="Grid" />
-            <ToggleGroupItem value="ascii" label="ASCII" />
-            <ToggleGroupItem value="motion" label="Motion" />
+        <MatrixPanel title="Multiple selection" note="ICON + LABEL / CONTROLLED">
+          <ToggleGroup
+            type="multiple"
+            variant="outline"
+            value={toggleGroup()}
+            onValueChange={(event) => toggleGroup.set(event.value)}
+          >
+            <ToggleGroupItem value="grid" icon="grid-2x2-2" label="Grid" />
+            <ToggleGroupItem value="ascii" icon="terminal" label="ASCII" />
+            <ToggleGroupItem value="motion" icon="play" label="Motion" />
           </ToggleGroup>
         </MatrixPanel>
         <View class="w-full flex-col gap-4 md:flex-row">
-          <StateCell label="SINGLE" note="Exactly one option">
+          <StateCell label="SINGLE / ICON-ONLY" note="Alignment with spoken labels">
             <ToggleGroup type="single" defaultValue={["left"]} orientation="horizontal">
-              <ToggleGroupItem value="left" label="Left" />
-              <ToggleGroupItem value="center" label="Center" />
-              <ToggleGroupItem value="right" label="Right" />
+              <ToggleGroupItem value="left" icon="text-align-left" accessibilityLabel="Align left" />
+              <ToggleGroupItem value="center" icon="text-align-center" accessibilityLabel="Align center" />
+              <ToggleGroupItem value="right" icon="text-align-right" accessibilityLabel="Align right" />
             </ToggleGroup>
           </StateCell>
           <StateCell label="DISABLED ITEM" note="Remaining options stay live">
-            <ToggleGroup type="multiple" defaultValue={["bold"]}>
-              <ToggleGroupItem value="bold" label="Bold" disabled />
-              <ToggleGroupItem value="italic" label="Italic" />
+            <ToggleGroup type="multiple" defaultValue={["bookmark"]}>
+              <ToggleGroupItem value="bookmark" icon="bookmark" label="Bookmark" disabled />
+              <ToggleGroupItem value="heart" icon="heart" label="Heart" />
             </ToggleGroup>
           </StateCell>
         </View>
         <View class="w-full flex-col gap-4 md:flex-row">
-          <StateCell label="SMALL" note="Compact items">
-            <ToggleGroup type="multiple" size="sm" defaultValue={["bold"]}>
-              <ToggleGroupItem value="bold" label="Bold" />
-              <ToggleGroupItem value="italic" label="Italic" />
+          <StateCell label="EXTRA SMALL" note="24-point controls">
+            <ToggleGroup type="multiple" size="xs" defaultValue={["bookmark"]}>
+              <ToggleGroupItem value="bookmark" icon="bookmark" label="Bookmark" />
+              <ToggleGroupItem value="heart" icon="heart" label="Heart" />
             </ToggleGroup>
           </StateCell>
-          <StateCell label="LARGE + SPACING" note="Prominent, roomier items">
-            <ToggleGroup type="multiple" size="lg" spacing="spaced" defaultValue={["left"]}>
-              <ToggleGroupItem value="left" label="Left" />
-              <ToggleGroupItem value="right" label="Right" />
+          <StateCell label="SMALL" note="32-point controls">
+            <ToggleGroup type="multiple" size="sm" defaultValue={["bookmark"]}>
+              <ToggleGroupItem value="bookmark" icon="bookmark" label="Bookmark" />
+              <ToggleGroupItem value="heart" icon="heart" label="Heart" />
             </ToggleGroup>
           </StateCell>
         </View>
+        <StateCell label="LARGE + SPACING" note="40-point outline items">
+          <ToggleGroup type="multiple" size="lg" spacing="spaced" variant="outline" defaultValue={["bookmark"]}>
+            <ToggleGroupItem value="bookmark" icon="bookmark" label="Bookmark" />
+            <ToggleGroupItem value="heart" icon="heart" label="Heart" />
+          </ToggleGroup>
+        </StateCell>
       </View>
     );
   }
   return (
     <View class="w-full gap-4">
-      <MatrixPanel title="Demo" note="BOOKMARK / CONTROLLED">
+      <MatrixPanel title="Demo" note="ICON + LABEL / CONTROLLED">
         <View class="flex-row flex-wrap items-center gap-3">
           <Toggle
+            icon="bookmark"
             label="Bookmark"
             pressed={toggleOn()}
             onPressedChange={(event) => toggleOn.set(event.pressed)}
@@ -2202,33 +2226,36 @@ function ToggleDemo(props: { group: boolean }) {
         </View>
       </MatrixPanel>
       <View class="w-full flex-col gap-4 md:flex-row">
-        <StateCell label="UNPRESSED" note="Resting">
-          <Toggle label="Italic" />
+        <StateCell label="UNPRESSED" note="Borderless resting state">
+          <Toggle icon="heart" label="Heart" />
         </StateCell>
         <StateCell label="PRESSED" note="Durable selected state">
-          <Toggle label="Bold" defaultPressed />
+          <Toggle icon="star" label="Star" defaultPressed />
         </StateCell>
         <StateCell label="DISABLED" note="Readable, inert">
-          <Toggle label="Underline" disabled />
+          <Toggle icon="lock" label="Locked" disabled />
         </StateCell>
       </View>
+      <MatrixPanel title="Icon only" note="PROVIDE AN ACCESSIBILITY LABEL">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Toggle icon="bookmark" accessibilityLabel="Bookmark" />
+          <Toggle icon="heart" accessibilityLabel="Heart" defaultPressed />
+          <Toggle icon="star" accessibilityLabel="Star" variant="outline" />
+          <Toggle icon="lock" accessibilityLabel="Locked" disabled />
+        </View>
+      </MatrixPanel>
       <MatrixPanel title="Outline" note="BORDERED TREATMENT">
         <View class="flex-row flex-wrap items-center gap-2">
-          <Toggle label="Bold" variant="outline" />
-          <Toggle label="Italic" variant="outline" defaultPressed />
+          <Toggle icon="bookmark" label="Bookmark" variant="outline" />
+          <Toggle icon="star" label="Star" variant="outline" defaultPressed />
         </View>
       </MatrixPanel>
-      <MatrixPanel title="With text" note="LABEL BESIDE THE CONTROL">
+      <MatrixPanel title="Sizes" note="XS / SM / MD / LG">
         <View class="flex-row flex-wrap items-center gap-2">
-          <Toggle label="Italic" />
-          <Text class="text-sm text-muted-foreground">Applies italic formatting.</Text>
-        </View>
-      </MatrixPanel>
-      <MatrixPanel title="Sizes" note="SM / MD / LG">
-        <View class="flex-row flex-wrap items-center gap-2">
-          <Toggle label="Small" size="sm" />
-          <Toggle label="Default" />
-          <Toggle label="Large" size="lg" />
+          <Toggle icon="bookmark" label="Extra small" size="xs" />
+          <Toggle icon="bookmark" label="Small" size="sm" />
+          <Toggle icon="bookmark" label="Default" />
+          <Toggle icon="bookmark" label="Large" size="lg" />
         </View>
       </MatrixPanel>
     </View>

@@ -239,10 +239,8 @@ export function Controls() {
         <View class="flex-row flex-wrap items-center gap-4">
           <ButtonGroup accessibilityLabel="Document controls">
             <Button label="Back" variant="outline" size="sm" />
-            <ButtonGroupSeparator />
-            <Button label="Save" size="sm" />
-            <ButtonGroupSeparator />
-            <Button label="Run" variant="ascii" size="sm" />
+            <Button label="Save" variant="outline" size="sm" />
+            <Button label="Run" variant="outline" size="sm" />
           </ButtonGroup>
           <ButtonGroup accessibilityLabel="Format controls">
             <ButtonGroupText label="FMT" />
@@ -250,14 +248,19 @@ export function Controls() {
             <Button label="I" variant="outline" size="sm" />
             <Button label="U" variant="outline" size="sm" />
           </ButtonGroup>
+          <ButtonGroup accessibilityLabel="Split actions">
+            <Button label="Copy" variant="secondary" size="sm" />
+            <ButtonGroupSeparator />
+            <Button label="Paste" variant="secondary" size="sm" />
+          </ButtonGroup>
           <ToggleGroup
             type="multiple"
             value={toggleGroup()}
             onValueChange={(event) => toggleGroup.set(event.value)}
           >
-            <ToggleGroupItem value="grid" label="Grid" />
-            <ToggleGroupItem value="ascii" label="ASCII" />
-            <ToggleGroupItem value="motion" label="Motion" />
+            <ToggleGroupItem value="grid" icon="grid-2x2-2" label="Grid" />
+            <ToggleGroupItem value="ascii" icon="terminal" label="ASCII" />
+            <ToggleGroupItem value="motion" icon="play" label="Motion" />
           </ToggleGroup>
         </View>
       </Section>

@@ -1,16 +1,16 @@
-//! An ASCII pressed-state toggle.
+//! A square-cornered pressed-state toggle.
 
 use nsh_core::prelude::*;
 
-use crate::ui::foundation::matrix::matrix_check_well;
+use crate::cn::cn;
+use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
 
-const BASE: &str = "inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 \
-    rounded-none border px-3 font-mono text-xs font-bold uppercase tracking-wider transition \
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40";
-const IDLE: &str = "border-border bg-card text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground";
-const PRESSED: &str = "border-primary bg-card text-foreground";
-const OUTLINE_IDLE: &str = "border-border bg-card text-muted-foreground hover:border-foreground \
-    hover:text-foreground";
+const BASE: &str = "inline-flex w-fit shrink-0 cursor-pointer select-none items-center justify-center \
+    whitespace-nowrap rounded-none border font-mono font-bold uppercase tracking-wider transition \
+    motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
+    disabled:pointer-events-none disabled:opacity-40 aria-pressed:border-foreground \
+    aria-pressed:bg-foreground aria-pressed:text-background";
 
 /// Props for [`Toggle`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -20,6 +20,8 @@ pub struct ToggleProps {
     /// Initial state when uncontrolled.
     #[prop(default)]
     pub default_pressed: Prop<bool>,
+    /// A Pixelarticons glyph drawn before the label.
+    pub icon: Prop<Option<SharedString>>,
     /// The visible label.
     pub label: Prop<Option<SharedString>>,
     /// Blocks interaction.
@@ -33,40 +35,79 @@ pub struct ToggleProps {
     /// The requested size.
     #[prop(default)]
     pub size: Prop<ToggleSize>,
+    /// Content after the label.
+    pub children: Prop<Children>,
 }
 
 /// The visual treatment of a [`Toggle`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum ToggleVariant {
-    /// The default filled control.
+    /// A borderless control that reads as part of the surface.
     #[default]
     Default,
     /// A bordered control on the page surface.
     Outline,
 }
 
+impl ToggleVariant {
+    fn classes(self) -> &'static str {
+        match self {
+            ToggleVariant::Default => {
+                "border-transparent bg-transparent text-foreground \
+                 hover:bg-secondary hover:text-foreground"
+            }
+            ToggleVariant::Outline => {
+                "border-border bg-card text-foreground hover:border-foreground \
+                 hover:bg-secondary hover:text-foreground"
+            }
+        }
+    }
+}
+
 /// The size of a [`Toggle`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum ToggleSize {
-    /// A compact control.
+    /// 24 points high.
+    Xs,
+    /// 32 points high.
     Sm,
-    /// The standard control.
+    /// 36 points high.
     #[default]
     Md,
-    /// A prominent control.
+    /// 40 points high.
     Lg,
 }
 
 impl ToggleSize {
-    fn classes(self) -> &'static str {
-        match self {
-            ToggleSize::Sm => "h-8 px-2 text-[11px]",
-            ToggleSize::Md => "",
-            ToggleSize::Lg => "h-10 px-4 text-sm",
+    fn classes(self, has_label: bool) -> &'static str {
+        match (self, has_label) {
+            (ToggleSize::Xs, true) => "h-6 min-w-6 gap-1 px-2 text-[11px]",
+            (ToggleSize::Xs, false) => "h-6 min-w-6 gap-1 px-1 text-[11px]",
+            (ToggleSize::Sm, true) => "h-8 min-w-8 gap-1.5 px-2.5 text-[11px]",
+            (ToggleSize::Sm, false) => "h-8 min-w-8 gap-1.5 px-1.5 text-[11px]",
+            (ToggleSize::Md, true) => "h-9 min-w-9 gap-2 px-3 text-xs",
+            (ToggleSize::Md, false) => "h-9 min-w-9 gap-2 px-2 text-xs",
+            (ToggleSize::Lg, true) => "h-10 min-w-10 gap-2 px-4 text-sm",
+            (ToggleSize::Lg, false) => "h-10 min-w-10 gap-2 px-2.5 text-sm",
         }
     }
+
+    pub(crate) fn icon_size(self) -> PixelIconSize {
+        match self {
+            ToggleSize::Xs => PixelIconSize::Xs,
+            ToggleSize::Sm | ToggleSize::Md | ToggleSize::Lg => PixelIconSize::Sm,
+        }
+    }
+}
+
+pub(crate) fn toggle_classes(
+    variant: ToggleVariant,
+    size: ToggleSize,
+    has_label: bool,
+) -> SharedString {
+    cn([BASE, variant.classes(), size.classes(has_label)])
 }
 
 /// Events emitted by [`Toggle`].
@@ -77,12 +118,14 @@ pub enum ToggleEvent {
     PressedChange(bool),
 }
 
-/// A square toggle button whose label gains a `>` when pressed.
+/// A square toggle button with optional Pixelarticons icon and label.
 #[component]
 pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
     let own = signal(props.default_pressed.get_untracked());
     let shown = computed(move || props.pressed.get().unwrap_or_else(|| own.get()));
     let label = props.label;
+    let icon = props.icon;
+    let size = props.size;
     nsh_base::toggle()
         .pressed(move || shown.get())
         .disabled(props.disabled)
@@ -99,22 +142,25 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
             cx.emit(ToggleEvent::PressedChange(next));
         })
         .app_class(move || {
-            let state = if shown.get() {
-                PRESSED
-            } else if props.variant.get() == ToggleVariant::Outline {
-                OUTLINE_IDLE
-            } else {
-                IDLE
-            };
-            Some(SharedString::from(format!(
-                "{BASE} {} {state}",
-                props.size.get().classes()
-            )))
+            Some(toggle_classes(
+                props.variant.get(),
+                size.get(),
+                label.get().is_some(),
+            ))
         })
-        .child(dynamic(move || matrix_check_well(shown.get(), false)))
+        .child(dynamic(move || {
+            icon.get().map(|name| {
+                pixel_icon()
+                    .name(name)
+                    .size(size.get().icon_size())
+                    .tone(PixelIconTone::Inherit)
+                    .into_element()
+            })
+        }))
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
         }))
+        .child(props.children)
 }
 
 #[cfg(test)]
@@ -130,14 +176,20 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!(
-            "{} {} {} {}",
-            super::BASE,
-            super::IDLE,
-            super::PRESSED,
-            super::OUTLINE_IDLE
-        );
-        let unknown = crate::cn::unknown_classes(&all);
+        let mut unknown = Vec::new();
+        for variant in [super::ToggleVariant::Default, super::ToggleVariant::Outline] {
+            for size in [
+                super::ToggleSize::Xs,
+                super::ToggleSize::Sm,
+                super::ToggleSize::Md,
+                super::ToggleSize::Lg,
+            ] {
+                for has_label in [false, true] {
+                    let all = super::toggle_classes(variant, size, has_label);
+                    unknown.extend(crate::cn::unknown_classes(all.as_ref()));
+                }
+            }
+        }
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }
