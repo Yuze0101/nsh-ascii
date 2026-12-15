@@ -51,7 +51,11 @@ import {
   DitherSurface,
   DotDigits,
   DotMatrix,
-  EmptyState,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   Field,
   Input,
   InputOtp,
@@ -368,13 +372,15 @@ function PreviewBody(props: { name: string }): JSX.Element {
           </View>
         </AspectRatio>
       );
-    case "EmptyState":
+    case "Empty":
       return (
-        <EmptyState
-          glyph="[ ]"
-          title="No builds"
-          class="w-full gap-1 border-solid p-2"
-        />
+        <Empty class="w-full gap-1 p-2 md:p-2">
+          <EmptyHeader class="gap-1">
+            <EmptyMedia variant="icon" icon="inbox" class="mb-0" />
+            <EmptyTitle title="No builds" />
+            <EmptyDescription description="Nothing here yet." />
+          </EmptyHeader>
+        </Empty>
       );
     case "Item":
       return (

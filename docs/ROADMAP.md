@@ -30,7 +30,7 @@ light/dark gallery states and an interaction test.
 
 ## Phase 3: surfaces and overlays (complete)
 
-- Card, Table, EmptyState, Alert and Toast.
+- Card, Table, Empty, Alert and Toast.
 - Dialog, Sheet, Popover, Tooltip, Dropdown and Command palette.
 - A shared focus, popup and motion foundation that delegates behavior to
   `nsh/base` where possible.

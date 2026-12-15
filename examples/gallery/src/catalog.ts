@@ -93,16 +93,9 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Breadcrumb", "Display", "A compact path with printable-ASCII separators.", "navigation", ["01"]),
   entry("Card", "Display", "A terminal-header surface for grouped content.", "data", ["06"]),
   entry(
-    "EmptyState",
-    "Display",
-    "A composable zero state with media, title, description and actions.",
-    "data",
-    ["06"],
-  ),
-  entry(
     "Empty",
     "Display",
-    "The shadcn Empty composition: media, title, description, content and a dashed variant.",
+    "A composable empty view with media, title, description and actions.",
     "data",
     ["06"],
   ),
@@ -371,10 +364,8 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
 
 const groups: string[][] = [
   ["toggle", "toggle-group"],
-  ["avatar", "avatar-group"],
   ["progress", "ascii-meter"],
   ["input", "input-group"],
-  ["empty-state", "empty"],
   ["accordion", "collapsible"],
   ["dialog", "alert-dialog", "sheet", "drawer"],
   ["popover", "tooltip", "hover-card"],
@@ -429,7 +420,6 @@ const referenceFamily: Record<string, Family> = {
   Badge: "Basics",
   Breadcrumb: "Basics",
   Card: "Basics",
-  EmptyState: "Basics",
   Item: "Basics",
   Kbd: "Basics",
   Label: "Basics",
@@ -556,7 +546,7 @@ export const referencePageOrder: string[] = [
   "alert",
   "avatar",
   "aspect-ratio",
-  "empty-state",
+  "empty",
   "item",
   "breadcrumb",
   "pagination",
@@ -742,9 +732,9 @@ STATE / ON`,
 | NATIVE CORE  |
 | [ READY ]    |
 +--------------+`,
-  EmptyState: `[ ]
-NO ERRORS
-> VIEW LOG_`,
+  Empty: `[ ]
+NO PROJECTS
+> CREATE PROJECT_`,
   Item: `> CORE RUNTIME
   [ RUNNING ]
 > ASCII SYSTEM

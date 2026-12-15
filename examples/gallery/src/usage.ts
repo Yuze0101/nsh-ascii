@@ -157,27 +157,6 @@ const examples: Record<string, string> = {
     <Button label="Open log" variant="outline" size="sm" />
   </CardFooter>
 </Card>`,
-  EmptyState: `import {
-  Button,
-  EmptyState,
-  EmptyStateContent,
-  EmptyStateDescription,
-  EmptyStateHeader,
-  EmptyStateMedia,
-  EmptyStateTitle,
-  PixelIcon,
-} from "nsh-ascii";
-
-<EmptyState>
-  <EmptyStateHeader>
-    <EmptyStateMedia><PixelIcon name="box" size="lg" /></EmptyStateMedia>
-    <EmptyStateTitle text="No failures" />
-    <EmptyStateDescription text="The current run is clean." />
-  </EmptyStateHeader>
-  <EmptyStateContent>
-    <Button label="View log" variant="outline" size="sm" />
-  </EmptyStateContent>
-</EmptyState>`,
   Empty: `import {
   Button,
   Empty,
@@ -186,14 +165,13 @@ const examples: Record<string, string> = {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  PixelIcon,
 } from "nsh-ascii";
 
 <Empty>
   <EmptyHeader>
-    <EmptyMedia><PixelIcon name="box" size="lg" /></EmptyMedia>
-    <EmptyTitle text="No projects yet" />
-    <EmptyDescription text="Create your first project to get started." />
+    <EmptyMedia variant="icon" icon="folder" />
+    <EmptyTitle title="No projects yet" />
+    <EmptyDescription description="Create your first project to get started." />
   </EmptyHeader>
   <EmptyContent>
     <Button label="Create project" size="sm" />

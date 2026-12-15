@@ -55,8 +55,7 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `Badge` | Compact status labels |
 | [x] | `Breadcrumb` | ASCII path |
 | [x] | `Card` | Terminal-header surface |
-| [x] | `EmptyState` | ASCII empty state |
-| [x] | `Empty` | Reference Empty composition with media, content and dashed variant |
+| [x] | `Empty` | Composable empty view with media, title, description and actions |
 | [x] | `Item` | Structured list row family |
 | [x] | `Kbd` | Key cap |
 | [x] | `Label` | Standalone form label |

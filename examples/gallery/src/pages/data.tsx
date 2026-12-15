@@ -13,7 +13,12 @@ import {
   ChartLine,
   ChartTooltip,
   DataTable,
-  EmptyState,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   PixelIcon,
   Item,
   ItemActions,
@@ -248,14 +253,16 @@ export function Data() {
             </View>
             <Muted>Placeholders keep the final rhythm before data arrives.</Muted>
           </Card>
-          <EmptyState
-            icon="check"
-            title="No errors"
-            description="The current run has no warnings or failed modules."
-            class="min-w-[280px] flex-1"
-          >
-            <Badge label="clean run" variant="accent" />
-          </EmptyState>
+          <Empty class="min-w-[280px] flex-1">
+            <EmptyHeader>
+              <EmptyMedia variant="icon" icon="check" />
+              <EmptyTitle title="No errors" />
+              <EmptyDescription description="The current run has no warnings or failed modules." />
+            </EmptyHeader>
+            <EmptyContent>
+              <Badge label="clean run" variant="accent" />
+            </EmptyContent>
+          </Empty>
         </View>
       </Section>
 

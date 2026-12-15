@@ -611,38 +611,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     }
   ],
-  "EmptyState": [
-    {
-      "name": "icon",
-      "type": "string | null",
-      "doc": "Optional Pixelarticons name shown above the title (takes precedence over `glyph`).",
-      "event": false
-    },
-    {
-      "name": "glyph",
-      "type": "string | null",
-      "doc": "A large decorative ASCII marker, such as `[ ]` or `//`; use `icon` for PixelIcon iconography.",
-      "event": false
-    },
-    {
-      "name": "title",
-      "type": "string | null",
-      "doc": "The state's title.",
-      "event": false
-    },
-    {
-      "name": "description",
-      "type": "string | null",
-      "doc": "An explanatory sentence.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Optional action content.",
-      "event": false
-    }
-  ],
   "Empty": [
     {
       "name": "children",

@@ -127,12 +127,6 @@ import {
   DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuTrigger,
-  EmptyState,
-  EmptyStateContent,
-  EmptyStateDescription,
-  EmptyStateHeader,
-  EmptyStateMedia,
-  EmptyStateTitle,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -1336,30 +1330,27 @@ function AsciiPrimitiveDemo(props: {
 function EmptyDemo() {
   return (
     <View class="w-full gap-4">
-      <MatrixPanel title="Default" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
-        <View class="w-full flex-col gap-4 lg:flex-row">
+      <MatrixPanel title="Demo" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
+        <View class="w-full flex-col gap-6 lg:flex-row">
           <Empty class="flex-1">
             <EmptyHeader>
-              <EmptyMedia>
-                <PixelIcon name="box" size="lg" />
-              </EmptyMedia>
-              <EmptyTitle text="No projects yet" />
-              <EmptyDescription text="You have not created any projects yet. Get started by creating your first project." />
+              <EmptyMedia variant="icon" icon="folder" />
+              <EmptyTitle title="No projects yet" />
+              <EmptyDescription description="You have not created any projects yet. Get started by creating your first project." />
             </EmptyHeader>
             <EmptyContent>
-              <View class="flex-row flex-wrap gap-2">
+              <View class="flex-row flex-wrap items-center justify-center gap-2">
                 <Button label="Create project" size="sm" />
                 <Button label="Import project" size="sm" variant="outline" />
               </View>
             </EmptyContent>
+            <Button label="Learn more" variant="link" size="sm" />
           </Empty>
-          <Empty class="flex-1 border-dashed">
+          <Empty class="flex-1 border border-dashed border-border">
             <EmptyHeader>
-              <EmptyMedia>
-                <PixelIcon name="circle" size="lg" />
-              </EmptyMedia>
-              <EmptyTitle text="Cloud storage empty" />
-              <EmptyDescription text="Upload files to your cloud storage to access them anywhere." />
+              <EmptyMedia variant="icon" icon="cloud" />
+              <EmptyTitle title="Cloud storage empty" />
+              <EmptyDescription description="Upload files to your cloud storage to access them anywhere." />
             </EmptyHeader>
             <EmptyContent>
               <Button label="Upload files" size="sm" variant="outline" />
@@ -1677,49 +1668,6 @@ function DisplayBasicDemo(props: { kind: string }) {
               </Card>
             </StateCell>
           </View>
-        </View>
-      );
-    case "EmptyState":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Default" note="MEDIA / TITLE / DESCRIPTION / ACTIONS">
-            <EmptyState class="w-full">
-              <EmptyStateHeader>
-                <EmptyStateMedia>
-                  <PixelIcon name="box" size="lg" tone="primary" />
-                </EmptyStateMedia>
-                <EmptyStateTitle text="No errors" />
-                <EmptyStateDescription text="The current run has no warnings or failed modules." />
-              </EmptyStateHeader>
-              <EmptyStateContent>
-                <Button
-                  label="View log"
-                  variant="outline"
-                  size="sm"
-                  onPress={() => showToast("Build log", "0 errors, 0 warnings.", "info")}
-                />
-                <Badge label="clean run" variant="accent" />
-              </EmptyStateContent>
-            </EmptyState>
-          </MatrixPanel>
-          <MatrixPanel title="Outlined" note="EMPTY COLLECTION">
-            <EmptyState class="w-full border-solid">
-              <EmptyStateHeader>
-                <EmptyStateMedia>
-                  <PixelIcon name="code" size="lg" />
-                </EmptyStateMedia>
-                <EmptyStateTitle text="No documents" />
-                <EmptyStateDescription text="Create a document to start editing this workspace." />
-              </EmptyStateHeader>
-              <EmptyStateContent>
-                <Button
-                  label="New document"
-                  size="sm"
-                  onPress={() => showToast("Document created", "Untitled draft opened.", "success")}
-                />
-              </EmptyStateContent>
-            </EmptyState>
-          </MatrixPanel>
         </View>
       );
     case "Item":
@@ -5020,7 +4968,6 @@ function renderDemo(name: string) {
     case "Badge":
     case "Breadcrumb":
     case "Card":
-    case "EmptyState":
     case "Empty":
     case "Item":
     case "Kbd":

@@ -3,7 +3,7 @@
 pub mod aspect_ratio;
 pub mod avatar;
 pub mod card;
-pub mod empty_state;
+pub mod empty;
 pub mod item;
 pub mod label;
 pub mod pagination;
@@ -25,13 +25,11 @@ pub use card::{
     CardHeaderElement, CardHeaderProps, CardPartProps, CardProps, CardTextProps, CardTitle,
     CardTitleElement,
 };
-pub use empty_state::{
+pub use empty::{
     Empty, EmptyContent, EmptyContentElement, EmptyDescription, EmptyDescriptionElement,
-    EmptyHeader, EmptyHeaderElement, EmptyMedia, EmptyMediaElement, EmptyPartProps, EmptyState,
-    EmptyStateContent, EmptyStateContentElement, EmptyStateDescription,
-    EmptyStateDescriptionElement, EmptyStateElement, EmptyStateHeader, EmptyStateHeaderElement,
-    EmptyStateMedia, EmptyStateMediaElement, EmptyStateProps, EmptyStateTitle,
-    EmptyStateTitleElement, EmptyTextProps, EmptyTitle, EmptyTitleElement,
+    EmptyDescriptionProps, EmptyElement, EmptyHeader, EmptyHeaderElement, EmptyMedia,
+    EmptyMediaElement, EmptyMediaProps, EmptyMediaVariant, EmptyPartProps, EmptyTitle,
+    EmptyTitleElement, EmptyTitleProps,
 };
 pub use item::{
     Item, ItemActions, ItemActionsElement, ItemContent, ItemContentElement, ItemDescription,
@@ -93,16 +91,34 @@ pub fn pagination(page: u32, total_pages: u32) -> PaginationElement {
     pagination::pagination().page(page).total_pages(total_pages)
 }
 
-/// A centered empty state.
-pub fn empty_state(
-    glyph: impl Into<SharedString>,
-    title: impl Into<SharedString>,
-    description: impl Into<SharedString>,
-) -> EmptyStateElement {
-    empty_state::empty_state()
-        .glyph(Some(glyph.into()))
-        .title(Some(title.into()))
-        .description(Some(description.into()))
+/// An empty view: `empty().child(empty_header()..).child(empty_content()..)`.
+pub fn empty() -> EmptyElement {
+    empty::empty()
+}
+
+/// The media, title and description block of an [`Empty`].
+pub fn empty_header() -> EmptyHeaderElement {
+    empty::empty_header()
+}
+
+/// The picture above an [`Empty`] title.
+pub fn empty_media() -> EmptyMediaElement {
+    empty::empty_media()
+}
+
+/// The title of an [`Empty`].
+pub fn empty_title(title: impl Into<SharedString>) -> EmptyTitleElement {
+    empty::empty_title().title(Some(title.into()))
+}
+
+/// Supporting copy under an [`Empty`] title.
+pub fn empty_description(description: impl Into<SharedString>) -> EmptyDescriptionElement {
+    empty::empty_description().description(Some(description.into()))
+}
+
+/// The actions under an [`Empty`].
+pub fn empty_content() -> EmptyContentElement {
+    empty::empty_content()
 }
 
 /// A square initials avatar.
@@ -189,7 +205,7 @@ pub(crate) fn register(registry: &mut Registry) {
     aspect_ratio::register(registry);
     avatar::register(registry);
     card::register(registry);
-    empty_state::register(registry);
+    empty::register(registry);
     item::register(registry);
     label::register(registry);
     pagination::register(registry);
