@@ -265,7 +265,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "loading",
       "type": "boolean",
-      "doc": "Marks the action as running, blocks presses, and prefixes the visible label with the ASCII busy marker `[....]`.",
+      "doc": "Marks the action as running, blocks presses, and shows the spinner before the label.",
       "event": false
     },
     {
@@ -901,7 +901,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "variant",
       "type": "SpinnerVariant",
-      "doc": "The stepped glyph frame sequence.",
+      "doc": "The indicator frame family.",
       "event": false
     },
     {

@@ -266,7 +266,19 @@ pub(crate) fn pixel_motion_frame(
     size: PixelMotionSize,
     tone: PixelMotionTone,
 ) -> AnyElement {
-    let mask = pattern.mask(phase);
+    pixel_motion_mask_frame(pattern.mask(phase), size, tone)
+}
+
+pub(crate) fn single_dot_orbit_mask(phase: usize) -> u32 {
+    let (x, y) = ORBIT_RING[phase % ORBIT_RING.len()];
+    bit(x, y)
+}
+
+pub(crate) fn pixel_motion_mask_frame(
+    mask: u32,
+    size: PixelMotionSize,
+    tone: PixelMotionTone,
+) -> AnyElement {
     let dot = size.dot_class();
     let gap = size.gap_class();
     let on = tone.on_class();

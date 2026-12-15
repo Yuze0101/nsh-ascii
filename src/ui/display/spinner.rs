@@ -1,73 +1,82 @@
-//! A stepped Unicode / Braille matrix-dot activity indicator.
+//! Stepped Unicode, Braille and dot-matrix activity indicators.
 //!
-//! It inherits the surrounding text color, so it stays legible in light, dark
-//! and filled surfaces without a separate accent.
+//! Every variant occupies the same square indicator frame and inherits the
+//! surrounding text color, so light, dark and filled surfaces stay legible.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::matrix::BRAILLE_FRAMES;
 use crate::ui::foundation::pixel_motion::{
     PixelMotionPattern, PixelMotionSize, PixelMotionTone, STEP_INTERVAL, motion_active,
-    pixel_motion_frame,
+    pixel_motion_frame, pixel_motion_mask_frame, single_dot_orbit_mask,
 };
 
-const BASE: &str = "inline-flex shrink-0 items-center justify-center gap-1.5 \
+const BASE: &str = "inline-flex shrink-0 items-center justify-center \
     font-mono font-bold uppercase tracking-widest text-current";
+const INDICATOR: &str = "inline-flex shrink-0 items-center justify-center";
 const FRAME: &str = "tabular-nums leading-none";
+const LABEL: &str = "leading-none";
+const ASCII_FRAMES: [&str; 4] = ["|", "/", "-", "\\"];
 
 /// The frame sequence of a [`Spinner`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum SpinnerVariant {
-    /// Classic 10-frame Braille spinner: `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`.
+    /// Classic 10-frame 2x3 Braille spinner: `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`.
     #[default]
     Braille,
-    /// Dense 8-frame Braille wave: `⣷⣯⣟⡿⢿⣻⣽⣾`.
+    /// Dense 5x5 checkerboard flipping diagonally.
     Matrix,
-    /// Rising/falling Unicode eighth-blocks: `▏▎▍▌▋▊▉█`.
-    Blocks,
-    /// Single-dot orbit: `⠁⠂⠄⡀⢀⠠⠐⠈`.
+    /// A single lit cell orbiting a 5x5 grid.
     Dots,
-    /// A 5x5 LED arc orbiting the perimeter.
+    /// A three-cell LED arc orbiting a 5x5 grid.
     Led,
     /// Printable 7-bit ASCII fallback: `|/-\`.
     Ascii,
 }
 
-impl SpinnerVariant {
-    fn frames(self) -> &'static [&'static str] {
-        match self {
-            SpinnerVariant::Braille => &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
-            SpinnerVariant::Matrix => &["⣷", "⣯", "⣟", "⡿", "⢿", "⣻", "⣽", "⣾"],
-            SpinnerVariant::Blocks => &[
-                "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█", "▉", "▊", "▋", "▌", "▍", "▎",
-            ],
-            SpinnerVariant::Dots => &["⠁", "⠂", "⠄", "⡀", "⢀", "⠠", "⠐", "⠈"],
-            SpinnerVariant::Led => &[],
-            SpinnerVariant::Ascii => &["|", "/", "-", "\\"],
-        }
-    }
+fn glyph_frame(frames: &'static [&'static str], tick: usize, size: SpinnerSize) -> AnyElement {
+    text(frames[tick % frames.len()])
+        .app_class(Some(SharedString::from(cn([FRAME, size.glyph_classes()]))))
+        .into_element()
 }
 
 /// The size of a [`Spinner`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum SpinnerSize {
-    /// Compact.
+    /// Compact 16px frame.
     Sm,
-    /// Standard.
+    /// Standard 24px frame.
     #[default]
     Md,
-    /// Prominent.
+    /// Prominent 32px frame.
     Lg,
 }
 
 impl SpinnerSize {
-    fn classes(self) -> &'static str {
+    fn frame_classes(self) -> &'static str {
         match self {
-            SpinnerSize::Sm => "text-[11px]",
-            SpinnerSize::Md => "text-xs",
-            SpinnerSize::Lg => "text-sm",
+            SpinnerSize::Sm => "size-4",
+            SpinnerSize::Md => "size-6",
+            SpinnerSize::Lg => "size-8",
+        }
+    }
+
+    fn glyph_classes(self) -> &'static str {
+        match self {
+            SpinnerSize::Sm => "text-base",
+            SpinnerSize::Md => "text-2xl",
+            SpinnerSize::Lg => "text-[32px]",
+        }
+    }
+
+    fn label_classes(self) -> &'static str {
+        match self {
+            SpinnerSize::Sm => "text-xs",
+            SpinnerSize::Md => "text-sm",
+            SpinnerSize::Lg => "text-base",
         }
     }
 
@@ -88,7 +97,7 @@ pub struct SpinnerProps {
     /// The spinner size.
     #[prop(default)]
     pub size: Prop<SpinnerSize>,
-    /// The stepped glyph frame sequence.
+    /// The indicator frame family.
     #[prop(default)]
     pub variant: Prop<SpinnerVariant>,
     /// Advances frames automatically on a stepped interval.
@@ -96,7 +105,7 @@ pub struct SpinnerProps {
     pub animated: Prop<bool>,
 }
 
-/// A stepped Braille / matrix-dot activity indicator such as `[ ⠋ LOADING ]`.
+/// A stepped dot-matrix activity indicator with an optional label.
 #[component]
 pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
@@ -115,40 +124,53 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
         .role(AccessibilityRole::Progressbar)
         .label(move || label.get().unwrap_or_else(|| SharedString::from("Loading")))
-        .app_class(move || Some(cn([BASE, props.size.get().classes()])))
+        .app_class(Some(SharedString::from(BASE)))
         .child(dynamic(move || {
             let variant = props.variant.get();
+            let size = props.size.get();
             let content = label.get();
             let tick = if motion_active(props.animated.get()) {
                 tick.get()
             } else {
                 0
             };
-            let frame = if variant == SpinnerVariant::Led {
-                pixel_motion_frame(
+            let frame = match variant {
+                SpinnerVariant::Braille => glyph_frame(&BRAILLE_FRAMES, tick, size),
+                SpinnerVariant::Matrix => pixel_motion_frame(
+                    PixelMotionPattern::Flip,
+                    tick,
+                    size.pixel_size(),
+                    PixelMotionTone::Inherit,
+                ),
+                SpinnerVariant::Dots => pixel_motion_mask_frame(
+                    single_dot_orbit_mask(tick),
+                    size.pixel_size(),
+                    PixelMotionTone::Inherit,
+                ),
+                SpinnerVariant::Led => pixel_motion_frame(
                     PixelMotionPattern::Orbit,
                     tick,
-                    props.size.get().pixel_size(),
+                    size.pixel_size(),
                     PixelMotionTone::Inherit,
-                )
-            } else {
-                let frames = variant.frames();
-                let glyph = frames[tick % frames.len()];
-                text(glyph)
-                    .app_class(Some(SharedString::from(FRAME)))
-                    .into_element()
+                ),
+                SpinnerVariant::Ascii => glyph_frame(&ASCII_FRAMES, tick, size),
             };
-            view()
-                .flex_row()
-                .items_center()
-                .gap_1()
-                .child(frame)
-                .child(dynamic(move || {
-                    content
-                        .as_ref()
-                        .map(|val| text(val.to_uppercase()).into_element())
-                }))
-                .into_element()
+            let mut row = view().flex_row().items_center().gap_1().child(
+                view()
+                    .app_class(Some(SharedString::from(cn([
+                        INDICATOR,
+                        size.frame_classes(),
+                    ]))))
+                    .child(frame),
+            );
+            if let Some(val) = content {
+                row = row.child(
+                    text(val.to_uppercase())
+                        .app_class(Some(SharedString::from(cn([LABEL, size.label_classes()]))))
+                        .into_element(),
+                );
+            }
+            row.into_element()
         }))
 }
 
@@ -168,9 +190,9 @@ impl SpinnerElement {
         self.variant(SpinnerVariant::Matrix)
     }
 
-    /// `.variant(SpinnerVariant::Blocks)`.
-    pub fn blocks(self) -> Self {
-        self.variant(SpinnerVariant::Blocks)
+    /// `.variant(SpinnerVariant::Dots)`.
+    pub fn dots(self) -> Self {
+        self.variant(SpinnerVariant::Dots)
     }
 
     /// `.variant(SpinnerVariant::Led)`.
@@ -199,10 +221,16 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown: Vec<String> = [SpinnerSize::Sm, SpinnerSize::Md, SpinnerSize::Lg]
-            .into_iter()
-            .flat_map(|size| crate::cn::unknown_classes(&cn([BASE, FRAME, size.classes()])))
-            .collect();
+        let mut all = cn([BASE, INDICATOR, FRAME, LABEL]).to_string();
+        for size in [SpinnerSize::Sm, SpinnerSize::Md, SpinnerSize::Lg] {
+            all.push(' ');
+            all.push_str(&cn([
+                size.frame_classes(),
+                size.glyph_classes(),
+                size.label_classes(),
+            ]));
+        }
+        let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 
@@ -211,16 +239,18 @@ mod tests {
         for variant in [
             SpinnerVariant::Braille,
             SpinnerVariant::Matrix,
-            SpinnerVariant::Blocks,
             SpinnerVariant::Dots,
             SpinnerVariant::Led,
             SpinnerVariant::Ascii,
         ] {
-            if variant == SpinnerVariant::Led {
-                assert!(PixelMotionPattern::Orbit.frame_count() > 1);
-            } else {
-                assert!(!variant.frames().is_empty());
-            }
+            let has_frames = match variant {
+                SpinnerVariant::Braille => !BRAILLE_FRAMES.is_empty(),
+                SpinnerVariant::Matrix => PixelMotionPattern::Flip.frame_count() > 1,
+                SpinnerVariant::Dots => PixelMotionPattern::Orbit.frame_count() > 1,
+                SpinnerVariant::Led => PixelMotionPattern::Orbit.frame_count() > 1,
+                SpinnerVariant::Ascii => !ASCII_FRAMES.is_empty(),
+            };
+            assert!(has_frames, "{variant:?} has no animation frames");
         }
     }
 }

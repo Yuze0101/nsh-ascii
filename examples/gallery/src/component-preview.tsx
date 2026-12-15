@@ -328,12 +328,15 @@ function PreviewBody(props: { name: string }): JSX.Element {
       );
     case "Spinner":
       return (
-        <View class="w-full items-center gap-2">
-          <View class="flex-row items-center gap-4">
-            <Spinner label="sync" size="sm" animated={false} />
-            <Spinner variant="led" label="led" size="sm" animated={false} />
+        <View class="w-full items-center gap-3">
+          <View class="flex-row items-center gap-3">
+            <Spinner animated={false} />
+            <Spinner variant="matrix" animated={false} />
+            <Spinner variant="dots" animated={false} />
+            <Spinner variant="led" animated={false} />
+            <Spinner variant="ascii" animated={false} />
           </View>
-          <Caption>BRAILLE / LED / ASCII</Caption>
+          <Caption>BRAILLE / MATRIX / DOTS / LED / ASCII</Caption>
         </View>
       );
     case "Alert":

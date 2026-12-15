@@ -561,7 +561,13 @@ function ButtonDemo() {
           <Button label="Send" icon="arrow-right" onPress={press} />
           <Button icon="check" variant="outline" accessibilityLabel="Add" size="icon" onPress={press} />
           <Button icon="arrow-up" variant="secondary" accessibilityLabel="Submit" size="icon-sm" onPress={press} />
-          <Button label="Please wait" disabled loading />
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="Loading" note="SPINNER BEFORE THE LABEL">
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Button label="Please wait" loading />
+          <Button label="Please wait" variant="outline" loading />
+          <Button label="Please wait" variant="secondary" loading />
         </View>
       </MatrixPanel>
       <MatrixPanel title="Disabled" note="NO PRESS EVENTS">
@@ -2011,17 +2017,19 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "Spinner":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Sizes" note="SM / MD / LG">
+          <MatrixPanel title="Sizes" note="16 / 24 / 32 PX">
             <View class="flex-row flex-wrap items-center gap-6">
               <Spinner label="syncing" size="sm" />
               <Spinner label="loading" />
               <Spinner label="deploying" size="lg" />
             </View>
           </MatrixPanel>
-          <MatrixPanel title="Frame families" note="MATRIX / LED ORBIT / ASCII">
+          <MatrixPanel title="Frame families" note="5 INDICATOR FAMILIES">
             <View class="flex-row flex-wrap items-center gap-6">
+              <Spinner label="braille" />
               <Spinner variant="matrix" label="matrix" />
-              <Spinner variant="led" label="led orbit" />
+              <Spinner variant="dots" label="dots" />
+              <Spinner variant="led" label="led" />
               <Spinner variant="ascii" label="ascii" />
             </View>
           </MatrixPanel>

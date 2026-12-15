@@ -3,9 +3,8 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::matrix::BRAILLE_FRAMES;
+use crate::ui::display::SpinnerSize;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
-use crate::ui::foundation::pixel_motion::{STEP_INTERVAL, motion_active};
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
     whitespace-nowrap rounded-none border font-mono text-sm font-semibold \
@@ -124,36 +123,12 @@ fn button_classes(variant: ButtonVariant, size: ButtonSize, has_icon: bool) -> S
     cn([BASE, size.classes(has_icon), variant.classes()])
 }
 
-fn rendered_label_frame(
-    label: Option<SharedString>,
-    variant: ButtonVariant,
-    loading: bool,
-    frame: usize,
-) -> Option<SharedString> {
-    if label.is_none() && !loading {
-        return None;
-    }
-    let glyph = BRAILLE_FRAMES[frame % BRAILLE_FRAMES.len()];
-    let label = if loading {
-        format!("[{glyph}] {}", label.unwrap_or_default())
-            .trim_end()
-            .to_owned()
-    } else {
-        label.unwrap_or_default().to_string()
-    };
+fn rendered_label(label: Option<SharedString>, variant: ButtonVariant) -> Option<SharedString> {
+    let label = label?;
     Some(SharedString::from(match variant {
         ButtonVariant::Ascii => format!("> {label}_"),
-        _ => label,
+        _ => label.to_string(),
     }))
-}
-
-#[cfg(test)]
-fn rendered_label(
-    label: Option<SharedString>,
-    variant: ButtonVariant,
-    loading: bool,
-) -> Option<SharedString> {
-    rendered_label_frame(label, variant, loading, 0)
 }
 
 /// Props for [`Button`].
@@ -172,8 +147,8 @@ pub struct ButtonProps {
     /// Blocks presses and applies the muted disabled surface.
     #[prop(default)]
     pub disabled: Prop<bool>,
-    /// Marks the action as running, blocks presses, and prefixes the visible
-    /// label with the ASCII busy marker `[....]`.
+    /// Marks the action as running, blocks presses, and shows the spinner
+    /// before the label.
     #[prop(default)]
     pub loading: Prop<bool>,
     /// Overrides the spoken label when the visible text is not enough.
@@ -208,23 +183,12 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let label = props.label;
     let icon = props.icon;
     let leading = props.leading;
-    let tick = signal(0usize);
-    effect(move || {
-        if !motion_active(props.loading.get()) {
-            tick.set(0);
-            return;
-        }
-        let task = set_interval(STEP_INTERVAL, move || {
-            tick.update(|n| *n = n.wrapping_add(1));
-        });
-        cleanup(move || task.cancel());
-    });
     view()
         .role(AccessibilityRole::Button)
         .disabled(move || props.disabled.get() || props.loading.get())
         .cursor_pointer()
         .app_class(move || {
-            let has_icon = icon.get().is_some() || leading.get().is_some();
+            let has_icon = icon.get().is_some() || leading.get().is_some() || props.loading.get();
             Some(button_classes(
                 props.variant.get(),
                 props.size.get(),
@@ -258,6 +222,9 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         })
         .on_press(move || cx.emit(ButtonEvent::Press))
         .child(dynamic(move || {
+            if props.loading.get() {
+                return None;
+            }
             icon.get().map(|name| {
                 crate::ui::foundation::pixel_icon::pixel_icon()
                     .name(name)
@@ -268,13 +235,31 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         }))
         .child(leading.place(|content| content))
         .child(dynamic(move || {
-            let tick = if motion_active(props.loading.get()) {
-                tick.get()
-            } else {
-                0
-            };
-            rendered_label_frame(label.get(), props.variant.get(), props.loading.get(), tick)
-                .map(|value| text(value).into_element())
+            let loading = props.loading.get();
+            let variant = props.variant.get();
+            let content = label.get();
+            if loading {
+                let spinner = crate::ui::display::spinner().size(SpinnerSize::Sm);
+                return Some(if variant == ButtonVariant::Ascii {
+                    let mut row = view()
+                        .flex_row()
+                        .items_center()
+                        .gap_1()
+                        .child(text(">"))
+                        .child(spinner);
+                    if let Some(value) = content {
+                        row = row.child(text(format!("{value}_")));
+                    }
+                    row.into_element()
+                } else {
+                    let mut row = view().flex_row().items_center().gap_2().child(spinner);
+                    if let Some(value) = content {
+                        row = row.child(text(value));
+                    }
+                    row.into_element()
+                });
+            }
+            rendered_label(content, variant).map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -394,24 +379,15 @@ mod tests {
     }
 
     #[test]
-    fn loading_adds_a_busy_marker_without_changing_the_spoken_label() {
+    fn ascii_chrome_wraps_the_visible_label() {
         assert_eq!(
-            rendered_label(
-                Some(SharedString::from("Save")),
-                ButtonVariant::Default,
-                true
-            )
-            .as_deref(),
-            Some("[⠋] Save")
+            rendered_label(Some(SharedString::from("Save")), ButtonVariant::Default).as_deref(),
+            Some("Save")
         );
         assert_eq!(
-            rendered_label(Some(SharedString::from("Run")), ButtonVariant::Ascii, true).as_deref(),
-            Some("> [⠋] Run_")
+            rendered_label(Some(SharedString::from("Run")), ButtonVariant::Ascii).as_deref(),
+            Some("> Run_")
         );
-        assert_eq!(
-            rendered_label(None, ButtonVariant::Default, true).as_deref(),
-            Some("[⠋]")
-        );
-        assert_eq!(rendered_label(None, ButtonVariant::Default, false), None);
+        assert_eq!(rendered_label(None, ButtonVariant::Default), None);
     }
 }
