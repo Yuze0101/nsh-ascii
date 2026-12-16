@@ -5,7 +5,7 @@ async function openComboboxPage(app: Awaited<ReturnType<typeof open>>) {
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", "combobox");
   await app.keyboard.press("enter");
-  await app.waitFor(":: COMBOBOX / LIVE DEMO");
+  await app.waitFor("id:component-preview");
 }
 
 test("combobox selection is visible in the field, list and app state", async () => {

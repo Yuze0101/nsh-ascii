@@ -96,7 +96,7 @@ export function PlotDemo() {
             );
           })}
         </View>
-        <Badge label={`${SCENARIOS.length} LIVE PLOTS`} variant="accent" />
+        <Badge label={`${SCENARIOS.length} live plots`} variant="accent" />
       </View>
 
       {shownGroups().map((group) => {

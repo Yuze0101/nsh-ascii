@@ -608,7 +608,7 @@ function NewFormDemo(props: { kind: string }) {
                 placeholder="Empty"
                 onChange={(event) => unitCount.set(event.value)}
               />
-              <Text class="font-mono text-xs text-muted-foreground">{`VALUE / ${unitCount() ?? "empty"}`}</Text>
+              <Text class="font-mono text-xs text-muted-foreground">{`Value / ${unitCount() ?? "empty"}`}</Text>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
@@ -624,7 +624,7 @@ function NewFormDemo(props: { kind: string }) {
     case "DatePicker":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Calendar picker" note={`VALUE ${dueDate() ?? "None"}`}>
+          <MatrixPanel title="Calendar picker" note={`Value ${dueDate() ?? "None"}`}>
             <View class="w-full max-w-[420px]">
               <DatePicker
                 label="Release"
@@ -652,7 +652,7 @@ function NewFormDemo(props: { kind: string }) {
     case "TimeField":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Hour cycle / H23" note={`VALUE ${startTime()}`}>
+          <MatrixPanel title="Hour cycle / H23" note={`Value ${startTime()}`}>
             <View class="w-full max-w-[420px]">
               <TimeField
                 label="Start"
@@ -779,7 +779,7 @@ function SplitViewDemo() {
             {() => (
               <NavPage header={<TitleBar title="Workspace" status="3 Mailboxes" />}>
                 <View class="gap-2 bg-card p-4">
-                  <Eyebrow>MAILBOXES</Eyebrow>
+                  <Eyebrow>Mailboxes</Eyebrow>
                   {["Inbox", "Sent", "Archive"].map((item) => (
                     <View
                       class="flex-row items-center gap-2 border border-border px-2 py-1 hover:bg-secondary"
@@ -859,7 +859,7 @@ function SplitViewDemo() {
                 }
               >
                 <View class="gap-2 p-4">
-                  <Eyebrow>MESSAGE / DETAIL</Eyebrow>
+                  <Eyebrow>Message / detail</Eyebrow>
                   <Text class="font-mono text-sm font-bold">{message()}</Text>
                   <Muted>Each column keeps its own native navigation state.</Muted>
                 </View>
@@ -882,7 +882,7 @@ function NavStackDemo() {
             header={
               <TitleBar
                 title={route}
-                status={`${navigation.routes().length} PAGES`}
+                status={`${navigation.routes().length} pages`}
                 leading={
                   navigation.routes().length > 1 ? (
                     <Button label="< Back" size="sm" variant="outline" onPress={() => navigation.pop()} />
@@ -893,7 +893,7 @@ function NavStackDemo() {
             }
           >
             <View class="gap-3 p-4">
-              <Eyebrow>CURRENT ROUTE</Eyebrow>
+              <Eyebrow>Current route</Eyebrow>
               <Text class="font-mono text-lg font-bold">{route}</Text>
               <Muted>The stack preserves each page's state while routes change.</Muted>
             </View>
@@ -928,10 +928,10 @@ function NavPageDemo() {
             onBackPress={() => backEvents.update((value) => value + 1)}
           >
             <View class="gap-3 p-4">
-              <Eyebrow>NAV PAGE / DISMISSAL</Eyebrow>
+              <Eyebrow>Nav page / dismissal</Eyebrow>
               <Text class="font-mono text-lg font-bold">{route}</Text>
-              <Text class="font-mono text-xs text-muted-foreground">{`BACK EVENTS / ${backEvents()}`}</Text>
-              <Text class="font-mono text-xs text-muted-foreground">{`DISMISSALS / ${dismissals()}`}</Text>
+              <Text class="font-mono text-xs text-muted-foreground">{`Back events / ${backEvents()}`}</Text>
+              <Text class="font-mono text-xs text-muted-foreground">{`Dismissals / ${dismissals()}`}</Text>
               <View class="flex-row flex-wrap gap-2">
                 <Button
                   label="Push child"
@@ -1201,7 +1201,7 @@ function AsciiPrimitiveDemo(props: {
               </View>
               <View class="flex-col gap-4 lg:flex-row">
                 <View class="min-w-0 flex-1 gap-2">
-                  <Eyebrow>UNICODE SHADE / 4x4 BAYER</Eyebrow>
+                  <Eyebrow>Unicode shade / 4x4 bayer</Eyebrow>
                   <DotMatrix
                     columns={columns}
                     rows={rows}
@@ -1211,7 +1211,7 @@ function AsciiPrimitiveDemo(props: {
                   />
                 </View>
                 <View class="min-w-0 flex-1 gap-2">
-                  <Eyebrow>ASCII RAMP / NO DITHER</Eyebrow>
+                  <Eyebrow>Ascii ramp / no dither</Eyebrow>
                   <DotMatrix
                     columns={columns}
                     rows={rows}
@@ -1224,14 +1224,14 @@ function AsciiPrimitiveDemo(props: {
               </View>
               <View class="flex-row flex-wrap gap-4">
                 <View class="min-w-[220px] flex-1 gap-2 border border-border bg-card p-3">
-                  <Eyebrow>REST / SINGLE FRAME</Eyebrow>
+                  <Eyebrow>Rest / single frame</Eyebrow>
                   <Text class="font-mono text-xs leading-relaxed">{`+----------+
 |  REST    |
 +----------+
   ##########`}</Text>
                 </View>
                 <View class="min-w-[220px] flex-1 gap-2 border border-border bg-card p-3">
-                  <Eyebrow>RAISED / DOUBLE FRAME</Eyebrow>
+                  <Eyebrow>Raised / double frame</Eyebrow>
                   <Text class="font-mono text-xs leading-relaxed">{`+==========+
 |  RAISED  |
 +==========+
@@ -1886,7 +1886,7 @@ function DisplayBasicDemo(props: { kind: string }) {
     case "AsciiMeter":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Text meter / 24 cells" note={`VALUE ${progress()}%`}>
+          <MatrixPanel title="Text meter / 24 cells" note={`Value ${progress()}%`}>
             <View class="gap-3">
               <AsciiMeter value={progress()} width={24} accessibilityLabel="Build progress" />
               <Muted>Copyable, selectable and still announced as a progress bar.</Muted>
@@ -2559,7 +2559,7 @@ function FormDemo(props: { kind: string }) {
     case "NativeSelect":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Demo" note={`SELECTED / ${nativeSelect()}`}>
+          <MatrixPanel title="Demo" note={`Selected / ${nativeSelect()}`}>
             <View class="w-full max-w-[420px]">
               <NativeSelect
                 value={nativeSelect()}
@@ -2654,7 +2654,7 @@ function FormDemo(props: { kind: string }) {
     case "Slider":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Demo" note={`VALUE ${slider()} / STEP 4`}>
+          <MatrixPanel title="Demo" note={`Value ${slider()} / step 4`}>
             <View class="w-full max-w-[560px] gap-3">
               <Slider
                 value={slider()}
@@ -3182,7 +3182,7 @@ function MenuDemo(props: { kind: string }) {
                 onOpenChange={(event) => accountOpen.set(event.open)}
                 trigger={<DropdownMenuTrigger label="Open account menu" />}
               >
-                <DropdownMenuLabel label="My Account" />
+                <DropdownMenuLabel label="My account" />
                 <DropdownMenuItem
                   label="Profile"
                   shortcut="Shift+CMD+P"
@@ -3224,9 +3224,9 @@ function MenuDemo(props: { kind: string }) {
                 <DropdownMenuItem label="Log out" shortcut="Shift+CMD+Q" />
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
-                <Eyebrow>STATE</Eyebrow>
-                <Mono>{`SELECTED / ${accountSelection()}`}</Mono>
-                <Mono>{`MENU / ${accountOpen() ? "Open" : "Closed"}`}</Mono>
+                <Eyebrow>State</Eyebrow>
+                <Mono>{`Selected / ${accountSelection()}`}</Mono>
+                <Mono>{`Menu / ${accountOpen() ? "Open" : "Closed"}`}</Mono>
               </View>
             </View>
           </MatrixPanel>
@@ -3267,9 +3267,9 @@ function MenuDemo(props: { kind: string }) {
               </DropdownMenu>
               <View class="min-w-[220px] flex-1 gap-2">
                 <Eyebrow>TRIGGER</Eyebrow>
-                <Mono>{`GRID / ${showGrid() ? "On" : "Off"}`}</Mono>
-                <Mono>{`SNAP / ${snapToPixels() ? "On" : "Off"}`}</Mono>
-                <Mono>{`DENSITY / ${density()}`}</Mono>
+                <Mono>{`Grid / ${showGrid() ? "On" : "Off"}`}</Mono>
+                <Mono>{`Snap / ${snapToPixels() ? "On" : "Off"}`}</Mono>
+                <Mono>{`Density / ${density()}`}</Mono>
               </View>
             </View>
           </MatrixPanel>
@@ -3375,7 +3375,7 @@ function MenuDemo(props: { kind: string }) {
           </MenubarMenu>
           </Menubar>
           <Text class="font-mono text-xs text-muted-foreground">
-            {`MENU / ${menuOpen() ? "Open" : "Closed"} / ACTION / ${menuSelection()}`}
+            {`Menu / ${menuOpen() ? "Open" : "Closed"} / action / ${menuSelection().toLowerCase()}`}
           </Text>
         </View>
       );
@@ -3397,7 +3397,7 @@ function MenuDemo(props: { kind: string }) {
     case "Select":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Controlled" note={`VALUE / ${selectValue()}`}>
+          <MatrixPanel title="Controlled" note={`Value / ${selectValue()}`}>
             <View class="w-full max-w-[420px]">
               <Select
                 value={selectValue()}
@@ -3553,7 +3553,7 @@ function MenuDemo(props: { kind: string }) {
             ]}
           />
           <Text class="font-mono text-xs text-muted-foreground">
-            {`VIEWPORT / ${navigationOpen() ? "Open" : "Closed"} / SELECT / ${navigationSelection()}`}
+            {`Viewport / ${navigationOpen() ? "Open" : "Closed"} / select / ${navigationSelection()}`}
           </Text>
         </View>
       );
@@ -3862,7 +3862,7 @@ function NavigationDemo(props: { kind: string }) {
                   <TabsTrigger value="reports" label="Reports" />
                 </TabsList>
                 <TabsContent value="overview">
-                  <Mono>OVERVIEW / SUMMARY PANEL</Mono>
+                  <Mono>Overview / summary panel</Mono>
                 </TabsContent>
                 <TabsContent value="analytics">
                   <Mono>ANALYTICS / TRAFFIC PANEL</Mono>
@@ -3880,7 +3880,7 @@ function NavigationDemo(props: { kind: string }) {
                   <TabsTrigger value="billing" label="Billing" disabled />
                 </TabsList>
                 <TabsContent value="general">
-                  <Mono>GENERAL / PROFILE AND LOCALE</Mono>
+                  <Mono>General / profile and locale</Mono>
                 </TabsContent>
                 <TabsContent value="security">
                   <Mono>SECURITY / SESSIONS AND KEYS</Mono>

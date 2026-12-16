@@ -29,10 +29,10 @@ impl ResizableOrientation {
 const GROUP: &str = "flex h-full min-h-40 w-full overflow-hidden border border-border bg-card";
 const PANEL: &str = "min-w-0 overflow-hidden";
 const HANDLE: &str = "flex items-center justify-center bg-border transition-colors \
-    group-hover:bg-primary group-active:bg-primary";
+    group-hover:bg-primary group-hover:text-primary-foreground group-active:bg-primary group-active:text-primary-foreground";
 const THUMB: &str = "h-7 w-2 border border-border bg-card transition-colors \
-    group-hover:border-primary group-hover:bg-primary \
-    group-active:border-primary group-active:bg-primary";
+    group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground \
+    group-active:border-primary group-active:bg-primary group-active:text-primary-foreground";
 const GRIP_FRAME_VERTICAL: &str = "flex h-7 w-3.5 items-center justify-center border \
     border-border bg-card transition-colors group-hover:border-primary \
     group-active:border-primary";
@@ -42,7 +42,7 @@ const GRIP_FRAME_HORIZONTAL: &str = "flex h-3.5 w-7 items-center justify-center 
 const GRIP_GRID: &str = "flex flex-col gap-0.5";
 const GRIP_ROW: &str = "flex flex-row gap-0.5";
 const GRIP_DOT: &str = "size-0.5 shrink-0 bg-muted-foreground transition-colors \
-    group-hover:bg-primary group-active:bg-primary";
+    group-hover:bg-primary group-hover:text-primary-foreground group-active:bg-primary group-active:text-primary-foreground";
 
 pub(crate) fn matrix_grip(axis: Axis) -> AnyElement {
     let horizontal = axis == Axis::Vertical;

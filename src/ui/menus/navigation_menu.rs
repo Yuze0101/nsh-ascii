@@ -16,8 +16,7 @@ const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 
     transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground \
     focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none \
     disabled:opacity-40";
-const TRIGGER_OPEN: &str =
-    "border-b-primary bg-accent/50 text-accent-foreground hover:bg-accent focus-visible:bg-accent";
+const TRIGGER_OPEN: &str = "border-b-primary bg-accent/50 text-accent-foreground hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground";
 const CONTENT: &str = "w-72 border border-border bg-popover p-1 font-mono text-popover-foreground";
 const HEADING: &str = "px-2 py-1 font-mono text-[11px] font-bold \
     text-muted-foreground";

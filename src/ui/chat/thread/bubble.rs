@@ -87,17 +87,23 @@ impl BubbleVariant {
             BubbleVariant::Outline => "border-border bg-background",
             BubbleVariant::Ghost => "rounded-none bg-transparent p-0",
             BubbleVariant::Destructive => {
-                "bg-destructive/10 text-destructive dark:bg-destructive/20"
+                "bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-white"
             }
         }
     }
 
     fn hover_classes(self) -> &'static str {
         match self {
-            BubbleVariant::Default => "hover:bg-primary/80",
-            BubbleVariant::Outline => "hover:bg-muted hover:text-foreground dark:hover:bg-input/30",
-            BubbleVariant::Ghost => "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
-            BubbleVariant::Destructive => "hover:bg-destructive/20 dark:hover:bg-destructive/30",
+            BubbleVariant::Default => "hover:bg-primary/80 hover:text-primary-foreground",
+            BubbleVariant::Outline => {
+                "hover:bg-muted hover:text-foreground dark:hover:bg-input/30 dark:hover:text-foreground"
+            }
+            BubbleVariant::Ghost => {
+                "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 dark:hover:text-foreground"
+            }
+            BubbleVariant::Destructive => {
+                "hover:bg-destructive/20 hover:text-white dark:hover:bg-destructive/30 dark:hover:text-white"
+            }
             BubbleVariant::Secondary | BubbleVariant::Muted | BubbleVariant::Tinted => "",
         }
     }

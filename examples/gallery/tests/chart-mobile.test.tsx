@@ -3,45 +3,42 @@ import { expect, open, test, type App } from "nsh/test";
 async function openPlot(app: App) {
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", "plot");
-  await app.keyboard.press("down");
   await app.keyboard.press("enter");
-  await app.waitFor(":: PLOT / LIVE DEMO");
-  await app.waitFor("NSH / PLOT / 21 SCENARIOS");
+  await app.waitFor("id:component-preview");
 }
 
-test("the selected Plot chart precedes the full scenario index", async () => {
+test("the Plot page groups its scenarios and keeps controls touch-sized", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(1440, 1000);
   await openPlot(app);
 
-  const scenarioRail = app.layout("role:button[01 / Live price scenario]");
-  const indexHeading = app.layout("text:SCENARIO INDEX / 21");
-  expect(scenarioRail).not.toBeNull();
-  expect(indexHeading).not.toBeNull();
-  expect(scenarioRail!.y).toBeLessThan(indexHeading!.y);
-  expect(app.layout("text:01 / LIVE PRICE")).not.toBeNull();
-});
+  expect(app.texts()).toContain("21 live plots");
+  expect(app.texts()).toContain("01 / Market and time series");
+  expect(app.texts()).toContain("Market and time series");
+  await app.press("02 Part-to-whole and structure (8)");
+  await app.waitFor("Part-to-whole and structure");
+  expect(app.texts()).not.toContain("Live price");
+  await app.press("All (21)");
+  await app.waitFor("Live price");
 
-test("Plot scenario controls are touch-sized at compact width", async () => {
-  const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(390, 844);
-  await openPlot(app);
-
-  const live = app.layout("role:button[01 / Live price scenario]");
-  expect(live).not.toBeNull();
-  expect(live!.height).toBeGreaterThanOrEqual(32);
-  expect(app.layout("text:NSH / PLOT / 21 SCENARIOS")).not.toBeNull();
+  const allButton = app.layout("role:button[All (21)]");
+  expect(allButton).not.toBeNull();
+  expect(allButton!.height).toBeGreaterThanOrEqual(32);
 });
 
 test("the data table stays inside its own mobile viewport", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(390, 844);
-  await app.press("MENU");
-  await app.press("03 / Data");
-  await app.waitFor("08 / DATA TABLE");
+  await app.keyboard.press("mod+k");
+  await app.type("Search components or docs...", "data table");
+  await app.keyboard.press("enter");
+  await app.waitFor("id:component-preview");
 
-  const page = app.layout("role:grid[Component inventory]");
-  expect(page).not.toBeNull();
-  expect(page!.x).toBeGreaterThanOrEqual(0);
-  expect(page!.x + page!.width).toBeLessThanOrEqual(390);
+  const preview = app.layout("id:component-preview");
+  expect(preview).not.toBeNull();
+  if (preview) {
+    expect(preview.x).toBeGreaterThanOrEqual(0);
+    expect(preview.x + preview.width).toBeLessThanOrEqual(390);
+  }
 });

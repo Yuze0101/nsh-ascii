@@ -164,12 +164,8 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
                     .items_center()
                     .gap_2()
                     .child(dynamic(move || {
-                        text(
-                            label
-                                .get()
-                                .unwrap_or_else(|| SharedString::from("DATE")),
-                        )
-                        .app_class(Some(SharedString::from(TRIGGER_META)))
+                        text(label.get().unwrap_or_else(|| SharedString::from("DATE")))
+                            .app_class(Some(SharedString::from(TRIGGER_META)))
                     }))
                     .child(text(move || {
                         value_label(shown(), time_precision.get().is_some())

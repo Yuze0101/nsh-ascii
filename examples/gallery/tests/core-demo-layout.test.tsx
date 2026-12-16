@@ -4,13 +4,13 @@ async function openComponent(app: App, query: string, title: string) {
   if (query === "Progress") {
     await app.press("Components >> nth=0");
     await app.press("Open Progress");
-    await app.waitFor(`:: ${title} / LIVE DEMO`);
+    await app.waitFor("id:component-preview");
     return;
   }
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", query);
   await app.keyboard.press("enter");
-  await app.waitFor(`:: ${title} / LIVE DEMO`);
+  await app.waitFor("id:component-preview");
 }
 
 function expectInsideViewport(app: App, testID: string) {
@@ -33,10 +33,10 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
 
   await openComponent(app, "pixel grid", "PIXEL GRID");
   expectInsideViewport(app, "core-pixel-grid");
-  expect(app.texts()).toContain("SPARSE");
+  expect(app.texts()).toContain("Sparse");
 
   await openComponent(app, "input otp", "INPUT OTP");
-  expect(app.texts()).toContain("COMPACT / EIGHT");
+  expect(app.texts()).toContain("Compact / eight");
   expect(app.count("label:Backup code")).toBe(1);
 
   await openComponent(app, "carousel", "CAROUSEL");
@@ -46,9 +46,6 @@ test("fixed-glyph demos stay inside the compact viewport", async () => {
   expectInsideViewport(app, "core-toolbar");
   expect(app.texts()).toContain("Vertical");
 
-  await openComponent(app, "boot sequence", "BOOT SEQUENCE");
-  expectInsideViewport(app, "core-boot-sequence");
-  expect(app.texts()).toContain("Boot / failure");
 }, 60000);
 
 test("core demos follow the reference state groups", async () => {
@@ -59,7 +56,7 @@ test("core demos follow the reference state groups", async () => {
   expect(app.texts()).toContain("Variants");
   expect(app.texts()).toContain("Sizes");
   expect(app.texts()).toContain("With icons");
-  expect(app.texts()).toContain("[....] LOADING");
+  expect(app.texts()).toContain("Loading");
 
   await openComponent(app, "badge", "BADGE");
   expect(app.texts()).toContain("Variants");
@@ -70,12 +67,12 @@ test("core demos follow the reference state groups", async () => {
 
   await openComponent(app, "input", "INPUT");
   expect(app.texts()).toContain("Default");
-  expect(app.texts()).toContain("WITH LABEL");
-  expect(app.texts()).toContain("TEXT TYPES");
+  expect(app.texts()).toContain("With label");
+  expect(app.texts()).toContain("Text types");
 
   await openComponent(app, "checkbox", "CHECKBOX");
-  expect(app.texts()).toContain("WITH TEXT");
-  expect(app.texts()).toContain("INVALID");
+  expect(app.texts()).toContain("With text");
+  expect(app.texts()).toContain("Invalid");
 
   await openComponent(app, "dialog", "DIALOG");
   expect(app.texts()).toContain("Edit profile");

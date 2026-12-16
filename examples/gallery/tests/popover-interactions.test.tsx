@@ -4,7 +4,7 @@ async function openPopoverPage(app: Awaited<ReturnType<typeof open>>) {
   await app.setViewport(1440, 900);
   await app.press("Components >> nth=0");
   await app.press("Open Popover");
-  await app.waitFor(":: POPOVER / LIVE DEMO");
+  await app.waitFor("id:component-preview");
 }
 
 test("both popover triggers open and close their content", async () => {
@@ -19,7 +19,7 @@ test("both popover triggers open and close their content", async () => {
 
   await app.press("Build options");
   await app.waitFor("Quick actions");
-  expect(app.texts()).toContain("REBUILD");
+  expect(app.texts()).toContain("Rebuild");
 }, 30000);
 
 test("the popover trigger exposes its expanded state", async () => {
@@ -39,12 +39,12 @@ test("the tooltip and hover card still open from their triggers", async () => {
   await app.press("Components >> nth=0");
   await app.press("Open Popover");
   await app.press("Variant Tooltip");
-  await app.waitFor(":: TOOLTIP / LIVE DEMO");
+  await app.waitFor("id:component-preview");
   await app.hover("Hover tooltip");
   await app.waitFor("Short native hint");
 
   await app.press("Variant Hover Card");
-  await app.waitFor(":: HOVER CARD / LIVE DEMO");
+  await app.waitFor("id:component-preview");
   await app.hover("@nextjs");
   await app.waitFor("Joined December 2021");
 }, 30000);

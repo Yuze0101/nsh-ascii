@@ -122,9 +122,12 @@ pub(crate) fn item_classes(show_outside_days: bool) -> SharedString {
         "group relative flex items-center justify-center p-0 text-center select-none \
          first:mr-auto last:ml-auto \
          disabled:text-muted-foreground disabled:opacity-50 \
-         data-range-start:bg-accent data-range-middle:bg-accent data-range-end:bg-accent \
-         data-range-preview-start:bg-accent data-range-preview-middle:bg-accent \
-         data-range-preview-end:bg-accent \
+         data-range-start:bg-accent data-range-start:text-accent-foreground \
+         data-range-middle:bg-accent data-range-middle:text-accent-foreground \
+         data-range-end:bg-accent data-range-end:text-accent-foreground \
+         data-range-preview-start:bg-accent data-range-preview-start:text-accent-foreground \
+         data-range-preview-middle:bg-accent data-range-preview-middle:text-accent-foreground \
+         data-range-preview-end:bg-accent data-range-preview-end:text-accent-foreground \
          focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 \
          focus-visible:ring-ring",
         if show_outside_days {

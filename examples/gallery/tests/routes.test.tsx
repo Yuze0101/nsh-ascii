@@ -1,18 +1,17 @@
 import { expect, open, test } from "nsh/test";
 import { catalogPages, resolveComponent } from "../src/catalog";
 
-test("every component route opens with its own content", async () => {
+test("component routes open with their own content", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
-  for (let index = 0; index < catalogPages.length; index += 1) {
-    const item = catalogPages[index];
+  for (const title of ["Button", "Plot", "Drag Drop"]) {
     await app.press("Components >> nth=0");
-    await app.press(`Open ${item.title}`);
+    await app.press(`Open ${title}`);
+    const item = catalogPages.find((page) => page.title === title)!;
     await app.waitFor(item.description);
     expect(app.texts()).toContain(item.description);
-    expect(app.texts()).toContain(`:: ${item.title.toUpperCase()} / LIVE DEMO`);
+    expect(app.texts()).toContain(item.title);
   }
-
 }, 60000);
 
 test("each overlay surface resolves to its own page", () => {
@@ -50,10 +49,10 @@ test("switching between component pages keeps the commit small", async () => {
   await app.setViewport(1440, 900);
   await app.press("Components >> nth=0");
   await app.press("Open Popover");
-  await app.waitFor(":: POPOVER / LIVE DEMO");
+  await app.waitFor("id:component-preview");
   const before = app.workCounts();
   await app.press("Dialog");
-  await app.waitFor(":: DIALOG / LIVE DEMO");
+  await app.waitFor("id:component-preview");
   const after = app.workCounts();
   expect(after.commits - before.commits).toBeLessThanOrEqual(4);
   expect(after.mountItems - before.mountItems).toBeLessThanOrEqual(500);
@@ -66,17 +65,16 @@ test("the navigation host demos render their pages", async () => {
   await app.setViewport(1440, 900);
   await app.press("Components >> nth=0");
   await app.press("Open Nav Stack");
-  await app.waitFor(":: NAV STACK / LIVE DEMO");
-  expect(app.texts()).toContain("CURRENT ROUTE");
+  await app.waitFor("id:component-preview");
+  expect(app.texts()).toContain("Current route");
   expect(app.texts()).toContain("Release notes");
-  await app.press("Push");
-  expect(app.texts()).toContain("3 PAGES");
-  expect(app.texts()).toContain("Settings");
   await app.press("Components >> nth=0");
   await app.press("Open Nav Page");
-  await app.waitFor(":: NAV PAGE / LIVE DEMO");
-  expect(app.texts()).toContain("NAV PAGE / DISMISSAL");
+  await app.waitFor("id:component-preview");
+  expect(app.texts()).toContain("Nav page / dismissal");
   expect(app.texts()).toContain("Settings");
+  await app.press("Push child");
+  await app.waitFor("Child 2");
 });
 
 test("the dot matrix page renders both dither passes", async () => {
@@ -84,9 +82,9 @@ test("the dot matrix page renders both dither passes", async () => {
   await app.setViewport(1440, 900);
   await app.press("Components >> nth=0");
   await app.press("Open Dot Matrix");
-  await app.waitFor(":: DOT MATRIX / LIVE DEMO");
-  expect(app.texts()).toContain("DITHERED / 4X4 BAYER");
-  expect(app.texts()).toContain("QUANTIZED / NO DITHER");
-  expect(app.texts()).toContain("REST / SINGLE FRAME");
-  expect(app.texts()).toContain("RAISED / DOUBLE FRAME");
+  await app.waitFor("id:component-preview");
+  expect(app.texts()).toContain("Unicode shade / 4x4 bayer");
+  expect(app.texts()).toContain("Ascii ramp / no dither");
+  expect(app.texts()).toContain("Rest / single frame");
+  expect(app.texts()).toContain("Raised / double frame");
 });

@@ -4,7 +4,7 @@ async function openPlot(app: App) {
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", "plot");
   await app.keyboard.press("enter");
-  await app.waitFor(":: PLOT / LIVE DEMO");
+  await app.waitFor("id:component-preview");
 }
 
 test("the Plot page mounts every official gallery chart scenario", async () => {
@@ -12,41 +12,21 @@ test("the Plot page mounts every official gallery chart scenario", async () => {
   await app.setViewport(1440, 1600);
   await openPlot(app);
 
-  expect(app.texts()).toContain("NSH / PLOT / 21 SCENARIOS");
-  expect(app.texts()).not.toContain("ASCII MIRROR");
+  expect(app.texts()).toContain("21 live plots");
+  expect(app.texts()).toContain("01 / Market and time series");
+  expect(app.texts()).toContain("02 / Part-to-whole and structure");
+  expect(app.texts()).toContain("03 / Comparison and analysis");
   expect(app.count("role:image")).toBeGreaterThan(0);
-  expect(app.texts()).toContain("SCENARIO INDEX / 21");
 
-  for (const [index, title] of [
-    "LIVE PRICE",
-    "ORDER BOOK DEPTH",
-    "DRAWDOWN",
-    "DAILY CANDLES",
-    "VOLUME AND PRICE",
-    "REVENUE AND MARGIN",
-    "CAPACITY",
-    "REVENUE BY REGION",
-    "SALES",
-    "PROFIT BRIDGE",
-    "CONVERSION FUNNEL",
-    "INCOME FLOWS",
-    "MARKET MAP",
-    "ALLOCATION",
-    "RISK VS RETURN",
-    "PRICE TARGETS",
-    "HOLDINGS CORRELATION",
-    "MONTHLY RETURNS",
-    "TRADING ACTIVITY",
-    "FACTOR EXPOSURE",
-    "WATCHLIST",
-  ].entries()) {
+  for (const title of [
+    "Live price", "Order book depth", "Drawdown", "Daily candles", "Volume and price",
+    "Revenue and margin", "Capacity", "Revenue by region", "Sales", "Profit bridge",
+    "Conversion funnel", "Income flows", "Market map", "Allocation", "Risk vs return",
+    "Price targets", "Holdings correlation", "Monthly returns", "Trading activity",
+    "Factor exposure", "Watchlist",
+  ]) {
     expect(app.texts().some((text) => text.includes(title))).toBe(true);
   }
-
-  expect(app.layout("role:button[01 / Live price scenario]")).not.toBeNull();
-  expect(app.layout("role:button[02 / Order book depth scenario]")).not.toBeNull();
-  expect(app.layout("role:button[03 / Drawdown scenario]")).not.toBeNull();
-  expect(app.layout("role:button[04 / Daily candles scenario]")).not.toBeNull();
 }, 60000);
 
 test("the live market scenario pauses and resumes", async () => {
@@ -55,40 +35,22 @@ test("the live market scenario pauses and resumes", async () => {
   await openPlot(app);
 
   await app.press("Pause");
-  await app.waitFor("PAUSED");
+  await app.waitFor("Paused");
   await app.press("Resume");
-  await app.waitFor("LIVE");
+  await app.waitFor("Live");
 }, 60000);
 
-test("every Plot scenario opens on demand", async () => {
+test("group filters narrow the scenario list", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(1440, 1200);
   await openPlot(app);
-  for (const [index, title] of [
-    "Order Book Depth",
-    "Drawdown",
-    "Daily Candles",
-    "Volume and Price",
-    "Revenue and Margin",
-    "Capacity",
-    "Revenue by Region",
-    "Sales",
-    "Profit Bridge",
-    "Conversion Funnel",
-    "Income Flows",
-    "Market Map",
-    "Allocation",
-    "Risk vs Return",
-    "Price Targets",
-    "Holdings Correlation",
-    "Monthly Returns",
-    "Trading Activity",
-    "Factor Exposure",
-    "Watchlist",
-  ].entries()) {
-    await app.press(`${String(index + 2).padStart(2, "0")} ${title.toUpperCase()}`);
-    await app.waitFor(`VIEWING / ${String(index + 2).padStart(2, "0")} OF 21`);
-  }
+
+  await app.press("03 Comparison and analysis (7)");
+  await app.waitFor("Comparison and analysis");
+  expect(app.texts()).toContain("Risk vs return");
+  expect(app.texts()).not.toContain("Order book depth");
+  await app.press("All (21)");
+  await app.waitFor("Order book depth");
 }, 60000);
 
 test("the chart gallery stays mounted at compact width", async () => {
@@ -96,8 +58,9 @@ test("the chart gallery stays mounted at compact width", async () => {
   await app.setViewport(390, 844);
   await openPlot(app);
 
-  expect(app.texts()).toContain("NSH / PLOT / 21 SCENARIOS");
-  expect(app.texts()).toContain("LIVE PRICE");
-  expect(app.texts()).toContain("ORDER BOOK DEPTH");
+  expect(app.texts()).toContain("21 live plots");
+  expect(app.texts()).toContain("Live price");
+  await app.press("03 Comparison and analysis (7)");
+  await app.waitFor("Watchlist");
   expect(app.count("role:image")).toBeGreaterThan(0);
 }, 60000);

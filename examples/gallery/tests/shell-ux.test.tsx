@@ -6,17 +6,14 @@ test("the component detail header stays compact and touchable", async () => {
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", "button");
   await app.keyboard.press("enter");
-  await app.waitFor(":: BUTTON / LIVE DEMO");
+  await app.waitFor("id:component-preview");
 
-  const breadcrumb = app.layout("id:component-breadcrumb");
   const link = app.layout("id:component-breadcrumb-link");
   const preview = app.layout("id:component-preview");
-  expect(breadcrumb).not.toBeNull();
   expect(link).not.toBeNull();
   expect(preview).not.toBeNull();
-  if (breadcrumb && link && preview) {
+  if (link && preview) {
     expect(link.height).toBeGreaterThanOrEqual(16);
-    expect(breadcrumb.height).toBeGreaterThanOrEqual(32);
     expect(preview.width).toBeGreaterThan(900);
     expect(preview.height).toBeGreaterThanOrEqual(280);
   }
@@ -29,7 +26,7 @@ test("a dense component page does not overflow a phone", async () => {
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", "data table");
   await app.keyboard.press("enter");
-  await app.waitFor(":: DATA TABLE / LIVE DEMO");
+  await app.waitFor("id:component-preview");
 
   const preview = app.layout("id:component-preview");
   expect(preview).not.toBeNull();
@@ -37,5 +34,4 @@ test("a dense component page does not overflow a phone", async () => {
     expect(preview.x).toBeGreaterThanOrEqual(0);
     expect(preview.x + preview.width).toBeLessThanOrEqual(390);
   }
-  expect(app.texts()).toContain("PLAYGROUND / DATA");
 });

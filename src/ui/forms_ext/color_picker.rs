@@ -19,8 +19,7 @@ const ROOT: &str = "flex w-72 flex-col gap-2 border border-border bg-popover p-3
     font-mono text-popover-foreground";
 const HEADER: &str = "flex flex-row items-center justify-between gap-3 border-b \
     border-border pb-2";
-const LABEL: &str =
-    "font-mono text-[11px] font-bold text-muted-foreground";
+const LABEL: &str = "font-mono text-[11px] font-bold text-muted-foreground";
 const VALUE: &str = "font-mono text-xs font-bold text-foreground";
 const AREA: &str = "h-24 w-full border border-border";
 const AREA_PANEL: &str = "absolute inset-0";
@@ -148,9 +147,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<ColorPickerEvent>) -> impl
         .role(AccessibilityRole::Group)
         .optional_label(move || {
             Some(SharedString::from(
-                label
-                    .get()
-                    .unwrap_or_else(|| SharedString::from("COLOR")),
+                label.get().unwrap_or_else(|| SharedString::from("COLOR")),
             ))
         })
         .child(
@@ -176,9 +173,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<ColorPickerEvent>) -> impl
                         .app_class(Some(SharedString::from(HEADER)))
                         .child(
                             text(move || {
-                                label
-                                    .get()
-                                    .unwrap_or_else(|| SharedString::from("COLOR"))
+                                label.get().unwrap_or_else(|| SharedString::from("COLOR"))
                             })
                             .app_class(Some(SharedString::from(LABEL))),
                         )

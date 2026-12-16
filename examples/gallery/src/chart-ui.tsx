@@ -145,7 +145,6 @@ export function ChartChoice<T extends string>(props: {
             label={option.label}
             size="sm"
             variant={selected ? "default" : "outline"}
-            selected={selected}
             accessibilityState={{ selected }}
             onPress={() => props.onChange(option.value)}
           />

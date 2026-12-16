@@ -79,9 +79,7 @@ pub fn FieldSet(props: FieldGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement
 pub fn FieldLegend(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.text;
     view()
-        .app_class(Some(SharedString::from(
-            "font-mono text-sm font-bold",
-        )))
+        .app_class(Some(SharedString::from("font-mono text-sm font-bold")))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())
         }))
@@ -123,9 +121,7 @@ pub fn FieldLabel(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoElemen
 pub fn FieldTitle(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.text;
     view()
-        .app_class(Some(SharedString::from(
-            "font-mono text-xs font-bold",
-        )))
+        .app_class(Some(SharedString::from("font-mono text-xs font-bold")))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())
         }))

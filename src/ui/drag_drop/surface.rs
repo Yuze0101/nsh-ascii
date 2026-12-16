@@ -20,8 +20,7 @@ const ZONE: &str = "relative flex min-h-24 w-full flex-col items-center justify-
     data-drag-over:border-primary data-drag-over:bg-secondary data-drag-over:text-foreground";
 const IDLE: &str = "border-border bg-card";
 const OVER: &str = "border-primary bg-secondary";
-const HINT: &str =
-    "font-mono text-[11px] font-bold text-muted-foreground";
+const HINT: &str = "font-mono text-[11px] font-bold text-muted-foreground";
 const RELEASE: &str = "pointer-events-none absolute right-2 top-2 font-mono text-[11px] \
     font-bold text-primary";
 

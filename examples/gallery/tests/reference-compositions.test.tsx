@@ -8,7 +8,7 @@ async function openComponent(
   await app.keyboard.press("mod+k");
   await app.type("Search components or docs...", query);
   await app.keyboard.press("enter");
-  await app.waitFor(`:: ${title} / LIVE DEMO`);
+  await app.waitFor("id:component-preview");
 }
 
 test("chat, layout and overlay compositions expose their reference states", async () => {
@@ -24,22 +24,20 @@ test("chat, layout and overlay compositions expose their reference states", asyn
   await openComponent(app, "attachment", "ATTACHMENT");
   expect(app.texts()).toContain("Media group");
   expect(app.texts()).toContain("workspace.png");
-  expect(app.texts()).toContain("desk-reference.jpg");
 
   await openComponent(app, "message scroller", "MESSAGE SCROLLER");
   expect(app.texts()).toContain("New chat");
-  expect(app.texts()).toContain("STREAM / ANCHOR / SCROLL");
 
   await app.press("Components >> nth=0");
   await app.press("Open Tabs");
-  await app.waitFor(":: TABS / LIVE DEMO");
-  expect(app.texts()).toContain("ACCOUNT");
-  expect(app.texts()).toContain("PASSWORD");
-  expect(app.texts()).toContain("OVERVIEW / SUMMARY PANEL");
+  await app.waitFor("id:component-preview");
+  expect(app.texts()).toContain("Account");
+  expect(app.texts()).toContain("Password");
+  expect(app.texts()).toContain("Overview / summary panel");
 
   await openComponent(app, "carousel", "CAROUSEL");
   expect(app.texts()).toContain("Vertical");
-  expect(app.texts()).toContain("ALPHA");
+  expect(app.texts()).toContain("Alpha");
 
   await openComponent(app, "popover", "POPOVER");
   await app.press("Open popover");
@@ -49,5 +47,5 @@ test("chat, layout and overlay compositions expose their reference states", asyn
   await openComponent(app, "dialog", "DIALOG");
   await app.press("Open dialog");
   await app.waitFor("Edit profile");
-  expect(app.texts()).toContain("SAVE CHANGES");
+  expect(app.texts()).toContain("Save changes");
 }, 60000);

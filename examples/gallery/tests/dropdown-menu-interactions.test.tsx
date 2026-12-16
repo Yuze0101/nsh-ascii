@@ -16,7 +16,7 @@ test("the dropdown triggers open their menu", async () => {
   await app.waitFor("My account");
   expect(app.texts()).toContain("Profile");
   expect(app.texts()).toContain("Invite users");
-  expect(app.texts()).toContain("MENU / OPEN");
+  expect(app.texts()).toContain("Menu / Open");
 
   await app.hover("Invite users");
   await app.waitFor("Email");
@@ -24,7 +24,7 @@ test("the dropdown triggers open their menu", async () => {
   await app.keyboard.press("escape");
 
   await app.press("Profile");
-  await app.waitFor("Selected / profile");
+  await app.waitFor("Selected / Profile");
 
   await app.keyboard.press("escape");
   await app.waitFor("My account", { state: "gone" });
@@ -35,9 +35,9 @@ test("the dropdown triggers open their menu", async () => {
   expect(app.texts()).toContain("Delete");
 
   await app.press("Show grid");
-  await app.waitFor("GRID / OFF");
+  await app.waitFor("Grid / Off");
   await app.press("More");
   await app.waitFor("Show grid");
   await app.press("Compact");
-  await app.waitFor("DENSITY / COMPACT");
+  await app.waitFor("Density / Compact");
 }, 30000);

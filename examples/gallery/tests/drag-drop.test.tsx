@@ -38,7 +38,7 @@ test("DragDrop sources and zones route signals between buses", async () => {
   await app.dragAndHold("text:SIG-B", "label:Route A drop zone");
   expect(app.texts()).toContain("▼ Release");
   await app.drop();
-  await app.waitFor("[ ROUTE B ]");
+  await app.waitFor("[ Route B ]");
   expect(app.texts().join(" ")).toContain("sig-b -> a");
 
   const before = app.texts().join(" ");
