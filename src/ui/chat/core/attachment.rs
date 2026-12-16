@@ -8,7 +8,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 
 const BASE: &str =
     "flex w-full flex-row items-center gap-3 rounded-none border bg-background p-3 font-mono";
-const BASE_VERTICAL: &str = "flex w-28 flex-col items-start gap-2 rounded-none border \
+const BASE_VERTICAL: &str = "flex w-40 flex-col items-start gap-2 rounded-none border \
     bg-background p-2 font-mono";
 const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border \
     font-mono text-[11px] font-bold uppercase tracking-widest";

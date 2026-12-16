@@ -739,21 +739,23 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   Attachment: `import { Attachment } from "nsh-ascii";
 
 <Attachment name="build.log" meta="18 KB / text/plain" status="ready" />`,
-  Bubble: `import { Bubble, BubbleContent, BubbleFooter } from "nsh-ascii";
+  Bubble: `import { Bubble, BubbleContent } from "nsh-ascii";
 
-<Bubble direction="outgoing">
-  <BubbleContent>Compiled and ready.</BubbleContent>
-  <BubbleFooter>12:06 / sent</BubbleFooter>
+<Bubble align="end">
+  <BubbleContent text="Compiled and ready." />
 </Bubble>`,
-  Marker: `import { Marker } from "nsh-ascii";
+  Marker: `import { Marker, MarkerContent, MarkerIcon } from "nsh-ascii";
 
-<Marker label="TODAY" time="12:04" rule />`,
-  Message: `import { Message, MessageAvatar, MessageContent, MessageHeader } from "nsh-ascii";
+<Marker>
+  <MarkerIcon icon="git-branch" />
+  <MarkerContent text="Switched to a new branch" />
+</Marker>`,
+  Message: `import { Avatar, Message, MessageAvatar, MessageContent, MessageHeader } from "nsh-ascii";
 
-<Message direction="incoming">
-  <MessageAvatar label="OP" />
+<Message align="start">
+  <MessageAvatar><Avatar fallback="OP" alt="OP" /></MessageAvatar>
   <MessageContent>
-    <MessageHeader name="operator" time="12:04" />
+    <MessageHeader text="operator" />
     The web build is online.
   </MessageContent>
 </Message>`,
@@ -765,37 +767,6 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   Direction: `import { Direction } from "nsh-ascii";
 
 <Direction direction="system">Transcript opened.</Direction>`,
-  TerminalWindow: `import { TerminalWindow } from "nsh-ascii";
-
-<TerminalWindow title="nsh / build" status="RUNNING" prompt="> build --release">
-  Build output
-</TerminalWindow>`,
-  BootSequence: `import { BootSequence } from "nsh-ascii";
-
-<BootSequence
-  progress={78}
-  lines={[
-    { label: "rust", message: "components linked", state: "ok" },
-    { label: "web", message: "waiting for assets", state: "warning" },
-  ]}
-/>`,
-  LogViewer: `import { LogViewer } from "nsh-ascii";
-
-<LogViewer entries={[{ time: "12:04", level: "info", message: "runtime ready" }]} />`,
-  ProcessTable: `import { ProcessTable } from "nsh-ascii";
-
-<ProcessTable
-  rows={[{ id: "001", name: "core", state: "running", progress: 82 }]}
-/>`,
-  StatusDashboard: `import { StatusDashboard } from "nsh-ascii";
-
-<StatusDashboard
-  title="Runtime"
-  metrics={[
-    { label: "CPU", value: "18%", tone: "success" },
-    { label: "QUEUE", value: "03", tone: "warning" },
-  ]}
-/>`,
   DiffView: `import { DiffView } from "nsh-ascii";
 
 <DiffView

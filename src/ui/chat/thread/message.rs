@@ -1,163 +1,194 @@
-//! A composed chat message with avatar, header, bubble content and footer.
+//! A composed chat message with avatar, header, content and footer, after
+//! shadcn/ui's `message.tsx`.
+
+use std::cell::Cell;
+use std::rc::Rc;
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
 
-use super::{BUBBLE_MAX_WIDTH, META};
+/// What a message knows of the parts inside it, for the classes shadcn
+/// writes with `has-*`.
+#[derive(Clone, Copy)]
+pub(crate) struct MessageContext {
+    /// How many [`MessageFooter`]s it holds.
+    pub(crate) footers: Counter,
+    /// How many ghost bubbles it holds.
+    pub(crate) ghosts: Counter,
+}
 
-/// The direction of a [`Message`].
+/// A count of parts inside a part, which shadcn's `has-*` variants ask
+/// about.
+#[derive(Clone, Copy)]
+pub(crate) struct Counter(Signal<u32>);
+
+impl Counter {
+    pub(crate) fn new() -> Self {
+        Counter(signal(0))
+    }
+
+    /// At least one part is counted.
+    pub(crate) fn any(self) -> bool {
+        self.0.get() > 0
+    }
+
+    /// Counts the component being made while `on` holds, until it goes.
+    pub(crate) fn count_while(self, on: impl Fn() -> bool + 'static) {
+        let counted = Rc::new(Cell::new(false));
+        {
+            let counted = counted.clone();
+            effect(move || {
+                let on = on();
+                if on != counted.get() {
+                    counted.set(on);
+                    untracked(|| {
+                        self.0.update(|n| {
+                            if on {
+                                *n += 1
+                            } else {
+                                *n = n.saturating_sub(1)
+                            }
+                        })
+                    });
+                }
+            });
+        }
+        cleanup(move || {
+            if counted.get() {
+                self.0.update(|n| *n = n.saturating_sub(1));
+            }
+        });
+    }
+}
+
+/// Which side a message is on: shadcn's `align`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
-pub enum MessageDirection {
-    /// The other participant.
+pub enum MessageAlign {
+    /// The start (left, right to left: right): the other side's messages.
     #[default]
-    Incoming,
-    /// The current participant.
-    Outgoing,
+    Start,
+    /// The end: the user's own messages, avatar after the content.
+    End,
 }
 
-#[derive(Clone, Copy)]
-struct MessageContext {
-    direction: MessageDirection,
+const GROUP: &str = "flex min-w-0 flex-col gap-2";
+const MESSAGE: &str = "group/message relative flex w-full min-w-0 gap-2 font-mono text-sm \
+    data-align-end:flex-row-reverse";
+const AVATAR: &str = "flex w-fit min-w-8 shrink-0 items-center justify-center self-end \
+    overflow-hidden bg-muted group-data-has-footer/message:-translate-y-8";
+const CONTENT: &str = "flex w-full min-w-0 flex-col gap-2.5 group-data-align-end/message:items-end";
+const HEADER: &str = "flex max-w-full min-w-0 items-center px-3 text-xs font-medium \
+    text-muted-foreground group-data-has-ghost/message:px-0";
+const FOOTER: &str = "flex max-w-full min-w-0 items-center px-3 text-xs font-medium \
+    text-muted-foreground group-data-has-ghost/message:px-0 \
+    group-data-align-end/message:justify-end";
+
+/// Props for [`MessageGroup`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MessageGroupProps {
+    /// The [`Message`]s, one after the other.
+    pub children: Prop<Children>,
 }
 
-fn content_classes(direction: MessageDirection) -> SharedString {
-    cn([
-        BUBBLE_MAX_WIDTH,
-        "flex min-w-0 flex-col gap-1 font-mono text-sm leading-relaxed text-left",
-        match direction {
-            MessageDirection::Incoming => "items-start text-foreground",
-            MessageDirection::Outgoing => "items-end text-foreground",
-        },
-    ])
+/// Consecutive messages of one sender, closer together than the turns of
+/// a conversation.
+#[component]
+pub fn MessageGroup(props: MessageGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .app_class(Some(SharedString::from(GROUP)))
+        .child(props.children)
 }
 
 /// Props for [`Message`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageProps {
-    /// Which side the message sits on.
+    /// `start` (the other side's) or `end` (the user's own).
     #[prop(default)]
-    pub direction: Prop<MessageDirection>,
-    /// Message avatar, header, content and footer.
+    pub align: Prop<MessageAlign>,
+    /// A [`MessageAvatar`] and a [`MessageContent`].
     pub children: Prop<Children>,
 }
 
-/// A complete message row.
+/// One message of a conversation: an avatar beside its content, on the
+/// start or the end side.
 #[component]
 pub fn Message(props: MessageProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    provide_context(MessageContext {
-        direction: props.direction.get_untracked(),
-    });
+    let context = MessageContext {
+        footers: Counter::new(),
+        ghosts: Counter::new(),
+    };
+    provide_context(context);
     view()
-        .flex_row()
-        .items_start()
-        .gap_2()
-        .app_class(move || {
-            Some(SharedString::from(match props.direction.get() {
-                MessageDirection::Incoming => "w-full justify-start",
-                MessageDirection::Outgoing => "w-full flex-row-reverse justify-start",
-            }))
-        })
+        .group_named("message")
+        .app_class(Some(SharedString::from(MESSAGE)))
+        .project_data("align-end", move || props.align.get() == MessageAlign::End)
+        .project_data("has-footer", move || context.footers.any())
+        .project_data("has-ghost", move || context.ghosts.any())
         .child(props.children)
 }
 
-/// A group of messages from the same turn.
-#[component]
-pub fn MessageGroup(
-    props: super::bubble::BubblePartProps,
-    _cx: Scope<NoEvent>,
-) -> impl IntoElement {
-    view()
-        .app_class(Some(SharedString::from("flex w-full flex-col gap-2")))
-        .child(props.children)
+impl MessageElement {
+    /// `.align(MessageAlign::End)`.
+    pub fn end(self) -> Self {
+        self.align(MessageAlign::End)
+    }
+
+    /// `.align(MessageAlign::Start)`.
+    pub fn start(self) -> Self {
+        self.align(MessageAlign::Start)
+    }
 }
 
 /// Props for [`MessageAvatar`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageAvatarProps {
-    /// One or two visible initials.
-    pub label: Prop<Option<SharedString>>,
-    /// The full spoken name.
-    pub accessibility_label: Prop<Option<SharedString>>,
-    /// Uses the accent fill.
-    #[prop(default)]
-    pub accent: Prop<bool>,
+    /// The avatar; empty, it keeps the avatar's width so grouped messages
+    /// line up.
+    pub children: Prop<Children>,
 }
 
-/// A square initials avatar attached to a message.
+/// The sender's avatar, at the bottom of the message, beside its last
+/// bubble (above a footer).
 #[component]
 pub fn MessageAvatar(props: MessageAvatarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let label = props.label;
     view()
-        .role(AccessibilityRole::Image)
-        .label(move || {
-            props
-                .accessibility_label
-                .get()
-                .or_else(|| label.get())
-                .unwrap_or_default()
-        })
-        .app_class(move || {
-            Some(SharedString::from(if props.accent.get() {
-                "flex size-9 shrink-0 items-center justify-center border border-primary \
-                 bg-primary font-mono text-xs font-bold uppercase text-primary-foreground"
-            } else {
-                "flex size-9 shrink-0 items-center justify-center border border-border \
-                 bg-card font-mono text-xs font-bold uppercase text-foreground"
-            }))
-        })
-        .child(dynamic(move || {
-            label.get().map(|value| text(value).into_element())
-        }))
+        .app_class(Some(SharedString::from(AVATAR)))
+        .child(props.children)
 }
 
 /// Props for [`MessageContent`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageContentProps {
-    /// A bubble group laid out in this message column.
-    pub bubble: Prop<Option<Slot>>,
-    /// Message header, body and footer.
+    /// The message's parts: a header, bubbles, attachments, a footer.
     pub children: Prop<Children>,
 }
 
-/// The message column: a header, bubbles or attachments, and a footer.
+/// The column of a message's parts, at the message's side.
 #[component]
 pub fn MessageContent(props: MessageContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let direction = use_context::<MessageContext>()
-        .map_or(MessageDirection::Incoming, |context| context.direction);
     view()
-        .app_class(Some(content_classes(direction)))
-        .child(props.bubble.place(|slot| slot))
+        .app_class(Some(SharedString::from(CONTENT)))
         .child(props.children)
 }
 
 /// Props for [`MessageHeader`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageHeaderProps {
-    /// The author name.
-    pub name: Prop<Option<SharedString>>,
-    /// The message time.
-    pub time: Prop<Option<SharedString>>,
-    /// Additional metadata.
+    /// The text: the sender's name.
+    pub text: Prop<Option<SharedString>>,
+    /// Content after the text.
     pub children: Prop<Children>,
 }
 
-/// The author and time above message content.
+/// A line above a message's bubbles: who sent it.
 #[component]
 pub fn MessageHeader(props: MessageHeaderProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let name = props.name;
-    let time = props.time;
     view()
-        .flex_row()
-        .items_center()
-        .gap_2()
-        .app_class(Some(SharedString::from(META)))
+        .app_class(Some(SharedString::from(HEADER)))
         .child(dynamic(move || {
-            name.get().map(|value| text(value).into_element())
-        }))
-        .child(dynamic(move || {
-            time.get().map(|value| text(value).into_element())
+            props.text.get().map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -165,23 +196,23 @@ pub fn MessageHeader(props: MessageHeaderProps, _cx: Scope<NoEvent>) -> impl Int
 /// Props for [`MessageFooter`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MessageFooterProps {
-    /// Status or time text.
-    pub status: Prop<Option<SharedString>>,
-    /// Additional metadata.
+    /// The text: "Delivered", "Read".
+    pub text: Prop<Option<SharedString>>,
+    /// Content after the text: actions, a status.
     pub children: Prop<Children>,
 }
 
-/// Metadata below message content.
+/// A line under a message's bubbles: its status or its actions. The
+/// message's avatar moves up to the bubbles above it.
 #[component]
 pub fn MessageFooter(props: MessageFooterProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let status = props.status;
+    if let Some(message) = use_context::<MessageContext>() {
+        message.footers.count_while(|| true);
+    }
     view()
-        .flex_row()
-        .items_center()
-        .gap_2()
-        .app_class(Some(SharedString::from(META)))
+        .app_class(Some(SharedString::from(FOOTER)))
         .child(dynamic(move || {
-            status.get().map(|value| text(value).into_element())
+            props.text.get().map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
@@ -206,27 +237,8 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut classes = vec![
-            content_classes(MessageDirection::Incoming),
-            content_classes(MessageDirection::Outgoing),
-        ];
-        classes.push(SharedString::from(
-            "w-full justify-start w-full flex-row-reverse justify-start",
-        ));
-        classes.push(SharedString::from(
-            "flex size-9 shrink-0 items-center justify-center border border-primary \
-             bg-primary font-mono text-xs font-bold uppercase text-primary-foreground",
-        ));
-        classes.push(SharedString::from(
-            "flex size-9 shrink-0 items-center justify-center border border-border \
-             bg-card font-mono text-xs font-bold uppercase text-foreground",
-        ));
-        classes.push(SharedString::from(META));
-        classes.push(SharedString::from(BUBBLE_MAX_WIDTH));
-        let unknown: Vec<_> = classes
-            .iter()
-            .flat_map(|class| crate::cn::unknown_classes(class.as_ref()))
-            .collect();
+        let all = cn([GROUP, MESSAGE, AVATAR, CONTENT, HEADER, FOOTER]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

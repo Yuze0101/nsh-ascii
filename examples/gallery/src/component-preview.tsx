@@ -16,7 +16,6 @@ import {
   Avatar,
   AvatarBadge,
   Badge,
-  BootSequence,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -68,6 +67,8 @@ import {
   Label,
   Line,
   Marker,
+  MarkerContent,
+  MarkerIcon,
   MenuButton,
   Menubar,
   MenubarItem,
@@ -104,7 +105,6 @@ import {
   Slider,
   Spinner,
   Stat,
-  StatusDashboard,
   StatusLine,
   Stepper,
   Switch,
@@ -144,7 +144,6 @@ const FAMILY_GLYPH: Record<Family, string> = {
   Data: "▥",
   Documents: "¶",
   Workspace: "⊞",
-  Recipes: "⌘",
   ASCII: "█",
   Motion: "⠿",
 };
@@ -227,15 +226,6 @@ const FAMILY_BACKDROP: Record<Family, string> = {
     "├──────────┴─────────────────────────────┤",
     "│ > TERMINAL_                             │",
     "└────────────────────────────────────────┘",
-  ].join("\n"),
-  Recipes: [
-    "[OK] native ready  [> ] tsx emit  [! ] web wait",
-    "12:04:01 INFO  ░░░░░░░░░░░░░░░░░░░░░░",
-    "12:04:02 WARN  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
-    "▰▰▰▰▰▰▰▱▱▱ 70%   PID 001  READY  82%",
-    "┌────┬──────┬────────┬──────┬────────┐",
-    "│001 │ core │ RUNNING│ 82%  │ ░░░░░ │",
-    "└────┴──────┴────────┴──────┴────────┘",
   ].join("\n"),
   ASCII: [
     "╔═════╦═════╦═════╦═════╦═════╦═════╗",
@@ -413,13 +403,13 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink label="docs" href="#/components" />
+              <BreadcrumbLink label="docs" href="/components" />
             </BreadcrumbItem>
             <BreadcrumbItem>
               <BreadcrumbSeparator symbol="::" />
             </BreadcrumbItem>
             <BreadcrumbItem>
-              <BreadcrumbLink label="components" href="#/components" />
+              <BreadcrumbLink label="components" href="/components" />
             </BreadcrumbItem>
             <BreadcrumbItem>
               <BreadcrumbSeparator />
@@ -1066,28 +1056,24 @@ function PreviewBody(props: { name: string }): JSX.Element {
       );
     case "Message":
       return (
-        <Message direction="incoming" class="w-full">
-          <MessageAvatar label="OP" />
-          <MessageContent
-            bubble={
-              <Bubble tone="muted">
+        <Message align="start" class="w-full">
+          <MessageAvatar><Avatar fallback="OP" alt="OP" /></MessageAvatar>
+          <MessageContent><Bubble variant="muted">
                 <BubbleContent>
                   <Text class="font-mono text-[11px]">Build is ready.</Text>
                 </BubbleContent>
-              </Bubble>
-            }
-          />
+              </Bubble></MessageContent>
         </Message>
       );
     case "Bubble":
       return (
         <View class="w-full gap-2">
-          <Bubble direction="outgoing">
+          <Bubble align="end">
             <BubbleContent>
               <Text class="font-mono text-[11px]">Ship it.</Text>
             </BubbleContent>
           </Bubble>
-          <Bubble tone="muted">
+          <Bubble variant="muted">
             <BubbleContent>
               <Text class="font-mono text-[11px]">Checks passed.</Text>
             </BubbleContent>
@@ -1107,8 +1093,13 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Marker":
       return (
         <View class="w-full gap-2">
-          <Marker label="TODAY" time="12:04" rule />
-          <Marker label="BUILD READY" rule={false} />
+          <Marker>
+            <MarkerIcon icon="git-branch" />
+            <MarkerContent text="Switched to a new branch" />
+          </Marker>
+          <Marker variant="separator">
+            <MarkerContent text="TODAY" />
+          </Marker>
         </View>
       );
     case "AsciiRule":
@@ -1329,89 +1320,6 @@ function PreviewBody(props: { name: string }): JSX.Element {
             <Cursor mode="block" />
           </View>
         </View>
-      );
-    case "TerminalWindow":
-      return (
-        <View class="w-full overflow-hidden border border-border bg-card">
-          <View class="flex-row items-center justify-between bg-foreground px-2 py-1">
-            <Text class="font-mono text-[11px] font-bold text-background">:: NSH / BUILD</Text>
-            <Badge label="READY" variant="outline" />
-          </View>
-          <View class="p-2">
-            <Text class="font-mono text-[11px]">14.9 MB / 25 tests passed</Text>
-          </View>
-          <View class="flex-row items-center justify-between border-t border-border px-2 py-1">
-            <Text class="font-mono text-[11px] text-muted-foreground">{"> nsh package"}</Text>
-            <Cursor mode="block" />
-          </View>
-        </View>
-      );
-    case "BootSequence":
-      return (
-        <BootSequence
-          progress={78}
-          lines={[
-            { label: "native", message: "ready", state: "ok" },
-            { label: "rust", message: "linked", state: "ok" },
-            { label: "tsx", message: "emitted", state: "active" },
-            { label: "web", message: "waiting", state: "warning" },
-          ]}
-          class="w-full"
-        />
-      );
-    case "LogViewer":
-      return (
-        <View class="w-full gap-1.5 border border-border bg-card p-2">
-          <View class="flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">12:04</Text>
-            <Badge label="ok" variant="accent" />
-            <Text class="font-mono text-[11px] font-bold">ready</Text>
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">12:05</Text>
-            <Badge label="warn" variant="outline" />
-            <Text class="font-mono text-[11px] text-muted-foreground">docs</Text>
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">12:06</Text>
-            <Badge label="ok" variant="accent" />
-            <Text class="font-mono text-[11px] font-bold">live</Text>
-          </View>
-        </View>
-      );
-    case "ProcessTable":
-      return (
-        <View class="w-full gap-1.5 border border-border bg-card p-2">
-          <View class="flex-row items-center gap-2">
-            <Text class="w-8 font-mono text-[11px] font-bold text-muted-foreground">PID</Text>
-            <Text class="flex-1 font-mono text-[11px] font-bold text-muted-foreground">NAME</Text>
-            <Text class="font-mono text-[11px] font-bold text-muted-foreground">STATE</Text>
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text class="w-8 font-mono text-[11px] font-bold">001</Text>
-            <Text class="flex-1 font-mono text-[11px] font-bold">core</Text>
-            <Badge label="run" variant="outline" />
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text class="w-8 font-mono text-[11px] font-bold">002</Text>
-            <Text class="flex-1 font-mono text-[11px] font-bold">ascii</Text>
-            <Badge label="ready" variant="accent" />
-          </View>
-        </View>
-      );
-    case "StatusDashboard":
-      return (
-        <StatusDashboard
-          eyebrow="SYSTEM / HEALTH"
-          title="Runtime"
-          progress={82}
-          metrics={[
-            { label: "CPU", value: "18%", tone: "success" },
-            { label: "QUEUE", value: "03", tone: "warning" },
-            { label: "ERRORS", value: "00", tone: "muted" },
-          ]}
-          class="w-full"
-        />
       );
     case "PixelMotion":
       return (

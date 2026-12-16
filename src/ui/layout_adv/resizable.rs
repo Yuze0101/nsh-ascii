@@ -44,7 +44,7 @@ const GRIP_ROW: &str = "flex flex-row gap-0.5";
 const GRIP_DOT: &str = "size-0.5 shrink-0 bg-muted-foreground transition-colors \
     group-hover:bg-primary group-active:bg-primary";
 
-fn matrix_grip(axis: Axis) -> AnyElement {
+pub(crate) fn matrix_grip(axis: Axis) -> AnyElement {
     let horizontal = axis == Axis::Vertical;
     let frame = if horizontal {
         GRIP_FRAME_HORIZONTAL

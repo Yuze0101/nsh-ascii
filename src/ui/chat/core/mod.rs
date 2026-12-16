@@ -20,8 +20,8 @@ pub use direction::{
     DirectionProviderElement, DirectionProviderProps, TextDirection, use_direction,
 };
 pub use marker::{
-    Marker, MarkerContent, MarkerContentElement, MarkerContentProps, MarkerElement, MarkerIcon,
-    MarkerIconElement, MarkerIconProps, MarkerProps, MarkerTone,
+    Marker, MarkerContent, MarkerContentElement, MarkerContentProps, MarkerElement, MarkerEvent,
+    MarkerIcon, MarkerIconElement, MarkerIconProps, MarkerProps, MarkerVariant,
 };
 pub use trace::{
     Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleContentElement,
@@ -44,7 +44,11 @@ pub fn direction(direction: ChatDirection) -> DirectionElement {
 
 /// A timeline or status marker.
 pub fn marker(label: impl Into<SharedString>) -> MarkerElement {
-    marker::marker().label(Some(label.into()))
+    marker::marker().child(
+        marker::marker_content()
+            .text(Some(label.into()))
+            .into_element(),
+    )
 }
 
 #[cfg(test)]

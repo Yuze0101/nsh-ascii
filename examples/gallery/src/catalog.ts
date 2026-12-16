@@ -9,7 +9,6 @@ export const families = [
   "Data",
   "Documents",
   "Workspace",
-  "Recipes",
   "ASCII",
   "Motion",
 ] as const;
@@ -347,11 +346,6 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("MessageScroller", "Chat", "A bounded transcript with native scrolling.", "terminal", ["05"]),
   entry("Direction", "Chat", "Incoming, outgoing and system conversation direction.", "terminal", ["05"]),
 
-  entry("TerminalWindow", "Recipes", "Window chrome, prompt, status and actions.", "terminal", ["01"]),
-  entry("BootSequence", "Recipes", "A sequenced log of startup phases and states.", "terminal", ["04"]),
-  entry("LogViewer", "Recipes", "A dense, stable log stream with semantic levels.", "terminal", ["04"]),
-  entry("ProcessTable", "Recipes", "Processes, state badges and progress in one grid.", "terminal", ["04"]),
-  entry("StatusDashboard", "Recipes", "Metrics, queue health and progress in one panel.", "terminal", ["04"]),
 
   entry(
     "PixelMotion",
@@ -499,11 +493,6 @@ const referenceFamily: Record<string, Family> = {
   Message: "Chat",
   MessageScroller: "Chat",
   Direction: "Chat",
-  TerminalWindow: "Recipes",
-  BootSequence: "Recipes",
-  LogViewer: "Recipes",
-  ProcessTable: "Recipes",
-  StatusDashboard: "Recipes",
   NavStack: "Layout",
   NavPage: "Layout",
   Stepper: "Layout",
@@ -684,9 +673,6 @@ export const familyArt: Record<Family, string> = {
   Chat: `OP 12:04
 +-- message --+
 | delivered   |`,
-  Recipes: `12:04:01 INFO
-12:04:02 OK
-[###.......]`,
   Layout: `ROOT / DOCS / [HERE]
 > TAB | TAB | TAB`,
   ASCII: ` .  .  .  .  .
@@ -928,18 +914,6 @@ OP ... ME ...`,
   Direction: `SYSTEM
 INCOMING ->
 OUTGOING <-`,
-  TerminalWindow: `:: NSH / BUILD
-> build --release
-[ RUNNING ]`,
-  BootSequence: `[OK] native
-[> ] tsx
-[! ] web`,
-  LogViewer: `12:04 INFO ready
-12:05 WARN docs`,
-  ProcessTable: `PID NAME  STATE   %
-001 core  READY  82`,
-  StatusDashboard: `CPU 18% | MEM 64MB
-QUEUE 03 | ERR 00`,
 };
 
 export function previewArt(item: CatalogEntry): string {

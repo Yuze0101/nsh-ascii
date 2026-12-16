@@ -3,16 +3,17 @@ import {
   AsciiFrame,
   AsciiMeter,
   Attachment,
+  Avatar,
   Badge,
   BootSequence,
   Bubble,
   BubbleContent,
-  BubbleFooter,
   Button,
   Direction,
   Input,
   LogViewer,
   Marker,
+  MarkerContent,
   Message,
   MessageAvatar,
   MessageContent,
@@ -223,22 +224,28 @@ export function Terminal() {
             <MessageScroller accessibilityLabel="Build chat" class="h-[340px]">
               <View class="gap-4">
                 <Direction direction="system">
-                  <Marker label="TODAY" time="12:04" rule />
+                  <Marker variant="separator">
+                    <MarkerContent text="TODAY" />
+                  </Marker>
                 </Direction>
-                <Message direction="incoming">
-                  <MessageAvatar label="OP" />
+                <Message align="start">
+                  <MessageAvatar><Avatar fallback="OP" alt="OP" /></MessageAvatar>
                   <MessageContent>
-                    <MessageHeader name="operator" time="12:04" />
+                    <MessageHeader text="operator">
+                      <Text class="font-mono text-[11px] text-muted-foreground">12:04</Text>
+                    </MessageHeader>
                     <Text class="text-sm">The web build is online. Native behavior is intact.</Text>
-                    <MessageFooter status="delivered" />
+                    <MessageFooter text="delivered" />
                   </MessageContent>
                 </Message>
-                <Message direction="outgoing">
-                  <MessageAvatar label="ME" accent />
+                <Message align="end">
+                  <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
                   <MessageContent>
-                    <MessageHeader name="you" time="12:05" />
+                    <MessageHeader text="you">
+                      <Text class="font-mono text-[11px] text-muted-foreground">12:05</Text>
+                    </MessageHeader>
                     <Text class="text-sm">Run the overlay and menu audit next.</Text>
-                    <MessageFooter status="read" />
+                    <MessageFooter text="read" />
                   </MessageContent>
                 </Message>
               </View>
@@ -247,13 +254,10 @@ export function Terminal() {
           <View class="min-w-[280px] flex-1 gap-4">
             <Card>
               <CodeLabel>BUBBLE / OUTGOING</CodeLabel>
-              <Bubble direction="outgoing" tone="accent">
+              <Bubble align="end">
                 <BubbleContent>
                   <Text class="text-sm">Compiled and ready for review.</Text>
                 </BubbleContent>
-                <BubbleFooter>
-                  <Text>12:06 / sent</Text>
-                </BubbleFooter>
               </Bubble>
             </Card>
             <Attachment

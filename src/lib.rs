@@ -156,8 +156,6 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::chat::core::trace::TraceCollapsibleContent>();
     registry.register::<crate::ui::chat::thread::bubble::Bubble>();
     registry.register::<crate::ui::chat::thread::bubble::BubbleContent>();
-    registry.register::<crate::ui::chat::thread::bubble::BubbleHeader>();
-    registry.register::<crate::ui::chat::thread::bubble::BubbleFooter>();
     registry.register::<crate::ui::chat::thread::bubble::BubbleGroup>();
     registry.register::<crate::ui::chat::thread::bubble::BubbleReactions>();
     registry.register::<crate::ui::chat::thread::message::Message>();

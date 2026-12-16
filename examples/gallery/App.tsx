@@ -83,8 +83,12 @@ interface AppAddress {
 }
 
 function readAddress(url: string | null): AppAddress {
-  const hash = url?.split("#")[1] ?? "";
-  const parts = hash.replace(/^\/?/, "").split("/").filter(Boolean);
+  const path = (url ?? "")
+    .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/]*/, "")
+    .split("#")[0]
+    .split("?")[0]
+    .replace(/^\/+|\/+$/g, "");
+  const parts = path.split("/").filter(Boolean);
   if (parts[0] === "components") {
     const filter = families.find((family) => family.toLowerCase() === parts[1]?.toLowerCase());
     return { route: "components", filter: filter ?? "All" };
@@ -110,7 +114,7 @@ function readAddress(url: string | null): AppAddress {
 }
 
 function componentPath(id: string, tab: DetailTab) {
-  return `#/c/${id}${tab === "preview" ? "" : `/${tab}`}`;
+  return `/c/${id}${tab === "preview" ? "" : `/${tab}`}`;
 }
 
 let applyAddress: ((url: string) => void) | null = null;
@@ -160,7 +164,7 @@ const playgroundPages: {
   },
 ];
 
-const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "TerminalWindow"];
+const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "Tabs"];
 
 const componentById = new Map(componentGroups.map((item) => [item.id, item]));
 const componentByName = new Map(componentGroups.map((item) => [item.name, item]));
@@ -1191,24 +1195,24 @@ function App() {
     shownPages[0];
 
   const showIntro = () => {
-    remember("#/");
+    remember("/");
     resetScroll();
     route.set("intro");
   };
   const showComponents = () => {
     filter.set("All");
-    remember("#/components");
+    remember("/components");
     resetScroll();
     route.set("components");
   };
   const showIcons = () => {
-    remember("#/icons");
+    remember("/icons");
     resetScroll();
     route.set("icons");
   };
   const showFilter = (family: string) => {
     filter.set(family);
-    remember(family === "All" ? "#/components" : `#/components/${family.toLowerCase()}`);
+    remember(family === "All" ? "/components" : `/components/${family.toLowerCase()}`);
     resetScroll();
     route.set("components");
   };
@@ -1221,7 +1225,7 @@ function App() {
     route.set("component");
   };
   const showPlayground = (id: PageId, section?: string) => {
-    remember(`#/playground/${id}${section ? `/${section}` : ""}`);
+    remember(`/playground/${id}${section ? `/${section}` : ""}`);
     resetScroll();
     playgroundFocus.set(section ?? null);
     playground.set(id);

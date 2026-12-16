@@ -12,14 +12,15 @@ pub(super) const META: &str = "flex flex-row flex-wrap items-center gap-2 font-m
     text-[11px] font-bold uppercase tracking-widest opacity-70";
 
 pub use bubble::{
-    Bubble, BubbleContent, BubbleDirection, BubbleElement, BubbleFooter, BubbleGroup,
-    BubbleGroupElement, BubbleHeader, BubblePartProps, BubbleProps, BubbleReactions,
-    BubbleReactionsElement, BubbleTone,
+    Bubble, BubbleAlign, BubbleContent, BubbleContentEvent, BubbleContentProps, BubbleElement,
+    BubbleGroup, BubbleGroupElement, BubbleGroupProps, BubbleProps, BubbleReactions,
+    BubbleReactionsAlign, BubbleReactionsElement, BubbleReactionsProps, BubbleReactionsSide,
+    BubbleVariant,
 };
 pub use message::{
-    Message, MessageAvatar, MessageAvatarProps, MessageContent, MessageContentProps,
-    MessageDirection, MessageElement, MessageFooter, MessageFooterProps, MessageGroup,
-    MessageGroupElement, MessageHeader, MessageHeaderProps, MessageProps,
+    Message, MessageAlign, MessageAvatar, MessageAvatarProps, MessageContent, MessageContentProps,
+    MessageElement, MessageFooter, MessageFooterProps, MessageGroup, MessageGroupElement,
+    MessageHeader, MessageHeaderProps, MessageProps,
 };
 pub use message_scroller::{
     MessageScroller, MessageScrollerButton, MessageScrollerButtonElement, MessageScrollerContent,

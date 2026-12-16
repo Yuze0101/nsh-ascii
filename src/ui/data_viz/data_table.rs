@@ -37,7 +37,7 @@ const TABLE_BORDER: f32 = 4.0;
 const MIN_HEIGHT: f32 = 68.0;
 const MAX_HEIGHT: f32 = 320.0;
 
-const HEADER: &str = "bg-foreground text-background";
+const HEADER: &str = "bg-muted text-muted-foreground";
 const GROUP_CELL: &str = "border-r border-b border-border px-2 py-1 text-[11px] font-bold";
 const HEADER_CELL: &str = "border-r border-b border-border px-2 py-1 text-[11px] font-bold";
 const HEADER_CONTENT: &str = "flex flex-row items-center justify-between gap-2";
@@ -51,7 +51,7 @@ const RESIZE_HANDLE: &str = "bg-border";
 const MOVE_INDICATOR: &str = "bg-primary";
 const ROW: &str = "border-b border-border";
 const ROW_ODD: &str = "bg-muted/30";
-const ROW_HOVER: &str = "bg-accent/40";
+const ROW_HOVER: &str = "bg-muted/50";
 const ROW_SELECTED: &str = "bg-accent text-accent-foreground";
 const ROW_ACTIVE: &str = "outline outline-1 outline-primary";
 const CELL: &str = "border-r border-border px-2 py-1 text-xs";
@@ -61,7 +61,7 @@ const CELL_COLUMN_SELECTED: &str = "bg-accent/30";
 const ROW_HEADER: &str =
     "border-r border-b border-border bg-muted px-2 text-xs text-muted-foreground";
 const ROW_HEADER_HIGHLIGHTED: &str = "bg-accent text-accent-foreground";
-const ROW_HEADER_CORNER: &str = "border-r border-b border-border bg-foreground";
+const ROW_HEADER_CORNER: &str = "border-r border-b border-border bg-muted";
 const FIXED_EDGE: &str = "border-r border-border";
 const SELECTION_FILL: &str = "bg-accent/40";
 const SELECTION_OUTLINE: &str = "border border-primary";

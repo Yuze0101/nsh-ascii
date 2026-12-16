@@ -143,20 +143,91 @@ function TextDemo() {
   );
 }
 
+function DockPanelContent(props: { panel: DockPanel }) {
+  if (props.panel.id === "files") {
+    const files = ["dock_area.rs", "tabs.rs", "tree.rs", "README.md"];
+    return (
+      <View class="h-full w-full flex-col gap-1 p-2">
+        <Text class="px-2 pb-1 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+          Explorer
+        </Text>
+        {files.map((file, index) => (
+          <View
+            class={`flex-row items-center gap-2 px-2 py-1.5 font-mono text-xs ${
+              index === 0 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+            }`}
+          >
+            <Text>{index === 0 ? ">" : " "}</Text>
+            <Text class="truncate">{file}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
+  if (props.panel.id === "preview") {
+    return (
+      <View class="h-full w-full flex-col gap-2 p-4">
+        <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+          Preview
+        </Text>
+        <View class="gap-1 border border-border bg-background p-3">
+          <Text class="font-mono text-xs text-foreground">{`fn main() {`}</Text>
+          <Text class="font-mono text-xs text-accent-foreground">{`    dock_area::render();`}</Text>
+          <Text class="font-mono text-xs text-foreground">{`}`}</Text>
+        </View>
+      </View>
+    );
+  }
+  if (props.panel.id === "output") {
+    return (
+      <View class="h-full w-full flex-col gap-1 p-2">
+        <Text class="px-2 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+          Output
+        </Text>
+        <Text class="px-2 font-mono text-[11px] text-muted-foreground">{`> cargo check --workspace`}</Text>
+        <Text class="px-2 font-mono text-[11px] text-foreground">{`  finished in 0.42s`}</Text>
+      </View>
+    );
+  }
+  return (
+    <View class="h-full w-full flex-col gap-3 p-4">
+      <View class="flex-row items-center justify-between">
+        <Text class="font-mono text-xs font-bold text-foreground">Release notes</Text>
+        <Badge label="draft" variant="outline" />
+      </View>
+      <Text class="font-mono text-xs leading-relaxed text-muted-foreground">
+        Drag tabs between groups, resize the split, or use a narrow window for compact mode.
+      </Text>
+      <View class="gap-1 border-l-2 border-primary pl-3">
+        <Text class="font-mono text-[11px] text-foreground">{`- dock tabs keep their state`}</Text>
+        <Text class="font-mono text-[11px] text-foreground">{`- splits resize with matrix handles`}</Text>
+        <Text class="font-mono text-[11px] text-foreground">{`- compact width turns docks into sheets`}</Text>
+      </View>
+    </View>
+  );
+}
+
 function DockDemo() {
   return (
     <DemoFrame label="WORKSPACE / DOCK AREA">
       <DockArea
-        class="h-[320px]"
+        class="h-[340px]"
         defaultLayout={{
           center: {
-            type: "tabs",
-            panels: ["notes", "preview"],
-            activeIndex: 0,
+            type: "split",
+            axis: "horizontal",
+            children: [
+              { type: "tabs", panels: ["notes"], activeIndex: 0 },
+              { type: "tabs", panels: ["preview"], activeIndex: 0 },
+            ],
           },
           left: {
-            layout: { type: "tabs", panels: ["files"] },
-            size: 180,
+            layout: { type: "tabs", panels: ["files"], activeIndex: 0 },
+            size: 190,
+          },
+          bottom: {
+            layout: { type: "tabs", panels: ["output"], activeIndex: 0 },
+            size: 110,
           },
         }}
         renderTab={(tab: DockTab) => (
@@ -164,16 +235,7 @@ function DockDemo() {
             {tab.panel}
           </Text>
         )}
-        renderPanel={(panel: DockPanel) => (
-          <View class="h-full w-full flex-col gap-2 p-3">
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              {`PANEL / ${panel.id}`}
-            </Text>
-            <Text class="font-mono text-xs text-foreground">
-              Drag the tab, resize the split, or use a narrow window for compact mode.
-            </Text>
-          </View>
-        )}
+        renderPanel={(panel: DockPanel) => <DockPanelContent panel={panel} />}
       />
     </DemoFrame>
   );

@@ -34,7 +34,6 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   Badge,
-  BootSequence,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -43,7 +42,6 @@ import {
   BreadcrumbSeparator,
   Bubble,
   BubbleContent,
-  BubbleFooter,
   BubbleGroup,
   BubbleReactions,
   Button,
@@ -162,7 +160,6 @@ import {
   Kbd,
   KbdGroup,
   Label,
-  LogViewer,
   Marker,
   MarkerContent,
   MarkerIcon,
@@ -198,7 +195,6 @@ import {
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
-  ProcessTable,
   Progress,
   Radio,
   RadioGroup,
@@ -256,7 +252,6 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
   SplitView,
-  StatusDashboard,
   StatusLine,
   Stepper,
   Switch,
@@ -271,7 +266,6 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  TerminalWindow,
   Textarea,
   TimeField,
   Toast,
@@ -4284,30 +4278,49 @@ function DataDemo(props: { kind: string }) {
       );
     case "Tree":
       return (
-        <View class="max-w-[420px]">
-          <Tree
-            accessibilityLabel="Project source tree"
-            defaultExpanded={["src", "ui"]}
-            defaultSelected="data"
-            items={[
-              {
-                id: "src",
-                label: "src",
-                children: [
+        <View class="w-full gap-4">
+          <MatrixPanel title="Project files" note="EXPAND / COLLAPSE / SELECT">
+            <View class="w-full max-w-[420px]">
+              <Tree
+                accessibilityLabel="Project source tree"
+                defaultExpanded={["src", "ui", "data"]}
+                defaultSelected="tree"
+                items={[
                   {
-                    id: "ui",
-                    label: "ui",
+                    id: "src",
+                    label: "src",
                     children: [
-                      { id: "data", label: "data" },
-                      { id: "display", label: "display" },
+                      {
+                        id: "ui",
+                        label: "ui",
+                        children: [
+                          {
+                            id: "data",
+                            label: "data",
+                            children: [
+                              { id: "tree", label: "tree.rs" },
+                              { id: "data-table", label: "data_table.rs" },
+                            ],
+                          },
+                          { id: "display", label: "display" },
+                        ],
+                      },
+                      { id: "lib", label: "lib.rs" },
                     ],
                   },
-                  { id: "lib", label: "lib.rs" },
-                ],
-              },
-              { id: "docs", label: "docs" },
-            ]}
-          />
+                  {
+                    id: "docs",
+                    label: "docs",
+                    children: [
+                      { id: "readme", label: "README.md" },
+                      { id: "design", label: "DESIGN.md" },
+                    ],
+                  },
+                  { id: "tests", label: "tests" },
+                ]}
+              />
+            </View>
+          </MatrixPanel>
         </View>
       );
     default:
@@ -4320,7 +4333,8 @@ function ChatDemo(props: { kind: string }) {
     case "Attachment":
       return (
         <View class="w-full gap-4">
-          <View class="w-full flex-col gap-4 lg:flex-row">
+          <View class="w-full flex-col gap-4 lg:flex-row lg:items-start">
+            <View class="min-w-0 flex-1">
             <MatrixPanel title="File states" note="READY / UPLOADING / ERROR">
               <View class="w-full max-w-[420px] gap-2">
                 <Attachment name="selected-file.pdf" meta="PDF / 2.4 MB" glyph="PDF" status="ready" />
@@ -4335,6 +4349,8 @@ function ChatDemo(props: { kind: string }) {
                 </Attachment>
               </View>
             </MatrixPanel>
+            </View>
+            <View class="min-w-0 flex-1">
             <MatrixPanel title="Structured file" note="MEDIA / CONTENT / ACTION">
               <View class="w-full max-w-[420px] gap-2">
                 <Attachment
@@ -4372,6 +4388,7 @@ function ChatDemo(props: { kind: string }) {
                 />
               </View>
             </MatrixPanel>
+            </View>
           </View>
           <MatrixPanel title="Media group" note="VERTICAL TILES / HORIZONTAL SCROLL">
             <AttachmentGroup>
@@ -4423,18 +4440,18 @@ function ChatDemo(props: { kind: string }) {
         <View class="w-full gap-4">
           <MatrixPanel title="Conversation" note="GROUPED / REACTIONS / DELIVERY">
             <View class="w-full max-w-[560px] gap-3">
-              <Bubble direction="outgoing">
+              <Bubble align="end">
                 <BubbleContent>
                   <Text class="text-sm">Hey there. What is up?</Text>
                 </BubbleContent>
               </Bubble>
               <BubbleGroup>
-                <Bubble tone="muted">
+                <Bubble variant="muted">
                   <BubbleContent>
                     <Text class="text-sm">Want to see chat bubbles?</Text>
                   </BubbleContent>
                 </Bubble>
-                <Bubble tone="muted">
+                <Bubble variant="muted">
                   <BubbleContent>
                     <Text class="text-sm">I can group messages, switch sides, and keep the thread easy to scan.</Text>
                   </BubbleContent>
@@ -4443,13 +4460,10 @@ function ChatDemo(props: { kind: string }) {
                   </BubbleReactions>
                 </Bubble>
               </BubbleGroup>
-              <Bubble direction="outgoing">
+              <Bubble align="end">
                 <BubbleContent>
                   <Text class="text-sm">Sure. Hit me with the best demo.</Text>
                 </BubbleContent>
-                <BubbleFooter>
-                  <Text>12:06 / delivered</Text>
-                </BubbleFooter>
               </Bubble>
             </View>
           </MatrixPanel>
@@ -4460,32 +4474,32 @@ function ChatDemo(props: { kind: string }) {
                   <Text class="text-sm">Default bubble</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble direction="outgoing" tone="secondary">
+              <Bubble variant="secondary" align="end">
                 <BubbleContent>
                   <Text class="text-sm">Secondary bubble</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble tone="muted">
+              <Bubble variant="muted">
                 <BubbleContent>
                   <Text class="text-sm">Muted bubble</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble direction="outgoing" tone="tinted">
+              <Bubble variant="tinted" align="end">
                 <BubbleContent>
                   <Text class="text-sm">Tinted bubble</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble tone="outline">
+              <Bubble variant="outline">
                 <BubbleContent>
                   <Text class="text-sm">Outline bubble</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble tone="ghost">
+              <Bubble variant="ghost">
                 <BubbleContent>
                   <Text class="text-sm">Ghost bubble for assistant text without a frame.</Text>
                 </BubbleContent>
               </Bubble>
-              <Bubble direction="outgoing" tone="danger">
+              <Bubble variant="destructive" align="end">
                 <BubbleContent>
                   <Text class="text-sm">Destructive bubble</Text>
                 </BubbleContent>
@@ -4500,88 +4514,106 @@ function ChatDemo(props: { kind: string }) {
     case "Marker":
       return (
         <View class="w-full gap-4">
-          <MatrixPanel title="Default" note="ICON / NOTE / RULE">
-            <View class="w-full max-w-[560px] gap-3">
-              <Marker label="">
-                <MarkerIcon>
-                  <Text class="font-mono text-[11px] font-bold">[G]</Text>
-                </MarkerIcon>
-                <MarkerContent text="Switched to a new branch" />
-              </Marker>
-              <Marker label="TODAY" time="12:04" rule />
-              <Marker label="BUILD READY" time="12:06" rule={false} />
-              <Marker label="Conversation compacted" rule />
+          <View class="w-full flex-col gap-4 lg:flex-row lg:items-start">
+            <View class="min-w-0 flex-1">
+              <MatrixPanel title="Default" note="ICON / STATUS / SEPARATOR">
+                <View class="w-full max-w-[560px] gap-4">
+                  <Marker>
+                    <MarkerIcon icon="git-branch" />
+                    <MarkerContent text="Switched to a new branch" />
+                  </Marker>
+                  <Marker>
+                    <MarkerIcon icon="loader" />
+                    <MarkerContent text="Thinking..." />
+                  </Marker>
+                  <Marker variant="separator">
+                    <MarkerContent text="Conversation compacted" />
+                  </Marker>
+                  <Marker>
+                    <MarkerIcon icon="search" />
+                    <MarkerContent text="Explored 4 files" />
+                  </Marker>
+                  <Marker>
+                    <MarkerContent text="A default marker for inline notes." />
+                  </Marker>
+                  <Marker variant="border">
+                    <MarkerContent text="A border marker for row boundaries." />
+                  </Marker>
+                </View>
+              </MatrixPanel>
             </View>
-          </MatrixPanel>
-          <MatrixPanel title="States" note="BORDER / LINK / DANGER">
-            <View class="w-full max-w-[560px] gap-2">
-              <View class="border-b border-border pb-2">
-                <Marker label="Switched to release-candidate" rule={false} />
-              </View>
-              <View class="border-b border-border pb-2">
-                <Marker label="Reviewed 8 related files" rule={false} />
-              </View>
-              <Marker label="[L] View the pull request" rule={false} tone="accent" />
-              <Marker label="[R] Revert this change" rule={false} />
-              <Marker label="Upload failed" rule={false} tone="danger" />
+            <View class="min-w-0 flex-1">
+              <MatrixPanel title="States" note="BORDER / LINK / PRESSABLE">
+                <View class="w-full max-w-[560px] gap-3">
+                  <Marker variant="border">
+                    <MarkerIcon icon="git-branch" />
+                    <MarkerContent text="Switched to release-candidate" />
+                  </Marker>
+                  <Marker variant="border">
+                    <MarkerIcon icon="search" />
+                    <MarkerContent text="Reviewed 8 related files" />
+                  </Marker>
+                  <Marker variant="border">
+                    <MarkerIcon icon="file-text" />
+                    <MarkerContent text="Opened implementation notes" />
+                  </Marker>
+                  <Marker link onPress={() => lastCommand.set("MARKER / LINK")}>
+                    <MarkerIcon icon="git-branch" />
+                    <MarkerContent text="View the pull request" />
+                  </Marker>
+                  <Marker pressable onPress={() => lastCommand.set("MARKER / REVERT")}>
+                    <MarkerIcon icon="undo" />
+                    <MarkerContent text="Revert this change" />
+                  </Marker>
+                  <Marker variant="separator">
+                    <MarkerContent text="Today" />
+                  </Marker>
+                </View>
+              </MatrixPanel>
             </View>
-          </MatrixPanel>
+          </View>
         </View>
       );
     case "Message":
       return (
         <View class="w-full gap-4">
           <MatrixPanel title="Full conversation" note="AVATAR / BUBBLE / FOOTER">
-            <View class="w-full max-w-[560px] gap-4">
-              <Message direction="outgoing">
-                <MessageAvatar label="ME" accent />
-                <MessageContent
-                  bubble={
-                    <Bubble direction="outgoing">
+            <View class="w-full gap-4">
+              <Message align="end">
+                <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                <MessageContent><Bubble align="end">
                       <BubbleContent>
                         <Text class="text-sm">Deploying to production now.</Text>
                       </BubbleContent>
-                    </Bubble>
-                  }
-                />
+                    </Bubble></MessageContent>
               </Message>
-              <Message direction="incoming">
-                <MessageAvatar label="R" />
-                <MessageContent
-                  bubble={
-                    <Bubble tone="muted">
+              <Message align="start">
+                <MessageAvatar><Avatar fallback="R" alt="R" /></MessageAvatar>
+                <MessageContent><Bubble variant="muted">
                       <BubbleContent>
                         <Text class="text-sm">It is 4:55 PM. On a Friday.</Text>
                       </BubbleContent>
-                    </Bubble>
-                  }
-                />
+                    </Bubble></MessageContent>
               </Message>
-              <Message direction="outgoing">
-                <MessageAvatar label="ME" accent />
-                <MessageContent
-                  bubble={
-                    <Bubble direction="outgoing">
+              <Message align="end">
+                <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                <MessageContent><Bubble align="end">
                       <BubbleContent>
                         <Text class="text-sm">It is a one-line change.</Text>
                       </BubbleContent>
                     </Bubble>
-                  }
-                >
-                  <MessageFooter status="delivered" />
+                  <MessageFooter text="delivered" />
                 </MessageContent>
               </Message>
-              <Message direction="incoming">
-                <MessageAvatar label="R" />
-                <MessageContent
-                  bubble={
-                    <BubbleGroup>
-                      <Bubble tone="muted">
+              <Message align="start">
+                <MessageAvatar><Avatar fallback="R" alt="R" /></MessageAvatar>
+                <MessageContent><BubbleGroup>
+                      <Bubble variant="muted">
                         <BubbleContent>
                           <Text class="text-sm">It is always a one-line change.</Text>
                         </BubbleContent>
                       </Bubble>
-                      <Bubble tone="muted">
+                      <Bubble variant="muted">
                         <BubbleContent>
                           <Text class="text-sm">Alright, let me take a look.</Text>
                         </BubbleContent>
@@ -4589,37 +4621,27 @@ function ChatDemo(props: { kind: string }) {
                           <Text class="text-xs">[+1]</Text>
                         </BubbleReactions>
                       </Bubble>
-                    </BubbleGroup>
-                  }
-                />
+                    </BubbleGroup></MessageContent>
               </Message>
             </View>
           </MatrixPanel>
           <MatrixPanel title="With attachment" note="MEDIA + FILE + DELIVERY">
-            <View class="w-full max-w-[560px] gap-4">
-              <Message direction="outgoing">
-                <MessageAvatar label="ME" accent />
-                <MessageContent
-                  bubble={
-                    <Bubble direction="outgoing">
+            <View class="w-full gap-4">
+              <Message align="end">
+                <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                <MessageContent><Bubble align="end">
                       <BubbleContent>
                         <Text class="text-sm">Here is the image. Add it to the PDF cover.</Text>
                       </BubbleContent>
-                    </Bubble>
-                  }
-                />
+                    </Bubble></MessageContent>
               </Message>
-              <Message direction="incoming">
-                <MessageAvatar label="R" />
-                <MessageContent
-                  bubble={
-                    <Bubble tone="muted">
+              <Message align="start">
+                <MessageAvatar><Avatar fallback="R" alt="R" /></MessageAvatar>
+                <MessageContent><Bubble variant="muted">
                       <BubbleContent>
                         <Text class="text-sm">Done. Here is the PDF with the image added.</Text>
                       </BubbleContent>
                     </Bubble>
-                  }
-                >
                   <Attachment
                     accessibilityLabel="sales-dashboard.pdf"
                     body={
@@ -4656,38 +4678,32 @@ function ChatDemo(props: { kind: string }) {
               <MessageScrollerContent>
               <View class="w-full gap-4">
                 <Direction direction="system">
-                  <Marker label="TODAY" time="12:04" rule />
+                  <Marker variant="separator"><MarkerContent text="TODAY" /></Marker>
                 </Direction>
                 <MessageScrollerItem>
-                  <Message direction="outgoing">
-                    <MessageAvatar label="ME" accent />
-                    <MessageContent
-                      bubble={
-                        <Bubble direction="outgoing">
+                  <Message align="end">
+                    <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                    <MessageContent><Bubble align="end">
                           <BubbleContent>
                             <Text class="text-sm">
                               Every time a reply streams, the whole thread jumps around.
                             </Text>
                           </BubbleContent>
-                        </Bubble>
-                      }
-                    />
+                        </Bubble></MessageContent>
                   </Message>
                 </MessageScrollerItem>
                 <MessageScrollerItem>
-                  <Message direction="incoming">
-                    <MessageAvatar label="AI" />
-                    <MessageContent
-                      bubble={
-                        <BubbleGroup>
-                          <Bubble tone="muted">
+                  <Message align="start">
+                    <MessageAvatar><Avatar fallback="AI" alt="AI" /></MessageAvatar>
+                    <MessageContent><BubbleGroup>
+                          <Bubble variant="muted">
                             <BubbleContent>
                               <Text class="text-sm">
                                 That is the classic streaming scroll problem. Pin the viewport to the bottom.
                               </Text>
                             </BubbleContent>
                           </Bubble>
-                          <Bubble tone="muted">
+                          <Bubble variant="muted">
                             <BubbleContent>
                               <Text class="text-sm">
                                 Auto-scroll only runs while you are already at the end, so scrolling up is a deliberate opt-out.
@@ -4695,41 +4711,31 @@ function ChatDemo(props: { kind: string }) {
                             </BubbleContent>
                           </Bubble>
                         </BubbleGroup>
-                      }
-                    >
-                      <MessageFooter status="streaming" />
+                      <MessageFooter text="streaming" />
                     </MessageContent>
                   </Message>
                 </MessageScrollerItem>
                 <MessageScrollerItem>
-                  <Message direction="outgoing">
-                    <MessageAvatar label="ME" accent />
-                    <MessageContent
-                      bubble={
-                        <Bubble direction="outgoing">
+                  <Message align="end">
+                    <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                    <MessageContent><Bubble align="end">
                           <BubbleContent>
                             <Text class="text-sm">And assistive tech?</Text>
                           </BubbleContent>
-                        </Bubble>
-                      }
-                    />
+                        </Bubble></MessageContent>
                   </Message>
                 </MessageScrollerItem>
                 <MessageScrollerItem>
-                  <Message direction="incoming">
-                    <MessageAvatar label="AI" />
-                    <MessageContent
-                      bubble={
-                        <Bubble tone="muted">
+                  <Message align="start">
+                    <MessageAvatar><Avatar fallback="AI" alt="AI" /></MessageAvatar>
+                    <MessageContent><Bubble variant="muted">
                           <BubbleContent>
                             <Text class="text-sm">
                               The content is a live region, and the jump button is a real button, disabled at the end.
                             </Text>
                           </BubbleContent>
                         </Bubble>
-                      }
-                    >
-                      <MessageFooter status="delivered" />
+                      <MessageFooter text="delivered" />
                     </MessageContent>
                   </Message>
                 </MessageScrollerItem>
@@ -4754,66 +4760,50 @@ function ChatDemo(props: { kind: string }) {
             <MatrixPanel title="LTR" note="DEFAULT EXCHANGE">
               <DirectionProvider direction="ltr">
                 <View class="w-full max-w-[420px] gap-4">
-                  <Message direction="outgoing">
-                    <MessageAvatar label="ME" accent />
-                    <MessageContent
-                      bubble={
-                        <Bubble direction="outgoing">
+                  <Message align="end">
+                    <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                    <MessageContent><Bubble align="end">
                           <BubbleContent>
                             <Text class="text-sm">Can you summarize the release notes?</Text>
                           </BubbleContent>
-                        </Bubble>
-                      }
-                    />
+                        </Bubble></MessageContent>
                   </Message>
-                  <Message direction="incoming">
-                    <MessageAvatar label="AI" />
-                    <MessageContent
-                      bubble={
-                        <Bubble tone="muted">
+                  <Message align="start">
+                    <MessageAvatar><Avatar fallback="AI" alt="AI" /></MessageAvatar>
+                    <MessageContent><Bubble variant="muted">
                           <BubbleContent>
                             <Text class="text-sm">Sure. Three fixes and one new feature.</Text>
                           </BubbleContent>
                         </Bubble>
-                      }
-                    >
-                      <MessageFooter status="12:04" />
+                      <MessageFooter text="12:04" />
                     </MessageContent>
                   </Message>
-                  <Marker label="SWITCHED TO A NEW BRANCH" rule={false} />
+                  <Marker><MarkerIcon icon="git-branch" /><MarkerContent text="Switched to a new branch" /></Marker>
                 </View>
               </DirectionProvider>
             </MatrixPanel>
             <MatrixPanel title="RTL" note="MIRRORED EXCHANGE">
               <DirectionProvider direction="rtl">
                 <View class="w-full max-w-[420px] gap-4">
-                  <Message direction="outgoing">
-                    <MessageAvatar label="ME" accent />
-                    <MessageContent
-                      bubble={
-                        <Bubble direction="outgoing">
+                  <Message align="end">
+                    <MessageAvatar><Avatar fallback="ME" alt="ME" /></MessageAvatar>
+                    <MessageContent><Bubble align="end">
                           <BubbleContent>
                             <Text class="text-sm">هل يمكنك تلخيص ملاحظات الإصدار؟</Text>
                           </BubbleContent>
-                        </Bubble>
-                      }
-                    />
+                        </Bubble></MessageContent>
                   </Message>
-                  <Message direction="incoming">
-                    <MessageAvatar label="AI" />
-                    <MessageContent
-                      bubble={
-                        <Bubble tone="muted">
+                  <Message align="start">
+                    <MessageAvatar><Avatar fallback="AI" alt="AI" /></MessageAvatar>
+                    <MessageContent><Bubble variant="muted">
                           <BubbleContent>
                             <Text class="text-sm">بالتأكيد. ثلاثة إصلاحات وميزة جديدة.</Text>
                           </BubbleContent>
                         </Bubble>
-                      }
-                    >
-                      <MessageFooter status="12:04" />
+                      <MessageFooter text="12:04" />
                     </MessageContent>
                   </Message>
-                  <Marker label="تم التبديل إلى فرع جديد" rule={false} />
+                  <Marker><MarkerContent text="تم التبديل إلى فرع جديد" /></Marker>
                 </View>
               </DirectionProvider>
             </MatrixPanel>
@@ -4830,150 +4820,6 @@ function ChatDemo(props: { kind: string }) {
                 <Mono>[ SYSTEM / TRANSCRIPT OPENED ]</Mono>
               </Direction>
             </View>
-          </MatrixPanel>
-        </View>
-      );
-    default:
-      return null;
-  }
-}
-
-function RecipeDemo(props: { kind: string }) {
-  switch (props.kind) {
-    case "TerminalWindow":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Running" note="TITLE / STATUS / ACTIONS">
-            <TerminalWindow
-              title="nsh-ascii / build"
-              status="RUNNING"
-              prompt="> build --release"
-              actions={<Badge label="live" variant="accent" />}
-            >
-              <View class="gap-2">
-                <Mono>12:04:01 build native runtime ready</Mono>
-                <Mono>12:04:02 build rust components linked</Mono>
-                <Mono>12:04:03 emit tsx declarations generated</Mono>
-              </View>
-            </TerminalWindow>
-          </MatrixPanel>
-          <MatrixPanel title="Failed" note="ERROR OUTPUT">
-            <TerminalWindow title="nsh-ascii / test" status="FAILED" prompt="> nsh test">
-              <View class="gap-2">
-                <Mono>12:05:01 3 tests passed</Mono>
-                <Mono>12:05:02 1 test failed / mobile toolbar overflow</Mono>
-                <Mono>12:05:03 exit 1</Mono>
-              </View>
-            </TerminalWindow>
-          </MatrixPanel>
-        </View>
-      );
-    case "BootSequence":
-      return (
-        <View class="w-full gap-4" testID="core-boot-sequence">
-          <MatrixPanel title="Boot / running" note="ORDERED PHASES + PROGRESS">
-            <View class="w-full overflow-hidden">
-              <BootSequence
-                progress={78}
-                lines={[
-                  { label: "native", message: "ready", state: "ok" },
-                  { label: "rust", message: "linked", state: "ok" },
-                  { label: "tsx", message: "emitted", state: "active" },
-                  { label: "web", message: "waiting", state: "warning" },
-                ]}
-              />
-            </View>
-          </MatrixPanel>
-          <MatrixPanel title="Boot / failure" note="ERROR + MUTED STATES">
-            <View class="w-full overflow-hidden">
-              <BootSequence
-                progress={12}
-                lines={[
-                  { label: "config", message: "loaded", state: "ok" },
-                  { label: "assets", message: "missing", state: "error" },
-                  { label: "network", message: "idle", state: "muted" },
-                ]}
-              />
-            </View>
-          </MatrixPanel>
-        </View>
-      );
-    case "LogViewer":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Log stream" note="INFO / SUCCESS / DEBUG / WARNING">
-            <LogViewer
-              maxRows={8}
-              entries={[
-                { time: "12:04:01", level: "info", message: "native runtime ready" },
-                { time: "12:04:02", level: "success", message: "rust components linked" },
-                { time: "12:04:03", level: "debug", message: "tsx declarations emitted" },
-                { time: "12:04:04", level: "warning", message: "docs screenshot missing" },
-                { time: "12:04:05", level: "info", message: "gallery listening" },
-              ]}
-            />
-          </MatrixPanel>
-          <MatrixPanel title="Error + muted" note="SEMANTIC LEVELS">
-            <LogViewer
-              maxRows={4}
-              entries={[
-                { time: "12:05:01", level: "error", message: "asset request failed" },
-                { time: "12:05:02", level: "warning", message: "retrying with fallback" },
-                { time: "12:05:03", level: "success", message: "fallback served" },
-              ]}
-            />
-          </MatrixPanel>
-        </View>
-      );
-    case "ProcessTable":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Active build" note="STATE + PROGRESS">
-            <ProcessTable
-              rows={[
-                { id: "001", name: "core", state: "running", progress: 82 },
-                { id: "002", name: "ascii", state: "ready", progress: 100 },
-                { id: "003", name: "forms", state: "review", progress: 64 },
-                { id: "004", name: "overlay", state: "queued", progress: 12 },
-              ]}
-            />
-          </MatrixPanel>
-          <MatrixPanel title="Failure" note="ERROR ROW">
-            <ProcessTable
-              rows={[
-                { id: "005", name: "assets", state: "error", progress: 0 },
-                { id: "006", name: "docs", state: "queued", progress: 0 },
-              ]}
-            />
-          </MatrixPanel>
-        </View>
-      );
-    case "StatusDashboard":
-      return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="System health" note="METRICS + PROGRESS">
-            <StatusDashboard
-              eyebrow="SYSTEM / HEALTH"
-              title="Runtime"
-              progress={progress()}
-              metrics={[
-                { label: "CPU", value: "18%", tone: "success" },
-                { label: "MEMORY", value: "64 MB", tone: "success" },
-                { label: "QUEUE", value: "03", tone: "warning" },
-                { label: "ERRORS", value: "00", tone: "muted" },
-              ]}
-            />
-          </MatrixPanel>
-          <MatrixPanel title="Degraded" note="DANGER METRIC">
-            <StatusDashboard
-              eyebrow="SYSTEM / ALERT"
-              title="Build runner"
-              metrics={[
-                { label: "CPU", value: "94%", tone: "danger" },
-                { label: "QUEUE", value: "12", tone: "warning" },
-                { label: "ERRORS", value: "03", tone: "danger" },
-              ]}
-            />
           </MatrixPanel>
         </View>
       );
@@ -5177,12 +5023,6 @@ function renderDemo(name: string) {
     case "MessageScroller":
     case "Direction":
       return <ChatDemo kind={name} />;
-    case "TerminalWindow":
-    case "BootSequence":
-    case "LogViewer":
-    case "ProcessTable":
-    case "StatusDashboard":
-      return <RecipeDemo kind={name} />;
     case "DiffView":
     case "Editor":
     case "RichEditor":

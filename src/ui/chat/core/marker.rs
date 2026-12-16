@@ -1,159 +1,163 @@
-//! Timeline and status markers.
+//! Conversation markers, after shadcn/ui's `marker.tsx`: a line in a
+//! conversation that is not a message.
 
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+use crate::ui::foundation::pixel_icon;
 
-const ROOT: &str = "flex w-full flex-row items-center gap-2 font-mono";
-const RULE: &str = "h-px min-w-4 flex-1 bg-border";
-const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
-const TIME: &str = "font-mono text-[11px] text-muted-foreground";
-
-/// The semantic tone of a [`Marker`].
+/// How a marker looks: shadcn's `variant`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
-pub enum MarkerTone {
-    /// Neutral timeline marker.
+pub enum MarkerVariant {
+    /// A line of muted text.
     #[default]
     Default,
-    /// Accent or current marker.
-    Accent,
-    /// Warning marker.
-    Warning,
-    /// Failed or destructive marker.
-    Danger,
+    /// Centered between two rules.
+    Separator,
+    /// Over a rule.
+    Border,
 }
 
-impl MarkerTone {
-    fn icon(self) -> (&'static str, PixelIconTone) {
-        match self {
-            MarkerTone::Default => ("circle", PixelIconTone::Muted),
-            MarkerTone::Accent => ("arrow-right", PixelIconTone::Primary),
-            MarkerTone::Warning => ("warning-diamond", PixelIconTone::Primary),
-            MarkerTone::Danger => ("close", PixelIconTone::Danger),
-        }
-    }
+const MARKER: &str = "group/marker relative flex min-h-4 w-full items-center gap-2 text-left \
+    font-mono text-sm text-muted-foreground";
+const LINK: &str = "underline underline-offset-3 hover:text-foreground";
+const RULE_BEFORE: &str = "mr-1 h-px min-w-0 flex-1 bg-border";
+const RULE_AFTER: &str = "ml-1 h-px min-w-0 flex-1 bg-border";
+const ICON: &str = "size-4 shrink-0";
+const CONTENT: &str = "min-w-0 group-data-variant-separator/marker:flex-none \
+    group-data-variant-separator/marker:text-center";
 
+impl MarkerVariant {
     fn classes(self) -> &'static str {
         match self {
-            MarkerTone::Default => "text-muted-foreground",
-            MarkerTone::Accent => "text-accent-foreground",
-            MarkerTone::Warning => "text-foreground",
-            MarkerTone::Danger => "text-destructive",
+            MarkerVariant::Default | MarkerVariant::Separator => "",
+            MarkerVariant::Border => "border-b border-border pb-2",
         }
     }
 }
 
-/// Props for [`Marker`].
+fn marker_classes(variant: MarkerVariant, link: bool) -> SharedString {
+    cn([MARKER, variant.classes(), if link { LINK } else { "" }])
+}
+
+/// The props of [`Marker`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MarkerProps {
-    /// The marker label.
-    pub label: Prop<Option<SharedString>>,
-    /// An optional timestamp.
-    pub time: Prop<Option<SharedString>>,
-    /// A custom graphic that replaces the default ASCII marker.
-    pub icon: Prop<Option<Slot>>,
-    /// The marker tone.
+    /// `default`, `separator` or `border`.
     #[prop(default)]
-    pub tone: Prop<MarkerTone>,
-    /// Draws a rule after the marker.
-    #[prop(default = true)]
-    pub rule: Prop<bool>,
-    /// Structured marker content.
+    pub variant: Prop<MarkerVariant>,
+    /// Takes presses, as shadcn's `asChild` marker that is a `<button>`.
+    #[prop(default)]
+    pub pressable: Prop<bool>,
+    /// Takes presses and looks like a link, as shadcn's `asChild` marker
+    /// that is an `<a>`.
+    #[prop(default)]
+    pub link: Prop<bool>,
+    /// What screen readers say for a pressable marker, in place of its
+    /// texts.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// A [`MarkerIcon`] and a [`MarkerContent`].
     pub children: Prop<Children>,
 }
 
-/// A timeline or status marker such as `[>] BUILD / 12:04`.
+/// The events of a [`Marker`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum MarkerEvent {
+    /// A pressable or link marker was pressed.
+    Press,
+}
+
+/// A line of the conversation that is not a message: an event, a status,
+/// a divider.
 #[component]
-pub fn Marker(props: MarkerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let label = props.label;
-    let time = props.time;
-    let custom_icon = props.icon.get_untracked().is_some();
+pub fn Marker(props: MarkerProps, cx: Scope<MarkerEvent>) -> impl IntoElement {
+    let link = props.link.get_untracked();
+    let pressable = link || props.pressable.get_untracked();
+    let separator = move || props.variant.get() == MarkerVariant::Separator;
+    let marker = view()
+        .group_named("marker")
+        .app_class(move || Some(marker_classes(props.variant.get(), link)))
+        .project_data("variant-separator", separator)
+        .child(when(separator, || {
+            view().app_class(Some(SharedString::from(RULE_BEFORE)))
+        }))
+        .child(props.children)
+        .child(when(separator, || {
+            view().app_class(Some(SharedString::from(RULE_AFTER)))
+        }));
+    if !pressable {
+        return marker;
+    }
+    marker
+        .role(if link {
+            AccessibilityRole::Link
+        } else {
+            AccessibilityRole::Button
+        })
+        .optional_label(move || props.accessibility_label.get())
+        .cursor_pointer()
+        .on_press(move || cx.emit(MarkerEvent::Press))
+}
+
+/// The props of [`MarkerIcon`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MarkerIconProps {
+    /// A Pixelarticons icon name, 16 points.
+    pub icon: Prop<Option<SharedString>>,
+    /// Another 16-point glyph in place of `icon`.
+    pub children: Prop<Children>,
+}
+
+/// The marker's icon, hidden from screen readers.
+#[component]
+pub fn MarkerIcon(props: MarkerIconProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let icon = props.icon;
     view()
-        .app_class(Some(SharedString::from(ROOT)))
-        .label(move || label.get().unwrap_or_default())
-        .child(props.icon.place(|slot| slot))
+        .app_class(Some(SharedString::from(ICON)))
+        .accessibility_elements_hidden(true)
         .child(dynamic(move || {
-            (!custom_icon).then(|| {
-                let (name, tone) = props.tone.get().icon();
-                pixel_icon_inline(name, PixelIconSize::Xs, tone)
-            })
-        }))
-        .child(dynamic(move || {
-            label.get().map(|label| {
-                text(label)
-                    .app_class(Some(cn([LABEL, props.tone.get().classes()])))
-                    .into_element()
-            })
-        }))
-        .child(dynamic(move || {
-            time.get().map(|time| {
-                text(time)
-                    .app_class(Some(SharedString::from(TIME)))
+            icon.get().map(|name| {
+                pixel_icon::pixel_icon()
+                    .name(name)
+                    .size(pixel_icon::PixelIconSize::Sm)
+                    .tone(pixel_icon::PixelIconTone::Inherit)
                     .into_element()
             })
         }))
         .child(props.children)
-        .child(
-            view()
-                .app_class(Some(SharedString::from(RULE)))
-                .style_when(move || !props.rule.get(), |style| style.hidden())
-                .accessibility_elements_hidden(true),
-        )
 }
 
-/// Props for a marker's descriptive content.
+/// The props of [`MarkerContent`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct MarkerContentProps {
-    /// Visible text.
+    /// The text.
     pub text: Prop<Option<SharedString>>,
-    /// Additional content.
+    /// Content after the text.
     pub children: Prop<Children>,
 }
 
-/// Props for a marker's icon.
-#[derive(Debug, Clone, PartialEq, Props)]
-pub struct MarkerIconProps {
-    /// The icon's content.
-    pub children: Prop<Children>,
-}
-
-/// The explanatory text of a marker.
+/// What the marker says; centered between the rules of a separator.
 #[component]
 pub fn MarkerContent(props: MarkerContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.text;
     view()
-        .app_class(Some(SharedString::from(LABEL)))
+        .app_class(Some(SharedString::from(CONTENT)))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())
         }))
         .child(props.children)
 }
 
-/// The icon or glyph of a marker.
-#[component]
-pub fn MarkerIcon(props: MarkerIconProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    view()
-        .app_class(Some(SharedString::from(LABEL)))
-        .accessibility_elements_hidden(true)
-        .child(props.children)
-}
-
 impl MarkerElement {
-    /// `.tone(MarkerTone::Accent)`.
-    pub fn accent(self) -> Self {
-        self.tone(MarkerTone::Accent)
+    /// `.variant(MarkerVariant::Separator)`.
+    pub fn separator(self) -> Self {
+        self.variant(MarkerVariant::Separator)
     }
 
-    /// `.tone(MarkerTone::Warning)`.
-    pub fn warning(self) -> Self {
-        self.tone(MarkerTone::Warning)
-    }
-
-    /// `.tone(MarkerTone::Danger)`.
-    pub fn danger(self) -> Self {
-        self.tone(MarkerTone::Danger)
+    /// `.variant(MarkerVariant::Border)`.
+    pub fn border(self) -> Self {
+        self.variant(MarkerVariant::Border)
     }
 }
 
@@ -174,18 +178,19 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let unknown: Vec<String> = [
-            MarkerTone::Default,
-            MarkerTone::Accent,
-            MarkerTone::Warning,
-            MarkerTone::Danger,
-        ]
-        .into_iter()
-        .flat_map(|tone| {
-            let all = cn([ROOT, RULE, LABEL, TIME, tone.classes()]);
-            crate::cn::unknown_classes(all.as_ref())
-        })
-        .collect();
-        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+        let mut all = vec![cn([RULE_BEFORE, RULE_AFTER, ICON, CONTENT])];
+        for variant in [
+            MarkerVariant::Default,
+            MarkerVariant::Separator,
+            MarkerVariant::Border,
+        ] {
+            for link in [false, true] {
+                all.push(marker_classes(variant, link));
+            }
+        }
+        for classes in all {
+            let unknown = crate::cn::unknown_classes(classes.as_ref());
+            assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+        }
     }
 }
