@@ -11,7 +11,7 @@ use crate::ui::progress::progress;
 
 const ROOT: &str = "flex w-full flex-col gap-2";
 const META: &str = "flex flex-row items-center justify-between px-1 font-mono text-[11px] \
-    font-bold uppercase tracking-widest text-muted-foreground";
+    font-bold text-muted-foreground";
 const PID: &str = "flex-none w-14";
 const NAME: &str = "flex-1 min-w-0 truncate";
 const STATE: &str = "flex-none w-28";
@@ -96,7 +96,7 @@ pub fn ProcessTable(props: ProcessTableProps, _cx: Scope<NoEvent>) -> impl IntoE
         .child(
             view()
                 .app_class(Some(SharedString::from(META)))
-                .child(text("PROCESS / TABLE"))
+                .child(text("Process / table"))
                 .child(
                     text(move || format!("{} ROWS", props.rows.get().len()))
                         .app_class(Some(SharedString::from(META))),
@@ -115,17 +115,17 @@ pub fn ProcessTable(props: ProcessTableProps, _cx: Scope<NoEvent>) -> impl IntoE
                             )
                             .child(
                                 table_head()
-                                    .text(Some(SharedString::from("NAME")))
+                                    .text(Some(SharedString::from("Name")))
                                     .app_class(Some(SharedString::from(NAME))),
                             )
                             .child(
                                 table_head()
-                                    .text(Some(SharedString::from("STATE")))
+                                    .text(Some(SharedString::from("State")))
                                     .app_class(Some(SharedString::from(STATE))),
                             )
                             .child(
                                 table_head()
-                                    .text(Some(SharedString::from("PROGRESS")))
+                                    .text(Some(SharedString::from("Progress")))
                                     .app_class(Some(SharedString::from(PROGRESS))),
                             ),
                     ),

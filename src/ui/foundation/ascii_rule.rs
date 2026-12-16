@@ -6,7 +6,7 @@ const HORIZONTAL: &str = "flex w-full flex-row items-center gap-2 overflow-hidde
 const VERTICAL: &str = "flex flex-col items-center gap-1";
 const LINE: &str = "shrink-0 font-mono text-xs leading-none tracking-normal text-muted-foreground";
 const LABEL: &str =
-    "shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-foreground";
+    "shrink-0 font-mono text-[11px] font-bold text-foreground";
 
 /// The direction of an [`AsciiRule`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

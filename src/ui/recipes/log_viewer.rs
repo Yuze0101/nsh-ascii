@@ -10,11 +10,11 @@ const ROOT: &str = "flex w-full flex-col overflow-hidden border border-border \
 const HEADER: &str = "flex flex-row items-center justify-between border-b \
     border-border bg-foreground px-3 py-2 text-background";
 const HEADER_GROUP: &str = "inline-flex flex-row items-center gap-1.5";
-const HEADER_TITLE: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
+const HEADER_TITLE: &str = "font-mono text-[11px] font-bold";
 const ROW: &str = "flex flex-row items-start gap-3 border-b border-border px-3 py-1.5";
 const TIME: &str = "w-20 shrink-0 font-mono text-[11px] text-muted-foreground";
 const LEVEL: &str = "inline-flex w-16 shrink-0 flex-row items-center gap-1 font-mono \
-    text-[11px] font-bold uppercase tracking-wider";
+    text-[11px] font-bold";
 const MESSAGE: &str = "min-w-0 flex-1 font-mono text-xs";
 const EMPTY: &str = "p-5 font-mono text-xs text-muted-foreground";
 
@@ -111,7 +111,7 @@ pub fn LogViewer(props: LogViewerProps, _cx: Scope<NoEvent>) -> impl IntoElement
                             PixelIconTone::Inherit,
                         ))
                         .child(
-                            text("LOG / LIVE").app_class(Some(SharedString::from(HEADER_TITLE))),
+                            text("Log / live").app_class(Some(SharedString::from(HEADER_TITLE))),
                         ),
                 )
                 .child(
@@ -122,7 +122,7 @@ pub fn LogViewer(props: LogViewerProps, _cx: Scope<NoEvent>) -> impl IntoElement
         .child(dynamic(move || {
             let entries = props.entries.get();
             if entries.is_empty() {
-                return text("NO LOG ENTRIES")
+                return text("No log entries")
                     .app_class(Some(SharedString::from(EMPTY)))
                     .into_element();
             }

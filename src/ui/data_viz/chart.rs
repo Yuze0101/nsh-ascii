@@ -30,12 +30,12 @@ const HOVER_DOT: &str = "size-2";
 const SPARK_ROOT: &str = "flex flex-col gap-3 border border-border bg-card p-3 \
     font-mono text-foreground";
 const SPARK_ROW: &str = "flex flex-row items-center gap-3";
-const SPARK_LABEL: &str = "w-24 shrink-0 truncate text-[11px] font-bold uppercase tracking-widest";
+const SPARK_LABEL: &str = "w-24 shrink-0 truncate text-[11px] font-bold";
 const SPARK: &str = "min-w-0 flex-1 whitespace-nowrap text-xs tracking-[0.15em]";
 const SPARK_VALUE: &str = "w-12 shrink-0 text-right text-xs font-bold";
 
 const LEGEND: &str = "flex flex-row flex-wrap items-center justify-center gap-4 font-mono \
-    text-[11px] font-bold uppercase tracking-widest text-muted-foreground";
+    text-[11px] font-bold text-muted-foreground";
 const LEGEND_ITEM: &str = "flex items-center gap-1.5";
 const LEGEND_SWATCH: &str = "h-2 w-3 shrink-0 border border-foreground";
 

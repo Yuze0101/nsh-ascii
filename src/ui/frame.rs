@@ -8,11 +8,10 @@ const BASE: &str = "flex flex-col overflow-hidden rounded-none border bg-card \
     font-mono text-foreground";
 const BRACKETS_BASE: &str = "flex flex-col overflow-hidden rounded-none border border-border \
     bg-card font-mono text-foreground";
-const HEADER_BASE: &str = "border-b px-3 py-2 font-mono text-[11px] font-bold uppercase \
-    tracking-[0.18em]";
+const HEADER_BASE: &str = "border-b px-3 py-2 font-mono text-[11px] font-bold";
 const BRACKETS_BAR: &str = "flex flex-row items-center justify-between px-2 py-1 font-mono \
     text-xs font-bold leading-none";
-const BRACKETS_TITLE: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
+const BRACKETS_TITLE: &str = "font-mono text-[11px] font-bold";
 
 /// The semantic tone of a frame.
 ///

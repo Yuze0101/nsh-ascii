@@ -9,14 +9,14 @@ use crate::cn::cn;
 const ROOT: &str = "flex h-9 w-fit items-center gap-2 rounded-none border border-input \
     bg-card px-3 font-mono text-sm text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
-const LABEL: &str = "shrink-0 font-mono text-xs font-bold uppercase tracking-widest \
+const LABEL: &str = "shrink-0 font-mono text-xs font-bold \
     text-muted-foreground";
 const FIELD: &str = "flex flex-row items-center font-mono text-sm text-foreground";
 const SEGMENT: &str = "flex h-6 items-center justify-center rounded-none border border-border \
     bg-background px-1 font-mono text-sm font-bold text-foreground focus:border-primary \
     focus:bg-primary focus:text-primary-foreground disabled:opacity-50";
 const SEPARATOR: &str = "px-1 font-mono text-sm font-bold text-muted-foreground";
-const DEFAULT_LABEL: &str = "TIME";
+const DEFAULT_LABEL: &str = "Time";
 const DEFAULT_ACCESSIBILITY_LABEL: &str = "Time";
 
 fn clean_label(label: Option<&SharedString>) -> Option<&str> {
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn labels_default_to_terminal_text_with_a_spoken_name() {
-        assert_eq!(visible_label(None).as_ref(), "TIME ::");
+        assert_eq!(visible_label(None).as_ref(), "Time ::");
         assert_eq!(accessible_name(None, None).as_ref(), "Time");
 
         let label = SharedString::from("START");

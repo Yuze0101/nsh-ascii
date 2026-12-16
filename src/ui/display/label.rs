@@ -2,8 +2,7 @@
 
 use nsh_core::prelude::*;
 
-const BASE: &str = "flex flex-col gap-1.5 font-mono text-xs font-bold uppercase \
-    tracking-widest text-foreground";
+const BASE: &str = "flex flex-col gap-1.5 font-mono text-xs font-bold text-foreground";
 const REQUIRED: &str = "text-destructive";
 const DISABLED: &str = "opacity-40";
 

@@ -29,7 +29,7 @@ const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 
     font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
     focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
-const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold \
     text-muted-foreground";
 const EMPTY: &str = "flex w-full items-center justify-center px-3 py-4 text-center font-mono \
     text-xs text-muted-foreground";

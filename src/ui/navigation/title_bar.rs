@@ -15,7 +15,7 @@ mod component {
     const TITLE: &str = "min-w-0 truncate font-mono text-xs font-bold \
         text-foreground";
     const STATUS: &str = "inline-flex shrink-0 flex-row items-center border border-border \
-        bg-foreground px-2 py-1 font-mono text-xs font-bold uppercase tracking-wider \
+        bg-foreground px-2 py-1 font-mono text-xs font-bold \
         text-background";
 
     /// Props for [`TitleBar`].

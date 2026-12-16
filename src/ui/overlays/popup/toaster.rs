@@ -43,10 +43,10 @@ const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const ACTION: &str = "cursor-pointer border border-foreground bg-foreground px-2 py-1 \
-    font-mono text-[11px] font-bold uppercase tracking-widest text-background transition \
+    font-mono text-[11px] font-bold text-background transition \
     hover:border-primary hover:bg-primary hover:text-primary-foreground";
-const CLOSE: &str = "shrink-0 cursor-pointer font-mono text-xs font-bold uppercase \
-    tracking-widest text-muted-foreground transition hover:text-foreground";
+const CLOSE: &str = "shrink-0 cursor-pointer font-mono text-xs font-bold \
+    text-muted-foreground transition hover:text-foreground";
 const STARTING_BOTTOM: &str = "opacity-0 translate-y-2";
 const ENDING_BOTTOM: &str = "opacity-0 translate-y-2";
 const STARTING_TOP: &str = "opacity-0 -translate-y-2";

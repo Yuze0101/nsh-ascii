@@ -247,7 +247,7 @@ pub struct ContextMenuLabelProps {
 #[component]
 pub fn ContextMenuLabel(props: ContextMenuLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     text(props.label).app_class(Some(SharedString::from(
-        "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
+        "px-2 py-1.5 font-mono text-[11px] font-bold text-muted-foreground",
     )))
 }
 
@@ -309,7 +309,7 @@ mod tests {
             common::all_classes().as_ref(),
             TRIGGER,
             CHECKABLE,
-            "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
+            "px-2 py-1.5 font-mono text-[11px] font-bold text-muted-foreground",
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

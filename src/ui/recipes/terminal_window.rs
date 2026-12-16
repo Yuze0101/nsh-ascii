@@ -9,7 +9,7 @@ const ROOT: &str = "flex w-full flex-col overflow-hidden rounded-none border \
 const BAR: &str = "flex flex-row items-center justify-between gap-3 border-b \
     border-border bg-foreground px-3 py-2 text-background";
 const TITLE: &str = "font-mono text-xs font-bold";
-const STATUS: &str = "font-mono text-[11px] font-bold uppercase tracking-wider text-background";
+const STATUS: &str = "font-mono text-[11px] font-bold text-background";
 const CONTENT: &str = "flex min-h-32 flex-col gap-3 p-4";
 const FOOTER: &str = "flex flex-row items-center justify-between gap-3 border-t \
     border-border bg-card px-3 py-2";

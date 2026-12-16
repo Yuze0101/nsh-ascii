@@ -264,7 +264,7 @@ pub fn CodeBlockCopyButton(
             PixelIconSize::Xs,
             PixelIconTone::Inherit,
         ))
-        .child(text("COPY"))
+        .child(text("Copy"))
 }
 
 /// The selectable code, numbered as asked.
@@ -326,7 +326,7 @@ fn numbered_lines(code: &str, size: CodeBlockSize, start_line: u32) -> AnyElemen
                         .app_class(Some(SharedString::from(GUTTER))),
                 )
                 .child(text("[ code ]").app_class(Some(SharedString::from(
-                    "font-mono text-[11px] font-bold uppercase tracking-widest \
+                    "font-mono text-[11px] font-bold \
                          text-muted-foreground",
                 )))),
         )

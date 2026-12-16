@@ -11,11 +11,11 @@ const BASE: &str =
 const BASE_VERTICAL: &str = "flex w-40 flex-col items-start gap-2 rounded-none border \
     bg-background p-2 font-mono";
 const GLYPH: &str = "flex h-10 w-12 shrink-0 items-center justify-center border \
-    font-mono text-[11px] font-bold uppercase tracking-widest";
+    font-mono text-[11px] font-bold";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const NAME: &str = "truncate font-mono text-xs font-bold";
 const META: &str = "truncate font-mono text-[11px] text-muted-foreground";
-const STATUS: &str = "font-mono text-[11px] font-bold uppercase tracking-widest";
+const STATUS: &str = "font-mono text-[11px] font-bold";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
 
 /// The lifecycle state of an [`Attachment`].

@@ -20,14 +20,14 @@ const ROOT: &str = "flex w-72 flex-col gap-2 border border-border bg-popover p-3
 const HEADER: &str = "flex flex-row items-center justify-between gap-3 border-b \
     border-border pb-2";
 const LABEL: &str =
-    "font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground";
-const VALUE: &str = "font-mono text-xs font-bold uppercase tracking-wider text-foreground";
+    "font-mono text-[11px] font-bold text-muted-foreground";
+const VALUE: &str = "font-mono text-xs font-bold text-foreground";
 const AREA: &str = "h-24 w-full border border-border";
 const AREA_PANEL: &str = "absolute inset-0";
 const AREA_THUMB: &str = "size-3 border border-border bg-card";
 const ROW: &str = "flex flex-row items-center gap-2";
-const CHANNEL: &str = "w-12 shrink-0 whitespace-nowrap font-mono text-[11px] font-bold uppercase \
-    tracking-widest text-muted-foreground";
+const CHANNEL: &str = "w-12 shrink-0 whitespace-nowrap font-mono text-[11px] font-bold \
+    text-muted-foreground";
 const SLIDER: &str = "relative flex h-6 flex-1 flex-row items-center px-2";
 const TRACK: &str = "h-2 w-full border border-border";
 const THUMB: &str = "size-3 border border-border bg-card";
@@ -40,7 +40,7 @@ const EYEDROPPER: &str = "inline-flex h-8 w-8 items-center justify-center border
     hover:border-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40";
 
 fn color_value_text(color: Hsla) -> SharedString {
-    SharedString::from(color.to_hex().to_uppercase())
+    SharedString::from(color.to_hex())
 }
 
 /// Props for the ASCII [`ColorPicker`].
@@ -57,7 +57,7 @@ pub struct ColorPickerProps {
     /// Prevents every picker part from changing the color.
     #[prop(default)]
     pub disabled: Prop<bool>,
-    /// Visible uppercase name, `COLOR` by default.
+    /// Visible name, `COLOR` by default.
     pub label: Prop<Option<SharedString>>,
     /// Custom native color controls. With none, the wrapper renders an area,
     /// hue and opacity sliders, and a text field.
@@ -150,8 +150,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<ColorPickerEvent>) -> impl
             Some(SharedString::from(
                 label
                     .get()
-                    .unwrap_or_else(|| SharedString::from("COLOR"))
-                    .to_uppercase(),
+                    .unwrap_or_else(|| SharedString::from("COLOR")),
             ))
         })
         .child(
@@ -180,7 +179,6 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<ColorPickerEvent>) -> impl
                                 label
                                     .get()
                                     .unwrap_or_else(|| SharedString::from("COLOR"))
-                                    .to_uppercase()
                             })
                             .app_class(Some(SharedString::from(LABEL))),
                         )

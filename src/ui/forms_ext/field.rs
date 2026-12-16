@@ -5,8 +5,8 @@ use nsh_core::prelude::*;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "flex flex-col gap-2";
-const LABEL: &str = "flex flex-row items-center gap-1 font-mono text-xs font-bold uppercase \
-    tracking-widest text-foreground";
+const LABEL: &str = "flex flex-row items-center gap-1 font-mono text-xs font-bold \
+    text-foreground";
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";
 const ERROR: &str = "font-mono text-xs font-bold text-destructive";
 const REQUIRED: &str = "text-destructive";
@@ -80,7 +80,7 @@ pub fn FieldLegend(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     let label = props.text;
     view()
         .app_class(Some(SharedString::from(
-            "font-mono text-sm font-bold uppercase tracking-wider",
+            "font-mono text-sm font-bold",
         )))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())
@@ -124,7 +124,7 @@ pub fn FieldTitle(props: FieldTextProps, _cx: Scope<NoEvent>) -> impl IntoElemen
     let label = props.text;
     view()
         .app_class(Some(SharedString::from(
-            "font-mono text-xs font-bold uppercase tracking-wider",
+            "font-mono text-xs font-bold",
         )))
         .child(dynamic(move || {
             label.get().map(|value| text(value).into_element())

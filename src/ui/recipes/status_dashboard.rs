@@ -10,7 +10,7 @@ use crate::ui::status::{StatusTone, status_line};
 const METRICS: &str = "flex flex-col gap-2";
 const FOOTER: &str = "flex flex-row items-center justify-between gap-3 border-t \
     border-border pt-3";
-const FOOTER_TEXT: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
+const FOOTER_TEXT: &str = "font-mono text-[11px] font-bold \
     text-muted-foreground";
 
 /// The tone of a dashboard metric.
@@ -106,7 +106,7 @@ pub fn StatusDashboard(props: StatusDashboardProps, _cx: Scope<NoEvent>) -> impl
                     view()
                         .app_class(Some(SharedString::from(FOOTER)))
                         .child(
-                            text("SYSTEM / SUMMARY")
+                            text("System / summary")
                                 .app_class(Some(SharedString::from(FOOTER_TEXT))),
                         )
                         .child(

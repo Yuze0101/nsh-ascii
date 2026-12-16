@@ -12,8 +12,8 @@ const CONTENT_VERTICAL: &str = "flex w-full -mt-4 flex-col";
 const ITEM_HORIZONTAL: &str = "min-w-0 shrink-0 grow-0 basis-full pl-4";
 const ITEM_VERTICAL: &str = "min-w-0 shrink-0 grow-0 basis-full pt-4 min-h-auto";
 const CONTROL: &str = "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-none \
-    border border-border bg-card px-2 font-mono text-xs font-bold uppercase \
-    tracking-wider text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
+    border border-border bg-card px-2 font-mono text-xs font-bold \
+    text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-50";
 const PAGINATION: &str = "flex flex-row items-center justify-center gap-1";

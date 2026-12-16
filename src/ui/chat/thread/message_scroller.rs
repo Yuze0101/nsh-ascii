@@ -6,7 +6,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 
 const ROOT: &str = "relative flex flex-1 flex-col";
 const JUMP: &str = "mt-2 self-end border border-border bg-card px-2 py-1 \
-    font-mono text-[11px] font-bold uppercase tracking-widest text-foreground \
+    font-mono text-[11px] font-bold text-foreground \
     hover:border-foreground hover:bg-secondary hover:text-foreground";
 
 /// Props for [`MessageScroller`].
@@ -61,7 +61,7 @@ pub fn MessageScroller(props: MessageScrollerProps, _cx: Scope<NoEvent>) -> impl
                         PixelIconSize::Xs,
                         PixelIconTone::Inherit,
                     ))
-                    .child(text("JUMP TO LATEST"))
+                    .child(text("Jump to latest"))
                     .into_element()
             })
         }))

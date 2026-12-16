@@ -461,6 +461,88 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "DragDrop": [
+    {
+      "name": "value",
+      "type": "unknown",
+      "doc": "The JSON value the drag carries, such as `{ kind: \"signal\", id: \"A\" }`. A null value makes the view inert as a source.",
+      "event": false
+    },
+    {
+      "name": "preview",
+      "type": "string | null",
+      "doc": "The label of the chip that follows the pointer while dragging. Defaults to `Dragging`.",
+      "event": false
+    },
+    {
+      "name": "accept",
+      "type": "string | null",
+      "doc": "Takes only drags whose value is an object with this `kind`; unset takes every value.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Stops the view from being dragged and refuses drops.",
+      "event": false
+    },
+    {
+      "name": "label",
+      "type": "string | null",
+      "doc": "Placeholder shown while a drop zone is empty. Defaults to `DROP HERE`.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for a drop zone.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "The draggable content, or a drop zone's content.",
+      "event": false
+    },
+    {
+      "name": "onDrop",
+      "type": "(event: { value: unknown; x: number; y: number; width: number; height: number }) => void",
+      "doc": "A drag accepted here was released over the view: the drag's JSON value and the pointer in it (`x`, `y` in a `width` by `height` box).",
+      "event": true
+    }
+  ],
+  "SortableList": [
+    {
+      "name": "items",
+      "type": "(SortableItem)[]",
+      "doc": "The rows in their current order. The app updates this order from `onReorder`.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Locks the list: no row drags and no move button acts.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the list.",
+      "event": false
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string | null",
+      "doc": "Shown while the list has no items. Defaults to `No items`.",
+      "event": false
+    },
+    {
+      "name": "onReorder",
+      "type": "(event: { order: (string)[]; from: number; to: number }) => void",
+      "doc": "The rows moved: the new order of item ids, and the source and final index of the moved row. Emitted for pointer drags and for the keyboard move buttons.",
+      "event": true
+    }
+  ],
   "Alert": [
     {
       "name": "title",
@@ -1263,7 +1345,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "onChange",
       "type": "(event: { value: string }) => void",
-      "doc": "The code changed. Digits and ASCII letters are accepted; letters are upper-cased.",
+      "doc": "The code changed.",
       "event": true
     },
     {
@@ -1643,7 +1725,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "Visible uppercase prefix, `DATE` by default.",
+      "doc": "Visible prefix, `DATE` by default.",
       "event": false
     },
     {
@@ -1869,7 +1951,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "Visible uppercase name, `COLOR` by default.",
+      "doc": "Visible name, `COLOR` by default.",
       "event": false
     },
     {
@@ -1945,7 +2027,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "defaultSelected",
       "type": "CalendarValue",
-      "doc": "Initial date or range when uncontrolled.",
+      "doc": "Initial date when uncontrolled.",
       "event": false
     },
     {
@@ -4411,6 +4493,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "decorations",
+      "type": "(DiffDecoration)[]",
+      "doc": "Ranges of either side's text the app styles: the colors of its own highlighter (a TextMate theme's, a language server's semantic tokens), a symbol it marks. New texts keep them on the same lines and columns, until the app sets new ones.",
+      "event": false
+    },
+    {
+      "name": "highlighting",
+      "type": "boolean",
+      "doc": "The built-in syntax highlighting (default true). Off, the texts are not parsed, and the app's decorations color them alone.",
+      "event": false
+    },
+    {
       "name": "onChange",
       "type": "(event: { change: DiffChange }) => void",
       "doc": "A change was reverted or kept (`revertHunk`, `acceptHunk`): the texts now. Set them as `oldValue` and `newValue`.",
@@ -5074,7 +5168,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "accessibilityLabel",
       "type": "string | null",
-      "doc": "What screen readers call the editor.",
+      "doc": "What screen readers call the editor (default: its `placeholder`).",
       "event": false
     },
     {
@@ -5584,73 +5678,73 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Bubble": [
     {
-      "name": "direction",
-      "type": "BubbleDirection",
-      "doc": "Which side the bubble sits on.",
+      "name": "variant",
+      "type": "BubbleVariant",
+      "doc": "`default`, `secondary`, `muted`, `tinted`, `outline`, `ghost` or `destructive`.",
       "event": false
     },
     {
-      "name": "tone",
-      "type": "BubbleTone",
-      "doc": "The bubble tone.",
+      "name": "align",
+      "type": "BubbleAlign",
+      "doc": "`start` or `end`; in a `super::Message::Message` aligned to the end, it goes to the end either way.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Bubble parts or content.",
+      "doc": "A `BubbleContent`, and `BubbleReactions` over its edge.",
       "event": false
     }
   ],
   "Marker": [
     {
-      "name": "label",
-      "type": "string | null",
-      "doc": "The marker label.",
+      "name": "variant",
+      "type": "MarkerVariant",
+      "doc": "`default`, `separator` or `border`.",
       "event": false
     },
     {
-      "name": "time",
-      "type": "string | null",
-      "doc": "An optional timestamp.",
-      "event": false
-    },
-    {
-      "name": "icon",
-      "type": "JSX.Element",
-      "doc": "A custom graphic that replaces the default ASCII marker.",
-      "event": false
-    },
-    {
-      "name": "tone",
-      "type": "MarkerTone",
-      "doc": "The marker tone.",
-      "event": false
-    },
-    {
-      "name": "rule",
+      "name": "pressable",
       "type": "boolean",
-      "doc": "Draws a rule after the marker.",
+      "doc": "Takes presses, as shadcn's `asChild` marker that is a `<button>`.",
+      "event": false
+    },
+    {
+      "name": "link",
+      "type": "boolean",
+      "doc": "Takes presses and looks like a link, as shadcn's `asChild` marker that is an `<a>`.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "What screen readers say for a pressable marker, in place of its texts.",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Structured marker content.",
+      "doc": "A `MarkerIcon` and a `MarkerContent`.",
       "event": false
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "doc": "A pressable or link marker was pressed.",
+      "event": true
     }
   ],
   "Message": [
     {
-      "name": "direction",
-      "type": "MessageDirection",
-      "doc": "Which side the message sits on.",
+      "name": "align",
+      "type": "MessageAlign",
+      "doc": "`start` (the other side's) or `end` (the user's own).",
       "event": false
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "doc": "Message avatar, header, content and footer.",
+      "doc": "A `MessageAvatar` and a `MessageContent`.",
       "event": false
     }
   ],
@@ -5691,124 +5785,6 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "doc": "The content whose direction is set.",
-      "event": false
-    }
-  ],
-  "TerminalWindow": [
-    {
-      "name": "title",
-      "type": "string | null",
-      "doc": "Window title.",
-      "event": false
-    },
-    {
-      "name": "status",
-      "type": "string | null",
-      "doc": "Short status shown at the right of the title bar.",
-      "event": false
-    },
-    {
-      "name": "prompt",
-      "type": "string | null",
-      "doc": "Optional prompt or footer text.",
-      "event": false
-    },
-    {
-      "name": "actions",
-      "type": "JSX.Element",
-      "doc": "Optional trailing actions.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Window content.",
-      "event": false
-    }
-  ],
-  "BootSequence": [
-    {
-      "name": "lines",
-      "type": "(BootLine)[]",
-      "doc": "Lines in display order.",
-      "event": false
-    },
-    {
-      "name": "progress",
-      "type": "number | null",
-      "doc": "Optional overall progress from 0 to 100.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
-      "event": false
-    }
-  ],
-  "LogViewer": [
-    {
-      "name": "entries",
-      "type": "(LogEntry)[]",
-      "doc": "Log rows.",
-      "event": false
-    },
-    {
-      "name": "maxRows",
-      "type": "number",
-      "doc": "Maximum rows shown; 0 shows every row.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
-      "event": false
-    }
-  ],
-  "ProcessTable": [
-    {
-      "name": "rows",
-      "type": "(ProcessRow)[]",
-      "doc": "Process rows.",
-      "event": false
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string | null",
-      "doc": "Spoken label.",
-      "event": false
-    }
-  ],
-  "StatusDashboard": [
-    {
-      "name": "eyebrow",
-      "type": "string | null",
-      "doc": "Optional eyebrow.",
-      "event": false
-    },
-    {
-      "name": "title",
-      "type": "string | null",
-      "doc": "Dashboard title.",
-      "event": false
-    },
-    {
-      "name": "metrics",
-      "type": "(DashboardMetric)[]",
-      "doc": "Metric rows.",
-      "event": false
-    },
-    {
-      "name": "progress",
-      "type": "number | null",
-      "doc": "Optional overall progress from 0 to 100.",
-      "event": false
-    },
-    {
-      "name": "children",
-      "type": "JSX.Element",
-      "doc": "Optional footer content.",
       "event": false
     }
   ],

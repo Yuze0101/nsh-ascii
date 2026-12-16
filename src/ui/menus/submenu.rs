@@ -59,7 +59,7 @@ pub(crate) fn submenu_element(
             .child(dynamic(move || {
                 label
                     .get()
-                    .or_else(|| Some(SharedString::from("MORE")))
+                    .or_else(|| Some(SharedString::from("More")))
                     .map(|label| text(label).into_element())
             }))
             .child(pixel_icon_inline(

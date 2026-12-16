@@ -7,7 +7,7 @@ const ROOT: &str = "flex h-full w-60 shrink-0 flex-col border-r-2 border-sidebar
 const HEADER: &str = "flex flex-col gap-1 border-b-2 border-sidebar-border p-4";
 const CONTENT: &str = "flex-1 overflow-hidden";
 const GROUP: &str = "flex flex-col gap-1 p-2";
-const GROUP_LABEL: &str = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest \
+const GROUP_LABEL: &str = "px-2 py-1 font-mono text-[11px] font-bold \
     text-muted-foreground";
 const MENU: &str = "flex flex-col gap-0.5";
 const MENU_ITEM: &str = "flex";

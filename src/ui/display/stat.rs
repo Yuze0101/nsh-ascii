@@ -7,7 +7,7 @@ use crate::ui::foundation::dot_digits::{DotDigitsSize, DotDigitsStyle, DotDigits
 
 const STAT: &str = "flex min-w-0 flex-col gap-1 py-1";
 const GROUPED: &str = "min-w-[108px] flex-[1_0_108px]";
-const LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
+const LABEL: &str = "font-mono text-[11px] font-bold \
     text-muted-foreground";
 const VALUE_ROW: &str = "flex flex-row items-baseline gap-1";
 const VALUE: &str = "font-[family-name:Doto,monospace] text-2xl font-bold leading-none tabular-nums text-foreground";

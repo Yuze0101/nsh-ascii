@@ -6,7 +6,7 @@ use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
 
 const BASE: &str = "inline-flex w-fit shrink-0 cursor-pointer select-none items-center justify-center \
-    whitespace-nowrap rounded-none border font-mono font-bold uppercase tracking-wider transition \
+    whitespace-nowrap rounded-none border font-mono font-bold transition \
     motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-40 aria-pressed:border-foreground \

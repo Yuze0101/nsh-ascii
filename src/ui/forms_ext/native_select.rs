@@ -14,7 +14,7 @@ const POPUP: &str = "min-w-48 border border-border bg-popover p-1 font-mono text
     text-popover-foreground";
 const OPTION: &str = "flex w-full items-center px-2 py-1.5 text-xs \
     focus:bg-accent focus:text-accent-foreground disabled:opacity-40";
-const GROUP: &str = "px-2 py-1 text-[11px] font-bold uppercase tracking-widest \
+const GROUP: &str = "px-2 py-1 text-[11px] font-bold \
     text-muted-foreground";
 
 /// Props for [`NativeSelect`].

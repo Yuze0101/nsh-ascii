@@ -31,7 +31,7 @@ const CALENDAR: &str = "border-t border-border pt-2";
 const MONTH: &str = "flex min-w-0 flex-1 flex-col gap-1";
 
 const TIME: &str = "flex flex-row items-center justify-between gap-3 border-t border-border pt-2";
-const TIME_LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
+const TIME_LABEL: &str = "font-mono text-[11px] font-bold \
     text-muted-foreground";
 const TIME_FIELD: &str = "flex flex-row items-center border border-border bg-background px-2 py-1";
 const SEGMENT: &str = "font-mono text-xs text-foreground focus:bg-primary \
@@ -52,7 +52,7 @@ fn value_label(value: DateTime, with_time: bool) -> SharedString {
     };
     value
         .format(format)
-        .unwrap_or_else(|| SharedString::from("NOT SET"))
+        .unwrap_or_else(|| SharedString::from("Not set"))
 }
 
 /// Props for [`DatePicker`].
@@ -75,7 +75,7 @@ pub struct DatePickerProps {
     /// Makes the trigger inert.
     #[prop(default)]
     pub disabled: Prop<bool>,
-    /// Visible uppercase prefix, `DATE` by default.
+    /// Visible prefix, `DATE` by default.
     pub label: Prop<Option<SharedString>>,
     /// Spoken name for the trigger.
     pub accessibility_label: Prop<Option<SharedString>>,
@@ -167,8 +167,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
                         text(
                             label
                                 .get()
-                                .unwrap_or_else(|| SharedString::from("DATE"))
-                                .to_uppercase(),
+                                .unwrap_or_else(|| SharedString::from("DATE")),
                         )
                         .app_class(Some(SharedString::from(TRIGGER_META)))
                     }))
@@ -295,6 +294,6 @@ mod tests {
 
     #[test]
     fn value_label_distinguishes_empty_dates() {
-        assert_eq!(value_label(DateTime::default(), false).as_ref(), "NOT SET");
+        assert_eq!(value_label(DateTime::default(), false).as_ref(), "Not set");
     }
 }

@@ -13,7 +13,7 @@ use crate::ui::foundation::pixel_motion::{
 };
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center \
-    font-mono font-bold uppercase tracking-widest text-current";
+    font-mono font-bold text-current";
 const INDICATOR: &str = "inline-flex shrink-0 items-center justify-center";
 const FRAME: &str = "tabular-nums leading-none";
 const LABEL: &str = "leading-none";

@@ -15,8 +15,8 @@ const TITLE: &str = "font-mono text-xs font-bold text-foreground";
 const DESCRIPTION: &str = "font-mono text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
 const SEPARATOR: &str = "h-px w-full bg-border";
-const HEADER: &str = "flex flex-row items-center gap-2 text-[11px] font-bold uppercase \
-    tracking-widest text-muted-foreground";
+const HEADER: &str = "flex flex-row items-center gap-2 text-[11px] font-bold \
+    text-muted-foreground";
 const FOOTER: &str = "flex flex-row flex-wrap items-center gap-2 pt-1";
 
 /// Props for [`Item`].

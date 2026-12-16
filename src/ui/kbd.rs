@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 const COMMON: &str = "inline-flex h-6 min-w-6 items-center justify-center rounded-none border \
     border-b-2 border-border bg-card px-1.5 text-foreground";
-const ASCII: &str = "font-mono text-[11px] font-bold uppercase tracking-wider";
+const ASCII: &str = "font-mono text-[11px] font-bold";
 const SYMBOL: &str = "font-[family-name:system-ui] text-sm font-semibold";
 
 /// Props for [`Kbd`].

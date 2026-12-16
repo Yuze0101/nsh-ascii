@@ -19,7 +19,7 @@ const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 
 const TRIGGER_OPEN: &str =
     "border-b-primary bg-accent/50 text-accent-foreground hover:bg-accent focus-visible:bg-accent";
 const CONTENT: &str = "w-72 border border-border bg-popover p-1 font-mono text-popover-foreground";
-const HEADING: &str = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest \
+const HEADING: &str = "px-2 py-1 font-mono text-[11px] font-bold \
     text-muted-foreground";
 const PANEL: &str = "flex w-full flex-col gap-0.5";
 const LINK: &str = "flex w-full cursor-pointer flex-row items-center px-2 py-1.5 font-mono \
