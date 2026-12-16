@@ -3469,7 +3469,7 @@ function MenuDemo(props: { kind: string }) {
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
-            <StateCell label="Single" note={`VALUE / ${singleCombo()[0]?.toUpperCase() ?? "None"}`}>
+            <StateCell label="Single" note={`Value / ${singleCombo()[0] ?? "None"}`}>
               <Combobox
                 value={singleCombo()}
                 placeholder="Select a theme"
