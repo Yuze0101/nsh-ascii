@@ -3,11 +3,14 @@
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-const ROOT: &str = "flex flex-col gap-3";
-const CONTENT_HORIZONTAL: &str = "flex w-full flex-row gap-3 overflow-hidden";
-const CONTENT_VERTICAL: &str = "flex w-full flex-col gap-3 overflow-hidden";
-const ITEM_HORIZONTAL: &str = "w-full shrink-0";
-const ITEM_VERTICAL: &str = "w-full shrink-0";
+use crate::cn::cn;
+
+const ROOT: &str = "relative flex flex-col gap-3";
+const VIEWPORT: &str = "w-full overflow-hidden";
+const CONTENT_HORIZONTAL: &str = "flex w-full -ml-4";
+const CONTENT_VERTICAL: &str = "flex w-full -mt-4 flex-col";
+const ITEM_HORIZONTAL: &str = "min-w-0 shrink-0 grow-0 basis-full pl-4";
+const ITEM_VERTICAL: &str = "min-w-0 shrink-0 grow-0 basis-full pt-4 min-h-auto";
 const CONTROL: &str = "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-none \
     border border-border bg-card px-2 font-mono text-xs font-bold uppercase \
     tracking-wider text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
@@ -106,6 +109,8 @@ pub fn Carousel(props: CarouselProps, cx: Scope<CarouselEvent>) -> impl IntoElem
 /// Props for `CarouselContent`.
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct CarouselContentProps {
+    /// Extra classes on the scrolling track, such as its height in a vertical carousel.
+    pub content_class: Prop<Option<SharedString>>,
     /// The slides.
     pub children: Prop<Children>,
 }
@@ -117,9 +122,17 @@ pub fn CarouselContent(props: CarouselContentProps, _cx: Scope<NoEvent>) -> impl
         .map_or(CarouselOrientation::Horizontal, |context| {
             context.orientation
         });
-    nsh_base::carousel_content()
-        .app_class(Some(SharedString::from(orientation.content())))
-        .child(props.children)
+    let extra = props.content_class;
+    view().app_class(Some(SharedString::from(VIEWPORT))).child(
+        nsh_base::carousel_content()
+            .app_class(move || {
+                Some(cn([
+                    orientation.content(),
+                    extra.get().as_deref().unwrap_or(""),
+                ]))
+            })
+            .child(props.children),
+    )
 }
 
 /// Props for `CarouselItem`.
@@ -238,6 +251,7 @@ mod tests {
     fn every_class_is_known_to_nsh() {
         let all = cn([
             ROOT,
+            VIEWPORT,
             CONTENT_HORIZONTAL,
             CONTENT_VERTICAL,
             ITEM_HORIZONTAL,

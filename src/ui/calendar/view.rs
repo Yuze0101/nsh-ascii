@@ -1,4 +1,4 @@
-//! A terminal-grid calendar on `nsh/base`'s date selection behavior.
+//! A month grid calendar on `nsh/base`'s date selection behavior.
 
 use nsh_base::{
     CalendarEntry, CalendarItemKind, CalendarValue, Date, Matcher, calendar as base_calendar,
@@ -10,35 +10,50 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 use crate::cn::cn;
 
 const MONTHS: [&str; 12] = [
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
-const WEEKDAYS: [&str; 7] = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const WEEKDAYS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-const ROOT: &str = "flex w-full max-w-[420px] min-w-0 flex-col gap-3 border border-border \
-    bg-card p-3 font-mono text-foreground";
-const HEADER: &str = "flex h-9 w-full flex-row items-center justify-between \
-    border-b border-border pb-2";
-const BODY: &str = "flex w-full flex-row flex-wrap justify-center gap-3";
-const MONTH: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const ROW: &str = "w-full";
-const NAV: &str = "inline-flex h-8 w-8 items-center justify-center border border-border \
-    bg-card font-mono text-xs font-bold text-foreground hover:border-foreground \
-    hover:bg-secondary hover:text-foreground focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 \
-    focus-visible:ring-ring focus-visible:ring-offset-2 \
-    focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
-const CAPTION: &str = "px-2 font-mono text-xs font-bold";
-const WEEKDAY: &str = "min-w-0 flex-1 text-center text-[11px] font-bold uppercase tracking-wider \
-    text-muted-foreground";
-const DAY: &str = "flex h-full w-full items-center justify-center";
-const RANGE_START: &str = "w-2 shrink-0 text-center invisible group-data-range-start:visible \
-    group-data-range-preview-start:visible";
-const RANGE_END: &str = "w-2 shrink-0 text-center invisible group-data-range-end:visible \
-    group-data-range-preview-end:visible";
-const PICKER: &str = "flex h-8 items-center justify-center border border-border px-2 \
-    font-mono text-xs hover:bg-secondary hover:text-foreground focus-visible:z-10 focus-visible:outline-none \
-    focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 \
-    focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 \
-    group-selected:bg-primary group-selected:text-primary-foreground";
+const ROOT: &str = "flex w-fit min-w-0 flex-col gap-3 border border-border bg-card p-3 \
+    font-mono text-foreground";
+const HEADER: &str = "flex h-8 w-full items-center justify-center";
+const BODY: &str = "relative flex w-full flex-col gap-4";
+const MONTH: &str = "flex w-full flex-col -mt-2";
+const ROW: &str = "mt-2 w-full";
+const NAV: &str = "inline-flex size-8 shrink-0 cursor-pointer select-none items-center \
+    justify-center rounded-none p-0 text-foreground transition-colors \
+    hover:bg-accent hover:text-accent-foreground focus-visible:z-10 focus-visible:outline-none \
+    focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CAPTION: &str = "px-1 font-mono text-xs font-bold";
+const WEEKDAY: &str = "min-w-0 flex-1 py-1 text-center font-mono text-[11px] font-normal \
+    text-muted-foreground select-none";
+const DAY: &str = "inline-flex aspect-square w-full min-w-8 shrink-0 items-center \
+    justify-center font-mono text-xs font-bold leading-none transition-colors outline-none \
+    group-hover:bg-accent group-hover:text-accent-foreground \
+    group-selected:bg-primary group-selected:text-primary-foreground \
+    group-data-range-start:bg-primary group-data-range-start:text-primary-foreground \
+    group-data-range-end:bg-primary group-data-range-end:text-primary-foreground \
+    group-data-range-middle:bg-accent group-data-range-middle:text-accent-foreground \
+    group-data-range-preview-start:bg-primary group-data-range-preview-start:text-primary-foreground \
+    group-data-range-preview-end:bg-primary group-data-range-preview-end:text-primary-foreground \
+    group-data-range-preview-middle:bg-accent group-data-range-preview-middle:text-accent-foreground \
+    focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const PICKER: &str = "inline-flex h-8 w-full items-center justify-center gap-2 rounded-none \
+    px-2 font-mono text-xs font-bold text-foreground transition-colors \
+    hover:bg-accent hover:text-accent-foreground focus-visible:outline-none \
+    focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
+    disabled:opacity-50 group-selected:bg-primary group-selected:text-primary-foreground";
 
 /// What a press picks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -68,7 +83,7 @@ pub struct CalendarProps {
     /// Controlled date or range.
     #[prop(default)]
     pub value: Prop<CalendarValue>,
-    /// Initial date or range when uncontrolled.
+    /// Initial date when uncontrolled.
     #[prop(default)]
     pub default_selected: Prop<Date>,
     /// Single or range selection.
@@ -102,17 +117,16 @@ pub enum CalendarEvent {
     Select(Date),
 }
 
-fn item_classes(show_outside_days: bool) -> SharedString {
+pub(crate) fn item_classes(show_outside_days: bool) -> SharedString {
     cn([
-        "group relative flex h-8 min-w-0 flex-1 items-center justify-center border border-border p-0 \
-         font-mono text-xs hover:border-foreground hover:bg-secondary hover:text-foreground \
-         selected:border-primary selected:bg-primary selected:text-primary-foreground \
-         focus-visible:z-10 focus-visible:outline-none \
-         focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 \
-         focus-visible:ring-offset-background disabled:pointer-events-none \
+        "group relative flex items-center justify-center p-0 text-center select-none \
+         first:mr-auto last:ml-auto \
          disabled:text-muted-foreground disabled:opacity-50 \
-         data-today:border-primary data-today:font-bold \
-         data-range-middle:bg-accent data-range-middle:text-accent-foreground",
+         data-range-start:bg-accent data-range-middle:bg-accent data-range-end:bg-accent \
+         data-range-preview-start:bg-accent data-range-preview-middle:bg-accent \
+         data-range-preview-end:bg-accent \
+         focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 \
+         focus-visible:ring-ring",
         if show_outside_days {
             "data-outside:text-muted-foreground"
         } else {
@@ -157,21 +171,11 @@ pub(crate) fn render_entry(entry: &CalendarEntry, layout: CalendarCaptionLayout)
             .into_element(),
         CalendarItemKind::Day => view()
             .app_class(class(DAY))
-            .child(
-                text("[")
-                    .app_class(class(RANGE_START))
-                    .accessibility_elements_hidden(true),
-            )
             .child(text(entry.value.to_string()))
-            .child(
-                text("]")
-                    .app_class(class(RANGE_END))
-                    .accessibility_elements_hidden(true),
-            )
             .into_element(),
         CalendarItemKind::Month => view()
             .app_class(class(PICKER))
-            .child(text(MONTHS[(entry.value.clamp(1, 12) - 1) as usize]))
+            .child(text(&MONTHS[(entry.value.clamp(1, 12) - 1) as usize][..3]))
             .into_element(),
         CalendarItemKind::Year => view()
             .app_class(class(PICKER))
@@ -243,8 +247,6 @@ mod tests {
             CAPTION,
             WEEKDAY,
             DAY,
-            RANGE_START,
-            RANGE_END,
             PICKER,
             item_classes(true).as_ref(),
             item_classes(false).as_ref(),

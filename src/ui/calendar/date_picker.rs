@@ -9,7 +9,7 @@ use nsh_core::prelude::*;
 
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-use super::view::{CalendarCaptionLayout, render_entry};
+use super::view::{CalendarCaptionLayout, item_classes, render_entry};
 
 const ROOT: &str = "flex w-fit flex-row items-stretch font-mono text-foreground";
 const TRIGGER: &str = "inline-flex h-9 min-w-44 cursor-pointer items-center justify-between gap-3 \
@@ -29,14 +29,7 @@ const PRESET: &str = "flex min-h-8 items-center border border-border bg-card px-
 const PRESET_DESCRIPTION: &str = "font-mono text-[11px] text-muted-foreground";
 const CALENDAR: &str = "border-t border-border pt-2";
 const MONTH: &str = "flex min-w-0 flex-1 flex-col gap-1";
-const ITEM: &str = "flex h-8 min-w-8 items-center justify-center border border-border p-0 \
-    font-mono text-xs text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
-    selected:border-primary selected:bg-primary selected:text-primary-foreground \
-    focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 \
-    focus-visible:ring-ring disabled:pointer-events-none \
-    disabled:text-muted-foreground disabled:opacity-50 data-today:border-primary \
-    data-today:font-bold data-range-middle:bg-accent data-range-middle:text-accent-foreground \
-    data-outside:text-muted-foreground";
+
 const TIME: &str = "flex flex-row items-center justify-between gap-3 border-t border-border pt-2";
 const TIME_LABEL: &str = "font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
@@ -219,7 +212,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
         .preset_description_class(Some(SharedString::from(PRESET_DESCRIPTION)))
         .calendar_class(Some(SharedString::from(CALENDAR)))
         .month_class(Some(SharedString::from(MONTH)))
-        .item_class(Some(SharedString::from(ITEM)))
+        .item_class(Some(item_classes(true)))
         .render_item(move |entry: &nsh_base::CalendarEntry| {
             render_entry(entry, CalendarCaptionLayout::Label)
         })
@@ -287,7 +280,6 @@ mod tests {
             PRESET_DESCRIPTION,
             CALENDAR,
             MONTH,
-            ITEM,
             TIME,
             TIME_LABEL,
             TIME_FIELD,
@@ -296,6 +288,7 @@ mod tests {
             CLEAR,
         ]
         .join(" ");
+        let all = format!("{all} {}", item_classes(true));
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

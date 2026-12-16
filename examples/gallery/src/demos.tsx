@@ -3594,26 +3594,30 @@ function NavigationDemo(props: { kind: string }) {
       return (
         <View class="w-full gap-4">
           <View class="w-full flex-col gap-4 xl:flex-row xl:items-start">
-            <MatrixPanel title="Single" note="ONE SELECTED DATE">
-              <Calendar
-                mode="single"
-                defaultSelected="2026-12-12"
-                previousAccessibilityLabel="Previous month, single"
-                nextAccessibilityLabel="Next month, single"
-                onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
-              />
-            </MatrixPanel>
-            <MatrixPanel title="Range" note="INCLUSIVE ENDPOINTS">
-              <View class="gap-2">
+            <View class="min-w-0 flex-1">
+              <MatrixPanel title="Single" note="ONE SELECTED DATE">
                 <Calendar
-                  mode="range"
-                  defaultSelected={["2026-12-08", "2026-12-12"]}
-                  previousAccessibilityLabel="Previous month, range"
-                  nextAccessibilityLabel="Next month, range"
+                  mode="single"
+                  defaultSelected="2026-12-12"
+                  previousAccessibilityLabel="Previous month, single"
+                  nextAccessibilityLabel="Next month, single"
+                  onSelect={(event) => lastCommand.set(String(event.value ?? ""))}
                 />
-                <Text class="font-mono text-[11px] text-muted-foreground">Two endpoints / inclusive range</Text>
-              </View>
-            </MatrixPanel>
+              </MatrixPanel>
+            </View>
+            <View class="min-w-0 flex-1">
+              <MatrixPanel title="Range" note="INCLUSIVE ENDPOINTS">
+                <View class="gap-2">
+                  <Calendar
+                    mode="range"
+                    defaultSelected={["2026-12-08", "2026-12-12"]}
+                    previousAccessibilityLabel="Previous month, range"
+                    nextAccessibilityLabel="Next month, range"
+                  />
+                  <Text class="font-mono text-[11px] text-muted-foreground">Two endpoints / inclusive range</Text>
+                </View>
+              </MatrixPanel>
+            </View>
           </View>
           <MatrixPanel title="Outside days + disabled dates" note="CONTEXT AND CONSTRAINTS">
             <View class="w-full flex-col gap-4 xl:flex-row xl:items-start">
@@ -3644,7 +3648,8 @@ function NavigationDemo(props: { kind: string }) {
     case "Carousel":
       return (
         <View class="w-full gap-5" testID="core-carousel">
-          <View class="w-full flex-col gap-5 lg:flex-row">
+          <View class="w-full flex-col gap-5 lg:flex-row lg:items-start">
+            <View class="min-w-0 flex-1">
             <MatrixPanel title="Horizontal" note="SWIPE / PREVIOUS / NEXT">
               <View class="w-full max-w-[380px]">
                 <Carousel accessibilityLabel="Release notes">
@@ -3679,10 +3684,12 @@ function NavigationDemo(props: { kind: string }) {
                 </Carousel>
               </View>
             </MatrixPanel>
+            </View>
+            <View class="min-w-0 flex-1">
             <MatrixPanel title="Vertical" note="UP / DOWN">
               <View class="w-full max-w-[380px]">
                 <Carousel orientation="vertical" accessibilityLabel="Vertical examples">
-                  <CarouselContent>
+                  <CarouselContent contentClass="h-[172px]">
                     {["ALPHA", "BETA", "GAMMA"].map((label) => (
                       <CarouselItem accessibilityLabel={`Vertical slide ${label}`}>
                         <View class="h-[140px] items-center justify-center border border-border bg-card p-4">
@@ -3703,6 +3710,7 @@ function NavigationDemo(props: { kind: string }) {
                 </Carousel>
               </View>
             </MatrixPanel>
+            </View>
           </View>
           <MatrixPanel title="Paginated" note="ONE OF THREE">
             <View class="w-full max-w-[520px]">
