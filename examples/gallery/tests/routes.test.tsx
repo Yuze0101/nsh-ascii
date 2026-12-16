@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import { catalogPages, resolveComponent } from "../src/catalog";
 
-test("every component and playground route opens with its own content", async () => {
+test("every component route opens with its own content", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
   for (let index = 0; index < catalogPages.length; index += 1) {
@@ -13,21 +13,6 @@ test("every component and playground route opens with its own content", async ()
     expect(app.texts()).toContain(`:: ${item.title.toUpperCase()} / LIVE DEMO`);
   }
 
-  const playgrounds = [
-    ["overview", "Overview", "The system at a glance: language, status and sample surfaces."],
-    ["controls", "Controls", "Actions, labels, keys, progress and feedback states."],
-    ["forms", "Forms", "Native fields and controlled values with a terminal finish."],
-    ["data", "Data", "Dense tabular layouts, meters and machine-readable status."],
-    ["navigation", "Navigation", "Tabs, disclosure, paths, steps and dense action groups."],
-    ["terminal", "Terminal", "A composed workspace built from the library's primitives."],
-  ];
-  await app.press("Open in playground");
-  for (const [, title, description] of playgrounds) {
-    await app.press(`Playground ${title}`);
-    await app.waitFor(title);
-    expect(app.texts()).toContain(title);
-    expect(app.texts()).toContain(description);
-  }
 }, 60000);
 
 test("each overlay surface resolves to its own page", () => {
@@ -74,21 +59,7 @@ test("switching between component pages keeps the commit small", async () => {
   expect(after.mountItems - before.mountItems).toBeLessThanOrEqual(500);
 });
 
-test("the forms and navigation playgrounds mount completely", async () => {
-  const app = await open("../App.tsx");
-  await app.setViewport(1440, 900);
-  await app.press("Playgrounds");
-  await app.press("Playground Forms");
-  await app.waitFor(":: COMMAND INPUT");
-  expect(app.texts()).toContain(":: COMMAND INPUT");
-  expect(app.texts()).toContain(":: PROJECT SETTINGS");
-  expect(app.texts()).toContain("SEARCH MODULE");
-  expect(app.texts()).toContain("Calendar");
-  await app.press("Playground Navigation");
-  await app.waitFor(":: PATH / CURRENT");
-  expect(app.texts()).toContain(":: PATH / CURRENT");
-  expect(app.texts()).toContain("Tabs");
-});
+
 
 test("the navigation host demos render their pages", async () => {
   const app = await open("../App.tsx");

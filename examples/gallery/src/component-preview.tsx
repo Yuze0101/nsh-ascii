@@ -135,6 +135,7 @@ import type { CatalogEntry, Family } from "./catalog";
 
 const FAMILY_GLYPH: Record<Family, string> = {
   Actions: "▸",
+  "Drag & Drop": "⠿",
   Basics: "◇",
   Forms: "▰",
   Overlays: "▣",
@@ -151,10 +152,17 @@ const FAMILY_GLYPH: Record<Family, string> = {
 const FAMILY_BACKDROP: Record<Family, string> = {
   Actions: [
     "▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸ ▸",
-    "[EXECUTE] [CANCEL] [SAVE] [RUN] [STOP] [COPY]",
+    "[Execute] [cancel] [save] [run] [stop] [copy]",
     "┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐",
     "│ ░░░░ │ │ ▒▒▒▒ │ │ ▓▓▓▓ │ │ ████ │",
     "└──────┘ └──────┘ └──────┘ └──────┘",
+  ].join("\n"),
+  "Drag & Drop": [
+    "┌──────────────┐   ┌──────────────┐",
+    "│ [01] POWER ⠿ │ → │ [▼] ROUTE A  │",
+    "├──────────────┤   ├──────────────┤",
+    "│ [02] CLOCK ⠿ │   │ [DROP HERE]  │",
+    "└──────────────┘   └──────────────┘",
   ].join("\n"),
   Basics: [
     "┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐",
@@ -164,8 +172,8 @@ const FAMILY_BACKDROP: Record<Family, string> = {
     "└────────┘ └────────┘ └────────┘ └────────┘",
   ].join("\n"),
   Forms: [
-    "[x] ENABLE  [ ] DEBUG  [o] PIXEL  ( ) PAPER",
-    "> INPUT_______________________________",
+    "[x] Enable  [ ] debug  [o] pixel  ( ) paper",
+    "> Input_______________________________",
     "▰▰▰▰▰▰▱▱▱▱ 60%   ▰▰▰▰▰▰▰▰▱▱ 80%",
     "┌──────────┐ ┌──────────┐ [ENTER]",
     "> nsh-ascii_ > password_ > value____",
@@ -196,7 +204,7 @@ const FAMILY_BACKDROP: Record<Family, string> = {
     "╭──────────────────────╮  ╭──────────────────────╮",
     "│ > outgoing message_  │  │ ░░ incoming reply    │",
     "╰──────────────────────╯  ╰──────────────────────╯",
-    "  [12:04] [DELIVERED]      [OP] [AVATAR] [REACT]",
+    "  [12:04] [Delivered]      [op] [avatar] [react]",
     "╭──────╮ ╭──────╮ ╭──────╮ ╭──────╮ ╭──────╮",
     "│ FILE │ │ PDF  │ │ IMG  │ │ NOTE │ │ [OK] │",
     "╰──────╯ ╰──────╯ ╰──────╯ ╰──────╯ ╰──────╯",
@@ -263,7 +271,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
           <View class="flex-row items-center gap-2">
             <Button label="Execute" size="sm" />
             <Button label="Cancel" size="sm" variant="outline" />
-            <Button label="RUN_" size="sm" variant="ascii" />
+            <Button label="Run_" size="sm" variant="ascii" />
           </View>
           <Caption>DEFAULT / OUTLINE / ASCII</Caption>
         </View>
@@ -310,7 +318,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Label":
       return (
         <View class="w-full gap-1.5">
-          <Label label="PROJECT NAME" required />
+          <Label label="Project name" required />
           <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
         </View>
       );
@@ -445,8 +453,8 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <Table accessibilityLabel="Build table preview" class="w-full">
           <TableHeader>
             <TableRow>
-              <TableHead text="MODULE" class="px-2 py-1" />
-              <TableHead text="STATE" class="px-2 py-1" />
+              <TableHead text="Module" class="px-2 py-1" />
+              <TableHead text="State" class="px-2 py-1" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -549,7 +557,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <InputOtp
           length={6}
           groups={3}
-          defaultValue="A7K9Q2"
+          defaultValue="A7k9q2"
           compact
           separators
           accessibilityLabel="One-time code"
@@ -575,7 +583,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Stat":
       return (
         <Stat
-          label="UPTIME"
+          label="Uptime"
           value="99"
           unit="%"
           display="matrix"
@@ -586,9 +594,9 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "StatusLine":
       return (
         <View class="w-full gap-1.5">
-          <StatusLine label="ENGINE" value="READY" tone="success" />
-          <StatusLine label="QUEUE" value="03 JOBS" tone="warning" />
-          <StatusLine label="ASSETS" value="LOCAL" tone="muted" />
+          <StatusLine label="Engine" value="Ready" tone="success" />
+          <StatusLine label="Queue" value="03 Jobs" tone="warning" />
+          <StatusLine label="Assets" value="Local" tone="muted" />
         </View>
       );
     case "Toggle":
@@ -611,20 +619,20 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "DatePicker":
       return (
         <View class="w-full">
-          <DatePicker label="START" defaultValue="2026-12-15" />
+          <DatePicker label="Start" defaultValue="2026-12-15" />
         </View>
       );
     case "TimeField":
       return (
         <View class="w-full">
-          <TimeField label="ALARM" defaultValue="09:30" hourCycle="h12" />
+          <TimeField label="Alarm" defaultValue="09:30" hourCycle="h12" />
         </View>
       );
     case "ColorPicker":
       return (
         <View class="w-full gap-2 border border-border bg-card p-2">
           <View class="flex-row items-center justify-between">
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+            <Text class="font-mono text-[11px] font-bold text-muted-foreground">
               SURFACE
             </Text>
             <Text class="font-mono text-[11px] font-bold">#22261C</Text>
@@ -694,7 +702,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <View class="w-full gap-1.5">
           <View class="flex-row items-center justify-between gap-2">
             <Button label="Actions" size="sm" variant="outline" />
-            <Badge label="OPEN" variant="accent" />
+            <Badge label="Open" variant="accent" />
           </View>
           <View class="w-full gap-1 border border-border bg-card p-1.5">
             <View class="flex-row items-center justify-between">
@@ -767,7 +775,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
           </View>
           <View class="flex-row items-center justify-between px-1">
             <Text class="font-mono text-[11px] text-muted-foreground">  Open docs</Text>
-            <Kbd label="ENTER" />
+            <Kbd label="Enter" />
           </View>
         </View>
       );
@@ -961,13 +969,13 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <View class="w-full gap-1.5">
           <View class="w-full overflow-hidden border border-border bg-card">
-            <TitleBar title="ROOT" status="01" />
+            <TitleBar title="Root" status="01" />
           </View>
           <View class="w-full border border-border bg-card px-2 py-1.5">
-            <Text class="font-mono text-[11px] font-bold">{"> DETAIL"}</Text>
+            <Text class="font-mono text-[11px] font-bold">{"> Detail"}</Text>
           </View>
           <View class="flex-row items-center gap-2">
-            <Badge label="PUSH" variant="outline" />
+            <Badge label="Push" variant="outline" />
             <Caption>2 PAGES / STACK</Caption>
           </View>
         </View>
@@ -975,7 +983,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "NavPage":
       return (
         <View class="w-full overflow-hidden border border-border bg-card">
-          <TitleBar title="RELEASE" status="LIVE" />
+          <TitleBar title="Release" status="Live" />
           <View class="gap-1 p-2">
             <Text class="font-mono text-[11px] font-bold">{"> Overview"}</Text>
             <Text class="font-mono text-[11px] text-muted-foreground">native page content</Text>
@@ -1003,8 +1011,8 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <View class="w-full overflow-hidden border border-border bg-card">
           <TitleBar
-            title="WORKSPACE"
-            status="READY"
+            title="Workspace"
+            status="Ready"
             trailing={<Badge label="3" variant="outline" />}
           />
         </View>
@@ -1098,14 +1106,14 @@ function PreviewBody(props: { name: string }): JSX.Element {
             <MarkerContent text="Switched to a new branch" />
           </Marker>
           <Marker variant="separator">
-            <MarkerContent text="TODAY" />
+            <MarkerContent text="Today" />
           </Marker>
         </View>
       );
     case "AsciiRule":
       return (
         <View class="w-full gap-2">
-          <AsciiRule label="SECTION" length={10} />
+          <AsciiRule label="Section" length={10} />
           <AsciiRule length={16} glyph="=" decorative />
         </View>
       );
@@ -1181,8 +1189,8 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <DataTable
           columns={[
-            { key: "name", title: "NAME", width: 96 },
-            { key: "state", title: "STATE", width: 80 },
+            { key: "name", title: "Name", width: 96 },
+            { key: "state", title: "State", width: 80 },
           ]}
           data={[
             { name: "Button", state: "ready" },
@@ -1198,19 +1206,19 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <View class="w-full gap-1 border border-border bg-card p-2">
           <View class="flex-row items-center gap-2">
             <PixelIcon name="folder" size="xs" tone="primary" />
-            <Text class="font-mono text-[11px] font-bold uppercase">src</Text>
+            <Text class="font-mono text-[11px] font-bold">src</Text>
           </View>
           <View class="flex-row items-center gap-2 pl-4">
             <PixelIcon name="file" size="xs" tone="muted" />
-            <Text class="font-mono text-[11px] uppercase">data</Text>
+            <Text class="font-mono text-[11px]">data</Text>
           </View>
           <View class="flex-row items-center gap-2 pl-4">
             <PixelIcon name="file" size="xs" tone="muted" />
-            <Text class="font-mono text-[11px] uppercase">lib.rs</Text>
+            <Text class="font-mono text-[11px]">lib.rs</Text>
           </View>
           <View class="flex-row items-center gap-2">
             <PixelIcon name="folder" size="xs" tone="muted" />
-            <Text class="font-mono text-[11px] uppercase">docs</Text>
+            <Text class="font-mono text-[11px]">docs</Text>
           </View>
         </View>
       );
@@ -1253,7 +1261,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
         <View class="w-full overflow-hidden border border-border bg-card">
           <View class="flex-row items-center justify-between border-b border-border px-2 py-1">
             <Text class="font-mono text-[11px] font-bold">MAIN.RS</Text>
-            <Badge label="EDIT" variant="outline" />
+            <Badge label="Edit" variant="outline" />
           </View>
           <View class="flex-row gap-2 p-2">
             <View class="gap-0.5">
@@ -1302,7 +1310,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
           <View class="min-w-0 flex-1 flex-col gap-1">
             <View class="h-6 flex-row items-center justify-between border-b border-border px-2">
               <Text class="font-mono text-[11px] font-bold">PREVIEW</Text>
-              <Badge label="LIVE" variant="outline" />
+              <Badge label="Live" variant="outline" />
             </View>
             <View class="flex-1 p-2">
               <Text class="font-mono text-[11px] text-muted-foreground">/notes</Text>

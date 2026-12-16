@@ -1,7 +1,6 @@
 import type { JSX } from "nsh";
 import { colorScheme, Text, View } from "nsh";
 import { AsciiFrame, Badge, DotDigits } from "nsh-ascii";
-import { playgroundFocus } from "./state";
 
 /** Subtle 2H graphite drafting-paper grid for the Gallery viewport canvas. */
 export function draftingGridStyle() {
@@ -54,7 +53,7 @@ export function DraftingBand(props: { label?: string; class?: string }) {
       <DraftingCrosshair class="-left-[6.5px] -bottom-[6.5px]" />
       <DraftingCrosshair class="-right-[6.5px] -bottom-[6.5px]" />
       {props.label ? (
-        <Text class="bg-background px-2 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+        <Text class="bg-background px-2 font-mono text-[10px] font-bold tracking-[0.22em] text-muted-foreground">
           {props.label}
         </Text>
       ) : null}
@@ -77,7 +76,7 @@ export function DraftingSheet(props: { maxWidth?: string; class?: string; childr
 
 export function Eyebrow(props: { children: string; class?: string }) {
   return (
-    <Text class={`font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground ${props.class ?? ""}`}>
+    <Text class={`font-mono text-[11px] font-bold tracking-[0.22em] text-muted-foreground ${props.class ?? ""}`}>
       {props.children}
     </Text>
   );
@@ -118,12 +117,8 @@ export function Section(props: {
   description: string;
   children: JSX.Element;
 }) {
-  const hidden = () => {
-    const focus = playgroundFocus();
-    return focus !== null && focus !== props.index;
-  };
   return (
-    <View class={`gap-4 ${hidden() ? "hidden" : ""}`}>
+    <View class="gap-4">
       <View class="gap-1">
         <Eyebrow>{`${props.index} / ${props.title}`}</Eyebrow>
         <Text role="header" accessibilityLevel={2} class="font-display text-2xl font-bold tracking-tight">
@@ -155,7 +150,7 @@ export function CodeLabel(props: { children: string }) {
   return (
     <View class="flex-row items-center gap-2">
       <View class="h-2 w-2 bg-primary" />
-      <Text class="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold text-muted-foreground">
         {props.children}
       </Text>
     </View>

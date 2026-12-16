@@ -1,7 +1,7 @@
 const examples: Record<string, string> = {
   AsciiRule: `import { AsciiRule } from "nsh-ascii";
 
-<AsciiRule label="SECTION" length={18} />`,
+<AsciiRule label="Section" length={18} />`,
   PixelGrid: `import { PixelGrid } from "nsh-ascii";
 
 <PixelGrid columns={24} rows={4} glyph="." />`,
@@ -44,8 +44,8 @@ const examples: Record<string, string> = {
   Stat: `import { Stat, StatGroup } from "nsh-ascii";
 
 <StatGroup>
-  <Stat label="BUILD" value="42" unit="s" note="last run" />
-  <Stat label="FILES" value="128" tone="accent" />
+  <Stat label="Build" value="42" unit="s" note="last run" />
+  <Stat label="Files" value="128" tone="accent" />
 </StatGroup>`,
   RefreshIndicator: `import { RefreshIndicator } from "nsh-ascii";
 
@@ -98,6 +98,24 @@ const examples: Record<string, string> = {
   pressed={saved()}
   onPressedChange={(event) => saved.set(event.pressed)}
 />`,
+  DragDrop: `import { DragDrop } from "nsh-ascii";
+
+<DragDrop value={{ kind: "signal", id: "sig-a" }} preview="SIG-A">
+  <Text>SIG-A</Text>
+</DragDrop>
+
+<DragDrop accept="signal" label="Route A" onDrop={(event) => route(event.value)}>
+  <Text>2 signals routed</Text>
+</DragDrop>`,
+  SortableList: `import { SortableList } from "nsh-ascii";
+
+<SortableList
+  items={items()}
+  onReorder={(event) => {
+    const byId = new Map(items().map((item) => [item.id, item]));
+    items.set(event.order.map((id) => byId.get(id)!));
+  }}
+/>`,
   ToggleGroup: `import { ToggleGroup, ToggleGroupItem } from "nsh-ascii";
 
 <ToggleGroup
@@ -123,13 +141,13 @@ const examples: Record<string, string> = {
 </AspectRatio>`,
   Avatar: `import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "nsh-ascii";
 
-<Avatar src={avatarUrl} alt="Ada Lovelace" fallback="AL" size="lg" />
-<Avatar fallback="CN">
+<Avatar src={avatarUrl} alt="Ada Lovelace" fallback="Al" size="lg" />
+<Avatar fallback="Cn">
   <AvatarBadge />
 </Avatar>
 <AvatarGroup accessibilityLabel="Project members">
-  <Avatar fallback="CL" alt="Clara Lee" />
-  <Avatar fallback="AY" alt="Avery Yang" />
+  <Avatar fallback="Cl" alt="Clara Lee" />
+  <Avatar fallback="Ay" alt="Avery Yang" />
   <AvatarGroupCount count="+3" />
 </AvatarGroup>`,
   Badge: `import { Badge } from "nsh-ascii";
@@ -204,7 +222,7 @@ const examples: Record<string, string> = {
 </KbdGroup>`,
   Label: `import { Input, Label } from "nsh-ascii";
 
-<Label label="PROJECT NAME" required />
+<Label label="Project name" required />
 <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />`,
   Pagination: `import { Pagination } from "nsh-ascii";
 
@@ -233,7 +251,7 @@ const examples: Record<string, string> = {
 
 <Table accessibilityLabel="Builds">
   <TableHeader>
-    <TableRow><TableHead text="ID" /><TableHead text="STATE" /></TableRow>
+    <TableRow><TableHead text="ID" /><TableHead text="State" /></TableRow>
   </TableHeader>
   <TableBody>
     <TableRow><TableCell text="001" /><TableCell text="ready" /></TableRow>
@@ -242,7 +260,7 @@ const examples: Record<string, string> = {
 </Table>`,
   StatusLine: `import { StatusLine } from "nsh-ascii";
 
-<StatusLine label="ENGINE" value="READY" tone="success" />`,
+<StatusLine label="Engine" value="Ready" tone="success" />`,
   Checkbox: `import { Checkbox } from "nsh-ascii";
 
 <Checkbox
@@ -318,7 +336,7 @@ const examples: Record<string, string> = {
   DatePicker: `import { DatePicker } from "nsh-ascii";
 
 <DatePicker
-  label="RELEASE"
+  label="Release"
   defaultValue="2026-12-12"
   cleanable
   presets={[{ label: "Today", value: "2026-12-12" }]}
@@ -327,7 +345,7 @@ const examples: Record<string, string> = {
   TimeField: `import { TimeField } from "nsh-ascii";
 
 <TimeField
-  label="START"
+  label="Start"
   defaultValue="09:30"
   precision="minute"
   hourCycle="h23"
@@ -336,7 +354,7 @@ const examples: Record<string, string> = {
   ColorPicker: `import { ColorPicker } from "nsh-ascii";
 
 <ColorPicker
-  label="ACCENT"
+  label="Accent"
   format="hex"
   defaultValue="#b4f83d"
   onChange={(event) => accent.set(event.value)}
@@ -382,7 +400,7 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
   <NavStack state={navigation} class="h-full w-full">
     {() => (
       <NavPage
-        header={<TitleBar title="Settings" status="ACTIVE" />}
+        header={<TitleBar title="Settings" status="Active" />}
         onDismiss={() => record("dismiss")}
         onBackPress={() => record("back")}
       >
@@ -415,7 +433,7 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
 
 <TitleBar
   title="Workspace"
-  status="READY"
+  status="Ready"
   trailing={<Button label="Save" size="sm" variant="outline" />}
 />`,
   Resizable: `import { ResizablePanel, ResizablePanelGroup } from "nsh-ascii";
@@ -518,18 +536,18 @@ const detailNav = createNavStack(["Message"]);
 
 // From anywhere:
 const id = showToast("Build complete", "The bundle is ready.", "success");
-showToast("Update available", "Restart to apply.", "warning", 0, "RESTART", restart);`,
+showToast("Update available", "Restart to apply.", "warning", 0, "Restart", restart);`,
   DropdownMenu: `import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuLabel } from "nsh-ascii";
 
 <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
-  <DropdownMenuLabel label="BUILD" />
-  <DropdownMenuItem label="Run" shortcut="CTRL+R" />
+  <DropdownMenuLabel label="Build" />
+  <DropdownMenuItem label="Run" shortcut="Ctrl+R" />
   <DropdownMenuItem label="Open log" />
 </DropdownMenu>`,
   ContextMenu: `import { ContextMenu, ContextMenuItem, ContextMenuTrigger } from "nsh-ascii";
 
 <ContextMenu trigger={<ContextMenuTrigger label="Right click" />}>
-  <ContextMenuItem label="Copy" shortcut="CTRL+C" />
+  <ContextMenuItem label="Copy" shortcut="Ctrl+C" />
   <ContextMenuItem label="Inspect" />
 </ContextMenu>`,
   Menubar: `import { Menubar, MenubarItem, MenubarMenu } from "nsh-ascii";
@@ -629,7 +647,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "RESTART", rest
   MenuButton: `import { MenuButton } from "nsh-ascii";
 
 <MenuButton
-  label="ACTIONS"
+  label="Actions"
   accessibilityLabel="Document actions"
   items={[
     { id: "open", label: "Open" },
@@ -657,8 +675,8 @@ showToast("Update available", "Restart to apply.", "warning", 0, "RESTART", rest
 
 <Chart
   config={[
-    { key: "builds", label: "BUILDS", color: "chart-2" },
-    { key: "errors", label: "ERRORS", color: "destructive" },
+    { key: "builds", label: "Builds", color: "chart-2" },
+    { key: "errors", label: "Errors", color: "destructive" },
   ]}
   data={[
     { builds: 3, errors: 0 },
@@ -698,8 +716,8 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
 
 <ChartLegend
   config={[
-    { key: "builds", label: "BUILDS", color: "chart-2" },
-    { key: "errors", label: "ERRORS", color: "destructive" },
+    { key: "builds", label: "Builds", color: "chart-2" },
+    { key: "errors", label: "Errors", color: "destructive" },
   ]}
   align="bottom"
 />`,
@@ -708,8 +726,8 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
 <ChartTooltip
   label="12:04"
   items={[
-    { name: "BUILDS", value: 12, color: "chart-2" },
-    { name: "ERRORS", value: 0, color: "destructive" },
+    { name: "Builds", value: 12, color: "chart-2" },
+    { name: "Errors", value: 0, color: "destructive" },
   ]}
   indicator="dashed"
 />`,
@@ -722,11 +740,11 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   cellRangeSelectable
   resizableColumns
   movableColumns
-  groups={[[{ label: "PACKAGE", span: 1 }, { label: "VERIFICATION", span: 2 }]]}
+  groups={[[{ label: "Package", span: 1 }, { label: "Verification", span: 2 }]]}
   columns={[
-    { key: "component", title: "COMPONENT", fixed: "left", sortable: true },
-    { key: "state", title: "STATE" },
-    { key: "coverage", title: "COVERAGE", align: "end", grow: 1 },
+    { key: "component", title: "Component", fixed: "left", sortable: true },
+    { key: "state", title: "State" },
+    { key: "coverage", title: "Coverage", align: "end", grow: 1 },
   ]}
   data={[{ component: "Button", state: "ready", coverage: "100%" }]}
 />`,
@@ -753,7 +771,7 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   Message: `import { Avatar, Message, MessageAvatar, MessageContent, MessageHeader } from "nsh-ascii";
 
 <Message align="start">
-  <MessageAvatar><Avatar fallback="OP" alt="OP" /></MessageAvatar>
+  <MessageAvatar><Avatar fallback="Op" alt="Op" /></MessageAvatar>
   <MessageContent>
     <MessageHeader text="operator" />
     The web build is online.

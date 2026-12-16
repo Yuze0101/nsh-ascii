@@ -3,7 +3,7 @@ import { expect, open, test } from "nsh/test";
 async function openComboboxPage(app: Awaited<ReturnType<typeof open>>) {
   await app.setViewport(1440, 900);
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", "combobox");
+  await app.type("Search components or docs...", "combobox");
   await app.keyboard.press("enter");
   await app.waitFor(":: COMBOBOX / LIVE DEMO");
 }

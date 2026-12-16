@@ -1,6 +1,7 @@
 export const families = [
   "Actions",
   "Basics",
+  "Drag & Drop",
   "Forms",
   "Overlays",
   "Menus",
@@ -85,6 +86,20 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Toggle", "Actions", "A two-state action with icon, label, variants and four sizes.", "controls", ["07"]),
   entry("ToggleGroup", "Actions", "Single or multiple pressed options sharing icon, variant and size.", "controls", ["07"]),
 
+  entry(
+    "DragDrop",
+    "Drag & Drop",
+    "One surface for both ends of a drag: a source with a JSON value and preview chip, a drop zone filtered by kind, or both.",
+    "controls",
+    ["06"],
+  ),
+  entry(
+    "SortableList",
+    "Drag & Drop",
+    "A vertical rack list that reorders rows by native drag or by keyboard move buttons.",
+    "controls",
+    ["06"],
+  ),
   entry("Alert", "Display", "A callout for attention, with semantic tone and ASCII state.", "controls", ["05"]),
   entry("AspectRatio", "Display", "A fixed-ratio surface for media and diagrams.", "data", ["04"]),
   entry("Avatar", "Display", "Images, initials, badges and overlapping groups in one avatar family.", "data", ["06"]),
@@ -501,6 +516,8 @@ const referenceFamily: Record<string, Family> = {
   SplitView: "Layout",
   AsciiMeter: "Basics",
   StatusLine: "Basics",
+  DragDrop: "Drag & Drop",
+  SortableList: "Drag & Drop",
   NumberInput: "Forms",
   DatePicker: "Forms",
   TimeField: "Forms",
@@ -524,6 +541,7 @@ export const componentGroups: CatalogEntry[] = catalog.map((item) => ({
 export const referenceFamilyOrder: Family[] = [
   "Actions",
   "Basics",
+  "Drag & Drop",
   "Forms",
   "Overlays",
   "Menus",
@@ -643,6 +661,9 @@ export const familyArt: Record<Family, string> = {
   Actions: `> ready_
 [ EXECUTE ]
 [ CANCEL  ]`,
+  "Drag & Drop": `[ SIG-A ⠿ ] → [▼ ROUTE A]
+   ⠿ DRAG PREVIEW
+   [ CONTROL ONLY ]`,
   Basics: `+----------+
 |  CARD    |
 |  [OPEN]  |

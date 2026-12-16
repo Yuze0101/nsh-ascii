@@ -153,7 +153,7 @@ const toneClass = (tone: Tone) =>
 function AxisTitle(props: { children: string; align?: "left" | "right" }) {
   return (
     <Text
-      class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground"
+      class="font-mono text-[11px] font-bold text-muted-foreground"
       style={{ textAlign: props.align ?? "left" }}
     >
       {props.children}
@@ -297,10 +297,10 @@ export function MarketLivePrice() {
                   }}
                 />
                 <Text
-                  class="font-mono text-[11px] font-bold uppercase tracking-widest"
+                  class="font-mono text-[11px] font-bold"
                   style={{ color: running() ? p.up : p.faint }}
                 >
-                  {running() ? "LIVE" : "PAUSED"}
+                  {running() ? "Live" : "Paused"}
                 </Text>
               </View>
             </View>
@@ -764,7 +764,7 @@ export function MarketOrderBookDepth() {
                   0,
                 )}%`
               : `${
-                  side() === "bid" ? "BID" : "ASK"
+                  side() === "bid" ? "Bid" : "Ask"
                 } ${fixed(shown().price)} / ${count(
                   shown().bid ?? shown().ask ?? 0,
                 )} cumulative`}
@@ -936,7 +936,7 @@ export function MarketDrawdown() {
               : "at a high"}
           </Text>
           <View style={{ flexGrow: 1 }} />
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+          <Text class="font-mono text-[11px] font-bold text-muted-foreground">
             {`DAY ${shown().day + 1}`}
           </Text>
         </View>
@@ -1366,7 +1366,7 @@ export function MarketCandles() {
           >
             <Text class="font-mono text-xs font-bold text-foreground">NSHL</Text>
             <Text style={{ ...tipTitle(), color: p.muted }}>
-              {shown().date.toUpperCase()}
+              {shown().date}
             </Text>
           </View>
           <View
@@ -1405,7 +1405,7 @@ export function MarketCandles() {
             {ohlc("L", shown().low)}
             {ohlc("C", shown().close)}
             <Text style={{ ...axisText(), color: p.faint }}>
-              {"VOL "}
+              {"Vol "}
               <Text style={{ color: p.ink, fontWeight: "600" }}>
                 {`${fixed(shown().volume, 1)}M`}
               </Text>
@@ -1763,7 +1763,7 @@ export function MarketVolumePrice() {
           >
             <Text class="font-mono text-xs font-bold text-foreground">ORBX</Text>
             <Text style={{ ...tipTitle(), color: p.muted }}>
-              {shown().title.toUpperCase()}
+              {shown().title}
             </Text>
           </View>
           <View
@@ -1866,7 +1866,7 @@ export function MarketVolumePrice() {
           tooltipOffset={8}
           tooltipContent={
             <View style={tipCard()}>
-              <Text style={tipTitle()}>{shown().title.toUpperCase()}</Text>
+              <Text style={tipTitle()}>{shown().title}</Text>
               <Text
                 style={{
                   fontFamily: "monospace",
@@ -2037,7 +2037,7 @@ export function MarketRevenueMargin() {
       <View style={{ gap: 8 }}>
         <View style={{ gap: 4 }}>
           <Text style={{ ...tipTitle(), color: p.muted }}>
-            {shown().quarter.replace(" ", " 20").toUpperCase()}
+            {shown().quarter.replace(" ", " 20")}
           </Text>
           <View
             style={{
@@ -2113,7 +2113,7 @@ export function MarketRevenueMargin() {
           tooltipContent={
             <View style={tipCard()}>
               <Text style={tipTitle()}>
-                {shown().quarter.replace(" ", " 20").toUpperCase()}
+                {shown().quarter.replace(" ", " 20")}
               </Text>
               <Text
                 style={{

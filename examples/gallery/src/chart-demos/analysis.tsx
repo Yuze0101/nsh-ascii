@@ -96,7 +96,7 @@ const RISK_PERIODS = [
 ] as const;
 type RiskPeriod = (typeof RISK_PERIODS)[number]["value"];
 
-const SECTORS = ["CHIPS", "SOFTWARE", "CONSUMER", "FINANCE", "ENERGY", "HEALTH", "HEDGE"] as const;
+const SECTORS = ["Chips", "Software", "Consumer", "Finance", "Energy", "Health", "Hedge"] as const;
 type Sector = (typeof SECTORS)[number];
 type Holding = {
   ticker: string;
@@ -107,21 +107,21 @@ type Holding = {
 };
 
 const HOLDINGS: Holding[] = [
-  { ticker: "NVDA", name: "NVIDIA", sector: "CHIPS", cap: 4400, p: { "1Y": [52, 44], "3Y": [48, 63], "5Y": [46, 52] } },
-  { ticker: "AMD", name: "AMD", sector: "CHIPS", cap: 380, p: { "1Y": [47, 18], "3Y": [44, 26], "5Y": [42, 31] } },
-  { ticker: "MSFT", name: "Microsoft", sector: "SOFTWARE", cap: 3700, p: { "1Y": [28, 12], "3Y": [27, 22], "5Y": [26, 24] } },
-  { ticker: "AAPL", name: "Apple", sector: "SOFTWARE", cap: 3600, p: { "1Y": [26, 8], "3Y": [25, 18], "5Y": [24, 21] } },
-  { ticker: "AMZN", name: "Amazon", sector: "CONSUMER", cap: 2400, p: { "1Y": [31, 8], "3Y": [34, 11], "5Y": [33, 10] } },
-  { ticker: "GOOGL", name: "Alphabet", sector: "SOFTWARE", cap: 2200, p: { "1Y": [29, 14], "3Y": [28, 20], "5Y": [27, 18] } },
-  { ticker: "META", name: "Meta Platforms", sector: "SOFTWARE", cap: 1500, p: { "1Y": [38, 12], "3Y": [36, 29], "5Y": [34, 24] } },
-  { ticker: "TSLA", name: "Tesla", sector: "CONSUMER", cap: 1100, p: { "1Y": [58, -4], "3Y": [55, 9], "5Y": [52, 16] } },
-  { ticker: "JPM", name: "JPMorgan", sector: "FINANCE", cap: 650, p: { "1Y": [23, 10], "3Y": [22, 15], "5Y": [21, 13] } },
-  { ticker: "GS", name: "Goldman Sachs", sector: "FINANCE", cap: 260, p: { "1Y": [30, 34], "3Y": [29, 30], "5Y": [28, 22] } },
-  { ticker: "XOM", name: "Exxon Mobil", sector: "ENERGY", cap: 480, p: { "1Y": [22, -6], "3Y": [24, 4], "5Y": [23, 9] } },
-  { ticker: "CVX", name: "Chevron", sector: "ENERGY", cap: 280, p: { "1Y": [20, -2], "3Y": [21, 7], "5Y": [20, 10] } },
-  { ticker: "JNJ", name: "Johnson & Johnson", sector: "HEALTH", cap: 460, p: { "1Y": [15, 14], "3Y": [14.5, 2], "5Y": [16, 5] } },
-  { ticker: "UNH", name: "UnitedHealth", sector: "HEALTH", cap: 300, p: { "1Y": [42, -26], "3Y": [30, -4], "5Y": [31, 4] } },
-  { ticker: "GLD", name: "Gold ETF", sector: "HEDGE", cap: 310, p: { "1Y": [17, 14], "3Y": [15.5, 18], "5Y": [17.5, 14] } },
+  { ticker: "NVDA", name: "NVIDIA", sector: "Chips", cap: 4400, p: { "1Y": [52, 44], "3Y": [48, 63], "5Y": [46, 52] } },
+  { ticker: "AMD", name: "AMD", sector: "Chips", cap: 380, p: { "1Y": [47, 18], "3Y": [44, 26], "5Y": [42, 31] } },
+  { ticker: "MSFT", name: "Microsoft", sector: "Software", cap: 3700, p: { "1Y": [28, 12], "3Y": [27, 22], "5Y": [26, 24] } },
+  { ticker: "AAPL", name: "Apple", sector: "Software", cap: 3600, p: { "1Y": [26, 8], "3Y": [25, 18], "5Y": [24, 21] } },
+  { ticker: "AMZN", name: "Amazon", sector: "Consumer", cap: 2400, p: { "1Y": [31, 8], "3Y": [34, 11], "5Y": [33, 10] } },
+  { ticker: "GOOGL", name: "Alphabet", sector: "Software", cap: 2200, p: { "1Y": [29, 14], "3Y": [28, 20], "5Y": [27, 18] } },
+  { ticker: "META", name: "Meta Platforms", sector: "Software", cap: 1500, p: { "1Y": [38, 12], "3Y": [36, 29], "5Y": [34, 24] } },
+  { ticker: "TSLA", name: "Tesla", sector: "Consumer", cap: 1100, p: { "1Y": [58, -4], "3Y": [55, 9], "5Y": [52, 16] } },
+  { ticker: "JPM", name: "JPMorgan", sector: "Finance", cap: 650, p: { "1Y": [23, 10], "3Y": [22, 15], "5Y": [21, 13] } },
+  { ticker: "Gs", name: "Goldman Sachs", sector: "Finance", cap: 260, p: { "1Y": [30, 34], "3Y": [29, 30], "5Y": [28, 22] } },
+  { ticker: "XOM", name: "Exxon Mobil", sector: "Energy", cap: 480, p: { "1Y": [22, -6], "3Y": [24, 4], "5Y": [23, 9] } },
+  { ticker: "CVX", name: "Chevron", sector: "Energy", cap: 280, p: { "1Y": [20, -2], "3Y": [21, 7], "5Y": [20, 10] } },
+  { ticker: "JNJ", name: "Johnson & Johnson", sector: "Health", cap: 460, p: { "1Y": [15, 14], "3Y": [14.5, 2], "5Y": [16, 5] } },
+  { ticker: "UNH", name: "UnitedHealth", sector: "Health", cap: 300, p: { "1Y": [42, -26], "3Y": [30, -4], "5Y": [31, 4] } },
+  { ticker: "GLD", name: "Gold ETF", sector: "Hedge", cap: 310, p: { "1Y": [17, 14], "3Y": [15.5, 18], "5Y": [17.5, 14] } },
 ];
 
 const SPX: Record<RiskPeriod, [number, number]> = {
@@ -198,7 +198,7 @@ export function AnalysisRiskReturn() {
         <ChartLegendKey color={colors.text} label="S&P 500" hollow />
       </LegendRow>
       <View class="w-full">
-        <Text class="self-end font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <Text class="self-end font-mono text-[11px] font-bold tracking-[0.14em] text-muted-foreground">
           RETURN, ANNUALIZED
         </Text>
         <Plot
@@ -235,9 +235,9 @@ export function AnalysisRiskReturn() {
           />
           <PlotLabel
             texts={[
-              { text: "LESS RISK / MORE RETURN", x: 9, y: 56, style: corner },
+              { text: "Less risk / more return", x: 9, y: 56, style: corner },
               {
-                text: "MORE RISK / LESS RETURN",
+                text: "More risk / less return",
                 x: 59,
                 y: -34,
                 align: "right",
@@ -279,10 +279,10 @@ export function AnalysisRiskReturn() {
           />
         </Plot>
         <Text
-          class="self-end font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"
+          class="self-end font-mono text-[11px] font-bold tracking-[0.14em] text-muted-foreground"
           style={{ marginRight: 46, marginTop: 2 }}
         >
-          {"VOLATILITY ->"}
+          {"Volatility ->"}
         </Text>
       </View>
       <ChartFigures
@@ -294,11 +294,11 @@ export function AnalysisRiskReturn() {
       />
       <ChartFooter>
         <ChartReadout
-          label={shown() ? `${shown()!.ticker} / ${shown()!.name.toUpperCase()}` : `PORTFOLIO / ${period()}`}
+          label={shown() ? `${shown()!.ticker} / ${shown()!.name}` : `Portfolio / ${period()}`}
           value={pct(shown()?.ret ?? mean((row) => row.ret))}
           note={
             shown()
-              ? `${fixed(shown()!.vol, 1)}% vol | Sharpe ${fixed(sharpe(shown()!))}${shown()!.cap ? ` | ${capOf(shown()!.cap!)}` : " | THE BENCHMARK"}`
+              ? `${fixed(shown()!.vol, 1)}% vol | Sharpe ${fixed(sharpe(shown()!))}${shown()!.cap ? ` | ${capOf(shown()!.cap!)}` : " | The benchmark"}`
               : `Mean annual return | ${fixed(mean((row) => row.vol), 1)}% mean vol`
           }
           tone={(shown()?.ret ?? mean((row) => row.ret)) >= 0 ? "up" : "down"}
@@ -347,8 +347,8 @@ const TARGETS: Record<Coverage, Covered[]> = {
     ["BAC", 51, 44, 57, 63, 54, 25],
     ["WFC", 82, 70, 90, 101, 86, 24],
     ["C", 98, 80, 112, 128, 102, 22],
-    ["GS", 780, 560, 790, 940, 700, 24],
-    ["MS", 152, 120, 158, 180, 160, 25],
+    ["Gs", 780, 560, 790, 940, 700, 24],
+    ["MSFT", 152, 120, 158, 180, 160, 25],
   ],
 };
 
@@ -464,7 +464,7 @@ export function AnalysisPriceTargets() {
         />
         <PlotAxis
           tickValues={[-50, -25, 0, 25, 50, 75]}
-          format={(value) => (value === 0 ? "TODAY" : `${signed(value, 0)}%`)}
+          format={(value) => (value === 0 ? "Today" : `${signed(value, 0)}%`)}
           labelStyle={belowStyle()}
         />
       </Plot>
@@ -477,7 +477,7 @@ export function AnalysisPriceTargets() {
       />
       <ChartFooter>
         <ChartReadout
-          label={shown() ? `${shown()!.ticker} / ${shown()!.analysts} ANALYSTS` : `${label().toUpperCase()} / ${rows().length} STOCKS`}
+          label={shown() ? `${shown()!.ticker} / ${shown()!.analysts} analysts` : `${label()} / ${rows().length} stocks`}
           value={shown() ? dollars(shown()!.mean) : pct(median(rows().map((row) => row.meanUp)))}
           note={
             shown()
@@ -556,12 +556,12 @@ const pairsOf = (cells: CorrelationCell[]) =>
   cells.filter((cell) => PAIR_TICKERS.indexOf(cell.a) < PAIR_TICKERS.indexOf(cell.b));
 const coefficient = (value: number) => `${value < 0 ? "-" : ""}${fixed(Math.abs(value))}`;
 const kinship = (cell: CorrelationCell) => {
-  if (cell.a === cell.b) return "A HOLDING AGAINST ITSELF";
-  if (cell.r >= 0.7) return "MOVE TOGETHER CLOSELY";
-  if (cell.r >= 0.4) return "MOVE TOGETHER";
-  if (cell.r >= 0.15) return "LOOSELY RELATED";
-  if (cell.r > -0.15) return "BARELY RELATED";
-  return "MOVE APART: A HEDGE";
+  if (cell.a === cell.b) return "A Holding against itself";
+  if (cell.r >= 0.7) return "Move together closely";
+  if (cell.r >= 0.4) return "Move together";
+  if (cell.r >= 0.15) return "Loosely related";
+  if (cell.r > -0.15) return "Barely related";
+  return "Move apart: a hedge";
 };
 
 export function AnalysisCorrelationMatrix() {
@@ -827,7 +827,7 @@ export function AnalysisMonthlyReturns() {
       />
       <ChartFooter>
         <ChartReadout
-          label={shown() ? `${shown()!.month.toUpperCase()} ${shown()!.year}` : `${name().toUpperCase()} / 2020-2026`}
+          label={shown() ? `${shown()!.month} ${shown()!.year}` : `${name()} / 2020-2026`}
           value={pct(shown()?.ret ?? total())}
           note={
             shown()
@@ -975,7 +975,7 @@ export function AnalysisTradingActivity() {
       />
       <ChartFooter>
         <ChartReadout
-          label={shown() ? `${shown()!.day.toUpperCase()} ${shown()!.slot}-${slotEnd(shown()!.slot)}` : `${market()} / TRADES PER HALF HOUR`}
+          label={shown() ? `${shown()!.day} ${shown()!.slot}-${slotEnd(shown()!.slot)}` : `${market()} / trades per half hour`}
           value={thousands(shown()?.trades ?? perDay())}
           note={
             shown()
@@ -1000,12 +1000,12 @@ export function AnalysisTradingActivity() {
 }
 
 const FACTORS = [
-  { name: "VALUE", ours: 72, index: 46, peers: 64 },
-  { name: "MOMENTUM", ours: 58, index: 62, peers: 40 },
-  { name: "QUALITY", ours: 86, index: 55, peers: 71 },
-  { name: "SIZE", ours: 34, index: 70, peers: 52 },
-  { name: "LOW VOL", ours: 64, index: 42, peers: 78 },
-  { name: "YIELD", ours: 48, index: 52, peers: 66 },
+  { name: "Value", ours: 72, index: 46, peers: 64 },
+  { name: "Momentum", ours: 58, index: 62, peers: 40 },
+  { name: "Quality", ours: 86, index: 55, peers: 71 },
+  { name: "Size", ours: 34, index: 70, peers: 52 },
+  { name: "Low vol", ours: 64, index: 42, peers: 78 },
+  { name: "Yield", ours: 48, index: 52, peers: 66 },
 ] as const;
 type Factor = (typeof FACTORS)[number];
 const BENCHMARKS = [
@@ -1134,7 +1134,7 @@ export function AnalysisFactorRadar() {
         </View>
         <View class="min-w-[190px] flex-1 flex-col gap-3">
           <ChartReadout
-            label={shown()?.name ?? "ALL SIX FACTORS"}
+            label={shown()?.name ?? "All six factors"}
             value={fixed(ours(), 1)}
             note={`${shown() ? "Score" : "Mean score"} | ${benchName().toLowerCase()} ${fixed(theirs(), 1)}`}
           />
@@ -1152,7 +1152,7 @@ export function AnalysisFactorRadar() {
       </View>
       <ChartFooter>
         <Text class="min-w-[190px] flex-1 text-[11px] leading-relaxed text-muted-foreground">
-          {`PORTFOLIO MEAN ${fixed(factorMean((factor) => factor.ours), 1)} / ${benchName().toUpperCase()} MEAN ${fixed(factorMean((factor) => factor[benchmark()]), 1)}`}
+          {`Portfolio mean ${fixed(factorMean((factor) => factor.ours), 1)} / ${benchName()} mean ${fixed(factorMean((factor) => factor[benchmark()]), 1)}`}
         </Text>
         <ChartChoice
           label="Factor benchmark"
@@ -1182,7 +1182,7 @@ const WATCH_SYMBOLS = [
   ["NFLX", "Netflix"],
   ["ADBE", "Adobe"],
   ["CRM", "Salesforce"],
-  ["SHOP", "Shopify"],
+  ["Shop", "Shopify"],
 ] as const;
 const WATCH_SPANS = [
   { value: "1D", label: "1D", points: 36 },

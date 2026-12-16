@@ -77,7 +77,7 @@ export function IconsPage() {
           <View class="flex-row flex-wrap items-center gap-1">
             {SIZES.map((s) => (
               <Button
-                label={s.toUpperCase()}
+                label={s === "xs" ? "XS" : s === "sm" ? "SM" : s === "md" ? "MD" : s === "lg" ? "LG" : "XL"}
                 size="sm"
                 variant={size() === s ? "default" : "outline"}
                 onPress={() => size.set(s)}

@@ -177,7 +177,7 @@ export function StructureCapacityRings() {
               >
                 {`${fixed(average() * 100, 0)}%`}
               </Text>
-              <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              <Text class="font-mono text-[11px] font-bold tracking-[0.16em] text-muted-foreground">
                 AVG LOAD
               </Text>
             </View>
@@ -336,8 +336,8 @@ export function StructureRevenueShare() {
                   pointerEvents: "none",
                 }}
               >
-                <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                  {(shown()?.name ?? "TOTAL").toUpperCase()}
+                <Text class="font-mono text-[11px] font-bold tracking-[0.16em] text-muted-foreground">
+                  {shown()?.name ?? "Total"}
                 </Text>
                 <Text
                   style={{
@@ -623,7 +623,7 @@ function bridgeSteps(quarter: BridgeQuarter): BridgeStep[] {
   line("Cost of sales", "COGS", cost);
   total("Gross profit", "Gross");
   line("R&D", "R&D", research);
-  line("SG&A", "SG&A", selling);
+  line("Sg&A", "Sg&A", selling);
   line(other >= 0 ? "Other income" : "Other loss", "Other", other);
   line("Tax", "Tax", tax);
   total("Net profit", "Net");
@@ -1262,7 +1262,7 @@ const MARKET: { sector: string; stocks: Listed[] }[] = [
       ["TSLA", "Tesla", 1400, -3.65, -8.4, 18.9],
       ["COST", "Costco", 420, 0.12, 0.9, -1.4],
       ["WMT", "Walmart", 820, 0.48, 1.6, 3.8],
-      ["HD", "Home Depot", 380, -0.73, -2.2, -4.9],
+      ["Hd", "Home Depot", 380, -0.73, -2.2, -4.9],
       ["MCD", "McDonald's", 220, 0.05, 0.4, 1.1],
     ],
   },
@@ -1272,9 +1272,9 @@ const MARKET: { sector: string; stocks: Listed[] }[] = [
       ["BRK.B", "Berkshire", 1050, 0.18, 0.7, 2.2],
       ["JPM", "JPMorgan", 830, 1.34, 2.9, 6.6],
       ["V", "Visa", 670, -0.27, 1.2, 3.1],
-      ["MA", "Mastercard", 520, -0.39, 0.8, 2.4],
+      ["Ma", "Mastercard", 520, -0.39, 0.8, 2.4],
       ["BAC", "Bank of America", 390, 1.92, 3.8, 7.9],
-      ["GS", "Goldman Sachs", 240, 2.65, 4.4, 9.8],
+      ["Gs", "Goldman Sachs", 240, 2.65, 4.4, 9.8],
     ],
   },
   {
@@ -1360,7 +1360,7 @@ export function StructureMarketMap() {
     if (row.parent == null) {
       const members = sectorStocks(row.id);
       return {
-        title: `${row.name.toUpperCase()} / ${members.length} STOCKS`,
+        title: `${row.name} / ${members.length} stocks`,
         value: weightedChange(members),
         note: `${capOf(
           members.reduce((sum, stock) => sum + (stock.cap ?? 0), 0),
@@ -1368,7 +1368,7 @@ export function StructureMarketMap() {
       };
     }
     return {
-      title: `${row.id} / ${row.name.toUpperCase()}`,
+      title: `${row.id} / ${row.name}`,
       value: row.change ?? 0,
       note: `${row.parent} / ${capOf(row.cap ?? 0)} market cap`,
     };
@@ -1526,14 +1526,14 @@ type Position = [
 ];
 
 const POSITIONS: Position[] = [
-  ["VOO", "S&P 500 ETF", "Equities", 182, 140],
+  ["VOO", "S&P 500 Etf", "Equities", 182, 140],
   ["QQQ", "Nasdaq 100 ETF", "Equities", 96, 64],
   ["VXUS", "Intl. stocks", "Equities", 58, 61],
   ["NVDA", "NVIDIA", "Equities", 41, null],
   ["ARKK", "Innovation ETF", "Equities", null, 22],
   ["BND", "Total bond", "Bonds", 74, 88],
   ["TLT", "20Y Treasuries", "Bonds", 31, null],
-  ["TIP", "TIPS", "Bonds", 18, 24],
+  ["TIP", "Tips", "Bonds", 18, 24],
   ["GLD", "Gold", "Alternatives", 34, 21],
   ["VNQ", "Real estate", "Alternatives", 16, 19],
   ["BTC", "Bitcoin", "Alternatives", 12, 5],
@@ -1615,12 +1615,12 @@ export function StructureAllocationMap() {
           tooltipOffset={12}
           tooltipContent={
             <View class="flex flex-col gap-1 border border-border bg-popover p-2">
-              <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              <Text class="font-mono text-[11px] font-bold tracking-[0.16em] text-muted-foreground">
                 {shown().parent == null
-                  ? `${shown().name.toUpperCase()} / ${positionsIn(
+                  ? `${shown().name} / ${positionsIn(
                       shown(),
                     )} POSITIONS`
-                  : `${shown().id} / ${shown().asset.toUpperCase()}`}
+                  : `${shown().id} / ${shown().asset}`}
               </Text>
               <Text class="text-xs font-medium text-foreground">{shown().name}</Text>
               <Text

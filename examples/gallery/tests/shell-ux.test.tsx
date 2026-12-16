@@ -4,7 +4,7 @@ test("the component detail header stays compact and touchable", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", "button");
+  await app.type("Search components or docs...", "button");
   await app.keyboard.press("enter");
   await app.waitFor(":: BUTTON / LIVE DEMO");
 
@@ -20,7 +20,6 @@ test("the component detail header stays compact and touchable", async () => {
     expect(preview.width).toBeGreaterThan(900);
     expect(preview.height).toBeGreaterThanOrEqual(280);
   }
-  expect(app.texts()).toContain("PLAYGROUND / CONTROLS");
   expect(app.texts()).not.toContain("FAMILY");
 });
 
@@ -28,7 +27,7 @@ test("a dense component page does not overflow a phone", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(390, 844);
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", "data table");
+  await app.type("Search components or docs...", "data table");
   await app.keyboard.press("enter");
   await app.waitFor(":: DATA TABLE / LIVE DEMO");
 

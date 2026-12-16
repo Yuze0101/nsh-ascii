@@ -2,7 +2,7 @@ import { expect, open, test, type AccessibilityNode, type App } from "nsh/test";
 
 async function openComponent(app: App, query: string, title: string) {
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", query);
+  await app.type("Search components or docs...", query);
   await app.keyboard.press("enter");
   await app.waitFor(`:: ${title} / LIVE DEMO`);
 }
@@ -136,7 +136,7 @@ test("completed partials expose their full interactive surfaces", async () => {
   expect(app.texts()).toContain("NATIVE MINI CHART / PLOT");
 
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", "terminal");
+  await app.type("Search components or docs...", "terminal");
   await app.keyboard.press("down");
   await app.keyboard.press("down");
   await app.keyboard.press("enter");

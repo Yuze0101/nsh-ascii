@@ -104,7 +104,7 @@ export function PlotDemo() {
         return (
           <View class="gap-4">
             <View class="gap-1 border-b border-border pb-3">
-              <Eyebrow>{`${group.index} / ${group.title.toUpperCase()}`}</Eyebrow>
+              <Eyebrow>{`${group.index} / ${group.title}`}</Eyebrow>
               <Text class="font-display text-2xl font-bold tracking-tight">{group.title}</Text>
               <Muted>{group.note}</Muted>
             </View>
@@ -112,7 +112,7 @@ export function PlotDemo() {
               {items.map((scenario) => (
                 <View class="gap-2">
                   <View class="flex-row flex-wrap items-center justify-between gap-2">
-                    <Text class="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+                    <Text class="font-mono text-xs font-bold text-foreground">
                       {`${scenario.code} · ${scenario.title}`}
                     </Text>
                     <Text class="font-mono text-[11px] text-muted-foreground">{scenario.note}</Text>

@@ -50,15 +50,12 @@ import { apiByComponent } from "./src/api";
 import { ComponentPreview } from "./src/component-preview";
 import { CodeLines, type CodeLanguage } from "./src/code-highlight";
 import { ComponentDemo } from "./src/demos";
-import { Controls } from "./src/pages/controls";
-import { Data } from "./src/pages/data";
-import { Forms } from "./src/pages/forms";
 import { IconsPage } from "./src/pages/icons";
-import { Navigation } from "./src/pages/navigation";
-import { Overview } from "./src/pages/overview";
-import { Terminal } from "./src/pages/terminal";
+import { Motion } from "./src/pages/motion";
+import { AiAgentWorkspace } from "../../blocks/src/blocks/ai-agent-workspace";
+import { LoginBlock, SignupBlock } from "../../blocks/src/blocks/auth";
+import { SaasDashboard } from "../../blocks/src/blocks/saas-dashboard";
 import { PIXEL_ICON_CATALOG } from "./src/icon-catalog";
-import { playgroundFocus, type PageId } from "./src/state";
 import {
   CodeLabel,
   DraftingBand,
@@ -70,15 +67,54 @@ import {
 } from "./src/ui";
 import { usageFor } from "./src/usage";
 
-type Route = "intro" | "components" | "component" | "icons" | "playground";
+type Route = "intro" | "components" | "component" | "icons" | "motion" | "blocks";
+type BlockId = "saas" | "ai-agent" | "login" | "signup";
+
+const GALLERY_BLOCKS: Array<{
+  id: BlockId;
+  label: string;
+  title: string;
+  description: string;
+}> = [
+  {
+    id: "saas",
+    label: "SaaS",
+    title: "SaaS Dashboard",
+    description: "Sidebar, revenue metrics, projects, billing usage and account activity.",
+  },
+  {
+    id: "ai-agent",
+    label: "AI agent",
+    title: "AI Agent Workspace",
+    description: "Conversation, visible agent trace, artifacts and approval guardrails.",
+  },
+  {
+    id: "login",
+    label: "Login",
+    title: "Login",
+    description: "Password sign-in, social actions and a live operations context panel.",
+  },
+  {
+    id: "signup",
+    label: "Sign up",
+    title: "Sign Up",
+    description: "Account creation, trial onboarding and a launch sequence preview.",
+  },
+];
+
+function readBlockId(value: string | undefined): BlockId {
+  if (value === "ai-agent" || value === "ai") return "ai-agent";
+  if (value === "login") return "login";
+  if (value === "signup" || value === "register") return "signup";
+  return "saas";
+}
 type DetailTab = "preview" | "usage" | "api";
 
 interface AppAddress {
   route: Route;
   componentId?: string;
   tab?: DetailTab;
-  playground?: PageId;
-  section?: string;
+  block?: BlockId;
   filter?: string;
 }
 
@@ -96,9 +132,11 @@ function readAddress(url: string | null): AppAddress {
   if (parts[0] === "icons") {
     return { route: "icons" };
   }
-  if (parts[0] === "playground" && parts[1]) {
-    const page = playgroundPages.find((entry) => entry.id === parts[1]);
-    if (page) return { route: "playground", playground: page.id, section: parts[2] };
+  if (parts[0] === "motion") {
+    return { route: "motion" };
+  }
+  if (parts[0] === "blocks") {
+    return { route: "blocks", block: readBlockId(parts[1]) };
   }
   if (parts[0] === "c" && parts[1]) {
     const component = componentGroups.find((entry) => entry.id === decodeURIComponent(parts[1]));
@@ -120,50 +158,6 @@ function componentPath(id: string, tab: DetailTab) {
 let applyAddress: ((url: string) => void) | null = null;
 UrlScheme.on("change", (change) => applyAddress?.(change.url));
 
-const playgroundPages: {
-  id: PageId;
-  title: string;
-  marker: string;
-  description: string;
-}[] = [
-  {
-    id: "overview",
-    title: "Overview",
-    marker: "00",
-    description: "The system at a glance: language, status and sample surfaces.",
-  },
-  {
-    id: "controls",
-    title: "Controls",
-    marker: "01",
-    description: "Actions, labels, keys, progress and feedback states.",
-  },
-  {
-    id: "forms",
-    title: "Forms",
-    marker: "02",
-    description: "Native fields and controlled values with a terminal finish.",
-  },
-  {
-    id: "data",
-    title: "Data",
-    marker: "03",
-    description: "Dense tabular layouts, meters and machine-readable status.",
-  },
-  {
-    id: "navigation",
-    title: "Navigation",
-    marker: "04",
-    description: "Tabs, disclosure, paths, steps and dense action groups.",
-  },
-  {
-    id: "terminal",
-    title: "Terminal",
-    marker: "05",
-    description: "A composed workspace built from the library's primitives.",
-  },
-];
-
 const featuredIds = ["Button", "Card", "Dialog", "Calendar", "Command", "Tabs"];
 
 const componentById = new Map(componentGroups.map((item) => [item.id, item]));
@@ -172,22 +166,6 @@ const componentTitleById = new Map(componentGroups.map((item) => [item.id, item.
 const pageById = new Map(shownPages.map((item) => [item.id, item]));
 const pageIndexById = new Map(shownPages.map((item, index) => [item.id, index]));
 
-function pageBody(id: PageId) {
-  switch (id) {
-    case "overview":
-      return <Overview />;
-    case "controls":
-      return <Controls />;
-    case "forms":
-      return <Forms />;
-    case "data":
-      return <Data />;
-    case "navigation":
-      return <Navigation />;
-    case "terminal":
-      return <Terminal />;
-  }
-}
 
 function isDark() {
   return colorScheme() === "dark";
@@ -210,11 +188,11 @@ function CodeBlock(props: {
   return (
     <View class="w-full overflow-hidden border border-border bg-card">
       <View class="h-8 flex-row items-center justify-between border-b border-border bg-muted px-3">
-        <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        <Text class="font-mono text-[11px] font-bold tracking-[0.18em] text-muted-foreground">
           {props.label}
         </Text>
         <Button
-          label={copied() ? "COPIED" : "COPY"}
+          label={copied() ? "Copied" : "Copy"}
           size="sm"
           variant="ascii"
           onPress={() => {
@@ -258,7 +236,7 @@ function ComponentCard(props: {
       <View class="gap-2 p-4">
         <View class="flex-row items-baseline justify-between gap-3">
           <Text class="font-display text-base font-bold tracking-tight text-foreground">{props.item.title}</Text>
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+          <Text class="font-mono text-[11px] font-bold tracking-[0.16em] text-muted-foreground">
             {props.item.family}
           </Text>
         </View>
@@ -339,7 +317,7 @@ function Sidebar(props: {
 
           {families.map((family) => (
             <View class="gap-0.5">
-              <Text class="px-3 pb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              <Text class="px-3 pb-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-muted-foreground">
                 {family}
               </Text>
               {shownPages
@@ -364,6 +342,8 @@ function Header(props: {
   onIntro: () => void;
   onComponents: () => void;
   onIcons: () => void;
+  onMotion: () => void;
+  onBlocks: () => void;
   onMenu: () => void;
   onSearch: () => void;
   onTheme: () => void;
@@ -380,7 +360,7 @@ function Header(props: {
         <Image src={brandIcon} class="h-7 w-7" accessibilityElementsHidden />
         <View class="hidden sm:flex flex-row items-baseline gap-1.5">
           <Text class="font-display text-base font-bold tracking-tight">NSH</Text>
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">ASCII</Text>
+          <Text class="font-mono text-[11px] font-bold tracking-[0.2em] text-muted-foreground">ASCII</Text>
         </View>
       </View>
 
@@ -417,6 +397,28 @@ function Header(props: {
           onPress={props.onIcons}
         >
           <Text class="font-mono text-xs font-bold">Icons</Text>
+        </View>
+        <View
+          class={`cursor-pointer px-3 py-2 ${
+            props.route() === "motion" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+          role="button"
+          accessibilityLabel="Motion"
+          accessibilityState={{ selected: props.route() === "motion" }}
+          onPress={props.onMotion}
+        >
+          <Text class="font-mono text-xs font-bold">Motion</Text>
+        </View>
+        <View
+          class={`cursor-pointer px-3 py-2 ${
+            props.route() === "blocks" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+          role="button"
+          accessibilityLabel="Blocks"
+          accessibilityState={{ selected: props.route() === "blocks" }}
+          onPress={props.onBlocks}
+        >
+          <Text class="font-mono text-xs font-bold">Blocks</Text>
         </View>
       </View>
 
@@ -457,7 +459,7 @@ function Header(props: {
 
       <Button label={isDark() ? "Light" : "Dark"} size="sm" variant="outline" onPress={props.onTheme} />
       <View class="xl:hidden">
-        <Button label="MENU" size="sm" variant="outline" onPress={props.onMenu} />
+        <Button label="Menu" size="sm" variant="outline" onPress={props.onMenu} />
       </View>
     </View>
   );
@@ -486,12 +488,18 @@ function SearchDialog(props: {
               group: "Getting started",
               keywords: ["index", "catalog"],
             },
-            ...playgroundPages.map((page) => ({
-              id: `playground:${page.id}`,
-              label: `${page.title} playground`,
-              group: "Playgrounds",
-              keywords: [page.id, page.description],
-            })),
+            {
+              id: "page:motion",
+              label: "Motion lab",
+              group: "Explore",
+              keywords: ["motion", "animation", "effects", "flip-dot", "phosphor"],
+            },
+            {
+              id: "page:blocks",
+              label: "Blocks",
+              group: "Explore",
+              keywords: ["blocks", "dashboard", "ai agent", "login", "signup", "compositions"],
+            },
             ...componentGroups.map((item) => ({
               id: `component:${item.id}`,
               label:
@@ -502,7 +510,7 @@ function SearchDialog(props: {
               keywords: [item.name, item.title, item.family],
             })),
           ]}
-          placeholder="Search components, docs or playgrounds..."
+          placeholder="Search components or docs..."
           empty="No destination matches."
           autoFocus
           accessibilityLabel="Search documentation"
@@ -552,7 +560,7 @@ function IntroPage(props: {
           Native UI components for Rust and TSX.
         </Text>
         <Text class="max-w-[600px] text-base leading-relaxed text-muted-foreground">
-          {`${catalog.length} square-edged components and ${PIXEL_ICON_CATALOG.length} pixel icons built on NSH 0.9. Write once in Rust, then use from Rust or TSX with generated types.`}
+          {`${catalog.length} square-edged components and ${PIXEL_ICON_CATALOG.length} pixel icons built on NSH 0.10. Write once in Rust, then use from Rust or TSX with generated types.`}
         </Text>
         <View class="flex-row flex-wrap items-center gap-3 pt-2">
           <Button label="Browse components" onPress={props.onComponents} />
@@ -786,7 +794,7 @@ function ApiPanel(props: { name: string }) {
     <View class="flex-row flex-wrap gap-5">
       <View class="min-w-0 flex-[2] basis-full border border-border bg-card lg:basis-[340px]">
         <View class="flex-row items-center justify-between gap-2 bg-muted p-3">
-          <Text class="font-mono text-xs font-bold uppercase tracking-widest">PROPS</Text>
+          <Text class="font-mono text-xs font-bold">PROPS</Text>
           <Badge label={String(properties.length)} variant="outline" />
         </View>
         {list(properties, "No component-specific props in the generated declarations.")}
@@ -795,7 +803,7 @@ function ApiPanel(props: { name: string }) {
       <View class="min-w-0 flex-1 basis-full gap-3 lg:basis-[260px]">
         <View class="border border-border bg-card">
           <View class="flex-row items-center justify-between gap-2 bg-muted p-3">
-            <Text class="font-mono text-xs font-bold uppercase tracking-widest">EVENTS</Text>
+            <Text class="font-mono text-xs font-bold">EVENTS</Text>
             <Badge label={String(events.length)} variant="outline" />
           </View>
           {list(events, "No component-specific events in the generated declarations.")}
@@ -1001,79 +1009,6 @@ function ComponentPage(props: {
   );
 }
 
-function PlaygroundPage(props: {
-  id: () => PageId;
-  onComponents: () => void;
-  onPlayground: (id: PageId, section?: string) => void;
-  focus: () => string | null;
-  onClearFocus: () => void;
-}) {
-  const page = () => playgroundPages.find((item) => item.id === props.id()) ?? playgroundPages[0];
-  return (
-    <DraftingSheet maxWidth="max-w-[1120px]">
-      <View class="gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <View class="flex-row flex-wrap items-center gap-2">
-        <Text
-          class="cursor-pointer font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
-          role="button"
-          accessibilityLabel="Components"
-          onPress={props.onComponents}
-        >
-          COMPONENTS
-        </Text>
-        <Text class="font-mono text-xs text-muted-foreground">/</Text>
-        <Text class="font-mono text-xs uppercase tracking-widest text-muted-foreground">PLAYGROUND</Text>
-        <Text class="font-mono text-xs text-muted-foreground">/</Text>
-        <Text class="font-mono text-xs font-bold uppercase tracking-widest">{page().title}</Text>
-      </View>
-      <View class="gap-2 border-b border-border pb-5">
-        <Eyebrow>{`${page().marker} / ${page().title.toUpperCase()}`}</Eyebrow>
-        <Text role="header" accessibilityLevel={1} class="font-display text-4xl font-bold tracking-tight">
-          {page().title}
-        </Text>
-        <Muted class="max-w-[720px]">{page().description}</Muted>
-      </View>
-      <View class="flex-row flex-wrap gap-2">
-        {playgroundPages.map((entry) => (
-          <View
-            class={`cursor-pointer px-3 py-2 border ${
-              entry.id === page().id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
-            }`}
-            role="button"
-            accessibilityLabel={`Playground ${entry.title}`}
-            accessibilityState={{ selected: entry.id === page().id }}
-            onPress={() => props.onPlayground(entry.id)}
-          >
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
-              {`${entry.marker} / ${entry.title}`}
-            </Text>
-          </View>
-        ))}
-      </View>
-      {props.focus() ? (
-        <View class="flex-row flex-wrap items-center justify-between gap-3 border border-primary bg-card p-3">
-          <View class="flex-row items-center gap-2">
-            <Badge label="focused" variant="accent" />
-            <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
-              {`SECTION ${props.focus()} / RELEVANT DEMO`}
-            </Text>
-          </View>
-          <Button label="Show full playground" size="sm" variant="outline" onPress={props.onClearFocus} />
-        </View>
-      ) : null}
-      </View>
-
-      <DraftingBand label={`${page().marker} / LIVE WORKBENCH`} />
-
-      <View class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {pageBody(page().id)}
-      </View>
-    </DraftingSheet>
-  );
-}
-
 function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons: () => void }) {
   return (
     <View class="w-full border-t border-border bg-card">
@@ -1085,7 +1020,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
               <Text class="font-display text-base font-bold tracking-tight text-foreground">NSH ASCII</Text>
             </View>
             <Text class="font-mono text-xs leading-relaxed text-muted-foreground">
-              Native UI components for Rust and TSX on NSH 0.9.
+              Native UI components for Rust and TSX on NSH 0.10.
             </Text>
           </View>
 
@@ -1157,7 +1092,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
 
         <View class="border-t border-border pt-5">
           <Text class="font-mono text-xs text-muted-foreground">
-            MIT License · Built with NSH 0.9
+            MIT License · Built with NSH 0.10
           </Text>
         </View>
       </View>
@@ -1168,9 +1103,8 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
 function App() {
   const initial = readAddress(UrlScheme.url());
   const route = signal<Route>(initial.route);
+  const activeBlock = signal<BlockId>(initial.block ?? "saas");
   const selectedId = signal(initial.componentId ?? "button");
-  const playground = signal<PageId>(initial.playground ?? "overview");
-  playgroundFocus.set(initial.section ?? null);
   const filter = signal(initial.filter ?? "All");
   const detailTab = signal<DetailTab>(initial.tab ?? "preview");
   const searchOpen = signal(false);
@@ -1210,6 +1144,20 @@ function App() {
     resetScroll();
     route.set("icons");
   };
+  const showMotion = () => {
+    remember("/motion");
+    resetScroll();
+    route.set("motion");
+  };
+  const showBlock = (id: BlockId) => {
+    remember(`/blocks/${id}`);
+    resetScroll();
+    activeBlock.set(id);
+    route.set("blocks");
+  };
+  const showBlocks = () => {
+    showBlock("saas");
+  };
   const showFilter = (family: string) => {
     filter.set(family);
     remember(family === "All" ? "/components" : `/components/${family.toLowerCase()}`);
@@ -1224,13 +1172,6 @@ function App() {
     searchOpen.set(false);
     route.set("component");
   };
-  const showPlayground = (id: PageId, section?: string) => {
-    remember(`/playground/${id}${section ? `/${section}` : ""}`);
-    resetScroll();
-    playgroundFocus.set(section ?? null);
-    playground.set(id);
-    route.set("playground");
-  };
   const showTab = (tab: DetailTab) => {
     remember(componentPath(selectedId(), tab));
     resetScroll();
@@ -1242,9 +1183,8 @@ function App() {
     route.set(next.route);
     if (next.componentId) selectedId.set(next.componentId);
     if (next.tab) detailTab.set(next.tab);
-    if (next.playground) playground.set(next.playground);
+    if (next.block) activeBlock.set(next.block);
     if (next.route === "components") filter.set(next.filter ?? "All");
-    playgroundFocus.set(next.section ?? null);
     resetScroll();
   };
 
@@ -1285,16 +1225,80 @@ function App() {
             </View>
           </DraftingSheet>
         );
-      case "playground":
+      case "motion":
         return (
-          <PlaygroundPage
-            id={playground}
-            onComponents={showComponents}
-            onPlayground={showPlayground}
-            focus={playgroundFocus}
-            onClearFocus={() => showPlayground(playground(), undefined)}
-          />
+          <DraftingSheet maxWidth="max-w-[1120px]">
+            <View class="gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+              <View class="flex-row flex-wrap items-center gap-2">
+                <Text class="font-mono text-xs text-muted-foreground">MOTION</Text>
+                <Text class="font-mono text-xs text-muted-foreground">/</Text>
+                <Text class="font-mono text-xs text-muted-foreground">INSTRUMENT LAB</Text>
+              </View>
+              <View class="gap-2 border-b border-border pb-5">
+                <Eyebrow>00 / MOTION LAB</Eyebrow>
+                <Text role="header" accessibilityLevel={1} class="font-display text-4xl font-bold tracking-tight">
+                  Motion
+                </Text>
+                <Muted class="max-w-[720px]">
+                  Instrument motion: flip-dot, raster scan, type-on and phosphor frames.
+                </Muted>
+              </View>
+            </View>
+            <DraftingBand label="00 / live workbench" />
+            <View class="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+              <Motion />
+            </View>
+          </DraftingSheet>
         );
+      case "blocks": {
+        const block = () => GALLERY_BLOCKS.find((item) => item.id === activeBlock()) ?? GALLERY_BLOCKS[0];
+        return (
+          <DraftingSheet maxWidth="max-w-[1280px]">
+            <View class="gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+              <View class="flex-row flex-wrap items-center gap-2">
+                <Text class="font-mono text-xs text-muted-foreground">BLOCKS</Text>
+                <Text class="font-mono text-xs text-muted-foreground">/</Text>
+                <Text class="font-mono text-xs text-muted-foreground">
+                  FULL-PAGE COMPOSITIONS
+                </Text>
+              </View>
+              <View class="gap-2 border-b border-border pb-5">
+                <Eyebrow>01 / BLOCKS</Eyebrow>
+                <Text role="header" accessibilityLevel={1} class="font-display text-4xl font-bold tracking-tight">
+                  Blocks
+                </Text>
+                <Muted class="max-w-[720px]">{block().description}</Muted>
+              </View>
+              <View class="flex-row flex-wrap gap-2">
+                {GALLERY_BLOCKS.map((item) => (
+                  <View
+                    class={`cursor-pointer border px-3 py-2 ${
+                      item.id === activeBlock()
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                    role="button"
+                    accessibilityLabel={`Block ${item.label}`}
+                    accessibilityState={{ selected: item.id === activeBlock() }}
+                    onPress={() => showBlock(item.id)}
+                  >
+                    <Text class="font-mono text-[11px] font-bold">
+                      {item.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+            <DraftingBand label={`${block().title} / Live block`} />
+            <View class="w-full min-w-0 bg-background">
+              {activeBlock() === "saas" ? <SaasDashboard /> : null}
+              {activeBlock() === "ai-agent" ? <AiAgentWorkspace /> : null}
+              {activeBlock() === "login" ? <LoginBlock onSwitch={() => showBlock("signup")} /> : null}
+              {activeBlock() === "signup" ? <SignupBlock onSwitch={() => showBlock("login")} /> : null}
+            </View>
+          </DraftingSheet>
+        );
+      }
     }
   };
 
@@ -1306,6 +1310,8 @@ function App() {
           onIntro={showIntro}
           onComponents={showComponents}
           onIcons={showIcons}
+          onMotion={showMotion}
+          onBlocks={showBlocks}
           onMenu={() => navOpen.set(true)}
           onSearch={() => searchOpen.set(true)}
           onTheme={() => setColorScheme(isDark() ? "light" : "dark")}
@@ -1368,11 +1374,8 @@ function App() {
             searchOpen.set(false);
             if (id === "page:intro") return showIntro();
             if (id === "page:components") return showComponents();
-            if (id.startsWith("playground:")) {
-              const page = playgroundPages.find((entry) => entry.id === id.slice("playground:".length));
-              if (page) showPlayground(page.id);
-              return;
-            }
+            if (id === "page:motion") return showMotion();
+            if (id === "page:blocks") return showBlocks();
             if (id.startsWith("component:")) {
               const item = componentById.get(id.slice("component:".length));
               if (item) openComponent(item);

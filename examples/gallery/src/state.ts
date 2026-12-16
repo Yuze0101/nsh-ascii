@@ -20,11 +20,5 @@ export const nativeSelect = signal("core");
 export const page = signal(3);
 export const selectValue = signal("core");
 export const comboValue = signal<string[]>([]);
-export const toastOpen = signal(false);
-export const playgroundFocus = signal<string | null>(null);
-export const settingsState = signal("unsaved");
-export const issueState = signal("draft");
-
-export type PageId = "overview" | "controls" | "forms" | "data" | "navigation" | "terminal";
 
 export const viewer = signal(false);

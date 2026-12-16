@@ -84,7 +84,7 @@ The terminal-paper document family is ready.
 function DemoFrame(props: { label: string; children: JSX.Element }) {
   return (
     <View class="w-full max-w-[760px] flex-col gap-2">
-      <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+      <Text class="font-mono text-[11px] font-bold text-muted-foreground">
         {props.label}
       </Text>
       {props.children}
@@ -94,7 +94,7 @@ function DemoFrame(props: { label: string; children: JSX.Element }) {
 
 function DiffDemo() {
   return (
-    <DemoFrame label="DOCUMENT / DIFF">
+    <DemoFrame label="Document / diff">
       <DiffView
         oldValue={OLD_SOURCE}
         newValue={NEW_SOURCE}
@@ -108,7 +108,7 @@ function DiffDemo() {
 
 function EditorDemo() {
   return (
-    <DemoFrame label="DOCUMENT / EDITOR">
+    <DemoFrame label="Document / editor">
       <Editor
         defaultValue={EDITOR_SOURCE}
         language="rust"
@@ -124,7 +124,7 @@ function EditorDemo() {
 
 function RichEditorDemo() {
   return (
-    <DemoFrame label="DOCUMENT / RICH EDITOR">
+    <DemoFrame label="Document / rich editor">
       <RichEditor
         content={RICH_CONTENT}
         placeholder="Write a release note..."
@@ -137,7 +137,7 @@ function RichEditorDemo() {
 
 function TextDemo() {
   return (
-    <DemoFrame label="DOCUMENT / TEXT VIEW">
+    <DemoFrame label="Document / text view">
       <TextView markdown={MARKDOWN} selectable />
     </DemoFrame>
   );
@@ -148,7 +148,7 @@ function DockPanelContent(props: { panel: DockPanel }) {
     const files = ["dock_area.rs", "tabs.rs", "tree.rs", "README.md"];
     return (
       <View class="h-full w-full flex-col gap-1 p-2">
-        <Text class="px-2 pb-1 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <Text class="px-2 pb-1 font-mono text-[11px] font-bold text-muted-foreground">
           Explorer
         </Text>
         {files.map((file, index) => (
@@ -167,7 +167,7 @@ function DockPanelContent(props: { panel: DockPanel }) {
   if (props.panel.id === "preview") {
     return (
       <View class="h-full w-full flex-col gap-2 p-4">
-        <Text class="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <Text class="font-mono text-[11px] font-bold text-muted-foreground">
           Preview
         </Text>
         <View class="gap-1 border border-border bg-background p-3">
@@ -181,7 +181,7 @@ function DockPanelContent(props: { panel: DockPanel }) {
   if (props.panel.id === "output") {
     return (
       <View class="h-full w-full flex-col gap-1 p-2">
-        <Text class="px-2 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+        <Text class="px-2 font-mono text-[11px] font-bold text-muted-foreground">
           Output
         </Text>
         <Text class="px-2 font-mono text-[11px] text-muted-foreground">{`> cargo check --workspace`}</Text>
@@ -209,7 +209,7 @@ function DockPanelContent(props: { panel: DockPanel }) {
 
 function DockDemo() {
   return (
-    <DemoFrame label="WORKSPACE / DOCK AREA">
+    <DemoFrame label="Workspace / dock area">
       <DockArea
         class="h-[340px]"
         defaultLayout={{
@@ -231,7 +231,7 @@ function DockDemo() {
           },
         }}
         renderTab={(tab: DockTab) => (
-          <Text class="font-mono text-[11px] font-bold uppercase tracking-wider">
+          <Text class="font-mono text-[11px] font-bold">
             {tab.panel}
           </Text>
         )}
@@ -265,7 +265,7 @@ function TerminalDemo() {
   };
 
   return (
-    <DemoFrame label="WORKSPACE / TERMINAL">
+    <DemoFrame label="Workspace / terminal">
       <View class="w-full flex-col gap-2">
         <View class="border border-border bg-card p-3">
           <Text class="font-mono text-xs leading-5 text-muted-foreground">
@@ -275,7 +275,7 @@ function TerminalDemo() {
             {"12:04:03 emit    tsx declarations generated"}
           </Text>
           <Text class="font-mono text-xs leading-5 text-accent-foreground">
-            {"READY / 3 MODULES / 0 ERRORS"}
+            {"Ready / 3 modules / 0 errors"}
           </Text>
         </View>
         <Terminal

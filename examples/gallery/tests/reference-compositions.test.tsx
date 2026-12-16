@@ -6,7 +6,7 @@ async function openComponent(
   title: string,
 ) {
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", query);
+  await app.type("Search components or docs...", query);
   await app.keyboard.press("enter");
   await app.waitFor(`:: ${title} / LIVE DEMO`);
 }

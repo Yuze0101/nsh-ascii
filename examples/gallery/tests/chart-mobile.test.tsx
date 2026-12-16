@@ -2,7 +2,7 @@ import { expect, open, test, type App } from "nsh/test";
 
 async function openPlot(app: App) {
   await app.keyboard.press("mod+k");
-  await app.type("Search components, docs or playgrounds...", "plot");
+  await app.type("Search components or docs...", "plot");
   await app.keyboard.press("down");
   await app.keyboard.press("enter");
   await app.waitFor(":: PLOT / LIVE DEMO");
