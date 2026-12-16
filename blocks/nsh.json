@@ -1,0 +1,23 @@
+{
+  "name": "NSH ASCII Blocks",
+  "id": "dev.nshascii.blocks",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "nsh-ascii": {
+      "path": ".."
+    }
+  },
+  "theme": "../src/theme/themes/ascii/theme.json",
+  "window": {
+    "title": "NSH ASCII Blocks",
+    "defaultSize": {
+      "width": 1240,
+      "height": 860
+    },
+    "minSize": {
+      "width": 900,
+      "height": 640
+    }
+  }
+}
