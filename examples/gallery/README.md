@@ -29,8 +29,9 @@ The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
   reference index;
 - demo bodies that show state matrices (variants, sizes, disabled, invalid,
   loading and contextual usage) instead of a single sample;
-- six consolidated playgrounds: Overview, Controls, Forms, Data, Navigation and
-  Terminal.
+- a standalone Motion lab for stepped instrument effects;
+- a Blocks section that composes full pages (SaaS dashboard, AI agent workspace,
+  login and sign-up) from the same components, importing `blocks/src` directly.
 
 It imports the components from `nsh-ascii` directly; the Rust crate stays the
 single implementation. The showcase includes a light/dark switch, controlled
