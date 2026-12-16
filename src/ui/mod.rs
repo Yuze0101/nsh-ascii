@@ -10,6 +10,7 @@ pub mod chat;
 pub mod checkbox;
 pub mod data_viz;
 pub mod display;
+pub mod drag_drop;
 pub mod document;
 pub mod emoji_picker;
 pub mod forms_ext;
@@ -45,6 +46,7 @@ pub(crate) fn register(registry: &mut Registry) {
     chat::register(registry);
     data_viz::register(registry);
     display::register(registry);
+    drag_drop::register(registry);
     document::register(registry);
     emoji_picker::register(registry);
     forms_ext::register(registry);

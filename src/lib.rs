@@ -36,6 +36,7 @@ pub use ui::checkbox::{Checkbox, CheckboxElement, CheckboxEvent, CheckboxProps};
 pub use ui::data_viz::*;
 pub use ui::display::*;
 pub use ui::document::*;
+pub use ui::drag_drop::*;
 pub use ui::emoji_picker::*;
 pub use ui::forms_ext::*;
 pub use ui::foundation::*;
@@ -209,6 +210,8 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::display::avatar::AvatarBadge>();
     registry.register::<crate::ui::display::avatar::AvatarGroup>();
     registry.register::<crate::ui::display::avatar::AvatarGroupCount>();
+    registry.register::<crate::ui::drag_drop::surface::DragDrop>();
+    registry.register::<crate::ui::drag_drop::sortable_list::SortableList>();
     registry.register::<crate::ui::display::card::Card>();
     registry.register::<crate::ui::display::card::CardHeader>();
     registry.register::<crate::ui::display::card::CardTitle>();
