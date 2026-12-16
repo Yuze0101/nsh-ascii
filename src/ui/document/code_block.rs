@@ -11,7 +11,7 @@ const ROOT: &str = "flex min-w-0 flex-col overflow-hidden rounded-none border bo
 const ROOT_DESTRUCTIVE: &str = "border-destructive";
 const HEADER: &str = "flex flex-row items-center justify-between gap-2 border-b border-border \
     bg-background px-3 py-2";
-const TITLE: &str = "min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-widest \
+const TITLE: &str = "min-w-0 truncate font-mono text-[11px] font-bold \
     text-muted-foreground";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-1";
 const CONTENT: &str = "min-w-0 flex-col overflow-hidden p-3";

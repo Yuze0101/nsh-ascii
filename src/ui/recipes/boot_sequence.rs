@@ -10,7 +10,7 @@ const ROOT: &str = "flex w-full flex-col gap-3 border border-border bg-card \
 const LINE: &str = "flex flex-row items-center gap-2 text-xs";
 const LABEL: &str = "w-28 shrink-0 font-bold uppercase tracking-wider text-muted-foreground";
 const DOTS: &str = "text-muted-foreground";
-const MESSAGE: &str = "font-bold uppercase tracking-wider";
+const MESSAGE: &str = "font-bold";
 
 /// The state of one boot line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

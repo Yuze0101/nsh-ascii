@@ -1,9 +1,24 @@
 //! A hard-edged native scroll region.
 
+use nsh_base::{ScrollbarMode, ScrollbarTarget};
+use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 const ROOT: &str = "relative overflow-hidden border border-border bg-card";
 const VIEWPORT: &str = "h-full w-full";
+const THUMB: &str = "relative flex-1 rounded-full bg-border";
+const VERTICAL_TRACK: &str = "absolute inset-y-0 right-0 flex h-full w-2.5 border-l \
+    border-l-transparent p-px transition-colors select-none";
+const HORIZONTAL_TRACK: &str = "absolute inset-x-0 bottom-0 flex h-2.5 flex-col border-t \
+    border-t-transparent p-px transition-colors select-none";
+
+fn track_classes(horizontal: bool) -> &'static str {
+    if horizontal {
+        HORIZONTAL_TRACK
+    } else {
+        VERTICAL_TRACK
+    }
+}
 
 /// Scroll direction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -33,13 +48,39 @@ pub struct ScrollAreaProps {
 #[component]
 pub fn ScrollArea(props: ScrollAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let horizontal = props.orientation.get_untracked() == ScrollAreaOrientation::Horizontal;
-    view().app_class(Some(SharedString::from(ROOT))).child(
-        scroll()
-            .when(horizontal, |view| view.horizontal())
-            .scrollbar(move || props.scrollbar.get())
-            .app_class(Some(SharedString::from(VIEWPORT)))
-            .child(props.children),
-    )
+    let target = element_ref();
+    let hovered = signal(false);
+    let bar = nsh_base::scrollbar()
+        .scroll(ScrollbarTarget::Ref(target))
+        .axis(if horizontal {
+            Axis::Horizontal
+        } else {
+            Axis::Vertical
+        })
+        .mode(move || {
+            if hovered.get() {
+                ScrollbarMode::Always
+            } else {
+                ScrollbarMode::Scrolling
+            }
+        })
+        .min_thumb_length(px(18.0))
+        .thumb_class(Some(SharedString::from(THUMB)))
+        .app_class(Some(SharedString::from(track_classes(horizontal))))
+        .into_element();
+    view()
+        .app_class(Some(SharedString::from(ROOT)))
+        .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+        .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+        .child(
+            scroll()
+                .element_ref(&target)
+                .when(horizontal, |view| view.horizontal())
+                .scrollbar(false)
+                .app_class(Some(SharedString::from(VIEWPORT)))
+                .child(props.children),
+        )
+        .when(props.scrollbar.get_untracked(), |view| view.child(bar))
 }
 
 #[cfg(test)]
@@ -55,7 +96,14 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!("{} {}", super::ROOT, super::VIEWPORT);
+        let all = format!(
+            "{} {} {} {} {}",
+            super::ROOT,
+            super::VIEWPORT,
+            super::VERTICAL_TRACK,
+            super::HORIZONTAL_TRACK,
+            super::THUMB
+        );
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

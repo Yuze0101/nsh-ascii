@@ -8,11 +8,11 @@ use crate::ui::foundation::matrix::{matrix_check_well, matrix_radio_well};
 
 const ROOT: &str = "flex flex-row items-center gap-1 border border-border bg-card p-1";
 const TITLE: &str = "px-3 py-1.5 font-mono text-xs font-bold text-foreground \
-    hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary \
-    aria-expanded:text-foreground";
+    hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent/50 \
+    aria-expanded:text-accent-foreground";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-secondary hover:text-foreground \
-    focus:bg-secondary focus:text-foreground checked:bg-accent checked:text-accent-foreground \
+    font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
+    focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
 
 /// Props for [`Menubar`].
@@ -33,8 +33,9 @@ pub fn MenubarSub(
     props: MenubarSubProps,
     cx: Scope<super::submenu::SubmenuEvent>,
 ) -> impl IntoElement {
-    super::submenu::Submenu::element(props)
-        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+    super::submenu::submenu_element(props, move |open, reason| {
+        cx.emit(super::submenu::SubmenuEvent::OpenChange(open, reason));
+    })
 }
 
 /// A row of menu titles.

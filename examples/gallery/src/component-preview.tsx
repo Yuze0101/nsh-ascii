@@ -85,7 +85,6 @@ import {
   Radio,
   RadioGroup,
   RefreshIndicator,
-  ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
   ScrollArea,
@@ -869,14 +868,13 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Resizable":
       return (
         <View class="h-[88px] w-full overflow-hidden border border-border">
-          <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize preview">
+          <ResizablePanelGroup orientation="horizontal" withHandle handleAccessibilityLabel="Resize preview">
             <ResizablePanel size={82} minSize={52}>
               <View class="h-full gap-1 bg-card p-2">
                 <Text class="font-mono text-[11px] font-bold">SRC</Text>
                 <Text class="font-mono text-[11px] text-muted-foreground">ui/</Text>
               </View>
             </ResizablePanel>
-            <ResizableHandle />
             <ResizablePanel size={104} minSize={60}>
               <View class="h-full gap-1 bg-background p-2">
                 <Text class="font-mono text-[11px] font-bold">VIEW</Text>

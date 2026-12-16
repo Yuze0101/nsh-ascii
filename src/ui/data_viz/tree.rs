@@ -7,7 +7,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 
 const ROOT: &str = "min-h-48 border border-border bg-card p-1 font-mono";
 const ITEM: &str = "group flex w-full cursor-default flex-row items-center gap-2 px-2 py-1 \
-    font-mono text-xs font-bold uppercase tracking-wider text-foreground \
+    font-mono text-xs font-bold text-foreground \
     hover:bg-secondary hover:text-foreground focus:bg-secondary focus:text-foreground \
     selected:bg-accent selected:text-accent-foreground \
     disabled:pointer-events-none disabled:opacity-40";

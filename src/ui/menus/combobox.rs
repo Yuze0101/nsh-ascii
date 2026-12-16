@@ -26,9 +26,8 @@ const BUTTON: &str = "flex h-full w-8 shrink-0 items-center justify-center borde
 const CONTENT: &str = "border border-border bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-secondary \
-    hover:text-foreground focus:bg-secondary focus:text-foreground \
-    selected:bg-accent selected:text-accent-foreground \
+    font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
+    focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
 const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";

@@ -5,7 +5,7 @@ async function openDropdownMenuPage(app: Awaited<ReturnType<typeof open>>) {
   await app.keyboard.press("mod+k");
   await app.type("Search components, docs or playgrounds...", "dropdown menu");
   await app.keyboard.press("enter");
-  await app.waitFor(":: DROPDOWN MENU / LIVE DEMO");
+  await app.waitFor("Account menu");
 }
 
 test("the dropdown triggers open their menu", async () => {
@@ -17,6 +17,11 @@ test("the dropdown triggers open their menu", async () => {
   expect(app.texts()).toContain("Profile");
   expect(app.texts()).toContain("Invite users");
   expect(app.texts()).toContain("MENU / OPEN");
+
+  await app.hover("Invite users");
+  await app.waitFor("Email");
+  expect(app.texts()).toContain("Message");
+  await app.keyboard.press("escape");
 
   await app.press("Profile");
   await app.waitFor("SELECTED / PROFILE");

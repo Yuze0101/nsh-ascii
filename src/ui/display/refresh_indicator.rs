@@ -104,9 +104,7 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
                         }
                     }))
                     .child(dynamic(move || {
-                        strip_label
-                            .get()
-                            .map(|value| text(value.to_uppercase()).into_element())
+                        strip_label.get().map(|value| text(value).into_element())
                     }))
             },
         ))

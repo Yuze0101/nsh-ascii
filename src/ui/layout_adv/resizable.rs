@@ -1,7 +1,10 @@
 //! Hard-edged resizable panels on `nsh/base`'s native drag behavior.
 
+use nsh_base::ResizeHandleContext;
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
+
+use crate::cn::cn;
 
 /// Orientation of a resizable group.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -23,10 +26,51 @@ impl ResizableOrientation {
     }
 }
 
-const GROUP: &str = "flex h-full min-h-40 w-full border border-border bg-card";
-const PANEL: &str = "min-w-0 bg-card p-3";
-const HANDLE: &str = "bg-foreground";
-const THUMB: &str = "bg-primary";
+const GROUP: &str = "flex h-full min-h-40 w-full overflow-hidden border border-border bg-card";
+const PANEL: &str = "min-w-0 overflow-hidden";
+const HANDLE: &str = "flex items-center justify-center bg-border transition-colors \
+    group-hover:bg-primary group-active:bg-primary";
+const THUMB: &str = "h-7 w-2 border border-border bg-card transition-colors \
+    group-hover:border-primary group-hover:bg-primary \
+    group-active:border-primary group-active:bg-primary";
+const GRIP_FRAME_VERTICAL: &str = "flex h-7 w-3.5 items-center justify-center border \
+    border-border bg-card transition-colors group-hover:border-primary \
+    group-active:border-primary";
+const GRIP_FRAME_HORIZONTAL: &str = "flex h-3.5 w-7 items-center justify-center border \
+    border-border bg-card transition-colors group-hover:border-primary \
+    group-active:border-primary";
+const GRIP_GRID: &str = "flex flex-col gap-0.5";
+const GRIP_ROW: &str = "flex flex-row gap-0.5";
+const GRIP_DOT: &str = "size-0.5 shrink-0 bg-muted-foreground transition-colors \
+    group-hover:bg-primary group-active:bg-primary";
+
+fn matrix_grip(axis: Axis) -> AnyElement {
+    let horizontal = axis == Axis::Vertical;
+    let frame = if horizontal {
+        GRIP_FRAME_HORIZONTAL
+    } else {
+        GRIP_FRAME_VERTICAL
+    };
+    let rows = if horizontal { 2 } else { 4 };
+    let columns = if horizontal { 4 } else { 2 };
+    let mut grid = view().app_class(Some(SharedString::from(GRIP_GRID)));
+    for _ in 0..rows {
+        let mut row = view().app_class(Some(SharedString::from(GRIP_ROW)));
+        for _ in 0..columns {
+            row = row.child(
+                view()
+                    .app_class(Some(SharedString::from(GRIP_DOT)))
+                    .into_element(),
+            );
+        }
+        grid = grid.child(row);
+    }
+    view()
+        .accessibility_elements_hidden(true)
+        .app_class(Some(SharedString::from(frame)))
+        .child(grid)
+        .into_element()
+}
 
 /// Props for `ResizablePanelGroup`.
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -34,6 +78,9 @@ pub struct ResizablePanelGroupProps {
     /// Panel direction.
     #[prop(default)]
     pub orientation: Prop<ResizableOrientation>,
+    /// Draws a visible grip on each divider.
+    #[prop(default)]
+    pub with_handle: Prop<bool>,
     /// Locks the handles.
     #[prop(default)]
     pub disabled: Prop<bool>,
@@ -57,11 +104,15 @@ pub fn ResizablePanelGroup(
     props: ResizablePanelGroupProps,
     cx: Scope<ResizablePanelGroupEvent>,
 ) -> impl IntoElement {
+    let with_handle = props.with_handle;
     nsh_base::resizable_panel_group()
         .axis(props.orientation.get_untracked().axis())
         .disabled(props.disabled)
         .handle_class(Some(SharedString::from(HANDLE)))
-        .handle_thumb_class(Some(SharedString::from(THUMB)))
+        .render_handle(move |context: &ResizeHandleContext| {
+            let axis = context.axis;
+            dynamic(move || with_handle.get().then(|| matrix_grip(axis)))
+        })
         .handle_accessibility_label(props.handle_accessibility_label)
         .on_resize(move |sizes: &Vec<Points>| {
             cx.emit(ResizablePanelGroupEvent::Resize(
@@ -147,14 +198,18 @@ pub(crate) fn register(registry: &mut Registry) {
 mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!(
-            "{} {} {} {}",
+        let all = crate::cn::cn([
             super::GROUP,
             super::PANEL,
             super::HANDLE,
-            super::THUMB
-        );
-        let unknown = crate::cn::unknown_classes(&all);
+            super::THUMB,
+            super::GRIP_FRAME_VERTICAL,
+            super::GRIP_FRAME_HORIZONTAL,
+            super::GRIP_GRID,
+            super::GRIP_ROW,
+            super::GRIP_DOT,
+        ]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

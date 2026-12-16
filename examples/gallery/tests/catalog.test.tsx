@@ -21,11 +21,11 @@ test("every catalog entry has explicit usage and API metadata", () => {
 });
 
 test("the planned catalog is complete with no partial entries", () => {
-  expect(catalog.length).toBe(121);
-  expect(componentCount).toBe(121);
+  expect(catalog.length).toBe(119);
+  expect(componentCount).toBe(119);
   expect(componentCount).toBe(catalog.length);
-  expect(catalogPages.length).toBe(91);
-  expect(variantCount).toBe(121);
+  expect(catalogPages.length).toBe(93);
+  expect(variantCount).toBe(103);
   expect(catalog.filter((item) => item.partial)).toHaveLength(0);
 });
 
@@ -34,7 +34,7 @@ test("every catalog entry has a unique route and a live demo branch", () => {
   expect(new Set(ids).size).toBe(ids.length);
   expect(new Set(catalog.map((item) => item.name)).size).toBe(catalog.length);
   expect(catalogPages.every((item) => item.parent === item.id)).toBe(true);
-  expect(variantCount).toBe(catalog.length);
+  expect(variantCount).toBeLessThan(catalog.length);
 });
 
 test("variant families share one route and keep every member reachable", () => {
@@ -48,15 +48,11 @@ test("variant families share one route and keep every member reachable", () => {
     }
   }
 
-  const dialog = catalogPages.find((item) => item.id === "dialog");
-  expect(dialog).toBeDefined();
-  expect(familyMembers(dialog!).map((item) => item.id)).toEqual([
-    "dialog",
-    "alert-dialog",
-    "sheet",
-    "drawer",
-  ]);
-  expect(catalogPages.some((item) => item.id === "alert-dialog")).toBe(false);
+  for (const id of ["dialog", "alert-dialog", "sheet", "drawer"]) {
+    const page = catalogPages.find((item) => item.id === id);
+    expect(page).toBeDefined();
+    expect(familyMembers(page!).map((item) => item.id)).toEqual([id]);
+  }
 });
 
 test("the visible pages follow the reference gallery order", () => {

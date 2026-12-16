@@ -55,7 +55,10 @@ fn list_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Share
         },
         match variant {
             TabsListVariant::Boxed => "border border-border bg-secondary p-1",
-            TabsListVariant::Line => "gap-2 border-b border-border bg-transparent p-0",
+            TabsListVariant::Line => match orientation {
+                TabsOrientation::Horizontal => "gap-2 border-b border-border bg-transparent p-0",
+                TabsOrientation::Vertical => "gap-1 border-l border-border bg-transparent p-0",
+            },
         },
     ])
 }
@@ -73,13 +76,19 @@ fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Sh
         },
         match variant {
             TabsListVariant::Boxed => {
-                "border border-transparent border-b-2 selected:border-border \
-                 selected:border-b-primary selected:bg-card selected:text-foreground"
+                "border border-transparent px-3 \
+                 selected:border-border selected:bg-accent selected:text-accent-foreground"
             }
-            TabsListVariant::Line => {
-                "border-b-2 border-transparent px-2 \
-                 selected:border-primary selected:text-foreground"
-            }
+            TabsListVariant::Line => match orientation {
+                TabsOrientation::Horizontal => {
+                    "border-b-2 border-transparent px-2 \
+                     selected:border-primary selected:text-foreground"
+                }
+                TabsOrientation::Vertical => {
+                    "border-l-2 border-transparent py-1.5 pl-3 pr-4 \
+                     selected:border-primary selected:text-foreground"
+                }
+            },
         },
     ])
 }

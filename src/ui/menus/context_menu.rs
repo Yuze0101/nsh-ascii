@@ -9,8 +9,8 @@ use crate::ui::foundation::matrix::{matrix_check_well, matrix_radio_well};
 const TRIGGER: &str = "flex min-h-20 items-center justify-center border border-dashed \
     border-border bg-background p-4 font-mono text-xs text-muted-foreground";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-secondary hover:text-foreground \
-    focus:bg-secondary focus:text-foreground checked:bg-accent checked:text-accent-foreground \
+    font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
+    focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
 
 /// Props for [`ContextMenu`].
@@ -39,8 +39,9 @@ pub fn ContextMenuSub(
     props: ContextMenuSubProps,
     cx: Scope<super::submenu::SubmenuEvent>,
 ) -> impl IntoElement {
-    super::submenu::Submenu::element(props)
-        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+    super::submenu::submenu_element(props, move |open, reason| {
+        cx.emit(super::submenu::SubmenuEvent::OpenChange(open, reason));
+    })
 }
 
 /// Events emitted by [`ContextMenu`].

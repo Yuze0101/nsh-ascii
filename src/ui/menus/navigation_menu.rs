@@ -13,17 +13,18 @@ const LIST: &str = "flex flex-row flex-wrap items-center gap-1";
 const ITEM: &str = "flex";
 const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 border-transparent \
     px-3 py-1.5 font-mono text-xs font-bold text-foreground \
-    transition-colors duration-150 ease-out hover:bg-secondary hover:text-foreground \
-    focus-visible:bg-secondary focus-visible:text-foreground disabled:pointer-events-none \
+    transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground \
+    focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none \
     disabled:opacity-40";
-const TRIGGER_OPEN: &str = "border-b-primary bg-secondary text-foreground";
+const TRIGGER_OPEN: &str =
+    "border-b-primary bg-accent/50 text-accent-foreground hover:bg-accent focus-visible:bg-accent";
 const CONTENT: &str = "w-72 border border-border bg-popover p-1 font-mono text-popover-foreground";
 const HEADING: &str = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
 const PANEL: &str = "flex w-full flex-col gap-0.5";
 const LINK: &str = "flex w-full cursor-pointer flex-row items-center px-2 py-1.5 font-mono \
-    text-xs font-bold text-foreground hover:bg-secondary \
-    hover:text-foreground focus-visible:bg-secondary focus-visible:text-foreground \
+    text-xs font-bold text-foreground hover:bg-accent hover:text-accent-foreground \
+    focus-visible:bg-accent focus-visible:text-accent-foreground \
     disabled:pointer-events-none disabled:opacity-40";
 
 /// One top-level entry of a [`NavigationMenu`].

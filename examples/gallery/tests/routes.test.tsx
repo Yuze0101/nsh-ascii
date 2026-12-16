@@ -30,25 +30,34 @@ test("every component and playground route opens with its own content", async ()
   }
 }, 60000);
 
-test("a merged variant ID resolves to its parent group", () => {
-  const variant = resolveComponent("alert-dialog");
-  expect(variant?.parent).toBe("dialog");
-  expect(variant?.name).toBe("AlertDialog");
-  expect(resolveComponent("dialog")?.name).toBe("Dialog");
+test("each overlay surface resolves to its own page", () => {
+  for (const [id, name] of [
+    ["dialog", "Dialog"],
+    ["alert-dialog", "AlertDialog"],
+    ["sheet", "Sheet"],
+    ["drawer", "Drawer"],
+  ]) {
+    const page = resolveComponent(id);
+    expect(page?.parent).toBe(id);
+    expect(page?.name).toBe(name);
+  }
 });
 
-test("a component page switches between its variants in place", async () => {
+test("dialog, alert dialog, sheet and drawer open as separate pages", async () => {
   const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
-  await app.press("Components >> nth=0");
-  await app.press("Open Dialog");
-  await app.waitFor(":: DIALOG / LIVE DEMO");
-  await app.press("Variant Alert Dialog");
-  await app.waitFor(":: ALERT DIALOG / LIVE DEMO");
-  expect(app.texts()).toContain("Dialog");
-  expect(!app.texts().includes("A modal surface with focus containment and native dismissal.")).toBe(
-    true,
-  );
+  for (const [id, title] of [
+    ["dialog", "Dialog"],
+    ["alert-dialog", "Alert Dialog"],
+    ["sheet", "Sheet"],
+    ["drawer", "Drawer"],
+  ]) {
+    const page = resolveComponent(id)!;
+    await app.press("Components >> nth=0");
+    await app.press(`Open ${title}`);
+    await app.waitFor(page.description);
+    expect(app.texts()).toContain(title);
+  }
 });
 
 test("switching between component pages keeps the commit small", async () => {

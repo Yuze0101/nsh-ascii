@@ -11,8 +11,8 @@ const TRIGGER: &str = "inline-flex h-9 cursor-pointer items-center justify-cente
     border border-border bg-card px-3 font-mono text-xs font-bold \
     text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground";
 const CHECKABLE: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-1.5 \
-    font-mono text-xs font-bold hover:bg-secondary hover:text-foreground \
-    focus:bg-secondary focus:text-foreground checked:bg-accent checked:text-accent-foreground \
+    font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
+    focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
 
 /// Props for [`DropdownMenu`].
@@ -78,8 +78,9 @@ pub fn DropdownMenuSub(
     props: DropdownMenuSubProps,
     cx: Scope<super::submenu::SubmenuEvent>,
 ) -> impl IntoElement {
-    super::submenu::Submenu::element(props)
-        .on_event(move |event: &super::submenu::SubmenuEvent| cx.emit(event.clone()))
+    super::submenu::submenu_element(props, move |open, reason| {
+        cx.emit(super::submenu::SubmenuEvent::OpenChange(open, reason));
+    })
 }
 
 /// Props for [`DropdownMenuTrigger`].

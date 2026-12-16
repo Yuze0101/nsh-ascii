@@ -418,11 +418,10 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
   status="READY"
   trailing={<Button label="Save" size="sm" variant="outline" />}
 />`,
-  Resizable: `import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "nsh-ascii";
+  Resizable: `import { ResizablePanel, ResizablePanelGroup } from "nsh-ascii";
 
-<ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize panels">
+<ResizablePanelGroup orientation="horizontal" withHandle handleAccessibilityLabel="Resize panels">
   <ResizablePanel size={220}><View /></ResizablePanel>
-  <ResizableHandle />
   <ResizablePanel size={260}><View /></ResizablePanel>
 </ResizablePanelGroup>`,
   ScrollArea: `import { ScrollArea } from "nsh-ascii";

@@ -77,12 +77,10 @@ const GRID: &str = "stroke-border stroke-1";
 const RULE_MARK: &str = "stroke-2";
 const RADIAL_LINE: &str = "fill-none stroke-foreground stroke-2";
 const RADIAL_GRID: &str = "stroke-border stroke-1";
-const PIE: &str =
-    "stroke-background stroke-2 font-mono text-[11px] font-bold uppercase tracking-wider";
+const PIE: &str = "stroke-background stroke-2 font-mono text-[11px] font-bold";
 const ARC: &str = "stroke-background stroke-2";
-const TREEMAP: &str =
-    "stroke-background stroke-2 font-mono text-[11px] font-bold uppercase tracking-wider";
-const SANKEY: &str = "stroke-background font-mono text-[11px] font-bold uppercase tracking-wider";
+const TREEMAP: &str = "stroke-background stroke-2 font-mono text-[11px] font-bold";
+const SANKEY: &str = "stroke-background font-mono text-[11px] font-bold";
 
 /// A plot with the terminal-paper surface and square default marks.
 ///

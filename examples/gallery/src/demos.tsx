@@ -202,7 +202,6 @@ import {
   Progress,
   Radio,
   RadioGroup,
-  ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
   ScrollArea,
@@ -3166,7 +3165,6 @@ function MenuDemo(props: { kind: string }) {
           <MatrixPanel title="Account menu" note="LABELS / SHORTCUTS / SUBMENU">
             <View class="flex-row flex-wrap items-start gap-4">
               <DropdownMenu
-                open={accountOpen()}
                 onOpenChange={(event) => accountOpen.set(event.open)}
                 trigger={<DropdownMenuTrigger label="Open account menu" />}
               >
@@ -3221,7 +3219,6 @@ function MenuDemo(props: { kind: string }) {
           <MatrixPanel title="States" note="CHECKS / RADIO / DESTRUCTIVE">
             <View class="flex-row flex-wrap items-start gap-4">
               <DropdownMenu
-                open={viewOpen()}
                 onOpenChange={(event) => viewOpen.set(event.open)}
                 trigger={<DropdownMenuTrigger label="More" />}
               >
@@ -3781,7 +3778,7 @@ function NavigationDemo(props: { kind: string }) {
       return (
         <View class="w-full flex-col gap-5 lg:flex-row lg:items-start">
           <View class="w-full max-w-[420px]">
-            <Tabs value={tab()} onValueChange={(event) => tab.set(event.value)}>
+            <Tabs defaultValue="account">
               <TabsList accessibilityLabel="Account tabs">
                 <TabsTrigger value="account" label="Account" />
                 <TabsTrigger value="password" label="Password" />
@@ -3933,92 +3930,100 @@ function NavigationDemo(props: { kind: string }) {
     }
     case "Resizable":
       return (
-        <View class="w-full gap-4">
-          <MatrixPanel title="Default" note="NESTED SPLIT">
-            <View class="h-[260px] w-full max-w-[560px] border border-border">
-              <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize panels">
-                <ResizablePanel size={220} minSize={140}>
-                  <View class="h-full gap-2 bg-card p-4">
-                    <Eyebrow>ONE</Eyebrow>
-                    <Mono>{"> source tree"}</Mono>
-                  </View>
-                </ResizablePanel>
-                <ResizableHandle />
-                <ResizablePanel size={300} minSize={160}>
-                  <ResizablePanelGroup orientation="vertical" handleAccessibilityLabel="Resize rows">
-                    <ResizablePanel size={130} minSize={80}>
-                      <View class="h-full gap-2 bg-background p-4">
-                        <Eyebrow>TWO</Eyebrow>
-                        <Mono>{"> inspector"}</Mono>
-                      </View>
-                    </ResizablePanel>
-                    <ResizableHandle />
-                    <ResizablePanel size={130} minSize={80}>
-                      <View class="h-full gap-2 bg-card p-4">
-                        <Eyebrow>THREE</Eyebrow>
-                        <Mono>{"> preview"}</Mono>
-                      </View>
-                    </ResizablePanel>
-                  </ResizablePanelGroup>
-                </ResizablePanel>
-              </ResizablePanelGroup>
-            </View>
+        <View class="w-full gap-5">
+          <MatrixPanel title="Nested split" note="DRAG THE DIVIDERS">
+            <ResizablePanelGroup
+              orientation="horizontal"
+              handleAccessibilityLabel="Resize panels"
+              class="h-[260px] w-full max-w-[560px]"
+            >
+              <ResizablePanel size={220} minSize={140}>
+                <View class="h-full items-center justify-center gap-2 bg-card p-4">
+                  <Eyebrow>01 / SOURCE</Eyebrow>
+                  <Mono>{"> source tree"}</Mono>
+                </View>
+              </ResizablePanel>
+              <ResizablePanel size={300} minSize={160}>
+                <ResizablePanelGroup
+                  orientation="vertical"
+                  handleAccessibilityLabel="Resize rows"
+                  class="h-full w-full"
+                >
+                  <ResizablePanel size={130} minSize={80}>
+                    <View class="h-full items-center justify-center gap-2 bg-background p-4">
+                      <Eyebrow>02 / INSPECTOR</Eyebrow>
+                      <Mono>{"> properties"}</Mono>
+                    </View>
+                  </ResizablePanel>
+                  <ResizablePanel size={130} minSize={80}>
+                    <View class="h-full items-center justify-center gap-2 bg-card p-4">
+                      <Eyebrow>03 / PREVIEW</Eyebrow>
+                      <Mono>{"> live output"}</Mono>
+                    </View>
+                  </ResizablePanel>
+                </ResizablePanelGroup>
+              </ResizablePanel>
+            </ResizablePanelGroup>
           </MatrixPanel>
-          <MatrixPanel title="With handle" note="VISIBLE GRIP">
-            <View class="h-[220px] w-full max-w-[560px] border border-border">
-              <ResizablePanelGroup orientation="horizontal" handleAccessibilityLabel="Resize workspace">
-                <ResizablePanel size={180} minSize={120}>
-                  <View class="h-full gap-2 bg-card p-4">
-                    <Eyebrow>SIDEBAR</Eyebrow>
-                    <Mono>{"> navigation"}</Mono>
-                  </View>
-                </ResizablePanel>
-                <ResizableHandle>
-                  <View class="h-8 w-1 bg-primary" />
-                </ResizableHandle>
-                <ResizablePanel size={320} minSize={160}>
-                  <View class="h-full gap-2 bg-background p-4">
-                    <Eyebrow>CONTENT</Eyebrow>
-                    <Mono>{"> workspace"}</Mono>
-                  </View>
-                </ResizablePanel>
-              </ResizablePanelGroup>
-            </View>
+          <MatrixPanel title="With handle" note="MATRIX DOT GRIP / HOVER ACCENT">
+            <ResizablePanelGroup
+              orientation="horizontal"
+              withHandle
+              handleAccessibilityLabel="Resize workspace"
+              class="h-[220px] w-full max-w-[560px]"
+            >
+              <ResizablePanel size={180} minSize={120}>
+                <View class="h-full items-start justify-start gap-2 bg-background p-4">
+                  <Eyebrow>SIDEBAR</Eyebrow>
+                  <Mono>{"> navigation"}</Mono>
+                </View>
+              </ResizablePanel>
+              <ResizablePanel size={320} minSize={160}>
+                <View class="h-full items-start justify-start gap-2 bg-card p-4">
+                  <Eyebrow>CONTENT</Eyebrow>
+                  <Mono>{"> workspace"}</Mono>
+                </View>
+              </ResizablePanel>
+            </ResizablePanelGroup>
           </MatrixPanel>
         </View>
       );
     case "ScrollArea":
       return (
         <View class="w-full flex-col gap-4 lg:flex-row lg:items-start">
-          <MatrixPanel title="Vertical" note="TAGS / 50 ROWS">
-            <ScrollArea class="h-[280px] w-full max-w-[240px] border border-border p-3">
-              <View class="gap-2">
-                <Text class="text-sm font-bold">Tags</Text>
-                {Array.from({ length: 50 }, (_, index) => (
-                  <View class="gap-1">
-                    <Mono>{`v1.2.0-beta.${50 - index}`}</Mono>
-                    <View class="h-px w-full bg-border" />
-                  </View>
-                ))}
-              </View>
-            </ScrollArea>
-          </MatrixPanel>
-          <MatrixPanel title="Horizontal" note="ARTWORK STRIP">
-            <ScrollArea orientation="horizontal" class="w-full max-w-[520px] border border-border p-3">
-              <View class="flex-row gap-3">
-                {["ORNELLA BINNI", "TOM BYROM", "VLADIMIR MALYAVKO"].map((artist, index) => (
-                  <View class="w-[220px] shrink-0 gap-2">
-                    <View class="h-[180px] items-center justify-center border border-border bg-muted">
-                      <Text class="font-mono text-3xl font-bold tracking-widest text-accent-foreground">
-                        {`0${index + 1}`}
-                      </Text>
+          <View class="min-w-0 flex-1">
+            <MatrixPanel title="Vertical" note="TAGS / 50 ROWS">
+              <ScrollArea class="h-[280px] w-full max-w-[240px]">
+                <View class="gap-2 p-4">
+                  <Text class="text-sm font-bold">Tags</Text>
+                  {Array.from({ length: 50 }, (_, index) => (
+                    <View class="gap-1">
+                      <Mono>{`v1.2.0-beta.${50 - index}`}</Mono>
+                      <View class="h-px w-full bg-border" />
                     </View>
-                    <Mono>{`PHOTO BY ${artist}`}</Mono>
-                  </View>
-                ))}
-              </View>
-            </ScrollArea>
-          </MatrixPanel>
+                  ))}
+                </View>
+              </ScrollArea>
+            </MatrixPanel>
+          </View>
+          <View class="min-w-0 flex-1">
+            <MatrixPanel title="Horizontal" note="ARTWORK STRIP">
+              <ScrollArea orientation="horizontal" class="w-full max-w-[520px]">
+                <View class="flex w-max flex-row gap-3 p-4">
+                  {["ORNELLA BINNI", "TOM BYROM", "VLADIMIR MALYAVKO"].map((artist, index) => (
+                    <View class="w-[220px] shrink-0 gap-2">
+                      <View class="h-[180px] items-center justify-center border border-border bg-muted">
+                        <Text class="font-mono text-3xl font-bold tracking-widest text-accent-foreground">
+                          {`0${index + 1}`}
+                        </Text>
+                      </View>
+                      <Mono>{`PHOTO BY ${artist}`}</Mono>
+                    </View>
+                  ))}
+                </View>
+              </ScrollArea>
+            </MatrixPanel>
+          </View>
         </View>
       );
     case "Sidebar":

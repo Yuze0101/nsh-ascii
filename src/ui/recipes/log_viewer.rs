@@ -16,7 +16,7 @@ const TIME: &str = "w-20 shrink-0 font-mono text-[11px] text-muted-foreground";
 const LEVEL: &str = "inline-flex w-16 shrink-0 flex-row items-center gap-1 font-mono \
     text-[11px] font-bold uppercase tracking-wider";
 const MESSAGE: &str = "min-w-0 flex-1 font-mono text-xs";
-const EMPTY: &str = "p-5 font-mono text-xs uppercase tracking-widest text-muted-foreground";
+const EMPTY: &str = "p-5 font-mono text-xs text-muted-foreground";
 
 /// The level of a log entry.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]

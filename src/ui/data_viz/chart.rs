@@ -20,8 +20,8 @@ use crate::cn::cn;
 const CHART_ROOT: &str = "relative flex aspect-video min-h-56 w-full flex-col justify-center \
     border border-border bg-card p-3 font-mono text-xs text-foreground";
 const PLOT: &str = "relative min-h-40 w-full flex-1 font-mono text-foreground";
-const TICK: &str = "pt-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground";
-const Y_TICK: &str = "pr-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground";
+const TICK: &str = "pt-2 text-[11px] font-bold text-muted-foreground";
+const Y_TICK: &str = "pr-2 text-[11px] font-bold text-muted-foreground";
 const GRID: &str = "stroke-border/50";
 const CURSOR_BAND: &str = "bg-muted";
 const CURSOR_LINE: &str = "h-full w-px bg-border";
@@ -990,9 +990,9 @@ pub fn ChartTooltip(props: ChartTooltipProps, _cx: Scope<NoEvent>) -> impl IntoE
             if legacy.get() {
                 let mut body = view().gap_1();
                 if let Some(title) = title.get() {
-                    body = body.child(text(title).app_class(Some(SharedString::from(
-                        "text-[11px] font-bold uppercase tracking-widest",
-                    ))));
+                    body = body.child(
+                        text(title).app_class(Some(SharedString::from("text-[11px] font-bold"))),
+                    );
                 }
                 if let Some(value) = value.get() {
                     body = body.child(
@@ -1021,9 +1021,9 @@ pub fn ChartTooltip(props: ChartTooltipProps, _cx: Scope<NoEvent>) -> impl IntoE
             if !props.hide_label.get()
                 && let Some(label) = props.label.get()
             {
-                body = body.child(text(label).app_class(Some(SharedString::from(
-                    "text-[11px] font-bold uppercase tracking-widest",
-                ))));
+                body = body.child(
+                    text(label).app_class(Some(SharedString::from("text-[11px] font-bold"))),
+                );
             }
             for item in &items {
                 let color = item_color(item, &config);
@@ -1083,14 +1083,14 @@ pub fn ChartTooltipContent(props: ChartTooltipProps, _cx: Scope<NoEvent>) -> imp
             let mut body = view().gap_1();
             if let Some(label) = label.get().filter(|_| !hide_label.get()) {
                 body = body.child(text(label).app_class(Some(SharedString::from(
-                    "text-[11px] font-bold uppercase tracking-widest text-muted-foreground",
+                    "text-[11px] font-bold text-muted-foreground",
                 ))));
             }
             if rows.is_empty() {
                 if let Some(title) = title.get() {
-                    body = body.child(text(title).app_class(Some(SharedString::from(
-                        "text-[11px] font-bold uppercase tracking-widest",
-                    ))));
+                    body = body.child(
+                        text(title).app_class(Some(SharedString::from("text-[11px] font-bold"))),
+                    );
                 }
                 if let Some(value) = value.get() {
                     body = body.child(
@@ -1250,7 +1250,7 @@ mod tests {
             TOOLTIP_ROW,
             TOOLTIP_TEXT,
             LEGACY_TOOLTIP,
-            "text-[11px] font-bold uppercase tracking-widest",
+            "text-[11px] font-bold",
             "text-lg font-bold",
             "text-xs text-muted-foreground",
             "font-mono font-bold tabular-nums text-foreground",

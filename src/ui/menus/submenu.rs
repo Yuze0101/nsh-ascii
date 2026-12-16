@@ -37,13 +37,23 @@ pub enum SubmenuEvent {
     OpenChange(bool, OpenChangeReason),
 }
 
-/// A nested menu for a base-backed menu context.
-#[component]
-pub fn Submenu(props: SubmenuProps, cx: Scope<SubmenuEvent>) -> impl IntoElement {
-    let trigger = if props.trigger.get_untracked().is_some() {
-        props.trigger.place(|slot| slot).into_element()
+/// Builds the base submenu element for every menu family wrapper.
+pub(crate) fn submenu_element(
+    props: SubmenuProps,
+    on_open_change: impl Fn(bool, OpenChangeReason) + 'static,
+) -> impl IntoElement {
+    let SubmenuProps {
+        open,
+        trigger,
+        label,
+        offset,
+        disabled,
+        back,
+        children,
+    } = props;
+    let trigger = if trigger.get_untracked().is_some() {
+        trigger.place(|slot| slot).into_element()
     } else {
-        let label = props.label;
         view()
             .app_class(Some(common::item_classes(false, MenuItemVariant::Default)))
             .child(dynamic(move || {
@@ -60,18 +70,26 @@ pub fn Submenu(props: SubmenuProps, cx: Scope<SubmenuEvent>) -> impl IntoElement
             .into_element()
     };
     let mut submenu = base_submenu()
-        .open(props.open)
-        .disabled(props.disabled)
-        .offset(props.offset)
+        .open(open)
+        .disabled(disabled)
+        .offset(offset)
         .trigger(trigger)
         .on_open_change(move |event: &BaseSubmenuEvent| {
             let BaseSubmenuEvent::OpenChange(open, reason) = event;
-            cx.emit(SubmenuEvent::OpenChange(*open, *reason));
+            on_open_change(*open, *reason);
         });
-    if props.back.get_untracked().is_some() {
-        submenu = submenu.back(props.back.place(|slot| slot));
+    if back.get_untracked().is_some() {
+        submenu = submenu.back(back.place(|slot| slot));
     }
-    submenu.child(common::items_view(props.children))
+    submenu.child(common::items_view(children))
+}
+
+/// A nested menu for a base-backed menu context.
+#[component]
+pub fn Submenu(props: SubmenuProps, cx: Scope<SubmenuEvent>) -> impl IntoElement {
+    submenu_element(props, move |open, reason| {
+        cx.emit(SubmenuEvent::OpenChange(open, reason));
+    })
 }
 
 #[cfg(test)]

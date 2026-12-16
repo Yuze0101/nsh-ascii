@@ -115,7 +115,7 @@ export function Navigation() {
       <Section
         index="02"
         title="Tabs"
-        description="Native keyboard behavior with reverse-video selected states."
+        description="Native keyboard behavior with boxed and underlined selected states."
       >
         <Tabs value={tab()} onValueChange={(event) => tab.set(event.value)}>
           <TabsList accessibilityLabel="Component examples">

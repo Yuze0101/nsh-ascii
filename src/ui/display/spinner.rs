@@ -165,7 +165,7 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             );
             if let Some(val) = content {
                 row = row.child(
-                    text(val.to_uppercase())
+                    text(val)
                         .app_class(Some(SharedString::from(cn([LABEL, size.label_classes()]))))
                         .into_element(),
                 );

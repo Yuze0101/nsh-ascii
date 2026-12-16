@@ -134,7 +134,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Collapsible", "Navigation", "A single inline disclosure for details and settings.", "navigation", ["04"]),
   entry("NavStack", "Navigation", "A native route stack with preserved page state.", "navigation", ["08"]),
   entry("NavPage", "Navigation", "A route page with terminal header and dismissal hooks.", "navigation", ["08"]),
-  entry("Tabs", "Navigation", "Layered sections with reverse-video selected state.", "navigation", ["02"]),
+  entry("Tabs", "Navigation", "Layered sections with boxed and underlined selected states.", "navigation", ["02"]),
   entry("Stepper", "Navigation", "Completed, active and pending process steps.", "navigation", ["05"]),
   entry("Toolbar", "Navigation", "A dense row of related document actions.", "navigation", ["06"]),
   entry("TitleBar", "Navigation", "Square window chrome with title, status and actions.", "navigation", ["06"]),
@@ -155,7 +155,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry(
     "Dialog",
     "Overlays",
-    "Modal surfaces: centered dialogs, confirmations, edge sheets and drawers.",
+    "A centered modal surface with focus containment and native dismissal.",
     "controls",
     ["08"],
   ),
@@ -366,27 +366,34 @@ const groups: string[][] = [
   ["toggle", "toggle-group"],
   ["progress", "ascii-meter"],
   ["accordion", "collapsible"],
-  ["dialog", "alert-dialog", "sheet", "drawer"],
   ["popover", "tooltip", "hover-card"],
-  ["dropdown-menu", "context-menu"],
-  [
-    "combobox",
-    "combobox-trigger",
-    "combobox-content",
-    "combobox-item",
-    "combobox-group",
-    "combobox-group-label",
-    "combobox-label",
-    "combobox-empty",
-    "combobox-option",
-    "combobox-chips",
-    "combobox-chip",
-  ],
-  ["command", "command-row", "command-heading", "command-empty", "command-shortcut", "command-separator"],
+  ["dropdown-menu", "menu-button"],
+  ["combobox", "emoji-picker"],
   ["menubar", "application-menu-bar"],
-  ["menu-button", "submenu"],
   ["chart", "chart-legend", "chart-tooltip"],
   ["message", "message-scroller", "direction"],
+];
+
+// Composition parts stay in the catalog (searchable, with usage and API docs)
+// but are not exposed as variant tabs; shadcn presents them inside one demo.
+const parts: [string, string[]][] = [
+  ["dropdown-menu", ["submenu"]],
+  [
+    "combobox",
+    [
+      "combobox-trigger",
+      "combobox-content",
+      "combobox-item",
+      "combobox-group",
+      "combobox-group-label",
+      "combobox-label",
+      "combobox-empty",
+      "combobox-option",
+      "combobox-chips",
+      "combobox-chip",
+    ],
+  ],
+  ["command", ["command-row", "command-heading", "command-empty", "command-shortcut", "command-separator"]],
 ];
 
 const referenceFamily: Record<string, Family> = {
@@ -520,7 +527,9 @@ export const componentGroups: CatalogEntry[] = catalog.map((item) => ({
   ...item,
   parent: groups.flat().includes(item.id)
     ? groups.find((group) => group.includes(item.id))?.[0]
-    : item.id,
+    : parts.some(([, ids]) => ids.includes(item.id))
+      ? parts.find(([, ids]) => ids.includes(item.id))?.[0]
+      : item.id,
 }));
 
 export const referenceFamilyOrder: Family[] = [

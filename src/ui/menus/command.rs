@@ -20,9 +20,8 @@ const SEARCH: &str = "h-9 flex-1 border-0 bg-transparent font-mono text-sm text-
     outline-none placeholder:text-muted-foreground";
 const LIST: &str = "max-h-[320px] p-1";
 const ITEM: &str = "flex w-full cursor-default flex-row items-center gap-2 px-2 py-2 \
-    font-mono text-xs font-bold hover:bg-secondary \
-    hover:text-foreground focus:bg-secondary focus:text-foreground \
-    checked:bg-accent checked:text-accent-foreground \
+    font-mono text-xs font-bold hover:bg-accent hover:text-accent-foreground \
+    focus:bg-accent focus:text-accent-foreground \
     disabled:opacity-40";
 const GROUP: &str = "px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest \
     text-muted-foreground";
@@ -217,11 +216,11 @@ pub struct CommandHeadingProps {
     pub group: Prop<CommandGroup>,
 }
 
-/// A section's heading, in small capitals.
+/// A section's heading.
 #[component]
 pub fn CommandHeading(props: CommandHeadingProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let heading = props.group.with(|group| group.heading.clone());
-    text(move || heading.to_uppercase()).app_class(Some(SharedString::from(GROUP)))
+    text(move || heading.to_string()).app_class(Some(SharedString::from(GROUP)))
 }
 
 /// Props for [`CommandEmpty`].
