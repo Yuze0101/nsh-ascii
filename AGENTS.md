@@ -1,6 +1,6 @@
 # Working on nsh-ascii
 
-A dot-pixel and ASCII-art component library for NSH 0.9.x.
+A dot-pixel and ASCII-art component library for NSH 0.10.x.
 
 ## Read first
 

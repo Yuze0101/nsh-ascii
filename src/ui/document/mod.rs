@@ -106,10 +106,10 @@ mod tests {
             .register::<nsh_base::TextView>();
 
         let expected = [
-            ("DiffView", 26, 7),
+            ("DiffView", 28, 7),
             ("Editor", 39, 18),
             ("RichEditor", 24, 11),
-            ("TextView", 21, 6),
+            ("TextView", 23, 6),
         ];
         for (export, props, events) in expected {
             let spec = ours

@@ -108,7 +108,7 @@ nsh test
 ./tools/serve-web.sh
 ```
 
-The library targets NSH 0.9.x. `serve-web.sh` builds and serves the static web
+The library targets NSH 0.10.x. `serve-web.sh` builds and serves the static web
 showcase at `http://127.0.0.1:4173/`.
 
 ## References

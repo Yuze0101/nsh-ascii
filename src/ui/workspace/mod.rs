@@ -70,7 +70,7 @@ mod tests {
             .register::<nsh_base::DockArea>()
             .register::<nsh_base::Terminal>();
 
-        let expected = [("DockArea", 37, 5), ("Terminal", 8, 4)];
+        let expected = [("DockArea", 37, 6), ("Terminal", 8, 4)];
         for (export, props, events) in expected {
             let spec = ours
                 .specs()
