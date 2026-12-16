@@ -2,18 +2,20 @@
 
 use nsh_core::prelude::*;
 
-use super::super::button::{ButtonVariant, button};
+use super::super::button::{ButtonSize, ButtonVariant, button};
 use super::super::input::{InputEvent, InputProps, input};
 
 const GROUP: &str = "flex w-full min-w-0 items-center border border-input bg-card \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring";
 const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
-const CONTROL: &str = "h-8 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
+const CONTROL: &str = "h-9 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
+    focus-visible:ring-0";
+const CONTROL_TEXTAREA: &str = "flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
     focus-visible:ring-0";
 const ADDON: &str = "flex shrink-0 items-center gap-2 font-mono text-xs font-bold \
     tracking-wider text-muted-foreground";
 const TEXT: &str = "flex items-center gap-2 font-mono text-xs text-muted-foreground";
-const BUTTON: &str = "h-7 px-2 text-[11px]";
+const BUTTON: &str = "px-2 text-[11px]";
 
 /// Where an addon sits in a [`InputGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -64,13 +66,17 @@ pub fn InputGroup(props: InputGroupProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     view()
         .role(AccessibilityRole::Group)
         .app_class(move || {
-            let direction = if block.get() { "flex-col" } else { "flex-row" };
+            let layout = if block.get() {
+                "h-auto flex-col"
+            } else {
+                "h-9 flex-row"
+            };
             let invalid = if props.invalid.get() {
                 GROUP_INVALID
             } else {
                 ""
             };
-            Some(SharedString::from(format!("{GROUP} {direction} {invalid}")))
+            Some(SharedString::from(format!("{GROUP} {layout} {invalid}")))
         })
         .child(props.children)
 }
@@ -152,11 +158,34 @@ pub struct InputGroupButtonProps {
     /// The button variant.
     #[prop(default = ButtonVariant::Ghost)]
     pub variant: Prop<ButtonVariant>,
+    /// The button size.
+    #[prop(default)]
+    pub size: Prop<InputGroupButtonSize>,
     /// Blocks presses.
     #[prop(default)]
     pub disabled: Prop<bool>,
     /// Spoken label when the visible label is not enough.
     pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// The size of an [`InputGroupButton`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum InputGroupButtonSize {
+    /// 24 points high.
+    #[default]
+    Xs,
+    /// 32 points high.
+    Sm,
+}
+
+impl InputGroupButtonSize {
+    fn button_size(self) -> ButtonSize {
+        match self {
+            InputGroupButtonSize::Xs => ButtonSize::Xs,
+            InputGroupButtonSize::Sm => ButtonSize::Sm,
+        }
+    }
 }
 
 /// Events emitted by [`InputGroupButton`].
@@ -175,6 +204,7 @@ pub fn InputGroupButton(
     button()
         .label(props.label)
         .variant(props.variant)
+        .size(move || props.size.get().button_size())
         .disabled(props.disabled)
         .accessibility_label(props.accessibility_label)
         .app_class(Some(SharedString::from(BUTTON)))
@@ -210,7 +240,7 @@ pub fn InputGroupTextarea(
         .readonly(props.readonly)
         .invalid(props.invalid)
         .accessibility_label(props.accessibility_label)
-        .app_class(Some(SharedString::from(CONTROL)))
+        .app_class(Some(SharedString::from(CONTROL_TEXTAREA)))
         .on_change(move |value: &SharedString| {
             cx.emit(super::textarea::TextareaEvent::Change(value.clone()))
         })
@@ -236,7 +266,8 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = format!("{GROUP} {GROUP_INVALID} {CONTROL} {ADDON} {TEXT} {BUTTON}");
+        let mut all =
+            format!("{GROUP} {GROUP_INVALID} {CONTROL} {CONTROL_TEXTAREA} {ADDON} {TEXT} {BUTTON}");
         for align in [
             InputGroupAddonAlign::InlineStart,
             InputGroupAddonAlign::InlineEnd,

@@ -15,13 +15,13 @@ use crate::cn::cn;
 use crate::ui::foundation::matrix::matrix_check_well;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
-const ROOT: &str = "flex h-10 w-full flex-row items-center border border-input \
+const ROOT: &str = "flex h-9 w-full flex-row items-center border border-input \
     bg-card px-2 font-mono text-xs text-foreground focus-within:border-ring \
     focus-within:ring-2 focus-within:ring-ring";
-const INPUT: &str = "h-8 w-full flex-1 border-0 bg-transparent px-1 font-mono text-xs \
+const INPUT: &str = "h-full w-full flex-1 border-0 bg-transparent px-1 font-mono text-xs \
     font-bold text-foreground outline-none \
     placeholder:text-muted-foreground";
-const BUTTON: &str = "flex h-8 w-8 shrink-0 items-center justify-center border-0 \
+const BUTTON: &str = "flex h-full w-8 shrink-0 items-center justify-center border-0 \
     bg-transparent font-mono text-xs font-bold text-muted-foreground hover:text-foreground";
 const CONTENT: &str = "border border-border bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";

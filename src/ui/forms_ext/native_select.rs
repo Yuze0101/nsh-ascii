@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
-const TRIGGER: &str = "flex h-10 w-full items-center justify-between border border-input \
+const TRIGGER: &str = "flex h-9 w-full items-center justify-between border border-input \
     bg-card px-3 font-mono text-xs font-bold text-foreground \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const INVALID: &str = "border-destructive focus-within:ring-destructive";

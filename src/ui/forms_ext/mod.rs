@@ -31,9 +31,9 @@ pub use field::{
 pub use input_group::{
     InputGroup, InputGroupAddon, InputGroupAddonAlign, InputGroupAddonElement,
     InputGroupAddonProps, InputGroupButton, InputGroupButtonElement, InputGroupButtonEvent,
-    InputGroupButtonProps, InputGroupElement, InputGroupInput, InputGroupInputElement,
-    InputGroupProps, InputGroupText, InputGroupTextElement, InputGroupTextProps,
-    InputGroupTextarea, InputGroupTextareaElement,
+    InputGroupButtonProps, InputGroupButtonSize, InputGroupElement, InputGroupInput,
+    InputGroupInputElement, InputGroupProps, InputGroupText, InputGroupTextElement,
+    InputGroupTextProps, InputGroupTextarea, InputGroupTextareaElement,
 };
 pub use input_otp::{InputOtp, InputOtpElement, InputOtpEvent, InputOtpProps};
 pub use native_select::{

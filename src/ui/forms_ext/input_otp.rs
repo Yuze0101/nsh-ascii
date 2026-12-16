@@ -6,10 +6,10 @@ use nsh_core::prelude::*;
 
 const ROOT: &str = "flex w-fit max-w-full flex-wrap items-center gap-1 sm:gap-2";
 const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
-const CELL: &str = "flex h-10 w-10 items-center justify-center border border-input \
+const CELL: &str = "flex h-9 w-9 items-center justify-center border border-input \
     bg-card font-mono text-sm font-bold text-foreground disabled:pointer-events-none \
     disabled:opacity-50";
-const COMPACT_CELL: &str = "flex h-9 w-7 items-center justify-center border border-input \
+const COMPACT_CELL: &str = "flex h-8 w-7 items-center justify-center border border-input \
     bg-card font-mono text-sm font-bold text-foreground disabled:pointer-events-none \
     disabled:opacity-50";
 const FOCUS: &str = "focus:border-primary focus:ring-1 focus:ring-ring";

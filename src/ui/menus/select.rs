@@ -15,7 +15,7 @@ use crate::ui::foundation::matrix::matrix_radio_well;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::overlays::modal::OpenContext;
 
-const TRIGGER: &str = "flex h-10 w-full items-center justify-between gap-2 border \
+const TRIGGER: &str = "flex w-full items-center justify-between gap-2 border \
     border-input bg-card px-3 font-mono text-xs font-bold \
     text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
@@ -48,8 +48,8 @@ impl SelectSize {
     fn height(self) -> &'static str {
         match self {
             SelectSize::Sm => "h-8",
-            SelectSize::Md => "h-10",
-            SelectSize::Lg => "h-12",
+            SelectSize::Md => "h-9",
+            SelectSize::Lg => "h-10",
         }
     }
 }
