@@ -9,14 +9,19 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::{Rung, TickRun, motion_active};
+use crate::ui::foundation::motion::{TickRun, motion_active};
 
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-3 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground disabled:opacity-40";
-const TRACK_MD: &str = "flex h-6 shrink-0 flex-row items-center gap-[1px] \
-    border border-border bg-card px-1.5";
-const TRACK_SM: &str = "flex h-5 shrink-0 flex-row items-center gap-[1px] \
-    border border-border bg-card px-1";
+const TRACK_MD: &str = "flex h-6 shrink-0 flex-row items-center gap-[1px] border px-1.5";
+const TRACK_SM: &str = "flex h-5 shrink-0 flex-row items-center gap-[1px] border px-1";
+const TRACK_OFF: &str = "border-input bg-muted";
+const TRACK_ON: &str = "border-primary bg-primary";
+const CELL_OFF: &str = "bg-border";
+const CELL_ON: &str = "bg-primary";
+const THUMB_OFF: &str = "bg-foreground";
+const THUMB_ON: &str = "bg-primary-foreground";
+const THUMB_HOT: &str = "bg-primary";
 const CELL_MD: &str = "size-1 shrink-0";
 const CELL_SM: &str = "size-[3px] shrink-0";
 const HIDDEN: &str = "hidden";
@@ -137,20 +142,22 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
             } else {
                 (TRACK_MD, CELL_MD)
             };
+            let track_state = if on { TRACK_ON } else { TRACK_OFF };
+            let unlit = if on { CELL_ON } else { CELL_OFF };
+            let lit = if step < SWITCH_TICKS && !on {
+                THUMB_HOT
+            } else if on {
+                THUMB_ON
+            } else {
+                THUMB_OFF
+            };
             let mut strip = view()
                 .accessibility_elements_hidden(true)
-                .app_class(Some(SharedString::from(track)));
+                .app_class(Some(cn([track, track_state])));
             for index in 0..TRACK_CELLS {
-                let rung = if index >= position && index < position + THUMB_CELLS {
-                    if step < SWITCH_TICKS {
-                        Rung::Hot
-                    } else {
-                        Rung::Lit
-                    }
-                } else {
-                    Rung::Rest
-                };
-                strip = strip.child(view().app_class(Some(cn([cell, rung.cell()]))));
+                let is_thumb = index >= position && index < position + THUMB_CELLS;
+                strip = strip
+                    .child(view().app_class(Some(cn([cell, if is_thumb { lit } else { unlit }]))));
             }
             Some(strip.into_element())
         }))
@@ -174,17 +181,10 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = format!(
-            "{ROOT} {TRACK_MD} {TRACK_SM} {CELL_MD} {CELL_SM} {HIDDEN} text-[11px] text-sm"
+        let all = format!(
+            "{ROOT} {TRACK_MD} {TRACK_SM} {TRACK_OFF} {TRACK_ON} {CELL_MD} {CELL_SM} {CELL_OFF} \
+             {CELL_ON} {THUMB_OFF} {THUMB_ON} {THUMB_HOT} {HIDDEN} text-[11px] text-sm"
         );
-        for rung in [Rung::Hot, Rung::Lit, Rung::Cool, Rung::Rest] {
-            all.push(' ');
-            all.push_str(rung.cell());
-            all.push(' ');
-            all.push_str(rung.surface());
-            all.push(' ');
-            all.push_str(rung.ink());
-        }
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
