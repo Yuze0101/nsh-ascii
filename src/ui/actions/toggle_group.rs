@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::forms_ext::toggle::{ToggleSize, ToggleVariant, toggle_classes};
+use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconTone, pixel_icon};
 
 const GROUP: &str = "flex w-fit items-center";
@@ -174,6 +175,14 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
                 .is_some_and(|group| group.value.get().contains(&props.value.get()))
         })
     };
+    let glow = Glow::new();
+    let last = stored(pressed.get_untracked());
+    effect(move || {
+        let now = pressed.get();
+        if last.replace(now) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     let label = props.label;
     let icon = props.icon;
     let variant = group.as_ref().map(|value| value.variant);
@@ -204,7 +213,8 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
         .app_class(move || {
             let variant = variant.map_or(ToggleVariant::Default, |value| value.get());
             let size = size.map_or(ToggleSize::Md, |value| value.get());
-            Some(toggle_classes(variant, size, label.get().is_some()))
+            let base = toggle_classes(variant, size, label.get().is_some());
+            Some(cn([base.as_ref(), glow.rung().outline()]))
         })
         .child(dynamic(move || {
             icon.get().map(|name| {

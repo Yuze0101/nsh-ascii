@@ -18,6 +18,7 @@ const LIT_INVERSE: &str = "bg-background";
 const SEG_TRACK: &str = "flex h-full w-full flex-row items-center gap-0.5";
 const SEG_CELL: &str = "h-full min-w-0 flex-1";
 const SEG_DIM: &str = "bg-border";
+const SEG_GHOST: &str = "bg-muted-foreground";
 
 const WELL_BOX_IDLE: &str =
     "flex size-4 shrink-0 items-center justify-center border border-input bg-secondary";
@@ -166,9 +167,13 @@ pub(crate) fn segmented_led_bar(
     segments: usize,
     indeterminate_head: Option<usize>,
     tone: LedTone,
+    previous: Option<f32>,
 ) -> AnyElement {
     let count = segments.clamp(4, 32);
     let lit_count = ((value.clamp(0.0, 100.0) / 100.0) * count as f32).round() as usize;
+    let ghost_count = previous
+        .map(|prev| ((prev.clamp(0.0, 100.0) / 100.0) * count as f32).round() as usize)
+        .unwrap_or(0);
     let lit = tone.lit_class();
     let mut row = view()
         .accessibility_elements_hidden(true)
@@ -181,7 +186,14 @@ pub(crate) fn segmented_led_bar(
             }
             None => idx < lit_count,
         };
-        row = row.child(view().app_class(Some(cn([SEG_CELL, if on { lit } else { SEG_DIM }]))));
+        let fill = if on {
+            lit
+        } else if indeterminate_head.is_none() && idx < ghost_count {
+            SEG_GHOST
+        } else {
+            SEG_DIM
+        };
+        row = row.child(view().app_class(Some(cn([SEG_CELL, fill]))));
     }
     row.into_element()
 }
@@ -199,6 +211,7 @@ mod tests {
             SEG_TRACK,
             SEG_CELL,
             SEG_DIM,
+            SEG_GHOST,
             WELL_BOX_IDLE,
             WELL_BOX_LIT,
             WELL_3X3,

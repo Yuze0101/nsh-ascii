@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::ui::foundation::matrix::{LedTone, segmented_led_bar};
-use crate::ui::foundation::motion::{SCAN_INTERVAL, motion_active};
+use crate::ui::foundation::motion::{Glow, Rung, SCAN_INTERVAL, motion_active};
 
 const ROOT: &str = "h-4 w-full overflow-hidden rounded-none border border-border \
     bg-secondary p-0.5";
@@ -54,6 +54,17 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         });
         cleanup(move || task.cancel());
     });
+    let glow = Glow::new();
+    let previous = signal(props.value.get_untracked());
+    let last = stored(props.value.get_untracked());
+    effect(move || {
+        let value = props.value.get();
+        let before = last.replace(value);
+        if before != value {
+            previous.set(before);
+            glow.pulse(motion_active(true) && !props.indeterminate.get_untracked());
+        }
+    });
 
     nsh_base::progress()
         .value(props.value)
@@ -67,7 +78,8 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                 .indeterminate
                 .get()
                 .then(|| if motion_active(true) { head.get() } else { 0 });
-            segmented_led_bar(props.value.get(), SEGMENTS, scan, LedTone::Primary)
+            let ghost = (glow.rung() != Rung::Rest).then(|| previous.get());
+            segmented_led_bar(props.value.get(), SEGMENTS, scan, LedTone::Primary, ghost)
         }))
         .child(props.children)
 }

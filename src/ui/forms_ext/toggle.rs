@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
 
 const BASE: &str = "inline-flex w-fit shrink-0 cursor-pointer select-none items-center justify-center \
@@ -123,6 +124,14 @@ pub enum ToggleEvent {
 pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
     let own = signal(props.default_pressed.get_untracked());
     let shown = computed(move || props.pressed.get().unwrap_or_else(|| own.get()));
+    let glow = Glow::new();
+    let last = stored(shown.get_untracked());
+    effect(move || {
+        let now = shown.get();
+        if last.replace(now) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     let label = props.label;
     let icon = props.icon;
     let size = props.size;
@@ -142,11 +151,8 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
             cx.emit(ToggleEvent::PressedChange(next));
         })
         .app_class(move || {
-            Some(toggle_classes(
-                props.variant.get(),
-                size.get(),
-                label.get().is_some(),
-            ))
+            let base = toggle_classes(props.variant.get(), size.get(), label.get().is_some());
+            Some(cn([base.as_ref(), glow.rung().outline()]))
         })
         .child(dynamic(move || {
             icon.get().map(|name| {

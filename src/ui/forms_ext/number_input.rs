@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "flex h-9 w-full min-w-0 items-center rounded-none border border-input \
@@ -65,6 +66,7 @@ pub enum NumberInputEvent {
 #[component]
 pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl IntoElement {
     let controls_right = props.controls_right;
+    let glow = Glow::new();
     nsh_base::number_input()
         .value(props.value)
         .default_value(props.default_value)
@@ -76,7 +78,7 @@ pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl
         .placeholder(props.placeholder)
         .accessibility_label(props.accessibility_label)
         .controls_right(props.controls_right)
-        .app_class(Some(cn([ROOT])))
+        .app_class(move || Some(cn([ROOT, glow.rung().outline()])))
         .input_class(Some(cn([INPUT])))
         .decrement_button_class(Some(cn([BUTTON])))
         .increment_button_class(Some(cn([BUTTON])))
@@ -91,7 +93,10 @@ pub fn NumberInput(props: NumberInputProps, cx: Scope<NumberInputEvent>) -> impl
             PixelIconSize::Sm,
             PixelIconTone::Inherit,
         ))
-        .on_change(move |value: &Option<f64>| cx.emit(NumberInputEvent::Change(*value)))
+        .on_change(move |value: &Option<f64>| {
+            glow.pulse(motion_active(true));
+            cx.emit(NumberInputEvent::Change(*value));
+        })
         .on_submit(move |value: &Option<f64>| cx.emit(NumberInputEvent::Submit(*value)))
         .on_focus(move || cx.emit(NumberInputEvent::Focus))
         .on_blur(move || cx.emit(NumberInputEvent::Blur))

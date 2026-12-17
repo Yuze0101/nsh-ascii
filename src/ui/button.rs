@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 use crate::ui::actions::button_group::{ButtonGroupContext, joined_classes};
 use crate::ui::display::SpinnerSize;
+use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
@@ -185,6 +186,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let icon = props.icon;
     let leading = props.leading;
     let group = use_context::<ButtonGroupContext>();
+    let glow = Glow::new();
     view()
         .role(AccessibilityRole::Button)
         .disabled(move || props.disabled.get() || props.loading.get())
@@ -195,6 +197,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
             Some(cn([
                 classes.as_ref(),
                 group.map_or("", |group| joined_classes(group.orientation.get())),
+                glow.rung().outline(),
             ]))
         })
         .accessibility_state(move || AccessibilityState {
@@ -222,7 +225,10 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                     }
                 })
         })
-        .on_press(move || cx.emit(ButtonEvent::Press))
+        .on_press(move || {
+            glow.pulse(motion_active(true));
+            cx.emit(ButtonEvent::Press);
+        })
         .child(dynamic(move || {
             if props.loading.get() {
                 return None;
