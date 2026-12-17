@@ -4,73 +4,76 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::{Printer, Typer};
+use crate::ui::foundation::motion::{Printer, TickRun, Typer};
 
-/// The print state shared by a dialog or menu panel.
+/// The row height the body scan advances per lattice tick.
+const BODY_ROW_HEIGHT: f32 = 24.0;
+
+/// A dialog or panel body that scans in row by row.
 ///
-/// Parts that print allocate a line slot in JSX order while the panel is
-/// being built; `arm` then starts the single row printer once the panel has
-/// mounted. Everything holds its final layout from the first frame.
-#[derive(Clone, Copy)]
-pub(crate) struct PrintContext {
-    printer: Printer,
-    total: Signal<u32>,
-}
-
-impl PrintContext {
-    /// A fresh print context for one opening.
-    pub(crate) fn new() -> Self {
-        Self {
-            printer: Printer::new(),
-            total: signal(0),
-        }
-    }
-
-    /// Allocates the next line index, in mount order.
-    pub(crate) fn slot(&self) -> u32 {
-        let mut slot = 0;
-        self.total.update(|next| {
-            slot = *next;
-            *next += 1;
-        });
-        slot
-    }
-
-    /// Prints once the panel's slots are known; later registrations restart
-    /// with the fuller count so no row stays hidden.
-    pub(crate) fn arm(&self) {
-        let printer = self.printer;
-        let total = self.total;
-        effect(move || {
-            let count = total.get();
-            if count > 0 {
-                printer.print(count, true);
+/// The full content is laid out from the first frame; an opaque veil covers
+/// it from the bottom and recedes one row per lattice tick, its top edge
+/// carrying a primary scan line. The panel's size never changes. Reduced
+/// motion removes the veil immediately and starts no timer.
+pub(crate) fn printed_body(content: Prop<Children>, veil: &'static str) -> AnyElement {
+    let height = signal(None::<f32>);
+    let remaining = signal(0.0_f32);
+    let run = TickRun::new();
+    let started = stored(false);
+    cleanup(move || run.stop());
+    view()
+        .app_class(Some(SharedString::from(
+            "relative flex w-full flex-col gap-4",
+        )))
+        .on_layout(move |bounds: &Bounds<Points>| {
+            let total = bounds.size.height.0;
+            if total <= 0.0 || started.replace(true) {
+                return;
             }
-        });
-    }
-
-    /// Whether line `slot` has been printed; reading subscribes.
-    pub(crate) fn printed(&self, slot: u32) -> bool {
-        slot < self.printer.printed()
-    }
-
-    /// Whether the active row's hard-cut cursor is lit; reading subscribes.
-    pub(crate) fn cursor_at(&self, slot: u32) -> bool {
-        self.printer.cursor() && self.printer.printed() == slot + 1
-    }
-
-    /// The hidden class for a slot that has not printed yet. Hidden content
-    /// keeps its space, so the panel never resizes.
-    pub(crate) fn hidden(&self, slot: u32) -> &'static str {
-        if self.printed(slot) { "" } else { "invisible" }
-    }
-}
-
-/// A one-character cursor slot: a block while the cursor is lit, a space
-/// otherwise, so a line never changes width when the cursor blinks.
-pub(crate) fn print_cursor(ctx: PrintContext, slot: u32, class: &'static str) -> Text {
-    text(move || SharedString::from(if ctx.cursor_at(slot) { "█" } else { " " }))
-        .app_class(Some(cn([class, "text-primary"])))
+            height.set(Some(total));
+            if reduce_motion() {
+                remaining.set(0.0);
+                return;
+            }
+            let rows = ((total / BODY_ROW_HEIGHT).ceil() as u32).max(1);
+            remaining.set(total);
+            run.play(true, rows, move |elapsed| {
+                let left = (total - elapsed as f32 * BODY_ROW_HEIGHT).max(0.0);
+                remaining.set(left);
+            });
+        })
+        .child(content)
+        .child(dynamic(move || {
+            if reduce_motion() {
+                return None;
+            }
+            let Some(total) = height.get() else {
+                return Some(
+                    view()
+                        .accessibility_elements_hidden(true)
+                        .app_class(Some(cn(["pointer-events-none absolute inset-0", veil])))
+                        .into_element(),
+                );
+            };
+            let left = remaining.get().min(total);
+            if left <= 0.0 {
+                return None;
+            }
+            Some(
+                view()
+                    .accessibility_elements_hidden(true)
+                    .app_class(Some(cn([
+                        "pointer-events-none absolute bottom-0 left-0 right-0",
+                        veil,
+                    ])))
+                    .h(px(left))
+                    .child(view().app_class(Some(SharedString::from(
+                        "absolute left-0 right-0 top-0 h-[2px] bg-primary",
+                    ))))
+                    .into_element(),
+            )
+        }))
+        .into_element()
 }
 
 /// A printed list row: the row's content keeps its layout while hidden until
@@ -154,6 +157,12 @@ mod tests {
             "font-mono text-xs font-bold",
             "flex flex-row items-center gap-1",
             "flex w-full flex-row items-center gap-1",
+            "relative flex w-full flex-col gap-4",
+            "pointer-events-none absolute inset-0",
+            "pointer-events-none absolute bottom-0 left-0 right-0",
+            "bg-popover",
+            "bg-card",
+            "absolute left-0 right-0 top-0 h-[2px] bg-primary",
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

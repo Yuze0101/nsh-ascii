@@ -7,7 +7,7 @@ use super::dialog::modal;
 use super::open::TRIGGER;
 use super::open::{OpenContext, trigger, trigger_button};
 use crate::cn::cn;
-use crate::ui::foundation::print::{PrintContext, print_cursor};
+use crate::ui::foundation::print::printed_body;
 use crate::{ButtonSize, ButtonVariant};
 
 const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border \
@@ -116,7 +116,7 @@ pub fn AlertDialogContent(props: AlertDialogContentProps) -> impl IntoElement {
         view()
             .test_id("alert-dialog-panel")
             .app_class(move || Some(cn([CONTENT, props.size.get().classes()])))
-            .child(props.children)
+            .child(printed_body(props.children, "bg-card"))
             .into_element()
     })
 }
@@ -172,43 +172,14 @@ pub struct AlertDialogTextProps {
 #[component]
 pub fn AlertDialogTitle(props: AlertDialogTextProps) -> impl IntoElement {
     OpenContext::of("AlertDialogTitle").register_title(move || Some(props.text.get()));
-    let value = props.text;
-    if let Some(print) = use_context::<PrintContext>() {
-        let slot = print.slot();
-        view()
-            .app_class(Some(SharedString::from("flex flex-row items-start gap-1")))
-            .child(
-                text(move || value.get()).app_class(move || Some(cn([TITLE, print.hidden(slot)]))),
-            )
-            .child(print_cursor(print, slot, TITLE))
-            .into_element()
-    } else {
-        text(value)
-            .app_class(Some(SharedString::from(TITLE)))
-            .into_element()
-    }
+    text(props.text).app_class(Some(SharedString::from(TITLE)))
 }
 
-/// Supporting text below an [`AlertDialogTitle`].
+/// Supporting text below a [{`AlertDialog`}].
 #[component]
 pub fn AlertDialogDescription(props: AlertDialogTextProps) -> impl IntoElement {
     OpenContext::of("AlertDialogDescription").register_description(move || Some(props.text.get()));
-    let value = props.text;
-    if let Some(print) = use_context::<PrintContext>() {
-        let slot = print.slot();
-        view()
-            .app_class(Some(SharedString::from("flex flex-row items-start gap-1")))
-            .child(
-                text(move || value.get())
-                    .app_class(move || Some(cn([DESCRIPTION, print.hidden(slot)]))),
-            )
-            .child(print_cursor(print, slot, "text-sm leading-relaxed"))
-            .into_element()
-    } else {
-        text(value)
-            .app_class(Some(SharedString::from(DESCRIPTION)))
-            .into_element()
-    }
+    text(props.text).app_class(Some(SharedString::from(DESCRIPTION)))
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]

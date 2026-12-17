@@ -198,12 +198,14 @@ documented exception).
   wave, dither reveal and printed receipts are triggered by an event, run on
   a frame clock and settle. They belong to terminal, boot, log and status
   surfaces.
-- **Teletype print**: dialog titles/descriptions, menu/select rows and
-  terminal recipes print in place: the full layout is present on the first
-  frame, unprinted glyphs hide without taking less space, the current row or
-  cell is the reverse-video print head, and a hard-cut `█` cursor toggles on
-  the blink clock. Dialog size never changes while printing; closing is a
-  hard cut. Sheet, Drawer and Toast keep their platform motion.
+- **Teletype print**: dialogs scan their whole body top-down on the lattice
+  clock: the full layout is present on the first frame, an opaque veil recedes
+  one row per tick with a primary scan line on its edge, and closing is a hard
+  cut. Menu/select rows and terminal recipes print in place: unprinted glyphs
+  hide without taking less space, the current row or cell is the reverse-video
+  print head, and a hard-cut `█` cursor toggles on the blink clock. Panel size
+  never changes while printing. Sheet, Drawer and Toast keep their platform
+  motion.
 - **Live data**: split-flap digits, LED bars with a leading-edge accent,
   phosphor trails (`now` / `trail` / `decay`) and standby heartbeats.
 - **Loops**: at most one looping indicator per region; busy and live loops

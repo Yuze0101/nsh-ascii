@@ -7,9 +7,10 @@
 
 use nsh_core::prelude::*;
 
+#[cfg(test)]
 use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::{PrintContext, print_cursor};
+use crate::ui::foundation::print::printed_body;
 
 #[cfg(test)]
 use super::open::TRIGGER;
@@ -43,9 +44,6 @@ pub(crate) fn modal(
             let description = state.description;
             let cancel = state.clone();
             let press = state.clone();
-            let print = PrintContext::new();
-            provide_context(print);
-            print.arm();
             nsh_base::dialog()
                 .role(role)
                 .animation(ModalAnimation::None)
@@ -170,7 +168,7 @@ pub fn DialogContent(props: DialogContentProps) -> impl IntoElement {
         view()
             .test_id("dialog-panel")
             .app_class(Some(SharedString::from(CONTENT)))
-            .child(props.children)
+            .child(printed_body(props.children, "bg-popover"))
             .child(when(
                 move || props.show_close_button.get(),
                 move || close_button(closer.clone()),
@@ -211,43 +209,14 @@ pub struct DialogTextProps {
 #[component]
 pub fn DialogTitle(props: DialogTextProps) -> impl IntoElement {
     OpenContext::of("DialogTitle").register_title(move || Some(props.text.get()));
-    let value = props.text;
-    if let Some(print) = use_context::<PrintContext>() {
-        let slot = print.slot();
-        view()
-            .app_class(Some(SharedString::from("flex flex-row items-start gap-1")))
-            .child(
-                text(move || value.get()).app_class(move || Some(cn([TITLE, print.hidden(slot)]))),
-            )
-            .child(print_cursor(print, slot, TITLE))
-            .into_element()
-    } else {
-        text(value)
-            .app_class(Some(SharedString::from(TITLE)))
-            .into_element()
-    }
+    text(props.text).app_class(Some(SharedString::from(TITLE)))
 }
 
-/// Supporting text below a [`DialogTitle`].
+/// Supporting text below a [{`Dialog`}].
 #[component]
 pub fn DialogDescription(props: DialogTextProps) -> impl IntoElement {
     OpenContext::of("DialogDescription").register_description(move || Some(props.text.get()));
-    let value = props.text;
-    if let Some(print) = use_context::<PrintContext>() {
-        let slot = print.slot();
-        view()
-            .app_class(Some(SharedString::from("flex flex-row items-start gap-1")))
-            .child(
-                text(move || value.get())
-                    .app_class(move || Some(cn([DESCRIPTION, print.hidden(slot)]))),
-            )
-            .child(print_cursor(print, slot, "text-sm leading-relaxed"))
-            .into_element()
-    } else {
-        text(value)
-            .app_class(Some(SharedString::from(DESCRIPTION)))
-            .into_element()
-    }
+    text(props.text).app_class(Some(SharedString::from(DESCRIPTION)))
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
