@@ -18,9 +18,22 @@ const REVEAL_BUTTON: &str = "absolute right-0 top-0 bottom-0 flex w-10 cursor-po
 const INVALID: &str =
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive";
 /// Ticks the invalid border takes to ink in: accent at the front, then the
-/// destructive rest. The field itself never moves.
+/// destructive rest.
 const INK_TICKS: u32 = 2;
 const INVALID_INK: &str = "border-primary focus-visible:border-primary focus-visible:ring-primary";
+const NUDGE_LEFT: &str = "-translate-x-0.5";
+const NUDGE_RIGHT: &str = "translate-x-0.5";
+
+/// The refusal nudge: one cell left, one cell right, then home. Besides the
+/// slider thumb and a dragged row this is the one explicit exception to
+/// "boxes never move"; reduced motion lands on the home frame.
+fn refusal_nudge(phase: u32) -> &'static str {
+    match phase {
+        0 => NUDGE_LEFT,
+        1 => NUDGE_RIGHT,
+        _ => "",
+    }
+}
 const READONLY: &str = "border-border bg-muted text-foreground";
 const DISABLED: &str =
     "pointer-events-none border-border bg-muted text-muted-foreground opacity-100";
@@ -224,10 +237,16 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
             } else {
                 ""
             };
+            let nudge = if props.invalid.get() {
+                refusal_nudge(ink.get())
+            } else {
+                ""
+            };
             Some(cn([
                 INPUT,
                 if is_masked_field { MASKED_PADDING } else { "" },
                 state,
+                nudge,
                 group.map_or("", |group| input_joined_classes(group.orientation.get())),
             ]))
         })
@@ -327,17 +346,26 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let unknown = crate::cn::unknown_classes(&format!(
-            "{} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {} {}",
             super::WRAPPER,
             super::INPUT,
             super::MASKED_PADDING,
             super::REVEAL_BUTTON,
             super::INVALID,
             super::INVALID_INK,
+            super::NUDGE_LEFT,
+            super::NUDGE_RIGHT,
             super::READONLY,
             super::DISABLED
         ));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn refusal_nudge_is_left_right_home() {
+        assert_eq!(super::refusal_nudge(0), super::NUDGE_LEFT);
+        assert_eq!(super::refusal_nudge(1), super::NUDGE_RIGHT);
+        assert_eq!(super::refusal_nudge(2), "");
     }
 
     #[test]

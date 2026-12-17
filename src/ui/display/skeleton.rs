@@ -1,11 +1,19 @@
-//! A stepped placeholder block for loading content.
+//! A stepped dither placeholder block for loading content.
 
 use nsh_core::prelude::*;
 
-use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
+use crate::cn::cn;
+use crate::ui::foundation::motion::{WAVE_INTERVAL, motion_active};
 
-const SKELETON: &str = "bg-muted";
-const SKELETON_DIM: &str = "bg-secondary";
+const SKELETON: &str = "relative flex flex-col overflow-hidden bg-muted font-mono \
+    text-[8px] leading-[8px] text-muted-foreground select-none";
+const LINE: &str = "h-[8px] w-full shrink-0 overflow-hidden whitespace-nowrap";
+/// Dither density levels; the cycle steps one level per wave cadence and
+/// rests on the dense frame under reduced motion.
+const LEVELS: [char; 4] = ['░', '▒', '▓', '▒'];
+const REST_PHASE: usize = 2;
+const ROWS: usize = 18;
+const COLUMNS: usize = 200;
 
 /// Props for [`Skeleton`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -14,32 +22,35 @@ pub struct SkeletonProps {
     pub children: Prop<Children>,
 }
 
-/// A simple loading block; size and shape it with the app's classes.
+/// A dither-filled loading block; size and shape it with the app's classes.
 ///
-/// It hard-cuts between the muted and recessed matte tones on the blink
-/// clock instead of fading, and rests on `bg-muted` under reduced motion.
+/// The fill steps through shade densities on the wave cadence, never fades,
+/// and rests on its densest frame without a timer under reduced motion.
 #[component]
 pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let lit = signal(true);
+    let phase = signal(REST_PHASE);
     effect(move || {
         if !motion_active(true) {
-            lit.set(true);
+            phase.set(REST_PHASE);
             return;
         }
-        let task = set_interval(BLINK_INTERVAL, move || {
-            lit.update(|value| *value = !*value);
+        let task = set_interval(WAVE_INTERVAL, move || {
+            phase.update(|value| *value = (*value + 1) % LEVELS.len());
         });
         cleanup(move || task.cancel());
     });
     view()
         .accessibility_elements_hidden(true)
-        .app_class(move || {
-            Some(SharedString::from(if motion_active(true) && !lit.get() {
-                SKELETON_DIM
-            } else {
-                SKELETON
-            }))
-        })
+        .app_class(Some(SharedString::from(SKELETON)))
+        .child(dynamic(move || {
+            let glyph = LEVELS[phase.get() % LEVELS.len()];
+            let fill = glyph.to_string().repeat(COLUMNS);
+            let mut body = view().flex_col();
+            for _ in 0..ROWS {
+                body = body.child(text(fill.clone()).app_class(Some(SharedString::from(LINE))));
+            }
+            body.into_element()
+        }))
         .child(props.children)
 }
 
@@ -58,8 +69,15 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = crate::cn::cn([SKELETON, SKELETON_DIM]);
+        let all = cn([SKELETON, LINE]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn dither_cycles_back_to_its_resting_frame() {
+        assert_eq!(LEVELS[REST_PHASE], '▓');
+        assert_eq!(LEVELS[(REST_PHASE + LEVELS.len()) % LEVELS.len()], '▓');
+        assert!(LEVELS.iter().all(|glyph| *glyph != ' '));
     }
 }
