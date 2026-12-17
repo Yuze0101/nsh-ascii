@@ -347,6 +347,9 @@ const navigationSelection = signal("None");
 const menuSelection = signal("Ready");
 const menuOpen = signal(false);
 const inputGroupCopied = signal(0);
+const validationTarget = signal("");
+const validationInvalid = signal(false);
+const validationAccepted = signal(false);
 const calendarPreview = signal<"single" | "range" | "outside">("single");
 const colorPreview = signal<"accent" | "surface">("accent");
 let dataTableRef:
@@ -2383,6 +2386,53 @@ function FormDemo(props: { kind: string }) {
                 onChange={(event) => command.set(event.value)}
               />
               <Text class="font-mono text-xs text-muted-foreground">{`${command().length} chars / value ${command() || "empty"}`}</Text>
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="Validation" note="Submit empty to refuse">
+            <View class="w-full max-w-[560px] gap-3">
+              <Input
+                value={validationTarget()}
+                placeholder="deploy@prod"
+                accessibilityLabel="Deploy target"
+                invalid={validationInvalid()}
+                onChange={(event) => {
+                  validationTarget.set(event.value);
+                  validationInvalid.set(false);
+                  validationAccepted.set(false);
+                }}
+              />
+              <View class="flex-row flex-wrap items-center gap-3">
+                <Button
+                  label="Submit"
+                  size="sm"
+                  onPress={() => {
+                    const empty = validationTarget().trim().length === 0;
+                    validationInvalid.set(empty);
+                    validationAccepted.set(!empty);
+                  }}
+                />
+                <Button
+                  label="Clear"
+                  size="sm"
+                  variant="outline"
+                  onPress={() => {
+                    validationTarget.set("");
+                    validationInvalid.set(false);
+                    validationAccepted.set(false);
+                  }}
+                />
+                <Text
+                  class={`font-mono text-[11px] ${
+                    validationInvalid() ? "text-destructive" : "text-muted-foreground"
+                  }`}
+                >
+                  {validationInvalid()
+                    ? "!! deploy target is required"
+                    : validationAccepted()
+                      ? "✓ accepted"
+                      : "// leave empty and press submit"}
+                </Text>
+              </View>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
