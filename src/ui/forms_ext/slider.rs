@@ -4,6 +4,9 @@ use nsh_base::SliderValue;
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, Rung, motion_active};
+
 const ROOT: &str = "flex w-full items-center select-none disabled:opacity-40";
 const ROOT_VERTICAL: &str = "h-full min-h-44 w-auto flex-col";
 const TRACK: &str = "flex flex-1 items-center";
@@ -14,8 +17,12 @@ const RAIL_VERTICAL: &str = "h-full w-2.5";
 const RANGE: &str = "absolute bg-primary";
 const RANGE_HORIZONTAL: &str = "h-full";
 const RANGE_VERTICAL: &str = "w-full";
-const THUMB: &str = "block h-5 w-3 shrink-0 border border-foreground bg-card \
+const THUMB_BASE: &str = "block h-5 w-3 shrink-0 border \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const THUMB: &str = "border-foreground bg-card";
+const THUMB_HOT: &str = "border-primary bg-primary";
+const THUMB_LIT: &str = "border-foreground bg-foreground";
+const THUMB_COOL: &str = "border-muted-foreground bg-muted";
 
 /// The direction of a [`Slider`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -39,13 +46,13 @@ impl SliderOrientation {
 
 fn classes(orientation: SliderOrientation) -> [&'static str; 5] {
     match orientation {
-        SliderOrientation::Horizontal => [ROOT, TRACK, RAIL, RANGE, THUMB],
+        SliderOrientation::Horizontal => [ROOT, TRACK, RAIL, RANGE, THUMB_BASE],
         SliderOrientation::Vertical => [
             ROOT_VERTICAL,
             TRACK_VERTICAL,
             RAIL_VERTICAL,
             RANGE_VERTICAL,
-            THUMB,
+            THUMB_BASE,
         ],
     }
 }
@@ -93,6 +100,7 @@ pub enum SliderEvent {
 pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
     let orientation = props.orientation.get_untracked();
     let classes = classes(orientation);
+    let glow = Glow::new();
     let slider = nsh_base::slider()
         .default_value(props.default_value)
         .min(props.min)
@@ -101,7 +109,10 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
         .axis(orientation.axis())
         .disabled(props.disabled)
         .accessibility_label(props.accessibility_label)
-        .on_change(move |value: &SliderValue| cx.emit(SliderEvent::Change(*value)))
+        .on_change(move |value: &SliderValue| {
+            glow.pulse(motion_active(true));
+            cx.emit(SliderEvent::Change(*value));
+        })
         .on_change_end(move |value: &SliderValue| cx.emit(SliderEvent::ChangeEnd(*value)))
         .app_class(Some(SharedString::from(classes[0])))
         .track_class(Some(SharedString::from(classes[1])))
@@ -121,7 +132,15 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 RANGE_VERTICAL
             }
         ))))
-        .thumb_class(Some(SharedString::from(THUMB)));
+        .thumb_class(move || {
+            let state = match glow.rung() {
+                Rung::Hot => THUMB_HOT,
+                Rung::Lit => THUMB_LIT,
+                Rung::Cool => THUMB_COOL,
+                Rung::Rest => THUMB,
+            };
+            Some(cn([THUMB_BASE, state]))
+        });
     let controlled = props.value;
     if controlled.get_untracked().is_some() {
         slider.value(move || controlled.get())
@@ -146,8 +165,8 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {ROOT} {TRACK} {RAIL} {RANGE} {THUMB} {RAIL_HORIZONTAL} {RAIL_VERTICAL} \
-             {RANGE_HORIZONTAL} {RANGE_VERTICAL}",
+            "{} {} {ROOT} {TRACK} {RAIL} {RANGE} {THUMB_BASE} {THUMB} {THUMB_HOT} {THUMB_LIT} \
+             {THUMB_COOL} {RAIL_HORIZONTAL} {RAIL_VERTICAL} {RANGE_HORIZONTAL} {RANGE_VERTICAL}",
             classes(SliderOrientation::Horizontal).join(" "),
             classes(SliderOrientation::Vertical).join(" ")
         );

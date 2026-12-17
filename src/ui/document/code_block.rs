@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::motion::{BLINK_TICKS, Receipt, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 use crate::cn::cn;
@@ -28,6 +29,11 @@ const MARKER: &str = "w-4 shrink-0 select-none font-mono text-[11px] font-bold";
 const TEXT: &str = "min-w-0 flex-1 font-mono text-xs leading-relaxed";
 const FOOTER: &str = "flex flex-row items-center gap-2 border-t border-border bg-background \
     px-3 py-2 font-mono text-[11px] text-muted-foreground";
+const COPY_BUTTON: &str = "inline-flex h-7 items-center justify-center gap-1 px-2 \
+    font-mono text-[11px] font-bold";
+const COPY_REST: &str = "border border-border bg-card text-foreground \
+    hover:border-foreground hover:bg-secondary hover:text-foreground active:translate-y-px";
+const COPY_COPIED: &str = "bg-primary text-primary-foreground";
 
 /// The variant of a [`CodeBlock`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -244,27 +250,43 @@ pub fn CodeBlockCopyButton(
     cx: Scope<CodeBlockCopyButtonEvent>,
 ) -> impl IntoElement {
     let value = props.value;
+    let receipt = Receipt::new();
     view()
         .role(AccessibilityRole::Button)
-        .optional_label(props.accessibility_label)
-        .label("Copy")
+        .label(move || {
+            props.accessibility_label.get().unwrap_or_else(|| {
+                SharedString::from(if receipt.lit() { "Copied" } else { "Copy" })
+            })
+        })
         .cursor_pointer()
-        .app_class(Some(SharedString::from(
-            "inline-flex h-7 items-center justify-center gap-1 border border-border \
-             bg-card px-2 font-mono text-[11px] font-bold text-foreground \
-             hover:border-foreground hover:bg-secondary hover:text-foreground active:translate-y-px",
-        )))
+        .app_class(move || {
+            Some(cn([
+                COPY_BUTTON,
+                if receipt.lit() {
+                    COPY_COPIED
+                } else {
+                    COPY_REST
+                },
+            ]))
+        })
         .on_press(move |_: &()| {
             let answer = nsh_core::element::set_clipboard_text(value.get_untracked().to_string());
             drop(answer);
+            receipt.hold(motion_active(true), BLINK_TICKS);
             cx.emit(CodeBlockCopyButtonEvent::Press);
         })
-        .child(pixel_icon_inline(
-            "copy",
-            PixelIconSize::Xs,
-            PixelIconTone::Inherit,
+        .child(dynamic(move || {
+            Some(pixel_icon_inline(
+                if receipt.lit() { "check" } else { "copy" },
+                PixelIconSize::Xs,
+                PixelIconTone::Inherit,
+            ))
+        }))
+        .child(text(
+            move || {
+                if receipt.lit() { "✓ COPIED" } else { "Copy" }
+            },
         ))
-        .child(text("Copy"))
 }
 
 /// The selectable code, numbered as asked.
@@ -453,6 +475,9 @@ mod tests {
             MARKER,
             TEXT,
             FOOTER,
+            COPY_BUTTON,
+            COPY_REST,
+            COPY_COPIED,
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

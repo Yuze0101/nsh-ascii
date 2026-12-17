@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{TickRun, motion_active};
 
 const ROOT: &str = "inline-flex flex-row items-center";
 const LED_CHAR: &str = "flex flex-col";
@@ -122,6 +123,36 @@ pub struct DotDigitsProps {
     pub tone: Prop<DotDigitsTone>,
     /// Optional spoken label override (defaults to `value`).
     pub accessibility_label: Prop<Option<SharedString>>,
+}
+
+/// Where a readout rests once its write head has crossed it.
+const SCRAMBLE_IDLE: u32 = u32::MAX;
+
+/// The visible cells of a readout `head` ticks into a change: columns left
+/// of the three-column head show the new value, the head burns a garbage
+/// digit, and columns ahead of it show the previous value until reached.
+fn scramble_cells(current: &str, previous: &str, head: u32) -> Vec<(char, bool)> {
+    let mut now: Vec<char> = current.chars().collect();
+    let mut old: Vec<char> = previous.chars().collect();
+    now.truncate(16);
+    old.truncate(16);
+    let len = now.len() as u32;
+    let idle = head > len + 1;
+    (0..now.len())
+        .map(|index| {
+            let index = index as u32;
+            if idle || index < head.saturating_sub(2) {
+                (now[index as usize], false)
+            } else if index > head {
+                (old.get(index as usize).copied().unwrap_or(' '), false)
+            } else if index == head {
+                let digit = (head * 7 + index * 3) % 10;
+                (char::from(b'0' + digit as u8), true)
+            } else {
+                (now[index as usize], true)
+            }
+        })
+        .collect()
 }
 
 /// 5x7 bitmap font (each row uses the lowest 5 bits, MSB = left column).
@@ -304,6 +335,23 @@ fn encode_unicode_rows(input: &str) -> [String; 7] {
 #[component]
 pub fn DotDigits(props: DotDigitsProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let value = props.value;
+    let head = signal(SCRAMBLE_IDLE);
+    let previous = signal(None::<SharedString>);
+    let run = TickRun::new();
+    let initial = value.get_untracked().unwrap_or_default();
+    let last = stored(initial);
+    effect(move || {
+        let next = value.get().unwrap_or_default();
+        let old = last.replace(next.clone());
+        if old == next {
+            return;
+        }
+        let ticks = next.chars().count() as u32 + 2;
+        previous.set(Some(old));
+        run.play(motion_active(true), ticks, move |elapsed| {
+            head.set(elapsed);
+        });
+    });
     view()
         .role(AccessibilityRole::Text)
         .label(move || {
@@ -322,21 +370,25 @@ pub fn DotDigits(props: DotDigitsProps, _cx: Scope<NoEvent>) -> impl IntoElement
             match style {
                 DotDigitsStyle::Led => {
                     let dot_on = cn([DOT_BASE, size.dot_class(), tone.dot_on_class()]);
+                    let dot_hot = cn([DOT_BASE, size.dot_class(), "bg-primary"]);
                     let dot_off = cn([DOT_BASE, size.dot_class(), DOT_OFF]);
                     let char_class = cn([LED_CHAR, size.gap_class()]);
                     let row_class = cn([LED_ROW, size.gap_class()]);
+                    let old = previous.get().unwrap_or_default();
+                    let cells = scramble_cells(raw.as_ref(), old.as_ref(), head.get());
                     let mut group = view()
                         .accessibility_elements_hidden(true)
                         .app_class(Some(cn([ROOT, size.char_gap_class()])));
-                    for ch in raw.chars().take(16) {
+                    for (ch, hot) in cells {
                         let rows = glyph_5x7(ch);
+                        let on = if hot { &dot_hot } else { &dot_on };
                         let mut letter = view().app_class(Some(char_class.clone()));
                         for &bits in &rows {
                             let mut row = view().app_class(Some(row_class.clone()));
                             for x in 0..5 {
                                 let lit = bits & (1u8 << (4 - x)) != 0;
                                 row = row.child(view().app_class(Some(if lit {
-                                    dot_on.clone()
+                                    on.clone()
                                 } else {
                                     dot_off.clone()
                                 })));
@@ -430,6 +482,24 @@ mod tests {
         }
         let unknown = crate::cn::unknown_classes(&cn(all));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn scramble_head_writes_three_columns_then_settles() {
+        let start = scramble_cells("071.3", "042.7", 0);
+        assert_eq!(start[0], ('0', true));
+        assert_eq!(start[1], ('4', false));
+        assert_eq!(start[4], ('7', false));
+
+        let mid = scramble_cells("071.3", "042.7", 2);
+        assert_eq!(mid[0], ('0', true));
+        assert_eq!(mid[1], ('7', true));
+        assert_eq!(mid[2], ('0', true));
+        assert_eq!(mid[3], ('.', false));
+
+        let idle = scramble_cells("071.3", "042.7", SCRAMBLE_IDLE);
+        assert_eq!(idle.iter().map(|(ch, _)| *ch).collect::<String>(), "071.3");
+        assert!(idle.iter().all(|(_, hot)| !hot));
     }
 
     #[test]
