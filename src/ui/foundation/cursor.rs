@@ -7,7 +7,6 @@ use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center font-mono text-sm \
     font-bold leading-none text-foreground";
-const HIDDEN: &str = "opacity-0";
 /// The cursor shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -74,17 +73,14 @@ pub fn Cursor(props: CursorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
         .accessibility_elements_hidden(move || props.decorative.get())
         .label(move || props.accessibility_label.get().unwrap_or_default())
-        .app_class(move || {
-            Some(cn([
-                BASE,
-                if props.blink.get() && motion_active(true) && !visible.get() {
-                    HIDDEN
-                } else {
-                    ""
-                },
-            ]))
-        })
-        .child(text(move || props.mode.get().symbol()))
+        .app_class(Some(SharedString::from(BASE)))
+        .child(text(move || {
+            if props.blink.get() && motion_active(true) && !visible.get() {
+                " "
+            } else {
+                props.mode.get().symbol()
+            }
+        }))
 }
 
 impl CursorElement {
@@ -129,7 +125,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = cn([BASE, HIDDEN]);
+        let all = cn([BASE]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

@@ -10,7 +10,9 @@ use crate::cn::cn;
 use super::accepts;
 
 const SOURCE: &str = "flex flex-col";
-const DRAGGABLE: &str = "cursor-grab data-dragging:opacity-40 data-dragging:cursor-grabbing";
+const DRAGGABLE: &str = "cursor-grab data-dragging:cursor-grabbing \
+    data-dragging:border-dashed data-dragging:border-primary \
+    data-dragging:bg-secondary data-dragging:text-foreground";
 const DISABLED: &str = "opacity-50";
 const PREVIEW: &str = "flex w-fit flex-row items-center gap-2 border border-primary \
     bg-background px-2 py-1 font-mono text-xs font-bold text-foreground";
