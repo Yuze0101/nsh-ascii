@@ -2,8 +2,9 @@
 
 use nsh_core::prelude::*;
 
-use crate::ui::foundation::motion::{BLINK_INTERVAL, Blink, TickRun, motion_active};
+use crate::ui::foundation::motion::{BLINK_INTERVAL, Typer, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+use crate::ui::foundation::print::typed_text;
 use crate::ui::overlays::modal::OpenContext;
 
 const ROOT: &str = "flex w-full min-w-0 flex-col items-stretch";
@@ -186,9 +187,6 @@ struct TraceLineContext {
     status: Prop<TraceStatus>,
 }
 
-/// Characters a running title streams per lattice tick.
-const STREAM_CHARS: u32 = 3;
-
 /// What a line says it is doing or did.
 #[component]
 pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
@@ -196,29 +194,28 @@ pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     let status = use_context::<TraceLineContext>().map(|context| context.status);
     let initial_running =
         status.is_some_and(|status| status.get_untracked() == TraceStatus::Running);
-    let typed = signal(if initial_running { 0 } else { u32::MAX });
-    let run = TickRun::new();
-    let blink = Blink::new();
+    let typer = Typer::new();
+    if initial_running {
+        let len = title
+            .get_untracked()
+            .map_or(0, |value| value.chars().count() as u32);
+        typer.type_text(len, true);
+    }
     let last = stored(status.map_or(TraceStatus::Done, |status| status.get_untracked()));
-    let first = stored(true);
+    let first = stored(!initial_running);
     if let Some(status) = status {
         effect(move || {
             let now = status.get();
             let was = last.replace(now);
             let running = now == TraceStatus::Running;
-            blink.arm(running, true);
             if running && (first.replace(false) || was != TraceStatus::Running) {
-                let full = title
+                let len = title
                     .get_untracked()
                     .map_or(0, |value| value.chars().count() as u32);
-                let ticks = full.div_ceil(STREAM_CHARS);
-                run.play(motion_active(true), ticks, move |elapsed| {
-                    typed.set((elapsed * STREAM_CHARS).min(full));
-                });
+                typer.type_text(len, true);
             } else if !running {
                 first.replace(false);
-                run.stop();
-                typed.set(u32::MAX);
+                typer.settle();
             }
         });
     }
@@ -232,14 +229,11 @@ pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             if status.get() != TraceStatus::Running {
                 return Some(text(value).into_element());
             }
-            let full = value.chars().count() as u32;
-            let shown = typed.get().min(full) as usize;
-            let prefix: String = value.chars().take(shown).collect();
-            let mut line = text(prefix);
-            if motion_active(true) && blink.lit() {
-                line = line.child(text("█").app_class(Some(SharedString::from("text-primary"))));
-            }
-            Some(line.into_element())
+            Some(typed_text(
+                move || title.get().unwrap_or_default(),
+                typer,
+                move || SharedString::from(TITLE),
+            ))
         }))
         .child(props.children)
 }

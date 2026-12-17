@@ -2,7 +2,9 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::motion::Typer;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+use crate::ui::foundation::print::typed_text;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden rounded-none border \
     border-border bg-card font-mono text-foreground";
@@ -35,6 +37,18 @@ pub fn TerminalWindow(props: TerminalWindowProps, _cx: Scope<NoEvent>) -> impl I
     let title = props.title;
     let status = props.status;
     let prompt = props.prompt;
+    let typer = Typer::new();
+    let displayed = signal(prompt.get_untracked().unwrap_or_default());
+    let last_prompt = stored(prompt.get_untracked());
+    effect(move || {
+        let now = prompt.get();
+        let before = last_prompt.replace(now.clone());
+        if before != now {
+            let text_value = now.unwrap_or_default();
+            typer.type_text(text_value.chars().count() as u32, true);
+            displayed.set(text_value);
+        }
+    });
     view()
         .app_class(Some(SharedString::from(ROOT)))
         .child(
@@ -81,7 +95,13 @@ pub fn TerminalWindow(props: TerminalWindowProps, _cx: Scope<NoEvent>) -> impl I
                             PixelIconTone::Primary,
                         ))
                         .child(dynamic(move || {
-                            prompt.get().map(|prompt| text(prompt).into_element())
+                            prompt.get().map(|_| {
+                                typed_text(
+                                    move || displayed.get(),
+                                    typer,
+                                    move || SharedString::default(),
+                                )
+                            })
                         })),
                 )
                 .child(props.actions.place(|actions| actions)),

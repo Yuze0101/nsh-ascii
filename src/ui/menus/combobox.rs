@@ -13,7 +13,9 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::matrix::matrix_check_well;
+use crate::ui::foundation::motion::Printer;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
+use crate::ui::foundation::print::printed_row;
 
 const ROOT: &str = "flex h-9 w-full flex-row items-center border border-input \
     bg-card px-2 font-mono text-xs text-foreground focus-within:border-ring \
@@ -482,6 +484,25 @@ pub fn ComboboxContent(
     // `nsh/base`'s combobox places no app content of its own: the rows,
     // groups and `ComboboxEmpty` register with the root here, beside the
     // field.
+    let printer = Printer::new();
+    let print_context = context.clone();
+    let print_items = items;
+    let last_open = stored(false);
+    effect(move || {
+        let open = print_context.opened();
+        let was = last_open.replace(open);
+        if open && !was {
+            let registered = print_context.registry.items.get();
+            let count = if registered.is_empty() {
+                print_items.get().len()
+            } else {
+                registered.len()
+            } as u32;
+            printer.print(count, true);
+        } else if !open {
+            printer.settle();
+        }
+    });
     let parts = view().child(props.children);
     view().children([
         nsh_base::combobox()
@@ -525,19 +546,37 @@ pub fn ComboboxContent(
             .trigger_button(trigger_mark)
             .render_item({
                 let selected = selected_values;
+                let context = context.clone();
                 move |entry: &SelectEntry| {
-                    if let Some(render) = render_item.get() {
-                        return render
+                    let slot = {
+                        let registered = context.registry.items.get_untracked();
+                        if registered.is_empty() {
+                            items
+                                .get_untracked()
+                                .iter()
+                                .position(|item| item.value == entry.value)
+                                .unwrap_or(0)
+                        } else {
+                            registered
+                                .iter()
+                                .position(|item| item.value == entry.value)
+                                .unwrap_or(0)
+                        }
+                    } as u32;
+                    let content = if let Some(render) = render_item.get() {
+                        render
                             .render(entry.value.clone(), entry.clone())
-                            .into_element();
-                    }
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap_2()
-                        .child(matrix_check_well(selected(entry), false))
-                        .child(text(entry.title.clone()))
-                        .into_element()
+                            .into_element()
+                    } else {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .child(matrix_check_well(selected(entry), false))
+                            .child(text(entry.title.clone()))
+                            .into_element()
+                    };
+                    printed_row(printer, slot, content, "font-mono text-xs font-bold")
                 }
             })
             .on_change(changed)
