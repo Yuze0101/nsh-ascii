@@ -9,7 +9,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
 
 const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
     whitespace-nowrap rounded-none border font-mono text-sm font-semibold \
-    transition motion-reduce:transition-none motion-reduce:animate-none active:translate-y-px \
+    active:translate-y-px \
     focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 

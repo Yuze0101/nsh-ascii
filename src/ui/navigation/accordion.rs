@@ -12,7 +12,7 @@ const ITEM: &str = "border-b-2 border-border last:border-b-0";
 const HEADER: &str = "flex";
 const TRIGGER: &str = "group flex flex-1 cursor-pointer items-center justify-between gap-3 \
     py-3 text-left font-mono text-xs font-bold text-foreground \
-    transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 \
+    hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
 const PANEL: &str = "overflow-hidden text-sm";
 const INNER: &str = "pb-3";

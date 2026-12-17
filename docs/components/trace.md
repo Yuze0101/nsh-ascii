@@ -20,7 +20,7 @@ Status: stable.
 - `TraceLine`: one step, with `status` (`done`, `running`, `pending`, `error`)
   and an optional `onPress` that makes it a pressable row.
 - `TraceIcon`, `TraceTitle`, `TraceDescription`: the icon slot, the title that
-  pulses while running, and the quieter note after it.
+  hard-blinks while running, and the quieter note after it.
 - `TraceCollapsible`, `TraceCollapsibleTrigger`, `TraceCollapsibleContent`: a
   line that opens onto what it did.
 

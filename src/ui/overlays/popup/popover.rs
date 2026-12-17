@@ -8,14 +8,12 @@ use crate::cn::cn;
 use crate::ui::overlays::modal::OpenContext;
 
 const POPUP: &str = "z-50 w-72 border border-border bg-popover \
-    font-mono text-popover-foreground transition";
+    font-mono text-popover-foreground";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
 const HEADER: &str = "flex flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const FOOTER: &str = "flex flex-row items-center justify-end gap-2 border-t border-border pt-3";
-const STARTING: &str = "opacity-0 scale-95";
-const ENDING: &str = "opacity-0 scale-95";
 
 /// The state a popover's parts share.
 #[derive(Clone)]
@@ -63,7 +61,7 @@ pub enum PopoverEvent {
     OpenChange(bool),
     /// The popup is shown and its content rendered.
     Open,
-    /// The popup left after its exit transition.
+    /// The popup left after closing.
     Close,
     /// The user tried to dismiss it.
     Cancel,
@@ -184,8 +182,6 @@ pub fn PopoverContent(props: PopoverContentProps, cx: Scope<PopoverEvent>) -> im
         .close_on_escape(context.close_on_escape)
         .close_on_press_outside(context.close_on_press_outside)
         .popup_class(popup_class)
-        .popup_starting_class(Some(SharedString::from(STARTING)))
-        .popup_ending_class(Some(SharedString::from(ENDING)))
         .on_open_change({
             let state = context.open.clone();
             move |event: &BasePopoverEvent| {
@@ -291,8 +287,6 @@ mod tests {
             super::TITLE,
             super::DESCRIPTION,
             super::FOOTER,
-            super::STARTING,
-            super::ENDING,
         ]);
         let unknown = crate::cn::unknown_classes(all.as_ref());
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

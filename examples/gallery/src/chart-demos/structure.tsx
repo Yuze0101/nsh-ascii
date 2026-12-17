@@ -323,7 +323,7 @@ export function StructureRevenueShare() {
             />
             {donut() ? (
               <View
-                class="transition-opacity duration-300 motion-reduce:transition-none"
+                class=""
                 style={{
                   position: "absolute",
                   left: 0,
@@ -361,7 +361,7 @@ export function StructureRevenueShare() {
             const active = hover() === index;
             return (
               <View
-                class="flex w-full flex-row items-center gap-2 px-2 py-1.5 transition-opacity duration-150 motion-reduce:transition-none"
+                class="flex w-full flex-row items-center gap-2 px-2 py-1.5"
                 style={{
                   backgroundColor: active ? withAlpha(foreground(), 0.06) : undefined,
                   opacity: hover() == null || active ? 1 : 0.48,

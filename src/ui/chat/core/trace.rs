@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::overlays::modal::OpenContext;
 
@@ -9,7 +10,7 @@ const ROOT: &str = "flex w-full min-w-0 flex-col items-stretch";
 const LINE: &str = "flex min-h-10 max-w-full min-w-0 flex-row items-center gap-2 \
     self-start text-xs text-muted-foreground";
 const LINE_PENDING: &str = "opacity-60";
-const LINE_RUNNING: &str = "animate-pulse motion-reduce:animate-none";
+const LINE_RUNNING: &str = "text-foreground";
 const LINE_ERROR: &str = "text-destructive";
 const ICON: &str = "flex size-4 shrink-0 items-center justify-center";
 const TITLE: &str = "min-w-0 shrink font-mono text-xs";
@@ -36,8 +37,7 @@ pub enum TraceStatus {
 impl TraceStatus {
     fn line(self) -> &'static str {
         match self {
-            TraceStatus::Done => "",
-            TraceStatus::Running => LINE_RUNNING,
+            TraceStatus::Done | TraceStatus::Running => "",
             TraceStatus::Pending => LINE_PENDING,
             TraceStatus::Error => LINE_ERROR,
         }
@@ -141,13 +141,31 @@ pub fn Trace(props: TraceProps, _cx: Scope<NoEvent>) -> impl IntoElement {
 #[component]
 pub fn TraceLine(props: TraceLineProps, cx: Scope<TraceLineEvent>) -> impl IntoElement {
     let pressable = props.pressable;
+    let status = props.status;
     let role = pressable
         .get_untracked()
         .then_some(AccessibilityRole::Button);
+    let lit = signal(true);
+    effect(move || {
+        if status.get() != TraceStatus::Running || !motion_active(true) {
+            lit.set(true);
+            return;
+        }
+        lit.set(true);
+        let task = set_interval(BLINK_INTERVAL, move || {
+            lit.update(|value| *value = !*value);
+        });
+        cleanup(move || task.cancel());
+    });
     view()
         .role(move || role.unwrap_or(AccessibilityRole::Group))
         .optional_label(props.accessibility_label)
-        .app_class(move || Some(crate::cn::cn([LINE, props.status.get().line()])))
+        .app_class(move || {
+            let status = status.get();
+            let running = status == TraceStatus::Running && motion_active(true) && lit.get();
+            let classes = if running { LINE_RUNNING } else { status.line() };
+            Some(crate::cn::cn([LINE, classes]))
+        })
         .on_press(move |_: &()| cx.emit(TraceLineEvent::Press))
         .child(props.children)
 }

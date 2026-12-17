@@ -34,8 +34,10 @@ roles, focus movement, dismissal or value reporting.
 - `DataTable`, `Terminal` and the native application menu bar preserve the
   focus, selection, keyboard and ref semantics of their `nsh/base`
   counterparts.
-- Motion is optional. Pulsing and blinking components respect reduced motion;
-  no state depends on an animation completing.
+- Motion is optional and frame-based. Stepped indicators, hard-cut cursors,
+  collapsible reveals and gallery labs consult the reduced-motion setting in
+  their schedulers, freeze on a resting frame and create no timer; no state
+  depends on an animation completing.
 - Small visual controls may keep a compact appearance, but interactive hit
   areas must meet the target platform's touch guidance where touch is used.
 

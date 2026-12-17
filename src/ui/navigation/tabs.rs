@@ -67,7 +67,7 @@ fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Sh
     cn([
         "relative inline-flex h-8 flex-auto cursor-pointer items-center justify-center gap-2 \
          overflow-hidden whitespace-nowrap rounded-none px-3 font-mono text-xs font-bold \
-         text-muted-foreground transition hover:text-foreground \
+         text-muted-foreground hover:text-foreground \
          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
          disabled:pointer-events-none disabled:opacity-50",
         match orientation {

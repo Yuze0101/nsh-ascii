@@ -5,13 +5,9 @@ use std::time::Duration;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-
-pub(crate) const STEP_INTERVAL: Duration = Duration::from_millis(90);
-pub(crate) const SCAN_INTERVAL: Duration = Duration::from_millis(100);
-pub(crate) const WAVE_INTERVAL: Duration = Duration::from_millis(140);
-pub(crate) const BLINK_INTERVAL: Duration = Duration::from_millis(530);
-const FLIP_INTERVAL: Duration = Duration::from_millis(70);
-const DITHER_INTERVAL: Duration = Duration::from_millis(80);
+use crate::ui::foundation::motion::{
+    BLINK_INTERVAL, FRAME_INTERVAL, SCAN_INTERVAL, WAVE_INTERVAL, motion_active,
+};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center";
 const GRID: &str = "inline-flex shrink-0 flex-col";
@@ -52,11 +48,6 @@ const BAYER: [[u8; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 
 
 const DITHER_DENSITY: [f32; 8] = [0.15, 0.3, 0.5, 0.7, 0.9, 0.7, 0.5, 0.3];
 
-/// Whether an animated pixel indicator may advance in the current environment.
-pub(crate) fn motion_active(animated: bool) -> bool {
-    animated && !reduce_motion()
-}
-
 /// The frame pattern drawn by [`PixelMotion`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -95,11 +86,11 @@ impl PixelMotionPattern {
 
     fn interval(self) -> Duration {
         match self {
-            PixelMotionPattern::Orbit => STEP_INTERVAL,
+            PixelMotionPattern::Orbit | PixelMotionPattern::Flip | PixelMotionPattern::Dither => {
+                FRAME_INTERVAL
+            }
             PixelMotionPattern::Scan => SCAN_INTERVAL,
             PixelMotionPattern::Wave => WAVE_INTERVAL,
-            PixelMotionPattern::Flip => FLIP_INTERVAL,
-            PixelMotionPattern::Dither => DITHER_INTERVAL,
             PixelMotionPattern::Blink => BLINK_INTERVAL,
         }
     }

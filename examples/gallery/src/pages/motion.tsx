@@ -1,6 +1,15 @@
-import { cleanup, signal, Text, View } from "nsh";
+import { cleanup, reduceMotion, signal, Text, View } from "nsh";
 import { Badge, Button, DotDigits } from "nsh-ascii";
 import { Card, CodeLabel, Eyebrow, Muted, Panel, Section } from "../ui";
+
+// Mirror the library motion clocks (src/ui/foundation/motion.rs):
+// a ~90 ms stepped frame, a ~120 ms wave, a 530 ms hard blink and a slow
+// 1.4 s / 2.1 s standby heartbeat. Reduced motion freezes every lab on its
+// resting frame and creates no timers.
+const FRAME_MS = 90;
+const WAVE_MS = 120;
+const BLINK_MS = 530;
+const STANDBY_TICK_MS = 700;
 
 const FLIP_PATTERNS: { name: string; rows: string[] }[] = [
   {
@@ -59,9 +68,15 @@ function FlipBoard() {
   const start = (index: number) => {
     if (busy() && index === active()) return;
     if (timer) clearInterval(timer);
+    timer = null;
     from.set(to());
     to.set(toCells(FLIP_PATTERNS[index].rows));
     active.set(index);
+    if (reduceMotion()) {
+      wave.set(30);
+      busy.set(false);
+      return;
+    }
     busy.set(true);
     wave.set(0);
     timer = setInterval(() => {
@@ -73,7 +88,7 @@ function FlipBoard() {
         wave.set(30);
         busy.set(false);
       }
-    }, 55);
+    }, FRAME_MS);
   };
 
   cleanup(() => {
@@ -153,6 +168,14 @@ function Telemetry() {
   const flipTo = (next: number) => {
     const nextStr = next.toFixed(1).padStart(5, "0");
     if (nextStr === toStr()) return;
+    if (reduceMotion()) {
+      if (flipTimer) clearInterval(flipTimer);
+      flipTimer = null;
+      fromStr.set(nextStr);
+      toStr.set(nextStr);
+      step.set(99);
+      return;
+    }
     fromStr.set(shown());
     toStr.set(nextStr);
     step.set(0);
@@ -165,7 +188,7 @@ function Telemetry() {
         fromStr.set(toStr());
         step.set(99);
       }
-    }, 55);
+    }, FRAME_MS);
   };
 
   const pulse = () => {
@@ -176,9 +199,9 @@ function Telemetry() {
     flipTo(next);
   };
 
-  const ticker = setInterval(pulse, 1600);
+  const ticker = reduceMotion() ? null : setInterval(pulse, 1600);
   cleanup(() => {
-    clearInterval(ticker);
+    if (ticker) clearInterval(ticker);
     if (flipTimer) clearInterval(flipTimer);
   });
 
@@ -194,7 +217,7 @@ function Telemetry() {
           </View>
           <View class="gap-1 items-end">
             <Eyebrow>Clock</Eyebrow>
-            <Text class="font-mono text-[11px] text-muted-foreground">55 ms / frame</Text>
+            <Text class="font-mono text-[11px] text-muted-foreground">{`${FRAME_MS} ms / frame`}</Text>
           </View>
         </View>
         <View class="flex-row gap-[2px] items-stretch">
@@ -242,7 +265,13 @@ function RasterWindow() {
 
   const open = () => {
     if (timer) clearInterval(timer);
+    timer = null;
     ready.set(false);
+    if (reduceMotion()) {
+      scan.set(SCAN_ROWS.length);
+      ready.set(true);
+      return;
+    }
     scan.set(0);
     timer = setInterval(() => {
       scan.update((value) => value + 1);
@@ -252,7 +281,7 @@ function RasterWindow() {
         scan.set(SCAN_ROWS.length);
         ready.set(true);
       }
-    }, 75);
+    }, FRAME_MS);
   };
 
   const close = () => {
@@ -333,7 +362,7 @@ function RasterWindow() {
             <View class="h-full items-center justify-center gap-2">
               <Text class="font-mono text-xs text-muted-foreground">{"> Awaiting open_"}</Text>
               <Text class="font-mono text-[11px] text-muted-foreground">
-                Row-by-row / 75 ms
+                {`Row-by-row / ${FRAME_MS} ms`}
               </Text>
             </View>
           )}
@@ -361,8 +390,8 @@ const TYPE_LINES = [
 
 function PrintTerminal() {
   const phrase = signal(0);
-  const text = signal("");
-  const printing = signal(true);
+  const text = signal(reduceMotion() ? TYPE_LINES[0] : "");
+  const printing = signal(!reduceMotion());
   const cursorOn = signal(true);
   const receiptId = signal(0);
   const receiptChars = signal(0);
@@ -372,32 +401,43 @@ function PrintTerminal() {
 
   const receiptText = () => `[OK] RECEIPT #${String(receiptId()).padStart(4, "0")} PRINTED`;
 
-  const typeTimer = setInterval(() => {
-    if (!printing()) return;
-    const target = TYPE_LINES[phrase()];
-    if (text().length < target.length) {
-      text.set(target.slice(0, text().length + 1));
-    } else {
-      printing.set(false);
-    }
-  }, 55);
+  const typeTimer = reduceMotion()
+    ? null
+    : setInterval(() => {
+        if (!printing()) return;
+        const target = TYPE_LINES[phrase()];
+        if (text().length < target.length) {
+          text.set(target.slice(0, text().length + 1));
+        } else {
+          printing.set(false);
+        }
+      }, FRAME_MS);
 
-  const cycleTimer = setInterval(() => {
-    if (printing()) return;
-    phrase.update((value) => (value + 1) % TYPE_LINES.length);
-    text.set("");
-    printing.set(true);
-  }, 1700);
+  const cycleTimer = reduceMotion()
+    ? null
+    : setInterval(() => {
+        if (printing()) return;
+        phrase.update((value) => (value + 1) % TYPE_LINES.length);
+        text.set("");
+        printing.set(true);
+      }, 1700);
 
-  const cursorTimer = setInterval(() => cursorOn.update((value) => !value), 480);
+  const cursorTimer = reduceMotion()
+    ? null
+    : setInterval(() => cursorOn.update((value) => !value), BLINK_MS);
 
   const printReceipt = () => {
     receiptSeq += 1;
     receiptId.set(receiptSeq);
-    receiptChars.set(0);
     if (receiptTimer) clearInterval(receiptTimer);
+    receiptTimer = null;
     if (hideTimer) clearInterval(hideTimer);
     hideTimer = null;
+    if (reduceMotion()) {
+      receiptChars.set(receiptText().length);
+      return;
+    }
+    receiptChars.set(0);
     receiptTimer = setInterval(() => {
       receiptChars.update((value) => value + 1);
       if (receiptChars() >= receiptText().length) {
@@ -410,13 +450,13 @@ function PrintTerminal() {
           hideTimer = null;
         }, 1600);
       }
-    }, 32);
+    }, FRAME_MS);
   };
 
   cleanup(() => {
-    clearInterval(typeTimer);
-    clearInterval(cycleTimer);
-    clearInterval(cursorTimer);
+    if (typeTimer) clearInterval(typeTimer);
+    if (cycleTimer) clearInterval(cycleTimer);
+    if (cursorTimer) clearInterval(cursorTimer);
     if (receiptTimer) clearInterval(receiptTimer);
     if (hideTimer) clearInterval(hideTimer);
   });
@@ -435,7 +475,7 @@ function PrintTerminal() {
         </View>
         <View class="flex-row flex-wrap items-center justify-between gap-3">
           <Text class="font-mono text-[11px] text-muted-foreground">
-            Type-on 55 ms / cursor 480 ms
+            {`Type-on ${FRAME_MS} ms / cursor ${BLINK_MS} ms`}
           </Text>
           <Button label="Print receipt" size="sm" variant="outline" onPress={printReceipt} />
         </View>
@@ -464,16 +504,20 @@ function PhosphorScope() {
   const running = signal(true);
   let phase = 0;
 
-  const timer = setInterval(() => {
-    if (!running()) return;
-    phase += 0.34;
-    const level =
-      Math.sin(phase * 1.7) * 0.28 + Math.sin(phase * 0.6) * 0.18 + 0.5;
-    const next = Math.max(1, Math.min(SCOPE_ROWS, Math.round(level * SCOPE_ROWS)));
-    samples.update((rows) => [...rows.slice(1), next]);
-  }, 120);
+  const timer = reduceMotion()
+    ? null
+    : setInterval(() => {
+        if (!running()) return;
+        phase += 0.34;
+        const level =
+          Math.sin(phase * 1.7) * 0.28 + Math.sin(phase * 0.6) * 0.18 + 0.5;
+        const next = Math.max(1, Math.min(SCOPE_ROWS, Math.round(level * SCOPE_ROWS)));
+        samples.update((rows) => [...rows.slice(1), next]);
+      }, WAVE_MS);
 
-  cleanup(() => clearInterval(timer));
+  cleanup(() => {
+    if (timer) clearInterval(timer);
+  });
 
   const cellClass = (x: number, y: number) => {
     const rows = samples();
@@ -528,9 +572,13 @@ function PhosphorScope() {
 
 function Standby() {
   const beat = signal(0);
-  const timer = setInterval(() => beat.update((value) => (value + 1) % 5), 700);
-  cleanup(() => clearInterval(timer));
-  const lit = () => beat() < 2;
+  const timer = reduceMotion()
+    ? null
+    : setInterval(() => beat.update((value) => (value + 1) % 5), STANDBY_TICK_MS);
+  cleanup(() => {
+    if (timer) clearInterval(timer);
+  });
+  const lit = () => reduceMotion() || beat() < 2;
 
   return (
     <Panel title="Standby">
@@ -555,11 +603,12 @@ function Standby() {
 
 const DETENT_TABS = ["Signal", "Matrix", "Output"];
 const DETENT_DOTS = 8;
+const DETENT_STEPS = 4;
 
 function Detent() {
   const prev = signal(0);
   const active = signal(0);
-  const phase = signal(30);
+  const phase = signal(DETENT_STEPS);
   const checked = signal(false);
   const mid = signal(false);
   const presses = signal(0);
@@ -569,30 +618,42 @@ function Detent() {
   const selectTab = (index: number) => {
     if (index === active()) return;
     if (tabTimer) clearInterval(tabTimer);
+    tabTimer = null;
     prev.set(active());
     active.set(index);
+    if (reduceMotion()) {
+      prev.set(index);
+      phase.set(DETENT_STEPS);
+      return;
+    }
     phase.set(0);
     tabTimer = setInterval(() => {
       phase.update((value) => value + 1);
-      if (phase() > DETENT_DOTS) {
+      if (phase() >= DETENT_STEPS) {
         if (tabTimer) clearInterval(tabTimer);
         tabTimer = null;
         prev.set(active());
-        phase.set(30);
+        phase.set(DETENT_STEPS);
       }
-    }, 45);
+    }, FRAME_MS);
   };
 
   const toggleCheck = () => {
     if (checkTimer) clearInterval(checkTimer);
+    checkTimer = null;
     const next = !checked();
+    if (reduceMotion()) {
+      checked.set(next);
+      mid.set(false);
+      return;
+    }
     mid.set(true);
     checkTimer = setInterval(() => {
       if (checkTimer) clearInterval(checkTimer);
       checkTimer = null;
       checked.set(next);
       mid.set(false);
-    }, 90);
+    }, FRAME_MS);
   };
 
   cleanup(() => {
@@ -601,13 +662,13 @@ function Detent() {
   });
 
   const dotClass = (tab: number, index: number) => {
-    const cursor = phase();
-    if (cursor >= 30) return tab === active() ? "bg-primary" : "bg-muted";
+    if (phase() >= DETENT_STEPS) return tab === active() ? "bg-primary" : "bg-muted";
+    const lit = phase() * 2;
     if (tab === active()) {
-      if (index < cursor) return index === cursor - 1 ? "bg-primary" : "bg-foreground";
+      if (index < lit) return index === lit - 1 ? "bg-primary" : "bg-foreground";
       return "bg-muted";
     }
-    if (tab === prev()) return index >= cursor ? "bg-foreground" : "bg-muted";
+    if (tab === prev()) return index >= lit ? "bg-foreground" : "bg-muted";
     return "bg-muted";
   };
 
@@ -676,15 +737,17 @@ export function Motion() {
   return (
     <View class="gap-10">
       <Card class="gap-3">
-        <CodeLabel>Instrument motion / three clocks</CodeLabel>
+        <CodeLabel>Instrument motion / four clocks</CodeLabel>
         <View class="flex-row flex-wrap items-center gap-2">
           <Badge label="0 ms / key" />
-          <Badge label="55 ms / frame" variant="accent" />
-          <Badge label="1.4 s / Standby" variant="outline" />
+          <Badge label={`${FRAME_MS} ms / frame`} variant="accent" />
+          <Badge label={`${BLINK_MS} ms / blink`} variant="outline" />
+          <Badge label="1.4 s / standby" variant="outline" />
         </View>
         <Muted>
-          Fast, hard, discrete and always settled: hardware metaphors on a frame clock instead of eased
-          web transitions. Each lab below runs on the same stepped rhythm.
+          Immediate keys, a stepped frame clock, a hard-cut blink and a slow standby heartbeat: hardware
+          metaphors on fixed clocks instead of eased web transitions. Every lab below uses the same rhythm
+          and freezes on its resting frame when reduced motion is on.
         </Muted>
       </Card>
 

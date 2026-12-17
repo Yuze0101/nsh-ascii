@@ -8,9 +8,9 @@ const ROOT: &str = "relative overflow-hidden border border-border bg-card";
 const VIEWPORT: &str = "h-full w-full";
 const THUMB: &str = "relative flex-1 rounded-full bg-border";
 const VERTICAL_TRACK: &str = "absolute inset-y-0 right-0 flex h-full w-2.5 border-l \
-    border-l-transparent p-px transition-colors select-none";
+    border-l-transparent p-px select-none";
 const HORIZONTAL_TRACK: &str = "absolute inset-x-0 bottom-0 flex h-2.5 flex-col border-t \
-    border-t-transparent p-px transition-colors select-none";
+    border-t-transparent p-px select-none";
 
 fn track_classes(horizontal: bool) -> &'static str {
     if horizontal {

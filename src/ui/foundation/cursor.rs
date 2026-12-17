@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::pixel_motion::{BLINK_INTERVAL, motion_active};
+use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center font-mono text-sm \
     font-bold leading-none text-foreground";

@@ -23,12 +23,12 @@ const TAB_BAR: &str = "flex h-9 w-full items-center gap-1 border-b border-border
     bg-background px-1";
 const TAB: &str = "relative flex h-8 shrink-0 cursor-pointer items-center gap-2 \
     border border-transparent px-2.5 font-mono text-[11px] font-bold \
-    text-muted-foreground transition-colors \
+    text-muted-foreground \
     hover:bg-accent hover:text-accent-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     selected:border-border selected:bg-accent selected:text-accent-foreground";
 const CONTENT: &str = "relative min-h-0 w-full flex-1 overflow-hidden bg-card";
-const HANDLE: &str = "flex items-center justify-center bg-border transition-colors \
+const HANDLE: &str = "flex items-center justify-center bg-border \
     group-hover:bg-primary group-active:bg-primary";
 const DROP_INDICATOR: &str = "border-2 border-primary bg-accent/60";
 const DRAWER: &str = "border border-border bg-card";

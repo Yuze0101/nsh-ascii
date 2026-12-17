@@ -7,8 +7,6 @@ use crate::cn::cn;
 const CONTENT: &str = "relative z-50 w-fit max-w-72 border border-border \
     bg-popover px-2 py-1 font-mono text-[11px] font-bold \
     text-popover-foreground";
-const STARTING: &str = "opacity-0 scale-95";
-const ENDING: &str = "opacity-0 scale-95";
 
 /// Props for [`Tooltip`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -60,8 +58,6 @@ pub fn Tooltip(props: TooltipProps, cx: Scope<TooltipEvent>) -> impl IntoElement
                 .align(props.align)
                 .offset(move || Points(props.offset.get()))
                 .disabled(props.disabled)
-                .starting_class(Some(SharedString::from(STARTING)))
-                .ending_class(Some(SharedString::from(ENDING)))
                 .on_open_change(move |event: &nsh_base::TooltipEvent| {
                     if let nsh_base::TooltipEvent::OpenChange(open, _) = event {
                         cx.emit(TooltipEvent::OpenChange(*open));
@@ -86,7 +82,7 @@ pub struct TooltipContentProps {
 pub fn TooltipContent(props: TooltipContentProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.text;
     view()
-        .app_class(Some(cn([CONTENT, "transition"])))
+        .app_class(Some(cn([CONTENT])))
         .child(dynamic(move || label.get().map(|t| text(t).into_element())))
         .child(props.children)
 }
@@ -107,7 +103,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = cn([CONTENT, STARTING, ENDING, "transition"]);
+        let all = cn([CONTENT]);
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

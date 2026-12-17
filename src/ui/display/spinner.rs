@@ -7,9 +7,10 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::matrix::BRAILLE_FRAMES;
+use crate::ui::foundation::motion::{FRAME_INTERVAL, motion_active};
 use crate::ui::foundation::pixel_motion::{
-    PixelMotionPattern, PixelMotionSize, PixelMotionTone, STEP_INTERVAL, motion_active,
-    pixel_motion_frame, pixel_motion_mask_frame, single_dot_orbit_mask,
+    PixelMotionPattern, PixelMotionSize, PixelMotionTone, pixel_motion_frame,
+    pixel_motion_mask_frame, single_dot_orbit_mask,
 };
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center \
@@ -115,7 +116,7 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             tick.set(0);
             return;
         }
-        let task = set_interval(STEP_INTERVAL, move || {
+        let task = set_interval(FRAME_INTERVAL, move || {
             tick.update(|n| *n = n.wrapping_add(1));
         });
         cleanup(move || task.cancel());

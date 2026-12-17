@@ -138,7 +138,7 @@ export function IconsPage() {
                 role="button"
                 accessibilityLabel={`Copy ${entry.name} icon`}
                 onPress={() => copyUsage(entry.name)}
-                class={`w-[132px] cursor-pointer flex-col items-center justify-center gap-2.5 border p-3 transition ${
+                class={`w-[132px] cursor-pointer flex-col items-center justify-center gap-2.5 border p-3 ${
                   isCopied()
                     ? "border-primary bg-secondary"
                     : "border-border bg-card hover:border-foreground hover:bg-secondary"

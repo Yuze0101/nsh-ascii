@@ -141,21 +141,70 @@ still reads in grayscale.
 
 ## Interaction
 
-- Hover may invert foreground and background, but must not depend on subtle
-  color shifts.
+- State changes are hard cuts. Hover, press, focus, selection and open or
+  closed chrome snap to their next matte surface or reverse video; do not add
+  CSS transitions to controls. Hover may invert foreground and background, but
+  must not depend on subtle color shifts.
 - Press feedback is immediate: a one-pixel sink, a hard inversion or a glyph
   change. No springy scaling.
 - Focus uses a visible rectangular ring or a reverse-video outline.
 - Disabled controls remain readable and lose interaction without becoming
   nearly invisible.
-- Motion is optional: cursor blink, type-on labels, stepped progress and
-  dither reveal. Reduced motion turns all of it off.
-- Pixel motion is frame-based rather than interpolated: a fixed 5×5 LED grid
-  can orbit, scan, wave, flip, dither or hard-blink at 8–12 fps. Loops keep a
-  stable lit-cell density, and reduced motion freezes a pattern on its resting
-  frame without creating a timer.
-- Busy indicators honor the platform reduced-motion setting in their frame
-  schedulers, not only through Tailwind classes.
+- Dialogs, popovers, tooltips and toasts appear at once; they do not fade,
+  scale or slide in. Native sheets, drawers and platform-modelled reveals may
+  keep the platform's structural motion, which already honors reduced motion.
+  Content never cross-fades.
+
+## Motion
+
+Motion is a hardware instrument, not a web page: stepped frames, hard cuts and
+physical metaphors. State keys land at once, busy and live surfaces advance on
+a frame clock, cursors blink on a slower clock and idle indicators breathe on
+a slow heartbeat. Nothing interpolates: no easing, no opacity pulse, no
+springs or bounce, no blurred elevation, no smooth rotation or morphing, and
+no looping decoration on content.
+
+### Clocks
+
+| Clock | Interval | Used for |
+|---|---|---|
+| Key | 0 ms | Hover, press, focus, selection, glyph swaps, open or closed panels |
+| Frame | 90 ms (~11 fps) | Braille spinners, 5×5 LED orbit/flip/dither, type-on, row-by-row scan, flip-dot wave, loading placeholders |
+| Scan | 100 ms | Indeterminate LED meter passes and scan patterns |
+| Wave | 120 ms (~8 fps) | Waveform and phosphor-trail advances |
+| Blink | 530 ms | Hard-cut cursor, running trace rows, placeholder stepping |
+| Standby | 1.4 s on / 2.1 s off | A slow idle heartbeat, at most one per page |
+
+The clocks live in the motion foundation (`src/ui/foundation/motion.rs`), not
+in component strings. Components must not use Tailwind `animate-*`,
+`transition*`, `duration-*` or `ease-*` utilities; a unit test enforces this.
+
+### Vocabulary
+
+- **Hard-cut cursor**: toggle a terminal block (`█`, `▄`, `⣿`, `_`, `▏`, `#`)
+  on the blink clock; never fade it.
+- **Stepped busy indicators**: 10-frame Braille (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`), 5×5 LED
+  frames (orbit, scan, wave, flip, dither, blink), ASCII fallback, segmented
+  LED scan and the stepped loading placeholder.
+- **Mechanical detents**: tabs, toggles and checkboxes change state in one
+  frame; a change may fill cells or flash a mid frame (`[■]`) but settles
+  immediately.
+- **Finite reveals**: scanline row-by-row refresh, type-on labels, flip-dot
+  wave, dither reveal and printed receipts are triggered by an event, run on
+  a frame clock and settle. They belong to terminal, boot, log and status
+  surfaces, not generic overlays.
+- **Live data**: split-flap digits, LED bars with a leading-edge accent,
+  phosphor trails (`now` / `trail` / `decay`) and standby heartbeats.
+- **Loops**: at most one looping indicator per region; busy and live loops
+  keep a stable lit-cell density from frame to frame.
+
+### Reduced motion
+
+Reduced motion freezes every indicator on its resting frame and creates no
+timer. Frame schedulers consult the platform setting directly, not only CSS
+classes, and no state depends on an animation completing. The gallery Motion
+page follows the same rule: every lab settles immediately and renders its
+resting frame.
 
 ## Component layers
 

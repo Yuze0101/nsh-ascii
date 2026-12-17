@@ -3,14 +3,12 @@
 use nsh_core::prelude::*;
 
 const POPUP: &str = "z-50 w-72 border border-border bg-popover \
-    font-mono text-popover-foreground transition";
+    font-mono text-popover-foreground";
 const CONTENT: &str = "flex flex-col gap-3 p-4";
 const HEADER: &str = "flex flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const FOOTER: &str = "flex flex-row items-center justify-end gap-2 border-t border-border pt-3";
-const STARTING: &str = "opacity-0 scale-95";
-const ENDING: &str = "opacity-0 scale-95";
 
 /// Props for [`HoverCard`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -62,8 +60,6 @@ pub fn HoverCard(props: HoverCardProps, cx: Scope<HoverCardEvent>) -> impl IntoE
         .align(props.align)
         .offset(move || Points(props.offset.get()))
         .popup_class(Some(SharedString::from(POPUP)))
-        .popup_starting_class(Some(SharedString::from(STARTING)))
-        .popup_ending_class(Some(SharedString::from(ENDING)))
         .on_open_change(move |event: &nsh_base::HoverCardEvent| {
             if let nsh_base::HoverCardEvent::OpenChange(open, _) = event {
                 cx.emit(HoverCardEvent::OpenChange(*open));
@@ -156,16 +152,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = cn([
-            POPUP,
-            CONTENT,
-            HEADER,
-            TITLE,
-            DESCRIPTION,
-            FOOTER,
-            STARTING,
-            ENDING,
-        ]);
+        let all = cn([POPUP, CONTENT, HEADER, TITLE, DESCRIPTION, FOOTER]);
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

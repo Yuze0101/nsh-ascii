@@ -5,17 +5,17 @@
 //! is not reproduced here: the Rust component is stateless and takes the two
 //! states the scroll view already knows — whether it is being pulled and
 //! whether a refresh is running. The chip still shows a down arrow while
-//! pulling, a pulsing bracket while refreshing, and stays out of the way of
+//! pulling, a stepped orbit bracket while refreshing, and stays out of the way of
 //! presses otherwise.
 
 use nsh_core::prelude::*;
 
 #[cfg(test)]
 use crate::cn::cn;
+use crate::ui::foundation::motion::{FRAME_INTERVAL, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::foundation::pixel_motion::{
-    PixelMotionPattern, PixelMotionSize, PixelMotionTone, STEP_INTERVAL, motion_active,
-    pixel_motion_frame,
+    PixelMotionPattern, PixelMotionSize, PixelMotionTone, pixel_motion_frame,
 };
 
 const ROOT: &str =
@@ -30,7 +30,7 @@ pub struct RefreshIndicatorProps {
     /// The scroll view is being pulled past its top.
     #[prop(default)]
     pub pulling: Prop<bool>,
-    /// A refresh is running: the chip shows a pulsing bracket.
+    /// A refresh is running: the chip shows a stepped orbit bracket.
     #[prop(default)]
     pub refreshing: Prop<bool>,
     /// The spoken activity label, also drawn in the chip when given.
@@ -58,7 +58,7 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
             phase.set(0);
             return;
         }
-        let task = set_interval(STEP_INTERVAL, move || {
+        let task = set_interval(FRAME_INTERVAL, move || {
             phase.update(|n| *n = n.wrapping_add(1));
         });
         cleanup(move || task.cancel());

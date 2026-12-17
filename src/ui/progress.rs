@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::ui::foundation::matrix::{LedTone, segmented_led_bar};
-use crate::ui::foundation::pixel_motion::{SCAN_INTERVAL, motion_active};
+use crate::ui::foundation::motion::{SCAN_INTERVAL, motion_active};
 
 const ROOT: &str = "h-4 w-full overflow-hidden rounded-none border border-border \
     bg-secondary p-0.5";

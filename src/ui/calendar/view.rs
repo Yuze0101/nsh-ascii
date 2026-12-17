@@ -32,14 +32,14 @@ const BODY: &str = "relative flex w-full flex-col gap-4";
 const MONTH: &str = "flex w-full flex-col -mt-2";
 const ROW: &str = "mt-2 w-full";
 const NAV: &str = "inline-flex size-8 shrink-0 cursor-pointer select-none items-center \
-    justify-center rounded-none p-0 text-foreground transition-colors \
+    justify-center rounded-none p-0 text-foreground \
     hover:bg-accent hover:text-accent-foreground focus-visible:z-10 focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CAPTION: &str = "px-1 font-mono text-xs font-bold";
 const WEEKDAY: &str = "min-w-0 flex-1 py-1 text-center font-mono text-[11px] font-normal \
     text-muted-foreground select-none";
 const DAY: &str = "inline-flex aspect-square w-full min-w-8 shrink-0 items-center \
-    justify-center font-mono text-xs font-bold leading-none transition-colors outline-none \
+    justify-center font-mono text-xs font-bold leading-none outline-none \
     group-hover:bg-accent group-hover:text-accent-foreground \
     group-selected:bg-primary group-selected:text-primary-foreground \
     group-data-range-start:bg-primary group-data-range-start:text-primary-foreground \
@@ -50,7 +50,7 @@ const DAY: &str = "inline-flex aspect-square w-full min-w-8 shrink-0 items-cente
     group-data-range-preview-middle:bg-accent group-data-range-preview-middle:text-accent-foreground \
     focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const PICKER: &str = "inline-flex h-8 w-full items-center justify-center gap-2 rounded-none \
-    px-2 font-mono text-xs font-bold text-foreground transition-colors \
+    px-2 font-mono text-xs font-bold text-foreground \
     hover:bg-accent hover:text-accent-foreground focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none \
     disabled:opacity-50 group-selected:bg-primary group-selected:text-primary-foreground";

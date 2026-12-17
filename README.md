@@ -20,8 +20,10 @@ The working visual thesis is **ASCII + Unicode + Matrix Dot precision UI**:
   stepped frame motion;
 - ASCII prompts and status chrome (`> RUN_`, `[OK]`, `:: TITLE`), never as the
   only carrier of meaning;
-- stepped, deliberate motion: Braille/dot spinners, hard-cut cursor blink,
-  dither transitions, all disabled by reduced-motion settings.
+- stepped, deliberate motion on fixed clocks: immediate state keys, a
+  ~90 ms frame clock for Braille/LED spinners, flip-dot waves, type-on and
+  scanline reveals, a 530 ms hard blink and a slow standby heartbeat, all
+  frozen on a resting frame under reduced-motion settings.
 
 The design contract and open visual questions are in [DESIGN.md](DESIGN.md).
 The build plan is in [docs/ROADMAP.md](docs/ROADMAP.md).

@@ -9,7 +9,7 @@ const TABLE: &str = "flex w-full flex-col overflow-hidden rounded-none border \
 const HEADER: &str = "border-b border-border bg-muted text-muted-foreground";
 const BODY: &str = "flex flex-col";
 const FOOTER: &str = "border-t border-border bg-muted/50";
-const ROW: &str = "flex flex-row border-b border-border transition-colors hover:bg-muted/50 hover:text-foreground";
+const ROW: &str = "flex flex-row border-b border-border hover:bg-muted/50 hover:text-foreground";
 const ROW_SELECTED: &str = "bg-accent text-accent-foreground";
 const HEAD: &str = "flex-1 items-center justify-start border-r border-border px-3 py-2 \
     text-[11px] font-bold";

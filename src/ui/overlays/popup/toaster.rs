@@ -37,20 +37,16 @@ const MAX_DURATION_MS: f64 = 86_400_000.0;
 
 const TOASTER: &str = "fixed z-50 flex w-80 flex-col gap-2";
 const TOAST: &str = "flex w-full flex-row items-start gap-2 border border-border bg-popover p-3 \
-    font-mono text-popover-foreground transition";
+    font-mono text-popover-foreground";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const ACTION: &str = "cursor-pointer border border-foreground bg-foreground px-2 py-1 \
-    font-mono text-[11px] font-bold text-background transition \
+    font-mono text-[11px] font-bold text-background \
     hover:border-primary hover:bg-primary hover:text-primary-foreground";
 const CLOSE: &str = "shrink-0 cursor-pointer font-mono text-xs font-bold \
-    text-muted-foreground transition hover:text-foreground";
-const STARTING_BOTTOM: &str = "opacity-0 translate-y-2";
-const ENDING_BOTTOM: &str = "opacity-0 translate-y-2";
-const STARTING_TOP: &str = "opacity-0 -translate-y-2";
-const ENDING_TOP: &str = "opacity-0 -translate-y-2";
+    text-muted-foreground hover:text-foreground";
 
 #[derive(Clone)]
 struct ToastAction {
@@ -384,12 +380,12 @@ pub fn update_toast(id: ToastId, title: impl Into<SharedString>) -> ToastRequest
     ToastRequest::update_request(id, title)
 }
 
-/// Starts the exit transition of the toast `id`; whether it was mounted.
+/// Starts closing the toast `id`; whether it was mounted.
 pub fn dismiss_toast(id: ToastId) -> bool {
     dismiss_store(id)
 }
 
-/// Starts the exit transition of every toast; how many were mounted.
+/// Starts closing every toast; how many were mounted.
 pub fn dismiss_all_toasts() -> usize {
     dismiss_all_store()
 }
@@ -493,12 +489,12 @@ impl ToastApi {
         Ok(id)
     }
 
-    /// Starts the exit transition of the toast `id`.
+    /// Starts closing the toast `id`.
     pub fn dismiss_toast(id: ToastId) {
         enqueue(ToastCommand::Dismiss(id));
     }
 
-    /// Starts the exit transition of every toast.
+    /// Starts closing every toast.
     pub fn dismiss_all_toasts() {
         enqueue(ToastCommand::DismissAll);
     }
@@ -566,12 +562,12 @@ pub fn Toaster(props: ToasterProps) -> impl IntoElement {
                 .child(each(
                     move || shown.get(),
                     |(id, _, _)| *id,
-                    move |item, _| toast_item(item, position),
+                    move |item, _| toast_item(item),
                 )),
         )
 }
 
-fn toast_item(item: ReadSignal<ShownToast>, position: Prop<ToastPlacement>) -> impl IntoElement {
+fn toast_item(item: ReadSignal<ShownToast>) -> impl IntoElement {
     let id = item.get_untracked().0;
     let shown = move || item.get().1;
     nsh_base::toast()
@@ -589,21 +585,6 @@ fn toast_item(item: ReadSignal<ShownToast>, position: Prop<ToastPlacement>) -> i
             dismiss_store(id);
         })
         .app_class(move || Some(cn([TOAST, shown().tone.classes()])))
-        .starting_class(move || {
-            Some(SharedString::from(if position.get().is_top() {
-                STARTING_TOP
-            } else {
-                STARTING_BOTTOM
-            }))
-        })
-        .ending_class(move || {
-            Some(SharedString::from(if position.get().is_top() {
-                ENDING_TOP
-            } else {
-                ENDING_BOTTOM
-            }))
-        })
-        .swiping_class(Some(SharedString::from("transition-none")))
         .child(dynamic(move || {
             let (icon_name, icon_tone) = shown().tone.icon();
             pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone)
@@ -679,11 +660,7 @@ fn all_classes() -> String {
         ACTIONS,
         ACTION,
         CLOSE,
-        STARTING_BOTTOM,
-        ENDING_BOTTOM,
-        STARTING_TOP,
-        ENDING_TOP,
-        "transition-none w-full",
+        "w-full",
     ]
     .join(" ");
     for tone in [

@@ -11,7 +11,7 @@ use crate::cn::cn;
 const ROOT: &str = "flex flex-col";
 const TRIGGER: &str = "flex flex-row cursor-pointer items-center justify-between gap-3 \
     border-b-2 border-border bg-background py-3 text-left font-mono text-xs font-bold \
-    text-foreground transition hover:bg-secondary hover:text-foreground \
+    text-foreground hover:bg-secondary hover:text-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-40";
 const CONTENT: &str = "overflow-hidden text-sm";
@@ -31,7 +31,7 @@ pub struct CollapsibleProps {
     /// Initial state when uncontrolled.
     #[prop(default)]
     pub default_open: Prop<bool>,
-    /// Uses a reveal transition where the platform supports it.
+    /// Uses the platform's structural reveal where available.
     #[prop(default = true)]
     pub reveal: Prop<bool>,
     /// Trigger and content.

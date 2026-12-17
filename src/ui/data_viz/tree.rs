@@ -7,12 +7,12 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 
 const ROOT: &str = "min-h-48 border border-border bg-card p-1.5 font-mono text-foreground";
 const ITEM: &str = "group flex w-full cursor-default flex-row items-center gap-1.5 px-2 py-1.5 \
-    font-mono text-xs font-medium text-foreground transition-colors \
+    font-mono text-xs font-medium text-foreground \
     hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground \
     selected:bg-accent selected:text-accent-foreground \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
     disabled:pointer-events-none disabled:opacity-40";
-const CHEVRON: &str = "flex size-4 shrink-0 items-center justify-center transition-transform \
+const CHEVRON: &str = "flex size-4 shrink-0 items-center justify-center \
     group-aria-expanded:rotate-90";
 const LABEL: &str = "min-w-0 flex-1 truncate";
 

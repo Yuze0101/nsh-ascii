@@ -9,7 +9,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 const ROOT: &str = "flex flex-row flex-wrap items-center gap-2 font-mono";
 const ITEM: &str = "inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center \
     rounded-none border border-border bg-card px-2 font-mono text-xs font-bold \
-    text-foreground transition hover:border-foreground hover:bg-secondary \
+    text-foreground hover:border-foreground hover:bg-secondary \
     hover:text-foreground selected:border-primary selected:bg-primary selected:text-primary-foreground \
     disabled:pointer-events-none disabled:opacity-40 \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

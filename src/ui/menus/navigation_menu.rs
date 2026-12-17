@@ -13,7 +13,7 @@ const LIST: &str = "flex flex-row flex-wrap items-center gap-1";
 const ITEM: &str = "flex";
 const TRIGGER: &str = "relative flex h-8 cursor-pointer items-center border-b-2 border-transparent \
     px-3 py-1.5 font-mono text-xs font-bold text-foreground \
-    transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground \
+    hover:bg-accent hover:text-accent-foreground \
     focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none \
     disabled:opacity-40";
 const TRIGGER_OPEN: &str = "border-b-primary bg-accent/50 text-accent-foreground hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground";

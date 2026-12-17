@@ -8,18 +8,16 @@ use crate::cn::cn;
 const ROOT: &str = "flex flex-col overflow-hidden rounded-none border border-border \
     bg-card font-mono text-foreground";
 const BACKDROP: &str = "relative flex shrink-0 flex-col overflow-hidden border-b-2 \
-    border-primary bg-background transition motion-reduce:transition-none";
+    border-primary bg-background";
 const BACKDROP_OPEN: &str = "h-40";
 const BACKDROP_COLLAPSED: &str = "h-12";
 const BACKDROP_IMAGE: &str = "h-full w-full object-cover";
 const BAR: &str = "flex h-12 shrink-0 flex-row items-center gap-3 border-t-2 border-border \
     bg-background px-3";
-const TITLE: &str = "min-w-0 truncate font-mono font-bold text-foreground transition \
-    motion-reduce:transition-none";
+const TITLE: &str = "min-w-0 truncate font-mono font-bold text-foreground";
 const TITLE_OPEN: &str = "text-lg";
 const TITLE_COLLAPSED: &str = "text-xs";
-const DESCRIPTION: &str = "truncate px-3 py-1 font-mono text-[11px] text-muted-foreground \
-    transition-opacity motion-reduce:transition-none";
+const DESCRIPTION: &str = "truncate px-3 py-1 font-mono text-[11px] text-muted-foreground";
 
 #[derive(Clone)]
 struct CollapsingHeaderContext {

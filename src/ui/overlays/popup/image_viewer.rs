@@ -20,9 +20,9 @@ const CAPTION: &str = "pointer-events-none absolute inset-x-0 bottom-0 z-10 bord
     text-muted-foreground";
 const CLOSE: &str = "absolute right-4 top-4 z-10 inline-flex size-8 cursor-pointer \
     items-center justify-center border border-border bg-card font-mono text-xs \
-    font-bold text-foreground transition hover:border-foreground hover:bg-secondary hover:text-foreground \
+    font-bold text-foreground hover:border-foreground hover:bg-secondary hover:text-foreground \
     active:translate-y-px focus-visible:outline-none focus-visible:ring-2 \
-    focus-visible:ring-ring motion-reduce:transition-none";
+    focus-visible:ring-ring";
 
 /// Props for [`ImageViewer`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -73,7 +73,7 @@ pub fn ImageViewer(props: ImageViewerProps, cx: Scope<ImageViewerEvent>) -> impl
             let button_close = state.clone();
             nsh_base::dialog()
                 .role(AccessibilityRole::Dialog)
-                .animation(ModalAnimation::Fade)
+                .animation(ModalAnimation::None)
                 .label(move || {
                     title
                         .get()

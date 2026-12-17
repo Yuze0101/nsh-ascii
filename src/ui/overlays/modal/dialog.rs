@@ -45,7 +45,7 @@ pub(crate) fn modal(
             let press = state.clone();
             nsh_base::dialog()
                 .role(role)
-                .animation(ModalAnimation::Fade)
+                .animation(ModalAnimation::None)
                 .label(move || title.get().unwrap_or_default())
                 .accessibility_description(move || description.get().unwrap_or_default())
                 .on_cancel(move || cancel.set(false))

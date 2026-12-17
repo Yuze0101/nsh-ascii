@@ -7,7 +7,7 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 const ROOT: &str = "flex";
 const LIST: &str = "flex flex-row flex-wrap items-center gap-2 font-mono text-xs";
 const ITEM: &str = "inline-flex items-center gap-2";
-const LINK: &str = "cursor-pointer font-mono text-xs text-muted-foreground transition \
+const LINK: &str = "cursor-pointer font-mono text-xs text-muted-foreground \
     hover:text-foreground hover:underline focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring";
 const PAGE: &str = "font-mono text-xs font-bold text-foreground";

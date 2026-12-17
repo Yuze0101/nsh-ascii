@@ -6,6 +6,7 @@ pub mod dither_surface;
 pub mod dot_digits;
 pub mod dot_matrix;
 pub(crate) mod matrix;
+pub(crate) mod motion;
 pub mod pixel_grid;
 pub mod pixel_icon;
 mod pixel_icon_data;

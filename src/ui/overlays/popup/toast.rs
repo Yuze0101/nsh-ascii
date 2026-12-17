@@ -8,14 +8,12 @@ use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const TOAST: &str = "flex w-full flex-row items-start gap-2 border border-border bg-popover p-3 \
-    font-mono text-popover-foreground transition";
+    font-mono text-popover-foreground";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTION: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const HOST: &str = "fixed z-50 flex w-80 flex-col gap-2";
-const STARTING: &str = "opacity-0 translate-y-2";
-const ENDING: &str = "opacity-0 translate-y-2";
 
 /// Toast tone.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -97,13 +95,6 @@ impl ToastPlacement {
             ToastPlacement::BottomRight => "bottom-4 right-4",
         }
     }
-
-    pub(crate) fn is_top(self) -> bool {
-        matches!(
-            self,
-            ToastPlacement::TopLeft | ToastPlacement::TopCenter | ToastPlacement::TopRight
-        )
-    }
 }
 
 /// Props for [`Toast`].
@@ -162,11 +153,9 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
     });
     nsh_base::toast()
         .transition_status(nsh_base::ToastTransitionStatus::Present)
-        .starting_class(Some(SharedString::from(STARTING)))
-        .ending_class(Some(SharedString::from(ENDING)))
         .accessibility_label(move || props.accessibility_label.get().or_else(|| title.get()))
         .on_dismiss_request(move || cx.emit(ToastEvent::DismissRequest))
-        .app_class(move || Some(cn([TOAST, "transition", props.tone.get().classes()])))
+        .app_class(move || Some(cn([TOAST, props.tone.get().classes()])))
         .child(dynamic(move || {
             let (icon_name, icon_tone) = props.tone.get().icon();
             pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone)
@@ -283,7 +272,7 @@ mod tests {
         let mut unknown = Vec::new();
         for tone in tones {
             for classes in [
-                cn([TOAST, tone.classes(), "transition"]),
+                cn([TOAST, tone.classes()]),
                 cn([CONTENT, TITLE, DESCRIPTION, ACTION]),
             ] {
                 unknown.extend(crate::cn::unknown_classes(classes.as_ref()));
@@ -293,8 +282,6 @@ mod tests {
             let classes = cn([HOST, placement.classes()]);
             unknown.extend(crate::cn::unknown_classes(classes.as_ref()));
         }
-        unknown.extend(crate::cn::unknown_classes(STARTING));
-        unknown.extend(crate::cn::unknown_classes(ENDING));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 }

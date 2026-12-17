@@ -915,7 +915,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "refreshing",
       "type": "boolean",
-      "doc": "A refresh is running: the chip shows a pulsing bracket.",
+      "doc": "A refresh is running: the chip shows a stepped orbit bracket.",
       "event": false
     },
     {
@@ -2145,7 +2145,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "reveal",
       "type": "boolean",
-      "doc": "Uses a reveal transition where the platform supports it.",
+      "doc": "Uses the platform's structural reveal where available.",
       "event": false
     },
     {

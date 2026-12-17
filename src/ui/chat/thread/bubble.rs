@@ -65,7 +65,7 @@ const BUBBLE: &str = "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-
 const CONTENT: &str = "w-fit max-w-full min-w-0 overflow-hidden rounded-none border \
     border-transparent px-3 py-2 font-mono text-sm leading-relaxed \
     group-data-align-end/bubble:self-end";
-const CONTENT_PRESSABLE: &str = "cursor-pointer text-left transition-colors outline-none \
+const CONTENT_PRESSABLE: &str = "cursor-pointer text-left outline-none \
     focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const REACTIONS: &str = "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 \
     rounded-none bg-muted px-1.5 py-0.5 font-mono text-sm ring-3 ring-card";
