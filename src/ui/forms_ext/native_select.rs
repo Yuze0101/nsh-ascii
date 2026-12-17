@@ -3,6 +3,8 @@
 use nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+use crate::ui::foundation::motion::Refusal;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
@@ -10,6 +12,7 @@ const TRIGGER: &str = "flex h-9 w-full items-center justify-between border borde
     bg-card px-3 font-mono text-xs font-bold text-foreground \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring disabled:opacity-40";
 const INVALID: &str = "border-destructive focus-within:ring-destructive";
+const INVALID_INK: &str = "border-primary focus-within:border-primary focus-within:ring-primary";
 const POPUP: &str = "min-w-48 border border-border bg-popover p-1 font-mono text-xs \
     text-popover-foreground";
 const OPTION: &str = "flex w-full items-center px-2 py-1.5 text-xs \
@@ -85,16 +88,30 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
             .map(|item| item.title)
             .unwrap_or_default()
     });
+    let refusal = Refusal::new();
+    refusal.watch(move || props.invalid.get());
     let trigger = view()
         .app_class(move || {
-            Some(crate::cn::cn([
+            let invalid = props.invalid.get();
+            let state = if invalid {
+                if refusal.heating() {
+                    INVALID_INK
+                } else {
+                    INVALID
+                }
+            } else {
+                ""
+            };
+            let nudge = if invalid { refusal.nudge() } else { "" };
+            Some(cn([
                 TRIGGER,
                 if props.size.get() == NativeSelectSize::Sm {
                     "h-8 text-[11px]"
                 } else {
                     ""
                 },
-                if props.invalid.get() { INVALID } else { "" },
+                state,
+                nudge,
             ]))
         })
         .child(text(title))
@@ -137,7 +154,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {ROOT} {TRIGGER} {INVALID} {POPUP} {OPTION} {GROUP}",
+            "{} {} {ROOT} {TRIGGER} {INVALID} {INVALID_INK} {POPUP} {OPTION} {GROUP}",
             "", ""
         );
         let unknown = crate::cn::unknown_classes(&all);

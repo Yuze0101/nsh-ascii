@@ -12,6 +12,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::matrix::matrix_radio_well;
+use crate::ui::foundation::motion::Refusal;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::overlays::modal::OpenContext;
 
@@ -20,6 +21,7 @@ const TRIGGER: &str = "flex w-full items-center justify-between gap-2 border \
     text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
+const INVALID_INK: &str = "border-primary focus-visible:border-primary focus-visible:ring-primary";
 const PLACEHOLDER: &str = "text-muted-foreground";
 const CONTENT: &str = "border border-border bg-popover font-mono text-popover-foreground";
 const LIST: &str = "p-1";
@@ -53,12 +55,21 @@ impl SelectSize {
     }
 }
 
-fn trigger_classes(size: SelectSize, placeholder: bool, invalid: bool) -> SharedString {
+fn trigger_classes(
+    size: SelectSize,
+    placeholder: bool,
+    invalid: bool,
+    heating: bool,
+) -> SharedString {
     cn([
         TRIGGER,
         size.height(),
         if placeholder { PLACEHOLDER } else { "" },
-        if invalid { INVALID } else { "" },
+        if invalid {
+            if heating { INVALID_INK } else { INVALID }
+        } else {
+            ""
+        },
     ])
 }
 
@@ -117,6 +128,7 @@ struct SelectContext {
     prompt: Signal<Option<SharedString>>,
     disabled: Prop<bool>,
     look: Signal<Option<TriggerLook>>,
+    refusal: Refusal,
 }
 
 impl SelectContext {
@@ -189,6 +201,7 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvents>) -> impl IntoElement {
     let owned = signal(props.default_value.get_untracked());
     let prompt = signal(props.placeholder.get_untracked());
     let look = signal_with(None, SignalEquals::Never);
+    let refusal = Refusal::new();
     let open_ref = OpenContext::new(props.open, props.default_open, move |next| {
         cx.emit(SelectEvents::OpenChange(next))
     });
@@ -200,6 +213,7 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvents>) -> impl IntoElement {
         prompt,
         disabled: props.disabled,
         look,
+        refusal,
     });
     open_ref.provide();
     view().child(props.children)
@@ -249,6 +263,7 @@ pub fn SelectTrigger(props: SelectTriggerProps, _cx: Scope<NoEvent>) -> impl Int
     let invalid = props.invalid;
     let label = props.accessibility_label;
     let look = context.look;
+    context.refusal.watch(move || invalid.get());
     effect(move || {
         look.set(Some(TriggerLook {
             size: size.get_untracked(),
@@ -355,11 +370,17 @@ pub fn SelectContent(
                     .get()
                     .map(|look| look.invalid)
                     .unwrap_or(false);
-                Some(trigger_classes(
-                    size,
-                    class_context.title().is_none(),
-                    invalid,
-                ))
+                let heating = class_context.refusal.heating();
+                let nudge = if invalid {
+                    class_context.refusal.nudge()
+                } else {
+                    ""
+                };
+                Some(cn([
+                    trigger_classes(size, class_context.title().is_none(), invalid, heating)
+                        .as_ref(),
+                    nudge,
+                ]))
             })
             .child(
                 text(move || {
@@ -596,7 +617,9 @@ mod tests {
         for size in [SelectSize::Sm, SelectSize::Md, SelectSize::Lg] {
             for placeholder in [false, true] {
                 for invalid in [false, true] {
-                    all.push(trigger_classes(size, placeholder, invalid).to_string());
+                    for heating in [false, true] {
+                        all.push(trigger_classes(size, placeholder, invalid, heating).to_string());
+                    }
                 }
             }
         }

@@ -4,6 +4,9 @@
 
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+use crate::ui::foundation::motion::Refusal;
+
 const ROOT: &str = "flex w-fit max-w-full flex-wrap items-center gap-1 sm:gap-2";
 const GROUP: &str = "flex flex-wrap items-center gap-1 sm:gap-2";
 const CELL: &str = "flex h-9 w-9 items-center justify-center border border-input \
@@ -15,6 +18,7 @@ const COMPACT_CELL: &str = "flex h-8 w-7 items-center justify-center border bord
 const FOCUS: &str = "focus:border-primary focus:ring-1 focus:ring-ring";
 const INVALID: &str =
     "border-destructive focus:border-destructive focus:ring-1 focus:ring-destructive";
+const INVALID_INK: &str = "border-primary focus:border-primary focus:ring-1 focus:ring-primary";
 const CARET: &str = "h-4 w-0.5 bg-primary";
 
 /// Props for [`InputOtp`].
@@ -65,6 +69,8 @@ pub enum InputOtpEvent {
 pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElement {
     let controlled = props.value;
     let invalid = props.invalid;
+    let refusal = Refusal::new();
+    refusal.watch(move || invalid.get());
     let compact = props.compact;
     let separators = props.separators;
     let field = nsh_base::otp_input()
@@ -79,7 +85,7 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
         .on_complete(move |done: &nsh_base::OtpInputCompleteEvent| {
             cx.emit(InputOtpEvent::Complete(done.value.clone()))
         })
-        .app_class(Some(SharedString::from(ROOT)))
+        .app_class(move || Some(cn([ROOT, if invalid.get() { refusal.nudge() } else { "" }])))
         .group_class(move || {
             if separators.get() {
                 Some(SharedString::from(
@@ -92,7 +98,15 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<InputOtpEvent>) -> impl IntoElem
         })
         .cell_class(move || {
             let cell = if compact.get() { COMPACT_CELL } else { CELL };
-            let state = if invalid.get() { INVALID } else { FOCUS };
+            let state = if invalid.get() {
+                if refusal.heating() {
+                    INVALID_INK
+                } else {
+                    INVALID
+                }
+            } else {
+                FOCUS
+            };
             Some(SharedString::from(format!("{cell} {state}")))
         })
         .caret_class(Some(SharedString::from(CARET)));
@@ -117,13 +131,14 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {}",
             super::ROOT,
             super::GROUP,
             super::CELL,
             super::COMPACT_CELL,
             super::FOCUS,
             super::INVALID,
+            super::INVALID_INK,
             super::CARET,
             "flex items-center gap-2 border-r-2 border-border pr-2 last:border-r-0 last:pr-0"
         );

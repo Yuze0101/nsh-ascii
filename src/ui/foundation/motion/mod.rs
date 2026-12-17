@@ -12,7 +12,7 @@
 
 mod lattice;
 
-pub(crate) use lattice::{Blink, Glow, Receipt, Rung, TickRun};
+pub(crate) use lattice::{Blink, Glow, Receipt, Refusal, Rung, TickRun};
 
 use std::time::Duration;
 

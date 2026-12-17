@@ -7,6 +7,20 @@ use super::{BLINK_INTERVAL, LATTICE_TICK, motion_active};
 /// How many ticks a pulse takes to cool back to rest.
 pub(crate) const RELEASE_TICKS: u32 = 5;
 
+/// Ticks a refusal ink wave and nudge take.
+pub(crate) const REFUSAL_TICKS: u32 = 2;
+pub(crate) const NUDGE_LEFT: &str = "-translate-x-0.5";
+pub(crate) const NUDGE_RIGHT: &str = "translate-x-0.5";
+
+/// The refusal nudge: one cell left, one cell right, then home.
+pub(crate) const fn refusal_nudge(phase: u32) -> &'static str {
+    match phase {
+        0 => NUDGE_LEFT,
+        1 => NUDGE_RIGHT,
+        _ => "",
+    }
+}
+
 /// One rung of the afterglow ladder.
 ///
 /// A cell lands on [`Rung::Hot`] at once, holds [`Rung::Lit`] for two ticks,
@@ -62,6 +76,16 @@ impl Rung {
             Rung::Hot => "text-primary-foreground",
             Rung::Lit => "text-background",
             Rung::Cool => "text-foreground",
+            Rung::Rest => "",
+        }
+    }
+
+    /// The afterglow outline for controls that keep their own fill.
+    pub(crate) const fn outline(self) -> &'static str {
+        match self {
+            Rung::Hot => "outline outline-1 outline-primary",
+            Rung::Lit => "outline outline-1 outline-foreground",
+            Rung::Cool => "outline outline-1 outline-muted-foreground",
             Rung::Rest => "",
         }
     }
@@ -206,6 +230,58 @@ impl Blink {
             });
             self.task.try_with(|slot| *slot = Some(task));
         }
+    }
+}
+
+/// A two-tick refusal: a border ink wave and a one-cell left/right nudge.
+///
+/// `watch` starts the sequence when an invalid flag turns true; the field
+/// itself stays still again after two ticks and never moves under reduced
+/// motion.
+#[derive(Clone, Copy)]
+pub(crate) struct Refusal {
+    phase: Signal<u32>,
+    run: TickRun,
+}
+
+impl Refusal {
+    /// A settled refusal.
+    pub(crate) fn new() -> Self {
+        Self {
+            phase: signal(REFUSAL_TICKS),
+            run: TickRun::new(),
+        }
+    }
+
+    /// Watches an invalid flag and pulses on false→true.
+    pub(crate) fn watch(&self, invalid: impl Fn() -> bool + Copy + 'static) {
+        let initial = untracked(|| invalid());
+        let last = stored(initial);
+        let state = *self;
+        effect(move || {
+            let now = invalid();
+            let was = last.replace(now);
+            if now && !was {
+                state
+                    .run
+                    .play(motion_active(true), REFUSAL_TICKS, move |elapsed| {
+                        state.phase.set(elapsed)
+                    });
+            } else if !now {
+                state.run.stop();
+                state.phase.set(REFUSAL_TICKS);
+            }
+        });
+    }
+
+    /// Whether the border is still in its hot accent frames.
+    pub(crate) fn heating(&self) -> bool {
+        self.phase.get() < REFUSAL_TICKS
+    }
+
+    /// The one-cell nudge for the current frame, or empty when home.
+    pub(crate) fn nudge(&self) -> &'static str {
+        refusal_nudge(self.phase.get())
     }
 }
 
@@ -389,9 +465,21 @@ mod tests {
             classes.push(' ');
             classes.push_str(rung.ink());
             classes.push(' ');
+            classes.push_str(rung.outline());
+            classes.push(' ');
         }
+        classes.push_str(NUDGE_LEFT);
+        classes.push(' ');
+        classes.push_str(NUDGE_RIGHT);
         let unknown = crate::cn::unknown_classes(&classes);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn refusal_nudges_left_then_right_then_home() {
+        assert_eq!(refusal_nudge(0), NUDGE_LEFT);
+        assert_eq!(refusal_nudge(1), NUDGE_RIGHT);
+        assert_eq!(refusal_nudge(2), "");
     }
 
     #[test]

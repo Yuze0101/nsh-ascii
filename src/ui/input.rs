@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::actions::button_group::{ButtonGroupContext, input_joined_classes};
-use crate::ui::foundation::motion::{TickRun, motion_active};
+use crate::ui::foundation::motion::Refusal;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const WRAPPER: &str = "relative flex w-full shrink flex-row items-center";
@@ -17,23 +17,8 @@ const REVEAL_BUTTON: &str = "absolute right-0 top-0 bottom-0 flex w-10 cursor-po
     disabled:opacity-40";
 const INVALID: &str =
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive";
-/// Ticks the invalid border takes to ink in: accent at the front, then the
-/// destructive rest.
-const INK_TICKS: u32 = 2;
+/// The invalid border's hot frame before it settles on destructive.
 const INVALID_INK: &str = "border-primary focus-visible:border-primary focus-visible:ring-primary";
-const NUDGE_LEFT: &str = "-translate-x-0.5";
-const NUDGE_RIGHT: &str = "translate-x-0.5";
-
-/// The refusal nudge: one cell left, one cell right, then home. Besides the
-/// slider thumb and a dragged row this is the one explicit exception to
-/// "boxes never move"; reduced motion lands on the home frame.
-fn refusal_nudge(phase: u32) -> &'static str {
-    match phase {
-        0 => NUDGE_LEFT,
-        1 => NUDGE_RIGHT,
-        _ => "",
-    }
-}
 const READONLY: &str = "border-border bg-muted text-foreground";
 const DISABLED: &str =
     "pointer-events-none border-border bg-muted text-muted-foreground opacity-100";
@@ -180,21 +165,8 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     let controlled = props.value;
     let is_masked_field = props.masked.get_untracked();
     let revealed = signal(false);
-    let ink = signal(INK_TICKS);
-    let ink_run = TickRun::new();
-    let was_invalid = stored(props.invalid.get_untracked());
-    effect(move || {
-        let invalid = props.invalid.get();
-        let was = was_invalid.replace(invalid);
-        if invalid && !was {
-            ink_run.play(motion_active(true), INK_TICKS, move |elapsed| {
-                ink.set(elapsed);
-            });
-        } else if !invalid {
-            ink_run.stop();
-            ink.set(INK_TICKS);
-        }
-    });
+    let refusal = Refusal::new();
+    refusal.watch(move || props.invalid.get());
     let group = use_context::<ButtonGroupContext>();
     let field = field_with_max_length(props.max_length)
         .placeholder(move || {
@@ -227,7 +199,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
             let state = if props.disabled.get() {
                 DISABLED
             } else if props.invalid.get() {
-                if ink.get() < INK_TICKS {
+                if refusal.heating() {
                     INVALID_INK
                 } else {
                     INVALID
@@ -238,7 +210,7 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 ""
             };
             let nudge = if props.invalid.get() {
-                refusal_nudge(ink.get())
+                refusal.nudge()
             } else {
                 ""
             };
@@ -346,26 +318,17 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let unknown = crate::cn::unknown_classes(&format!(
-            "{} {} {} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {}",
             super::WRAPPER,
             super::INPUT,
             super::MASKED_PADDING,
             super::REVEAL_BUTTON,
             super::INVALID,
             super::INVALID_INK,
-            super::NUDGE_LEFT,
-            super::NUDGE_RIGHT,
             super::READONLY,
             super::DISABLED
         ));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
-    }
-
-    #[test]
-    fn refusal_nudge_is_left_right_home() {
-        assert_eq!(super::refusal_nudge(0), super::NUDGE_LEFT);
-        assert_eq!(super::refusal_nudge(1), super::NUDGE_RIGHT);
-        assert_eq!(super::refusal_nudge(2), "");
     }
 
     #[test]

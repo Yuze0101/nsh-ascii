@@ -4,10 +4,14 @@ use nsh_core::prelude::*;
 
 use super::super::button::{ButtonSize, ButtonVariant, button};
 use super::super::input::{InputEvent, InputProps, input};
+use crate::cn::cn;
+use crate::ui::foundation::motion::Refusal;
 
 const GROUP: &str = "flex w-full min-w-0 items-center border border-input bg-card \
     focus-within:border-ring focus-within:ring-2 focus-within:ring-ring";
 const GROUP_INVALID: &str = "border-destructive focus-within:ring-destructive";
+const GROUP_INVALID_INK: &str =
+    "border-primary focus-within:border-primary focus-within:ring-primary";
 const CONTROL: &str = "h-9 flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
     focus-visible:ring-0";
 const CONTROL_TEXTAREA: &str = "flex-1 border-0 bg-transparent px-2 shadow-none outline-none \
@@ -62,6 +66,8 @@ pub struct InputGroupProps {
 #[component]
 pub fn InputGroup(props: InputGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let block = signal(false);
+    let refusal = Refusal::new();
+    refusal.watch(move || props.invalid.get());
     provide_context(InputGroupContext { block });
     view()
         .role(AccessibilityRole::Group)
@@ -71,12 +77,18 @@ pub fn InputGroup(props: InputGroupProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             } else {
                 "h-9 flex-row"
             };
-            let invalid = if props.invalid.get() {
-                GROUP_INVALID
+            let invalid = props.invalid.get();
+            let state = if invalid {
+                if refusal.heating() {
+                    GROUP_INVALID_INK
+                } else {
+                    GROUP_INVALID
+                }
             } else {
                 ""
             };
-            Some(SharedString::from(format!("{GROUP} {layout} {invalid}")))
+            let nudge = if invalid { refusal.nudge() } else { "" };
+            Some(cn([GROUP, layout, state, nudge]))
         })
         .child(props.children)
 }
@@ -266,8 +278,10 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all =
-            format!("{GROUP} {GROUP_INVALID} {CONTROL} {CONTROL_TEXTAREA} {ADDON} {TEXT} {BUTTON}");
+        let mut all = format!(
+            "{GROUP} {GROUP_INVALID} {GROUP_INVALID_INK} {CONTROL} {CONTROL_TEXTAREA} \
+             {ADDON} {TEXT} {BUTTON}"
+        );
         for align in [
             InputGroupAddonAlign::InlineStart,
             InputGroupAddonAlign::InlineEnd,

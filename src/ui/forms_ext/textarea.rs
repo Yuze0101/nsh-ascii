@@ -2,11 +2,15 @@
 
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+use crate::ui::foundation::motion::Refusal;
+
 const TEXTAREA: &str = "flex min-h-16 w-full shrink rounded-none border border-input \
     bg-card p-3 font-mono text-sm leading-relaxed text-foreground outline-none \
     placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-1 \
     focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const INVALID: &str = "border-destructive focus-visible:ring-destructive";
+const INVALID_INK: &str = "border-primary focus-visible:border-primary focus-visible:ring-primary";
 
 /// Props for [`Textarea`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -43,6 +47,8 @@ pub enum TextareaEvent {
 pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElement {
     let controlled = props.value;
     let invalid = props.invalid;
+    let refusal = Refusal::new();
+    refusal.watch(move || invalid.get());
     let field = nsh_core::element::input()
         .multiline(true)
         .placeholder(move || {
@@ -61,12 +67,17 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
             ..AccessibilityState::default()
         })
         .app_class(move || {
-            let classes = if invalid.get() {
-                format!("{TEXTAREA} {INVALID}")
+            let state = if invalid.get() {
+                if refusal.heating() {
+                    INVALID_INK
+                } else {
+                    INVALID
+                }
             } else {
-                TEXTAREA.to_string()
+                ""
             };
-            Some(SharedString::from(classes))
+            let nudge = if invalid.get() { refusal.nudge() } else { "" };
+            Some(cn([TEXTAREA, state, nudge]))
         })
         .on_change(move |value: &str| {
             if !props.disabled.get_untracked() {
@@ -105,6 +116,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!("{} {}", super::TEXTAREA, super::INVALID);
+        let all = format!("{all} {}", super::INVALID_INK);
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
