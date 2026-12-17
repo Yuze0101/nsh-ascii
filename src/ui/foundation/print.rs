@@ -20,7 +20,6 @@ pub(crate) fn printed_body(content: Prop<Children>, veil: &'static str) -> AnyEl
     let remaining = signal(0.0_f32);
     let run = TickRun::new();
     let started = stored(false);
-    cleanup(move || run.stop());
     view()
         .app_class(Some(SharedString::from(
             "relative flex w-full flex-col gap-4",
