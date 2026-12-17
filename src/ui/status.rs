@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::motion::{Glow, Rung, motion_active};
+
 /// The state shown by a [`StatusLine`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -48,6 +50,14 @@ pub struct StatusLineProps {
 pub fn StatusLine(props: StatusLineProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     let value = props.value;
+    let glow = Glow::new();
+    let last = stored((props.tone.get_untracked(), value.get_untracked()));
+    effect(move || {
+        let now = (props.tone.get(), value.get());
+        if last.replace(now.clone()) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     view()
         .flex_row()
         .items_center()
@@ -59,12 +69,14 @@ pub fn StatusLine(props: StatusLineProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                 .flex_row()
                 .items_center()
                 .gap_2()
-                .child(
-                    view()
-                        .h(px(8.0))
-                        .w(px(8.0))
-                        .app_class(move || Some(SharedString::from(props.tone.get().dot()))),
-                )
+                .child(view().h(px(8.0)).w(px(8.0)).app_class(move || {
+                    let rung = glow.rung();
+                    Some(SharedString::from(if rung == Rung::Rest {
+                        props.tone.get().dot().to_owned()
+                    } else {
+                        rung.cell().to_owned()
+                    }))
+                }))
                 .child(dynamic(move || {
                     label.get().map(|label| {
                         text(label)

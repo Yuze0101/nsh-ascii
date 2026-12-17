@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, Rung, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 const BASE: &str =
@@ -56,6 +57,16 @@ impl AlertTone {
     }
 }
 
+/// The left-rule ink of a tone change: accent front, ink, shade, then rest.
+fn rung_border(rung: Rung) -> &'static str {
+    match rung {
+        Rung::Hot => "border-l-primary",
+        Rung::Lit => "border-l-foreground",
+        Rung::Cool => "border-l-muted-foreground",
+        Rung::Rest => "",
+    }
+}
+
 /// Props for [`Alert`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct AlertProps {
@@ -92,9 +103,23 @@ pub struct AlertDescriptionProps {
 #[component]
 pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let title = props.title;
+    let glow = Glow::new();
+    let last = stored(props.tone.get_untracked());
+    effect(move || {
+        let now = props.tone.get();
+        if last.replace(now) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     view()
         .app_class(move || {
             let (border, _, _, _) = props.tone.get().classes();
+            let rung = glow.rung();
+            let border = if rung == Rung::Rest {
+                border
+            } else {
+                rung_border(rung)
+            };
             Some(cn([BASE, border]))
         })
         .child(props.icon.place(|slot| slot))
@@ -182,7 +207,12 @@ mod tests {
         .into_iter()
         .flat_map(|tone| {
             let (border, color, _, _) = tone.classes();
-            let all = format!("{BASE} {border} {TITLE_BASE} {DESCRIPTION} {color}");
+            let all = format!(
+                "{BASE} {border} {TITLE_BASE} {DESCRIPTION} {color} {} {} {}",
+                super::rung_border(crate::ui::foundation::motion::Rung::Hot),
+                super::rung_border(crate::ui::foundation::motion::Rung::Lit),
+                super::rung_border(crate::ui::foundation::motion::Rung::Cool),
+            );
             crate::cn::unknown_classes(&all)
         })
         .collect();

@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
 
 const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-none \
@@ -96,8 +97,19 @@ pub struct BadgeProps {
 pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
     let icon = props.icon;
+    let glow = Glow::new();
+    let last = stored((props.variant.get_untracked(), props.invalid.get_untracked()));
+    effect(move || {
+        let now = (props.variant.get(), props.invalid.get());
+        if last.replace(now) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     view()
-        .app_class(move || Some(badge_classes(props.variant.get(), props.invalid.get())))
+        .app_class(move || {
+            let base = badge_classes(props.variant.get(), props.invalid.get());
+            Some(cn([base.as_ref(), glow.rung().outline()]))
+        })
         .optional_label(label)
         .child(dynamic(move || {
             icon.get().map(|name| {

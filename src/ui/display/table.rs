@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Glow, Rung, motion_active};
 
 const TABLE: &str = "flex w-full flex-col overflow-hidden rounded-none border \
     border-border bg-card font-mono text-foreground";
@@ -87,16 +88,29 @@ pub fn TableFooter(props: TablePartProps, _cx: Scope<NoEvent>) -> impl IntoEleme
 /// One row of cells.
 #[component]
 pub fn TableRow(props: TableRowProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let glow = Glow::new();
+    let last = stored(props.selected.get_untracked());
+    effect(move || {
+        let now = props.selected.get();
+        if last.replace(now) != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     nsh_base::table_row()
         .app_class(move || {
-            Some(cn([
-                ROW,
-                if props.selected.get() {
-                    ROW_SELECTED
-                } else {
-                    ""
-                },
-            ]))
+            let rung = glow.rung();
+            Some(if rung == Rung::Rest {
+                cn([
+                    ROW,
+                    if props.selected.get() {
+                        ROW_SELECTED
+                    } else {
+                        ""
+                    },
+                ])
+            } else {
+                cn([ROW, rung.surface(), rung.ink()])
+            })
         })
         .child(props.children)
 }

@@ -4,6 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::dot_digits::{DotDigitsSize, DotDigitsStyle, DotDigitsTone, dot_digits};
+use crate::ui::foundation::motion::{Glow, Rung, motion_active};
 
 const STAT: &str = "flex min-w-0 flex-col gap-1 py-1";
 const GROUPED: &str = "min-w-[108px] flex-[1_0_108px]";
@@ -108,6 +109,15 @@ pub fn Stat(props: StatProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let unit = props.unit;
     let note = props.note;
     let grouped = use_context::<StatGroupContext>().is_some();
+    let glow = Glow::new();
+    let last = stored(value.get_untracked());
+    effect(move || {
+        let now = value.get();
+        let before = last.replace(now.clone());
+        if before != now {
+            glow.pulse(motion_active(true));
+        }
+    });
     view()
         .app_class(move || {
             Some(cn([
@@ -137,10 +147,18 @@ pub fn Stat(props: StatProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                             .size(DotDigitsSize::Sm)
                             .tone(tone.dot_tone())
                             .into_element(),
-                        StatDisplay::Text => view()
-                            .app_class(Some(cn([VALUE, tone.classes()])))
-                            .child(text(val))
-                            .into_element(),
+                        StatDisplay::Text => {
+                            let rung = glow.rung();
+                            let classes = if rung == Rung::Rest {
+                                cn([VALUE, tone.classes()])
+                            } else {
+                                cn([VALUE, rung.surface(), rung.ink()])
+                            };
+                            view()
+                                .app_class(Some(classes))
+                                .child(text(val))
+                                .into_element()
+                        }
                     })
                 }))
                 .child(dynamic(move || {
