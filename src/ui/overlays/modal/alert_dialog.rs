@@ -7,7 +7,6 @@ use super::dialog::modal;
 use super::open::TRIGGER;
 use super::open::{OpenContext, trigger, trigger_button};
 use crate::cn::cn;
-use crate::ui::foundation::print::printed_body;
 use crate::{ButtonSize, ButtonVariant};
 
 const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border \
@@ -114,9 +113,8 @@ pub fn AlertDialogContent(props: AlertDialogContentProps) -> impl IntoElement {
     let state = OpenContext::of("AlertDialogContent");
     modal(state, AccessibilityRole::AlertDialog, false, move || {
         view()
-            .test_id("alert-dialog-panel")
             .app_class(move || Some(cn([CONTENT, props.size.get().classes()])))
-            .child(printed_body(props.children, "bg-card"))
+            .child(props.children)
             .into_element()
     })
 }
@@ -175,7 +173,7 @@ pub fn AlertDialogTitle(props: AlertDialogTextProps) -> impl IntoElement {
     text(props.text).app_class(Some(SharedString::from(TITLE)))
 }
 
-/// Supporting text below a [{`AlertDialog`}].
+/// Supporting text below an [`AlertDialogTitle`].
 #[component]
 pub fn AlertDialogDescription(props: AlertDialogTextProps) -> impl IntoElement {
     OpenContext::of("AlertDialogDescription").register_description(move || Some(props.text.get()));

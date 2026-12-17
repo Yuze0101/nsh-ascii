@@ -150,28 +150,25 @@ still reads in grayscale.
 - Focus uses a visible rectangular ring or a reverse-video outline.
 - Disabled controls remain readable and lose interaction without becoming
   nearly invisible.
-- Dialog, popover and menu panels appear at once at their final size; they do
-  not fade, scale or slide in. Under the Teletype direction their text prints
-  into reserved slots without changing the panel's size. Native sheets,
-  drawers, toasts and platform-modelled reveals keep their platform motion,
-  which already honors reduced motion. Content never cross-fades.
+- Dialogs fade in with NSH's default fade; popovers, menus and tooltips
+  appear at once at their final size instead of sliding or scaling. Native
+  sheets, drawers, toasts and platform-modelled reveals keep their platform
+  motion, which already honors reduced motion. Content never cross-fades.
 
 ## Motion
 
 Motion is a hardware instrument, not a web page: stepped frames, hard cuts and
 physical metaphors. State keys land at once, busy and live surfaces advance on
 a frame clock, cursors blink on a slower clock and idle indicators breathe on
-a slow heartbeat. The **Teletype** direction is the overlay and terminal
-language: panels land at their final size, text and rows print in place on the
-lattice clock, and nothing moves, scales or fades. Nothing interpolates: no
-easing, no opacity pulse, no springs or bounce, no blurred elevation, no
-smooth rotation or morphing, and no looping decoration on content.
+a slow heartbeat. Nothing interpolates: no easing, no opacity pulse, no
+springs or bounce, no blurred elevation, no smooth rotation or morphing, and
+no looping decoration on content.
 
 ### Clocks
 
 | Clock | Interval | Used for |
 |---|---|---|
-| Lattice | 45 ms (1 tick) | Cell state, afterglow release (5 ticks), row printing (1 row/tick), typed text (3 chars/tick), waves (cells/tick) |
+| Lattice | 45 ms (1 tick) | Cell state, afterglow release (5 ticks), waves (cells/tick) |
 | Frame | 90 ms (2 ticks) | Braille spinners, 5×5 LED orbit/flip/dither, loading placeholders |
 | Scan | 90 ms (2 ticks) | Indeterminate LED meter passes and scan patterns |
 | Wave | 135 ms (3 ticks) | Waveform and phosphor-trail advances |
@@ -198,14 +195,6 @@ documented exception).
   wave, dither reveal and printed receipts are triggered by an event, run on
   a frame clock and settle. They belong to terminal, boot, log and status
   surfaces.
-- **Teletype print**: dialogs scan their whole body top-down on the lattice
-  clock: the full layout is present on the first frame, an opaque veil recedes
-  one row per tick with a primary scan line on its edge, and closing is a hard
-  cut. Menu/select rows and terminal recipes print in place: unprinted glyphs
-  hide without taking less space, the current row or cell is the reverse-video
-  print head, and a hard-cut `█` cursor toggles on the blink clock. Panel size
-  never changes while printing. Sheet, Drawer and Toast keep their platform
-  motion.
 - **Live data**: split-flap digits, LED bars with a leading-edge accent,
   phosphor trails (`now` / `trail` / `decay`) and standby heartbeats.
 - **Loops**: at most one looping indicator per region; busy and live loops
@@ -214,10 +203,10 @@ documented exception).
 ### Reduced motion
 
 Reduced motion freezes every indicator on its resting frame and creates no
-timer. Teletype panels land fully printed with a steady cursor, and frame
-schedulers consult the platform setting directly, not only CSS classes; no
-state depends on an animation completing. The gallery Motion page follows the
-same rule: every lab settles immediately and renders its resting frame.
+timer. Frame schedulers consult the platform setting directly, not only CSS
+classes, and no state depends on an animation completing. The gallery Motion
+page follows the same rule: every lab settles immediately and renders its
+resting frame.
 
 ## Component layers
 

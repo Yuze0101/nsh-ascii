@@ -1,12 +1,11 @@
 //! A native-behaving select for compact option lists.
 
-use nsh_base::{SelectEntry, SelectItem};
+use nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::{Printer, Refusal};
+use crate::ui::foundation::motion::Refusal;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::printed_row;
 
 const ROOT: &str = "relative inline-flex w-full min-w-40 items-center";
 const TRIGGER: &str = "flex h-9 w-full items-center justify-between border border-input \
@@ -91,7 +90,6 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
     });
     let refusal = Refusal::new();
     refusal.watch(move || props.invalid.get());
-    let printer = Printer::new();
     let trigger = view()
         .app_class(move || {
             let invalid = props.invalid.get();
@@ -137,29 +135,6 @@ pub fn NativeSelect(props: NativeSelectProps, cx: Scope<NativeSelectEvent>) -> i
         .popup_class(Some(SharedString::from(POPUP)))
         .item_class(Some(SharedString::from(OPTION)))
         .group_class(Some(SharedString::from(GROUP)))
-        .render_item(move |entry: &SelectEntry| {
-            let slot = options
-                .get_untracked()
-                .iter()
-                .position(|item| item.value == entry.value)
-                .unwrap_or(0) as u32;
-            let content = view()
-                .flex_row()
-                .items_center()
-                .gap_2()
-                .child(text(entry.title.clone()))
-                .into_element();
-            printed_row(printer, slot, content, "font-mono text-xs font-bold")
-        })
-        .on_open_change(move |event: &nsh_base::SelectEvent| {
-            if let nsh_base::SelectEvent::OpenChange(open, _) = event {
-                if *open {
-                    printer.print(options.get_untracked().len() as u32, true);
-                } else {
-                    printer.settle();
-                }
-            }
-        })
         .trigger(trigger)
 }
 
@@ -179,8 +154,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {ROOT} {TRIGGER} {INVALID} {INVALID_INK} {POPUP} {OPTION} {GROUP} \
-             font-mono text-xs font-bold",
+            "{} {} {ROOT} {TRIGGER} {INVALID} {INVALID_INK} {POPUP} {OPTION} {GROUP}",
             "", ""
         );
         let unknown = crate::cn::unknown_classes(&all);

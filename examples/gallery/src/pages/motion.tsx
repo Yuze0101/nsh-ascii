@@ -2550,7 +2550,6 @@ function SortLab() {
 // ── Directions ─────────────────────────────────────────────────────────────
 
 const DIR_ROWS = ["Plan", "Search", "Edit"];
-const TTY_LINES = ["Deploy release?", "3 files changed"];
 
 function LabButton(props: { label: string; onPress: () => void; class?: string }) {
   return (
@@ -2565,194 +2564,144 @@ function LabButton(props: { label: string; onPress: () => void; class?: string }
   );
 }
 
-function TeletypeDirection() {
+function MenuRows() {
+  return (
+    <View class="flex-col p-1">
+      {DIR_ROWS.map((label) => (
+        <View class="px-2 py-1.5 font-mono text-xs font-bold text-foreground">
+          <Text>{label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function NaturalDirection() {
   const menu = signal(false);
-  const menuPrint = signal(99);
+  const menuT = signal(0);
   const dialog = signal(false);
-  const dialogPrint = signal(99);
+  const dialogT = signal(0);
   const reading = signal("042.7");
-  const shown = signal(5);
-  const logText = signal("ready");
-  const logShown = signal(5);
-  const blink = signal(true);
   let menuTimer: Timer | null = null;
   let dialogTimer: Timer | null = null;
-  let typeTimer: Timer | null = null;
-  let logTimer: Timer | null = null;
-  const blinkTimer = reduceMotion()
-    ? null
-    : setInterval(() => blink.update((value) => !value), BLINK);
   cleanup(() => {
     menuTimer = stop(menuTimer);
     dialogTimer = stop(dialogTimer);
-    typeTimer = stop(typeTimer);
-    logTimer = stop(logTimer);
-    if (blinkTimer) {
-      clearInterval(blinkTimer);
-    }
   });
-  const cursorOn = () => reduceMotion() || blink();
-  const say = (message: string) => {
-    logText.set(message);
-    logShown.set(0);
-    logTimer = stop(logTimer);
-    logTimer = stepper(() => {
-      logShown.update((value) => Math.min(message.length, value + 3));
-      if (logShown() >= message.length) {
-        logTimer = null;
-        return true;
-      }
-      return false;
-    });
-  };
-  const toggleMenu = () => {
-    if (menu()) {
-      menu.set(false);
-      menuTimer = stop(menuTimer);
-      menuPrint.set(99);
-      say("menu close");
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+  const tween = (
+    current: () => number,
+    set: (value: number) => void,
+    target: number,
+    duration: number,
+    keep: (timer: Timer | null) => void,
+  ) => {
+    if (reduceMotion()) {
+      set(target);
+      keep(null);
       return;
     }
-    menu.set(true);
-    menuPrint.set(0);
-    say("menu open / 3 rows");
-    menuTimer = stepper(() => {
-      menuPrint.update((value) => value + 1);
-      if (menuPrint() >= 3) {
-        menuPrint.set(99);
-        menuTimer = null;
-        return true;
+    const from = current();
+    let elapsed = 0;
+    const timer = setInterval(() => {
+      elapsed += 16;
+      const t = Math.min(1, elapsed / duration);
+      set(from + (target - from) * easeOut(t));
+      if (t >= 1) {
+        clearInterval(timer);
+        keep(null);
       }
-      return false;
+    }, 16);
+    keep(timer);
+  };
+  const toggleMenu = () => {
+    const next = !menu();
+    menu.set(next);
+    menuTimer = stop(menuTimer);
+    tween(menuT, menuT.set, next ? 1 : 0, 140, (timer) => {
+      menuTimer = timer;
     });
   };
   const toggleDialog = () => {
-    if (dialog()) {
-      dialog.set(false);
-      dialogTimer = stop(dialogTimer);
-      dialogPrint.set(99);
-      say("dialog close");
-      return;
-    }
-    dialog.set(true);
-    dialogPrint.set(0);
-    say("dialog open / tty-01");
-    dialogTimer = stepper(() => {
-      dialogPrint.update((value) => value + 1);
-      if (dialogPrint() >= 2) {
-        dialogPrint.set(99);
-        dialogTimer = null;
-        return true;
-      }
-      return false;
+    const next = !dialog();
+    dialog.set(next);
+    dialogTimer = stop(dialogTimer);
+    tween(dialogT, dialogT.set, next ? 1 : 0, 160, (timer) => {
+      dialogTimer = timer;
     });
   };
-  const typeValue = () => {
-    const next = reading() === "042.7" ? "071.3" : "042.7";
-    reading.set(next);
-    shown.set(0);
-    say(`reading ${next}`);
-    typeTimer = stop(typeTimer);
-    typeTimer = stepper(() => {
-      shown.update((value) => Math.min(next.length, value + 3));
-      if (shown() >= next.length) {
-        typeTimer = null;
-        return true;
-      }
-      return false;
-    });
+  const menuStyle = () => {
+    const t = menuT();
+    return {
+      opacity: t,
+      transform: `translateY(${-4 * (1 - t)}px) scale(${0.97 + 0.03 * t})`,
+      transformOrigin: "top left",
+    };
   };
-  const menuCount = () => (menuPrint() === 99 ? 3 : menuPrint() + 1);
-  const dialogCount = () => (dialogPrint() === 99 ? 2 : dialogPrint() + 1);
+  const backdropStyle = () => ({
+    opacity: dialogT(),
+  });
+  const panelStyle = () => {
+    const t = dialogT();
+    return {
+      opacity: t,
+      transform: `translateY(${8 * (1 - t)}px) scale(${0.96 + 0.04 * t})`,
+    };
+  };
   return (
-    <Panel title="Teletype" class="w-full max-w-[560px]">
+    <Panel title="Natural" class="min-w-[280px] flex-1">
       <View class="gap-4">
-        <View class="relative h-[280px] overflow-hidden border border-border bg-background p-4">
-          <View class="flex-row items-center justify-between border-b border-border pb-2 font-mono text-[10px] font-bold text-muted-foreground">
-            <Text>:: TTY-01 / DEPLOY</Text>
-            <Text class="text-primary">[OK]</Text>
+        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
+          <View class="flex-row flex-wrap items-center gap-2">
+            <LabButton label="Menu ▾" onPress={toggleMenu} />
+            <LabButton label="Dialog" onPress={toggleDialog} />
+            <LabButton
+              label="Value"
+              onPress={() => reading.set(reading() === "042.7" ? "071.3" : "042.7")}
+            />
           </View>
-          <View class="mt-3 flex-row flex-wrap items-center gap-2">
-            <LabButton label="> MENU" onPress={toggleMenu} />
-            <LabButton label="> DIALOG" onPress={toggleDialog} />
-            <LabButton label="> VALUE" onPress={typeValue} />
-          </View>
-          <View class="mt-3 flex-row items-center gap-2">
+          <View class="mt-4 flex-row items-center gap-2">
             <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
-            <View class="flex-row items-center">
-              <Text class="font-mono text-sm font-bold tabular-nums text-foreground">
-                {reading().slice(0, shown())}
-              </Text>
-              {shown() < reading().length && cursorOn() ? (
-                <Text class="font-mono text-sm font-bold text-primary">█</Text>
-              ) : null}
-            </View>
-          </View>
-          <View class="mt-3 flex-row items-center">
-            <Text class="font-mono text-[11px] font-bold text-muted-foreground">{"> "}</Text>
-            <Text class="font-mono text-[11px] text-foreground">
-              {logText().slice(0, logShown())}
+            <Text class="font-mono text-sm font-bold tabular-nums text-foreground">
+              {reading()}
             </Text>
-            {cursorOn() ? (
-              <Text class="font-mono text-[11px] font-bold text-primary">█</Text>
-            ) : null}
           </View>
-          {menu() ? (
-            <View class="absolute left-4 top-24 w-44 border border-border bg-popover">
-              <View class="border-b border-border px-2 py-1 font-mono text-[10px] font-bold text-muted-foreground">
-                <Text>:: MENU</Text>
-              </View>
-              <View class="flex-col py-1">
-                {DIR_ROWS.map((label, index) => (
-                  <View class="h-6 flex-row items-center px-2 font-mono text-xs font-bold text-foreground">
-                    {index < menuCount() ? (
-                      <>
-                        <Text>{`> ${label}`}</Text>
-                        {menuPrint() !== 99 && index === menuPrint() && cursorOn() ? (
-                          <Text class="text-primary">█</Text>
-                        ) : null}
-                      </>
-                    ) : null}
-                  </View>
-                ))}
-              </View>
-            </View>
-          ) : null}
-          {dialog() ? (
+          <View
+            class={`absolute left-4 top-12 w-36 border border-border bg-popover ${
+              menu() ? "" : "pointer-events-none"
+            }`}
+            style={menuStyle()}
+          >
+            <MenuRows />
+          </View>
+          <View class={`absolute inset-0 ${dialog() ? "" : "pointer-events-none"}`}>
+            <View
+              class="absolute inset-0 bg-muted-foreground/50"
+              style={backdropStyle()}
+              onPress={() => {
+                if (dialog()) toggleDialog();
+              }}
+            />
             <View class="absolute inset-0 flex items-center justify-center">
               <View
-                class="absolute inset-0 bg-muted-foreground/50"
-                onPress={() => toggleDialog()}
-              />
-              <View class="relative flex h-40 w-64 flex-col border border-border bg-card">
-                <View class="border-b border-border px-3 py-1.5 font-mono text-[10px] font-bold text-muted-foreground">
-                  <Text>:: DEPLOY</Text>
-                </View>
-                <View class="flex flex-1 flex-col gap-1.5 p-3">
-                  {TTY_LINES.map((line, index) => (
-                    <View class="h-4 flex-row items-center">
-                      {index < dialogCount() ? (
-                        <>
-                          <Text class="font-mono text-xs font-bold text-foreground">
-                            {`> ${line}`}
-                          </Text>
-                          {dialogPrint() !== 99 && index === dialogPrint() && cursorOn() ? (
-                            <Text class="text-primary">█</Text>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </View>
-                  ))}
-                </View>
-                <View class="px-3 pb-3">
-                  <LabButton label="Close" onPress={() => toggleDialog()} />
-                </View>
+                class={`w-[200px] gap-3 border border-border bg-card p-3 ${
+                  dialog() ? "" : "pointer-events-none"
+                }`}
+                style={panelStyle()}
+              >
+                <Text class="font-mono text-xs font-bold text-foreground">
+                  Deploy release?
+                </Text>
+                <Text class="font-mono text-[11px] text-muted-foreground">
+                  It comes from its button, with a quiet backdrop.
+                </Text>
+                <LabButton label="Close" onPress={() => { if (dialog()) toggleDialog(); }} />
               </View>
             </View>
-          ) : null}
+          </View>
         </View>
         <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          The terminal never resizes: menu rows and dialog lines print into reserved slots behind a hard-cut block cursor, and actions echo in the log below.
+          Menus ease out from their button, windows settle in, the backdrop just dims. Closest to common apps.
         </Text>
       </View>
     </Panel>
@@ -2762,7 +2711,7 @@ function TeletypeDirection() {
 function Directions() {
   return (
     <View class="flex-row flex-wrap gap-4">
-      <TeletypeDirection />
+      <NaturalDirection />
     </View>
   );
 }
@@ -2777,7 +2726,7 @@ export function Motion() {
       <Section
         index="00"
         title="Directions"
-        description="Teletype, deepened: a terminal header, printed menu rows, a fixed-size dialog printing into reserved lines, a typing readout and a live command log."
+        description="The baseline direction: fast eased openings and a quiet backdrop, closest to common apps."
       >
         <Directions />
       </Section>

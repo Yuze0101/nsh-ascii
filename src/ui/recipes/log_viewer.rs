@@ -3,9 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::Printer;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::printed_row;
 
 const ROOT: &str = "flex w-full flex-col overflow-hidden border border-border \
     bg-card font-mono text-foreground";
@@ -97,29 +95,6 @@ pub struct LogViewerProps {
 /// A dense scrollable log surface.
 #[component]
 pub fn LogViewer(props: LogViewerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let entries_prop = props.entries;
-    let printer = Printer::new();
-    let baseline = signal(0usize);
-    let previous = stored(None::<usize>);
-    effect(move || {
-        let len = entries_prop.get().len();
-        let before = previous.replace(Some(len));
-        match before {
-            None => {
-                baseline.set(0);
-                printer.print(len as u32, len <= 8);
-            }
-            Some(old) if len > old => {
-                baseline.set(old);
-                printer.print((len - old) as u32, true);
-            }
-            Some(old) if len < old => {
-                baseline.set(0);
-                printer.print(len as u32, len <= 8);
-            }
-            _ => {}
-        }
-    });
     view()
         .app_class(Some(SharedString::from(ROOT)))
         .role(AccessibilityRole::List)
@@ -159,41 +134,31 @@ pub fn LogViewer(props: LogViewerProps, _cx: Scope<NoEvent>) -> impl IntoElement
             };
             let start = entries.len().saturating_sub(take);
             let mut list = scroll().h(px(240.0)).flex_col();
-            let base = baseline.get();
-            for (index, entry) in entries.into_iter().enumerate().skip(start) {
+            for entry in entries.into_iter().skip(start) {
                 let level = entry.level;
-                let row = view()
-                    .app_class(Some(SharedString::from(ROW)))
-                    .role(AccessibilityRole::Text)
-                    .label(format!(
-                        "{} {} {}",
-                        entry.time,
-                        level.label(),
-                        entry.message
-                    ))
-                    .child(text(entry.time).app_class(Some(SharedString::from(TIME))))
-                    .child(
-                        view()
-                            .app_class(Some(cn([LEVEL, level.classes()])))
-                            .child(pixel_icon_inline(
-                                level.icon(),
-                                PixelIconSize::Xs,
-                                PixelIconTone::Inherit,
-                            ))
-                            .child(text(level.label())),
-                    )
-                    .child(text(entry.message).app_class(Some(SharedString::from(MESSAGE))))
-                    .into_element();
-                list = list.child(if index < base {
-                    row
-                } else {
-                    printed_row(
-                        printer,
-                        (index - base) as u32,
-                        row,
-                        "font-mono text-xs font-bold",
-                    )
-                });
+                list = list.child(
+                    view()
+                        .app_class(Some(SharedString::from(ROW)))
+                        .role(AccessibilityRole::Text)
+                        .label(format!(
+                            "{} {} {}",
+                            entry.time,
+                            level.label(),
+                            entry.message
+                        ))
+                        .child(text(entry.time).app_class(Some(SharedString::from(TIME))))
+                        .child(
+                            view()
+                                .app_class(Some(cn([LEVEL, level.classes()])))
+                                .child(pixel_icon_inline(
+                                    level.icon(),
+                                    PixelIconSize::Xs,
+                                    PixelIconTone::Inherit,
+                                ))
+                                .child(text(level.label())),
+                        )
+                        .child(text(entry.message).app_class(Some(SharedString::from(MESSAGE)))),
+                );
             }
             list.into_element()
         }))

@@ -3,9 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::Printer;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::printed_row;
 
 const ROOT: &str = "flex w-full flex-col gap-3 border border-border bg-card \
     p-4 font-mono text-foreground";
@@ -80,38 +78,27 @@ pub struct BootSequenceProps {
 /// An ordered boot log with optional progress.
 #[component]
 pub fn BootSequence(props: BootSequenceProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let lines_prop = props.lines;
-    let printer = Printer::new();
-    effect(move || {
-        let count = lines_prop.get().len() as u32;
-        printer.print(count, true);
-    });
     view()
         .app_class(Some(SharedString::from(ROOT)))
         .role(AccessibilityRole::List)
         .optional_label(props.accessibility_label)
         .child(dynamic(move || {
             let mut content = view().gap_2();
-            for (index, line) in props.lines.get().into_iter().enumerate() {
+            for line in props.lines.get() {
                 let state = line.state;
-                let row = view()
-                    .app_class(Some(SharedString::from(LINE)))
-                    .role(AccessibilityRole::Text)
-                    .label(format!("{}: {}", line.label, line.message))
-                    .child(text(line.label).app_class(Some(SharedString::from(LABEL))))
-                    .child({
-                        let (name, tone) = state.icon();
-                        pixel_icon_inline(name, PixelIconSize::Xs, tone)
-                    })
-                    .child(text("········").app_class(Some(SharedString::from(DOTS))))
-                    .child(text(line.message).app_class(Some(cn([state.classes(), MESSAGE]))))
-                    .into_element();
-                content = content.child(printed_row(
-                    printer,
-                    index as u32,
-                    row,
-                    "font-mono text-xs font-bold",
-                ));
+                content = content.child(
+                    view()
+                        .app_class(Some(SharedString::from(LINE)))
+                        .role(AccessibilityRole::Text)
+                        .label(format!("{}: {}", line.label, line.message))
+                        .child(text(line.label).app_class(Some(SharedString::from(LABEL))))
+                        .child({
+                            let (name, tone) = state.icon();
+                            pixel_icon_inline(name, PixelIconSize::Xs, tone)
+                        })
+                        .child(text("········").app_class(Some(SharedString::from(DOTS))))
+                        .child(text(line.message).app_class(Some(cn([state.classes(), MESSAGE])))),
+                );
             }
             content.into_element()
         }))

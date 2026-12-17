@@ -12,9 +12,8 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::matrix::matrix_radio_well;
-use crate::ui::foundation::motion::{Printer, Refusal};
+use crate::ui::foundation::motion::Refusal;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::printed_row;
 use crate::ui::overlays::modal::OpenContext;
 
 const TRIGGER: &str = "flex w-full items-center justify-between gap-2 border \
@@ -414,25 +413,6 @@ pub fn SelectContent(
     let query = props.query;
     let default_query = props.default_query;
     let disabled = context.disabled;
-    let printer = Printer::new();
-    let print_context = context.clone();
-    let print_items = items;
-    let last_open = stored(false);
-    effect(move || {
-        let open = print_context.open.get();
-        let was = last_open.replace(open);
-        if open && !was {
-            let registered = print_context.registry.items.get();
-            let count = if registered.is_empty() {
-                print_items.get().len()
-            } else {
-                registered.len()
-            } as u32;
-            printer.print(count, true);
-        } else if !open {
-            printer.settle();
-        }
-    });
 
     let parts = view().child(props.children);
     view().children([
@@ -481,36 +461,19 @@ pub fn SelectContent(
             .render_item({
                 let context = context.clone();
                 move |entry: &SelectEntry| {
-                    let slot = {
-                        let registered = context.registry.items.get_untracked();
-                        if registered.is_empty() {
-                            items
-                                .get_untracked()
-                                .iter()
-                                .position(|item| item.value == entry.value)
-                                .unwrap_or(0)
-                        } else {
-                            registered
-                                .iter()
-                                .position(|item| item.value == entry.value)
-                                .unwrap_or(0)
-                        }
-                    } as u32;
-                    let content = if let Some(render) = render_item.get() {
-                        render
+                    if let Some(render) = render_item.get() {
+                        return render
                             .render(entry.value.clone(), entry.clone())
-                            .into_element()
-                    } else {
-                        let selected = context.current().as_deref() == Some(entry.value.as_str());
-                        view()
-                            .flex_row()
-                            .items_center()
-                            .gap_2()
-                            .child(matrix_radio_well(selected))
-                            .child(text(entry.title.clone()))
-                            .into_element()
-                    };
-                    printed_row(printer, slot, content, "font-mono text-xs font-bold")
+                            .into_element();
+                    }
+                    let selected = context.current().as_deref() == Some(entry.value.as_str());
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(matrix_radio_well(selected))
+                        .child(text(entry.title.clone()))
+                        .into_element()
                 }
             })
             .on_change({

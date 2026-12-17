@@ -7,14 +7,13 @@
 
 use nsh_core::prelude::*;
 
-#[cfg(test)]
-use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
-use crate::ui::foundation::print::printed_body;
 
 #[cfg(test)]
 use super::open::TRIGGER;
 use super::open::{OpenContext, close, trigger, trigger_button};
+#[cfg(test)]
+use crate::cn::cn;
 
 pub(crate) const OVERLAY: &str = "fixed inset-0 z-50 bg-muted-foreground/50";
 pub(crate) const CENTER: &str = "fixed inset-0 z-50 flex items-center justify-center p-4";
@@ -46,7 +45,7 @@ pub(crate) fn modal(
             let press = state.clone();
             nsh_base::dialog()
                 .role(role)
-                .animation(ModalAnimation::None)
+                .animation(ModalAnimation::Fade)
                 .label(move || title.get().unwrap_or_default())
                 .accessibility_description(move || description.get().unwrap_or_default())
                 .on_cancel(move || cancel.set(false))
@@ -166,9 +165,8 @@ pub fn DialogContent(props: DialogContentProps) -> impl IntoElement {
     modal(state, AccessibilityRole::Dialog, true, move || {
         let closer = closer.clone();
         view()
-            .test_id("dialog-panel")
             .app_class(Some(SharedString::from(CONTENT)))
-            .child(printed_body(props.children, "bg-popover"))
+            .child(props.children)
             .child(when(
                 move || props.show_close_button.get(),
                 move || close_button(closer.clone()),
@@ -212,7 +210,7 @@ pub fn DialogTitle(props: DialogTextProps) -> impl IntoElement {
     text(props.text).app_class(Some(SharedString::from(TITLE)))
 }
 
-/// Supporting text below a [{`Dialog`}].
+/// Supporting text below a [`DialogTitle`].
 #[component]
 pub fn DialogDescription(props: DialogTextProps) -> impl IntoElement {
     OpenContext::of("DialogDescription").register_description(move || Some(props.text.get()));
@@ -243,12 +241,6 @@ pub(crate) fn all_classes() -> SharedString {
         TITLE,
         DESCRIPTION,
         TRIGGER,
-        "flex flex-row items-start gap-1",
-        "text-sm leading-relaxed",
-        "invisible",
-        "bg-primary",
-        "text-primary-foreground",
-        "text-primary",
     ])
 }
 
