@@ -3,12 +3,12 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
-use crate::ui::foundation::motion::{WAVE_INTERVAL, motion_active};
+use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
 
 const SKELETON: &str = "relative flex flex-col overflow-hidden bg-muted font-mono \
     text-[8px] leading-[8px] text-muted-foreground select-none";
 const LINE: &str = "h-[8px] w-full shrink-0 overflow-hidden whitespace-nowrap";
-/// Dither density levels; the cycle steps one level per wave cadence and
+/// Dither density levels; the cycle steps one level per slow blink and
 /// rests on the dense frame under reduced motion.
 const LEVELS: [char; 4] = ['░', '▒', '▓', '▒'];
 const REST_PHASE: usize = 2;
@@ -24,7 +24,7 @@ pub struct SkeletonProps {
 
 /// A dither-filled loading block; size and shape it with the app's classes.
 ///
-/// The fill steps through shade densities on the wave cadence, never fades,
+/// The fill steps through shade densities one level per blink, never fades,
 /// and rests on its densest frame without a timer under reduced motion.
 #[component]
 pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
@@ -34,7 +34,7 @@ pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             phase.set(REST_PHASE);
             return;
         }
-        let task = set_interval(WAVE_INTERVAL, move || {
+        let task = set_interval(BLINK_INTERVAL, move || {
             phase.update(|value| *value = (*value + 1) % LEVELS.len());
         });
         cleanup(move || task.cancel());
