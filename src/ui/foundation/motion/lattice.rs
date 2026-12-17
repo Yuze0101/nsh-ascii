@@ -326,6 +326,133 @@ impl Receipt {
     }
 }
 
+/// Characters a typed readout advances per lattice tick.
+pub(crate) const TYPE_CHARS_PER_TICK: u32 = 3;
+
+/// A fixed-size row printer: one row lands on the first frame, one more per
+/// lattice tick, with the slow hard-cut cursor armed until the last tick.
+/// Reduced motion prints every row at once and starts no timer.
+#[derive(Clone, Copy)]
+pub(crate) struct Printer {
+    printed: Signal<u32>,
+    active: Signal<bool>,
+    total: Stored<u32>,
+    run: TickRun,
+    blink: Blink,
+}
+
+impl Printer {
+    /// A printer with nothing printed yet.
+    pub(crate) fn new() -> Self {
+        Self {
+            printed: signal(0),
+            active: signal(false),
+            total: stored(0),
+            run: TickRun::new(),
+            blink: Blink::new(),
+        }
+    }
+
+    /// Prints `total` rows, one per tick; calling again replaces the run.
+    pub(crate) fn print(&self, total: u32, animated: bool) {
+        self.run.stop();
+        self.blink.arm(false, animated);
+        self.total.replace(total);
+        if total == 0 {
+            self.printed.set(0);
+            self.active.set(false);
+            return;
+        }
+        let printed = self.printed;
+        let active = self.active;
+        let blink = self.blink;
+        self.run.play(animated, total, move |elapsed| {
+            printed.set((elapsed + 1).min(total));
+            let running = elapsed < total;
+            active.set(running);
+            blink.arm(running, animated);
+        });
+    }
+
+    /// How many rows are visible now; reading it subscribes the caller.
+    pub(crate) fn printed(&self) -> u32 {
+        self.printed.get()
+    }
+
+    /// Whether the hard-cut block cursor is lit right now.
+    pub(crate) fn cursor(&self) -> bool {
+        self.active.get() && self.blink.lit()
+    }
+
+    /// Snaps to the fully printed, inactive rest state.
+    pub(crate) fn settle(&self) {
+        self.run.stop();
+        self.blink.arm(false, false);
+        self.printed.set(self.total.get());
+        self.active.set(false);
+    }
+}
+
+/// A typed readout printer: `TYPE_CHARS_PER_TICK` characters per lattice
+/// tick behind the slow hard-cut cursor. Reduced motion shows the whole
+/// string and starts no timer.
+#[derive(Clone, Copy)]
+pub(crate) struct Typer {
+    shown: Signal<u32>,
+    active: Signal<bool>,
+    total: Stored<u32>,
+    run: TickRun,
+    blink: Blink,
+}
+
+impl Typer {
+    /// A typer resting at zero characters.
+    pub(crate) fn new() -> Self {
+        Self {
+            shown: signal(0),
+            active: signal(false),
+            total: stored(0),
+            run: TickRun::new(),
+            blink: Blink::new(),
+        }
+    }
+
+    /// Types a string of `len` characters; calling again replaces the run.
+    pub(crate) fn type_text(&self, len: u32, animated: bool) {
+        self.run.stop();
+        self.blink.arm(false, animated);
+        self.total.replace(len);
+        let ticks = len.div_ceil(TYPE_CHARS_PER_TICK);
+        let shown = self.shown;
+        let active = self.active;
+        let blink = self.blink;
+        self.run.play(animated, ticks, move |elapsed| {
+            shown.set((elapsed * TYPE_CHARS_PER_TICK).min(len));
+            let running = elapsed < ticks;
+            active.set(running);
+            blink.arm(running, animated);
+        });
+    }
+
+    /// How many characters are visible now; reading it subscribes.
+    pub(crate) fn shown(&self) -> u32 {
+        self.shown.get()
+    }
+
+    /// Whether typing is still under way; reading it subscribes.
+    pub(crate) fn typing(&self) -> bool {
+        self.active.get()
+    }
+
+    /// Shows the whole string at once, inactive.
+    pub(crate) fn settle(&self) {
+        self.run.stop();
+        self.blink.arm(false, false);
+        self.shown.set(self.total.get());
+        self.active.set(false);
+    }
+}
+
 /// A cell on a dot field, in whole columns and rows from its top-left.
 #[allow(dead_code, reason = "the wave propagation kernel for dot-field motion")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -473,6 +600,14 @@ mod tests {
         classes.push_str(NUDGE_RIGHT);
         let unknown = crate::cn::unknown_classes(&classes);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn typing_advances_three_characters_per_tick() {
+        assert_eq!(TYPE_CHARS_PER_TICK, 3);
+        assert_eq!(5_u32.div_ceil(TYPE_CHARS_PER_TICK), 2);
+        assert_eq!(6_u32.div_ceil(TYPE_CHARS_PER_TICK), 2);
+        assert_eq!(1_u32.div_ceil(TYPE_CHARS_PER_TICK), 1);
     }
 
     #[test]
