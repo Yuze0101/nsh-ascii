@@ -28,17 +28,28 @@ fn orientation_class(orientation: ButtonGroupOrientation) -> &'static str {
     }
 }
 
+/// Items keep all four borders and overlap the previous edge by one pixel,
+/// so a hovered, pressed or focused item raises its full frame over the seam
+/// instead of losing the shared side.
 pub(crate) fn joined_classes(orientation: ButtonGroupOrientation) -> &'static str {
     match orientation {
-        ButtonGroupOrientation::Horizontal => "border-l-0 first:border-l focus-visible:z-10",
-        ButtonGroupOrientation::Vertical => "border-t-0 first:border-t focus-visible:z-10",
+        ButtonGroupOrientation::Horizontal => {
+            "-ml-px first:ml-0 hover:z-10 active:z-10 focus-visible:z-10"
+        }
+        ButtonGroupOrientation::Vertical => {
+            "-mt-px first:mt-0 hover:z-10 active:z-10 focus-visible:z-10"
+        }
     }
 }
 
 pub(crate) fn input_joined_classes(orientation: ButtonGroupOrientation) -> &'static str {
     match orientation {
-        ButtonGroupOrientation::Horizontal => "flex-1 border-l-0 first:border-l focus-visible:z-10",
-        ButtonGroupOrientation::Vertical => "flex-1 border-t-0 first:border-t focus-visible:z-10",
+        ButtonGroupOrientation::Horizontal => {
+            "flex-1 -ml-px first:ml-0 focus-within:z-10 focus-visible:z-10"
+        }
+        ButtonGroupOrientation::Vertical => {
+            "flex-1 -mt-px first:mt-0 focus-within:z-10 focus-visible:z-10"
+        }
     }
 }
 
@@ -157,6 +168,24 @@ pub(crate) fn register(registry: &mut Registry) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn joined_items_keep_all_four_edges() {
+        for orientation in [
+            ButtonGroupOrientation::Horizontal,
+            ButtonGroupOrientation::Vertical,
+        ] {
+            for joined in [
+                joined_classes(orientation),
+                input_joined_classes(orientation),
+            ] {
+                assert!(!joined.contains("border-l-0"), "{joined}");
+                assert!(!joined.contains("border-t-0"), "{joined}");
+                assert!(joined.contains("first:ml-0") || joined.contains("first:mt-0"));
+                assert!(joined.contains("z-10"));
+            }
+        }
+    }
 
     #[test]
     fn every_class_is_known_to_nsh() {
