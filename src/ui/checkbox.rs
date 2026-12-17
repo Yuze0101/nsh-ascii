@@ -2,7 +2,8 @@
 
 use nsh_core::prelude::*;
 
-use crate::ui::foundation::matrix::{LedTone, pixel_well_3x3};
+use crate::ui::foundation::matrix::{BLOOM_TICKS, LedTone, checkbox_well, pixel_well_3x3};
+use crate::ui::foundation::motion::{TickRun, motion_active};
 
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground \
@@ -54,6 +55,17 @@ pub enum CheckboxEvent {
 pub fn Checkbox(props: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElement {
     let own = signal(props.default_checked.get_untracked());
     let shown = computed(move || props.checked.get().unwrap_or_else(|| own.get()));
+    let phase = signal(BLOOM_TICKS);
+    let run = TickRun::new();
+    let last = stored(shown.get_untracked());
+    effect(move || {
+        let value = shown.get();
+        if last.replace(value) != value {
+            run.play(motion_active(true), BLOOM_TICKS, move |elapsed| {
+                phase.set(elapsed);
+            });
+        }
+    });
     let label = props.label;
     view().optional_hint(props.accessibility_hint).child(
         nsh_base::checkbox()
@@ -85,18 +97,24 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElem
                 ))
             })
             .indicator(dynamic(move || {
+                let checked = shown.get();
+                let step = phase.get();
                 if props.indeterminate.get() {
                     pixel_well_3x3(
                         [false, false, false, true, true, true, false, false, false],
                         LedTone::Primary,
                     )
-                } else if shown.get() {
-                    pixel_well_3x3(
-                        [true, true, true, true, true, true, true, true, true],
-                        LedTone::Primary,
-                    )
+                } else if step < BLOOM_TICKS {
+                    pixel_well_3x3(checkbox_well(checked, step), LedTone::Primary)
                 } else {
-                    pixel_well_3x3([false; 9], LedTone::Foreground)
+                    pixel_well_3x3(
+                        checkbox_well(checked, BLOOM_TICKS),
+                        if checked {
+                            LedTone::Primary
+                        } else {
+                            LedTone::Foreground
+                        },
+                    )
                 }
             }))
             .child(dynamic(move || {

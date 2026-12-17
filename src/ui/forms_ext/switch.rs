@@ -1,17 +1,45 @@
-//! An ASCII switch on `nsh/base`'s behavior.
+//! A pixel switch on `nsh/base`'s behavior.
+//!
+//! The track is seven dot cells and the thumb is three of them. A change
+//! steps the thumb through the in-between detents on the lattice clock
+//! (on: 1, 2, 4; off: 2, 1, 0) with the accent on the moving cells, then
+//! settles on ink. `nsh/base` still owns press, keyboard, disabled and
+//! accessibility behavior; its own track and thumb are hidden.
 
 use nsh_core::prelude::*;
 
+use crate::cn::cn;
+use crate::ui::foundation::motion::{Rung, TickRun, motion_active};
+
 const ROOT: &str = "flex flex-row cursor-pointer items-center gap-3 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground disabled:opacity-40";
-const TRACK_MD: &str = "flex flex-row items-center h-6 w-11 shrink-0 border border-input \
-    bg-muted p-[3px] checked:border-primary checked:bg-primary";
-const THUMB_MD: &str =
-    "h-4 w-4 shrink-0 bg-foreground checked:translate-x-5 checked:bg-primary-foreground";
-const TRACK_SM: &str = "flex flex-row items-center h-5 w-9 shrink-0 border border-input \
-    bg-muted p-[3px] checked:border-primary checked:bg-primary";
-const THUMB_SM: &str =
-    "h-3 w-3 shrink-0 bg-foreground checked:translate-x-4 checked:bg-primary-foreground";
+const TRACK_MD: &str = "flex h-6 shrink-0 flex-row items-center gap-[1px] \
+    border border-border bg-card px-1.5";
+const TRACK_SM: &str = "flex h-5 shrink-0 flex-row items-center gap-[1px] \
+    border border-border bg-card px-1";
+const CELL_MD: &str = "size-1 shrink-0";
+const CELL_SM: &str = "size-[3px] shrink-0";
+const HIDDEN: &str = "hidden";
+const TRACK_CELLS: usize = 7;
+const THUMB_CELLS: usize = 3;
+/// Ticks the thumb takes to step between the end detents.
+const SWITCH_TICKS: u32 = 2;
+
+/// Where the three-cell thumb starts `phase` ticks into a change. On rests
+/// at cell 4, off at cell 0; the in-between detents are 1, 2 and 3.
+fn thumb_start(on: bool, phase: u32) -> usize {
+    if phase >= SWITCH_TICKS {
+        if on { TRACK_CELLS - THUMB_CELLS } else { 0 }
+    } else if on {
+        if phase == 0 { 1 } else { 2 }
+    } else {
+        match phase {
+            0 => 2,
+            1 => 1,
+            _ => 0,
+        }
+    }
+}
 
 /// Props for [`Switch`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -57,7 +85,19 @@ pub enum SwitchEvent {
 pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
     let own = signal(props.default_checked.get_untracked());
     let shown = computed(move || props.checked.get().unwrap_or_else(|| own.get()));
+    let phase = signal(SWITCH_TICKS);
+    let run = TickRun::new();
+    let last = stored(shown.get_untracked());
+    effect(move || {
+        let value = shown.get();
+        if last.replace(value) != value {
+            run.play(motion_active(true), SWITCH_TICKS, move |elapsed| {
+                phase.set(elapsed);
+            });
+        }
+    });
     let label = props.label;
+    let terminal = nsh_base::terminal::is_terminal();
     nsh_base::switch()
         .checked(move || shown.get())
         .disabled(props.disabled)
@@ -83,20 +123,37 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
                 }
             )))
         })
-        .track_class(move || {
-            Some(SharedString::from(if props.size.get() == SwitchSize::Sm {
-                TRACK_SM
+        .track_class(Some(SharedString::from(HIDDEN)))
+        .thumb_class(Some(SharedString::from(HIDDEN)))
+        .child(dynamic(move || {
+            if terminal {
+                return None;
+            }
+            let on = shown.get();
+            let step = phase.get();
+            let position = thumb_start(on, step);
+            let (track, cell) = if props.size.get() == SwitchSize::Sm {
+                (TRACK_SM, CELL_SM)
             } else {
-                TRACK_MD
-            }))
-        })
-        .thumb_class(move || {
-            Some(SharedString::from(if props.size.get() == SwitchSize::Sm {
-                THUMB_SM
-            } else {
-                THUMB_MD
-            }))
-        })
+                (TRACK_MD, CELL_MD)
+            };
+            let mut strip = view()
+                .accessibility_elements_hidden(true)
+                .app_class(Some(SharedString::from(track)));
+            for index in 0..TRACK_CELLS {
+                let rung = if index >= position && index < position + THUMB_CELLS {
+                    if step < SWITCH_TICKS {
+                        Rung::Hot
+                    } else {
+                        Rung::Lit
+                    }
+                } else {
+                    Rung::Rest
+                };
+                strip = strip.child(view().app_class(Some(cn([cell, rung.cell()]))));
+            }
+            Some(strip.into_element())
+        }))
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())
         }))
@@ -113,17 +170,32 @@ pub(crate) fn register(registry: &mut Registry) {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn every_class_is_known_to_nsh() {
-        let all = format!(
-            "{} {} {} {} {}",
-            super::ROOT,
-            super::TRACK_MD,
-            super::THUMB_MD,
-            super::TRACK_SM,
-            super::THUMB_SM
+        let mut all = format!(
+            "{ROOT} {TRACK_MD} {TRACK_SM} {CELL_MD} {CELL_SM} {HIDDEN} text-[11px] text-sm"
         );
+        for rung in [Rung::Hot, Rung::Lit, Rung::Cool, Rung::Rest] {
+            all.push(' ');
+            all.push_str(rung.cell());
+            all.push(' ');
+            all.push_str(rung.surface());
+            all.push(' ');
+            all.push_str(rung.ink());
+        }
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
+
+    #[test]
+    fn thumb_steps_through_the_detents() {
+        assert_eq!(thumb_start(true, 0), 1);
+        assert_eq!(thumb_start(true, 1), 2);
+        assert_eq!(thumb_start(true, 2), 4);
+        assert_eq!(thumb_start(false, 0), 2);
+        assert_eq!(thumb_start(false, 1), 1);
+        assert_eq!(thumb_start(false, 2), 0);
     }
 }

@@ -28,6 +28,42 @@ const WELL_ROW: &str = "flex flex-row gap-0.5";
 const WELL_PX: &str = "size-0.5 shrink-0";
 const WELL_DIM: &str = "bg-muted-foreground opacity-25";
 
+/// Ticks a control's 3×3 well takes to bloom to its new state.
+pub(crate) const BLOOM_TICKS: u32 = 2;
+
+/// No lit pixels.
+pub(crate) const WELL_NONE: [bool; 9] = [false; 9];
+/// The center pixel: the first frame of a bloom.
+pub(crate) const WELL_SEED: [bool; 9] =
+    [false, false, false, false, true, false, false, false, false];
+/// The cross well: a radio's settled mark and a checkbox's mid frame.
+pub(crate) const WELL_CROSS: [bool; 9] = [false, true, false, true, true, true, false, true, false];
+/// Every pixel lit.
+pub(crate) const WELL_FULL: [bool; 9] = [true; 9];
+
+/// The 3×3 frame of a checkbox `phase` ticks into a change.
+pub(crate) fn checkbox_well(checked: bool, phase: u32) -> [bool; 9] {
+    match (checked, phase) {
+        (true, 0) => WELL_SEED,
+        (true, 1) => WELL_CROSS,
+        (true, _) => WELL_FULL,
+        (false, 0) => WELL_CROSS,
+        (false, 1) => WELL_SEED,
+        (false, _) => WELL_NONE,
+    }
+}
+
+/// The 3×3 frame of a radio `phase` ticks into selection.
+pub(crate) fn radio_well(selected: bool, phase: u32) -> [bool; 9] {
+    if !selected {
+        WELL_NONE
+    } else if phase == 0 {
+        WELL_SEED
+    } else {
+        WELL_CROSS
+    }
+}
+
 /// Tone for a physical LED pixel or segment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[allow(dead_code)]

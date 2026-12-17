@@ -6,6 +6,7 @@ use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::motion::{Rung, TickRun, motion_active};
 
 /// The direction a tab list runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -22,16 +23,27 @@ pub enum TabsOrientation {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
 pub enum TabsListVariant {
-    /// Reverse video in a boxed track.
+    /// A boxed track.
     #[default]
     Boxed,
     /// An underline without a track.
     Line,
 }
 
+/// Cells in the rule under each tab.
+const TAB_CELLS: u32 = 6;
+/// Ticks the selected rule takes to ink from left to right.
+const TAB_SETTLE_TICKS: u32 = 3;
+const TAB_STRIP: &str = "flex w-full flex-row gap-[2px]";
+const TAB_CELL: &str = "h-1 w-2 shrink-0";
+const COLUMN: &str = "flex flex-col items-center gap-1";
+const LABEL_ROW: &str = "flex flex-row items-center gap-1.5";
+
 #[derive(Clone)]
 struct TabsContext {
     value: Memo<SharedString>,
+    previous: Signal<SharedString>,
+    phase: Signal<u32>,
     select: Rc<dyn Fn(SharedString)>,
     orientation: TabsOrientation,
 }
@@ -65,29 +77,20 @@ fn list_classes(variant: TabsListVariant, orientation: TabsOrientation) -> Share
 
 fn trigger_classes(variant: TabsListVariant, orientation: TabsOrientation) -> SharedString {
     cn([
-        "relative inline-flex h-8 flex-auto cursor-pointer items-center justify-center gap-2 \
-         overflow-hidden whitespace-nowrap rounded-none px-3 font-mono text-xs font-bold \
-         text-muted-foreground hover:text-foreground \
+        "relative inline-flex flex-auto cursor-pointer flex-col items-center justify-center \
+         gap-1 overflow-hidden whitespace-nowrap rounded-none px-3 py-1 font-mono \
+         text-xs font-bold text-muted-foreground hover:text-foreground selected:text-foreground \
          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring \
          disabled:pointer-events-none disabled:opacity-50",
         match orientation {
             TabsOrientation::Horizontal => "",
-            TabsOrientation::Vertical => "w-full justify-start",
+            TabsOrientation::Vertical => "w-full items-start",
         },
         match variant {
-            TabsListVariant::Boxed => {
-                "border border-transparent px-3 \
-                 selected:border-border selected:bg-accent selected:text-accent-foreground"
-            }
+            TabsListVariant::Boxed => "px-3",
             TabsListVariant::Line => match orientation {
-                TabsOrientation::Horizontal => {
-                    "border-b-2 border-transparent px-2 \
-                     selected:border-primary selected:text-foreground"
-                }
-                TabsOrientation::Vertical => {
-                    "border-l-2 border-transparent py-1.5 pl-3 pr-4 \
-                     selected:border-primary selected:text-foreground"
-                }
+                TabsOrientation::Horizontal => "px-2",
+                TabsOrientation::Vertical => "w-full items-start py-1.5 pl-3 pr-4",
             },
         },
     ])
@@ -121,9 +124,25 @@ pub enum TabsEvent {
 pub fn Tabs(props: TabsProps, cx: Scope<TabsEvent>) -> impl IntoElement {
     let own = signal(props.default_value.get_untracked());
     let value = computed(move || props.value.get().unwrap_or_else(|| own.get()));
+    let previous = signal(props.default_value.get_untracked());
+    let phase = signal(TAB_SETTLE_TICKS);
+    let run = TickRun::new();
+    let last = stored(value.get_untracked());
+    effect(move || {
+        let now = value.get();
+        let before = last.replace(now.clone());
+        if before != now {
+            previous.set(before);
+            run.play(motion_active(true), TAB_SETTLE_TICKS, move |elapsed| {
+                phase.set(elapsed);
+            });
+        }
+    });
     let orientation = props.orientation.get_untracked();
     provide_context(TabsContext {
         value,
+        previous,
+        phase,
         select: Rc::new(move |next: SharedString| {
             own.set(next.clone());
             cx.emit(TabsEvent::ValueChange(next));
@@ -197,6 +216,53 @@ pub fn TabsTrigger(props: TabsTriggerProps, _cx: Scope<NoEvent>) -> impl IntoEle
         })
     };
     let label = props.label;
+    let value = props.value;
+    let strip_tabs = tabs.clone();
+    let strip = dynamic(move || {
+        let own_value = value.get();
+        let state = strip_tabs.as_ref().map(|context| {
+            (
+                context.value.get(),
+                context.previous.get(),
+                context.phase.get(),
+            )
+        });
+        let mut row = view().app_class(Some(SharedString::from(TAB_STRIP)));
+        for cell in 0..TAB_CELLS {
+            let rung = match &state {
+                None => Rung::Rest,
+                Some((current, previous, phase)) => {
+                    let phase = *phase;
+                    if own_value.as_str() == current.as_str() {
+                        let drawn = if phase >= TAB_SETTLE_TICKS {
+                            TAB_CELLS
+                        } else {
+                            (phase + 1) * 2
+                        };
+                        if cell >= drawn {
+                            Rung::Rest
+                        } else if phase < TAB_SETTLE_TICKS && cell + 2 >= drawn {
+                            Rung::Hot
+                        } else {
+                            Rung::Lit
+                        }
+                    } else if own_value.as_str() == previous.as_str() && phase < 2 {
+                        Rung::Cool
+                    } else {
+                        Rung::Rest
+                    }
+                }
+            };
+            row = row.child(view().app_class(Some(cn([TAB_CELL, rung.cell()]))));
+        }
+        row.into_element()
+    });
+    let top = view()
+        .app_class(Some(SharedString::from(LABEL_ROW)))
+        .child(dynamic(move || {
+            label.get().map(|label| text(label).into_element())
+        }))
+        .child(props.children);
     nsh_base::tab()
         .selected(move || selected.get())
         .disabled(props.disabled)
@@ -207,10 +273,12 @@ pub fn TabsTrigger(props: TabsTriggerProps, _cx: Scope<NoEvent>) -> impl IntoEle
             }
         })
         .app_class(Some(trigger_classes(variant, orientation)))
-        .child(dynamic(move || {
-            label.get().map(|label| text(label).into_element())
-        }))
-        .child(props.children)
+        .child(
+            view()
+                .app_class(Some(SharedString::from(COLUMN)))
+                .child(top)
+                .child(strip),
+        )
 }
 
 /// Props for [`TabsContent`].
@@ -257,7 +325,13 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut classes = vec![SharedString::from("flex-1 outline-none")];
+        let mut classes = vec![
+            SharedString::from("flex-1 outline-none"),
+            SharedString::from(TAB_STRIP),
+            SharedString::from(TAB_CELL),
+            SharedString::from(COLUMN),
+            SharedString::from(LABEL_ROW),
+        ];
         for orientation in [TabsOrientation::Horizontal, TabsOrientation::Vertical] {
             classes.push(SharedString::from(root_classes(orientation)));
             for variant in [TabsListVariant::Boxed, TabsListVariant::Line] {

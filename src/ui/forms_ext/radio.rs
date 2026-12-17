@@ -5,7 +5,8 @@ use std::rc::Rc;
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-use crate::ui::foundation::matrix::{LedTone, pixel_well_3x3};
+use crate::ui::foundation::matrix::{BLOOM_TICKS, LedTone, pixel_well_3x3, radio_well};
+use crate::ui::foundation::motion::{TickRun, motion_active};
 
 const RADIO: &str = "flex cursor-pointer flex-row items-center gap-2.5 border-0 bg-transparent p-0 \
     font-mono text-sm font-bold text-foreground disabled:opacity-40";
@@ -132,6 +133,20 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
             )
         })
     };
+    let phase = signal(BLOOM_TICKS);
+    let run = TickRun::new();
+    let last = stored(selected.get_untracked());
+    effect(move || {
+        let now = selected.get();
+        if last.replace(now) != now {
+            if now {
+                run.play(motion_active(true), 1, move |elapsed| phase.set(elapsed));
+            } else {
+                run.stop();
+                phase.set(BLOOM_TICKS);
+            }
+        }
+    });
     let label = props.label;
     let select = {
         let group = group.clone();
@@ -170,14 +185,16 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
                             }))
                         })
                         .child(dynamic(move || {
-                            if selected.get() {
-                                pixel_well_3x3(
-                                    [false, true, false, true, true, true, false, true, false],
-                                    LedTone::Primary,
-                                )
-                            } else {
-                                pixel_well_3x3([false; 9], LedTone::Foreground)
-                            }
+                            let selected = selected.get();
+                            let step = phase.get();
+                            pixel_well_3x3(
+                                radio_well(selected, step),
+                                if selected {
+                                    LedTone::Primary
+                                } else {
+                                    LedTone::Foreground
+                                },
+                            )
                         })),
                 )
                 .child(dynamic(move || {
