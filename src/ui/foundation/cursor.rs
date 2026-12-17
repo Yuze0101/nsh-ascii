@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+#[cfg(test)]
 use crate::cn::cn;
 use crate::ui::foundation::motion::{BLINK_INTERVAL, motion_active};
 
