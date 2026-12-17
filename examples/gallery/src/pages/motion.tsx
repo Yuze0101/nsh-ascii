@@ -1,5 +1,5 @@
 import { cleanup, reduceMotion, signal, Text, View, windowSize } from "nsh";
-import { Badge, Button } from "nsh-ascii";
+import { Badge, Button, DotDigits } from "nsh-ascii";
 import { Card, CodeLabel, Muted, Panel, Section } from "../ui";
 
 // Dot-field motion.
@@ -2564,723 +2564,453 @@ function LabButton(props: { label: string; onPress: () => void; class?: string }
   );
 }
 
-function MenuRows(props: { tone?: "hot" | "ink" | "dim" }) {
+const WELL_PATTERNS: Record<string, boolean[]> = {
+  none: [false, false, false, false, false, false, false, false, false],
+  seed: [false, false, false, false, true, false, false, false, false],
+  cross: [false, true, false, true, true, true, false, true, false],
+  full: [true, true, true, true, true, true, true, true, true],
+};
+
+function PixelWell(props: { pattern: "none" | "seed" | "cross" | "full"; hot?: boolean }) {
+  const pattern = WELL_PATTERNS[props.pattern];
+  const on = props.hot ? "bg-primary" : "bg-foreground";
   return (
-    <View class="flex-col p-1">
-      {DIR_ROWS.map((label) => (
-        <View
-          class={`px-2 py-1.5 font-mono text-xs font-bold ${
-            props.tone === "hot"
-              ? "bg-primary text-primary-foreground"
-              : props.tone === "dim"
-                ? "text-muted-foreground"
-                : "text-foreground"
-          }`}
-        >
-          <Text>{label}</Text>
+    <View class="flex flex-col gap-0.5">
+      {[0, 1, 2].map((row) => (
+        <View class="flex flex-row gap-0.5">
+          {[0, 1, 2].map((col) => (
+            <View
+              class={`size-0.5 ${pattern[row * 3 + col] ? on : "bg-border"}`}
+            />
+          ))}
         </View>
       ))}
     </View>
   );
 }
 
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeOutBack = (t: number) => {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-};
-
-function runTween(
-  from: number,
-  to: number,
-  duration: number,
-  ease: (t: number) => number,
-  set: (value: number) => void,
-  keep: (timer: Timer | null) => void,
-) {
-  let elapsed = 0;
-  const timer = setInterval(() => {
-    elapsed += 16;
-    const t = Math.min(1, elapsed / duration);
-    set(from + (to - from) * ease(t));
-    if (t >= 1) {
-      clearInterval(timer);
-      keep(null);
-    }
-  }, 16);
-  keep(timer);
-}
-
-function NaturalDirection() {
-  const menu = signal(false);
-  const menuT = signal(0);
-  const dialog = signal(false);
-  const dialogT = signal(0);
-  const reading = signal("042.7");
-  let menuTimer: Timer | null = null;
-  let dialogTimer: Timer | null = null;
-  cleanup(() => {
-    menuTimer = stop(menuTimer);
-    dialogTimer = stop(dialogTimer);
-  });
-  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-  const tween = (
-    current: () => number,
-    set: (value: number) => void,
-    target: number,
-    duration: number,
-    keep: (timer: Timer | null) => void,
-  ) => {
-    const from = current();
-    let elapsed = 0;
-    const timer = setInterval(() => {
-      elapsed += 16;
-      const t = Math.min(1, elapsed / duration);
-      set(from + (target - from) * easeOut(t));
-      if (t >= 1) {
-        clearInterval(timer);
-        keep(null);
-      }
-    }, 16);
-    keep(timer);
-  };
-  const toggleMenu = () => {
-    const next = !menu();
-    menu.set(next);
-    menuTimer = stop(menuTimer);
-    tween(menuT, menuT.set, next ? 1 : 0, 140, (timer) => {
-      menuTimer = timer;
-    });
-  };
-  const toggleDialog = () => {
-    const next = !dialog();
-    dialog.set(next);
-    dialogTimer = stop(dialogTimer);
-    tween(dialogT, dialogT.set, next ? 1 : 0, 160, (timer) => {
-      dialogTimer = timer;
-    });
-  };
-  const menuStyle = () => {
-    const t = menuT();
-    return {
-      opacity: t,
-      transform: `translateY(${-4 * (1 - t)}px) scale(${0.97 + 0.03 * t})`,
-      transformOrigin: "top left",
-    };
-  };
-  const backdropStyle = () => ({
-    opacity: dialogT(),
-  });
-  const panelStyle = () => {
-    const t = dialogT();
-    return {
-      opacity: t,
-      transform: `translateY(${8 * (1 - t)}px) scale(${0.96 + 0.04 * t})`,
-    };
-  };
+function DitherVeil(props: { level: number; rows: number; cols: number }) {
+  if (props.level <= 0) {
+    return null;
+  }
+  const glyph = props.level >= 3 ? "▓" : props.level === 2 ? "▒" : "░";
+  const line = glyph.repeat(props.cols);
   return (
-    <Panel title="Natural" class="min-w-[280px] flex-1">
-      <View class="gap-4">
-        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
-          <View class="flex-row flex-wrap items-center gap-2">
-            <LabButton label="Menu ▾" onPress={toggleMenu} />
-            <LabButton label="Dialog" onPress={toggleDialog} />
-            <LabButton
-              label="Value"
-              onPress={() => reading.set(reading() === "042.7" ? "071.3" : "042.7")}
-            />
-          </View>
-          <View class="mt-4 flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
-            <Text class="font-mono text-sm font-bold tabular-nums text-foreground">
-              {reading()}
-            </Text>
-          </View>
-          <View
-            class={`absolute left-4 top-12 w-36 border border-border bg-popover ${
-              menu() ? "" : "pointer-events-none"
-            }`}
-            style={menuStyle()}
-          >
-            <MenuRows tone="ink" />
-          </View>
-          <View class={`absolute inset-0 ${dialog() ? "" : "pointer-events-none"}`}>
-            <View
-              class="absolute inset-0 bg-muted-foreground/50"
-              style={backdropStyle()}
-              onPress={() => {
-                if (dialog()) toggleDialog();
-              }}
-            />
-            <View class="absolute inset-0 flex items-center justify-center">
-              <View
-                class={`w-[200px] gap-3 border border-border bg-card p-3 ${
-                  dialog() ? "" : "pointer-events-none"
-                }`}
-                style={panelStyle()}
-              >
-                <Text class="font-mono text-xs font-bold text-foreground">
-                  Deploy release?
-                </Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">
-                  It comes from its button, with a quiet backdrop.
-                </Text>
-                <LabButton label="Close" onPress={() => { if (dialog()) toggleDialog(); }} />
-              </View>
-            </View>
-          </View>
-        </View>
-        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          Menus ease out from their button, windows settle in, the backdrop just dims. Closest to common apps.
+    <View class="pointer-events-none absolute inset-0 flex-col overflow-hidden">
+      {Array.from({ length: props.rows }, () => (
+        <Text class="whitespace-nowrap font-mono text-[8px] leading-[8px] text-muted-foreground">
+          {line}
         </Text>
-      </View>
-    </Panel>
+      ))}
+    </View>
   );
 }
 
-function SlideDirection() {
-  const menu = signal(false);
-  const menuT = signal(0);
-  const dialog = signal(false);
-  const dialogT = signal(0);
-  const backT = signal(0);
-  const reading = signal("042.7");
-  const previous = signal("042.7");
-  const numT = signal(1);
-  let menuTimer: Timer | null = null;
-  let dialogTimer: Timer | null = null;
-  let backTimer: Timer | null = null;
-  let numTimer: Timer | null = null;
-  cleanup(() => {
-    menuTimer = stop(menuTimer);
-    dialogTimer = stop(dialogTimer);
-    backTimer = stop(backTimer);
-    numTimer = stop(numTimer);
-  });
-  const toggleMenu = () => {
-    const next = !menu();
-    menu.set(next);
-    menuTimer = stop(menuTimer);
-    runTween(menuT(), next ? 1 : 0, 180, easeOutCubic, menuT.set, (timer) => {
-      menuTimer = timer;
-    });
-  };
-  const toggleDialog = () => {
-    const next = !dialog();
-    dialog.set(next);
-    dialogTimer = stop(dialogTimer);
-    backTimer = stop(backTimer);
-    runTween(dialogT(), next ? 1 : 0, 200, easeOutCubic, dialogT.set, (timer) => {
-      dialogTimer = timer;
-    });
-    runTween(backT(), next ? 1 : 0, 180, easeOutCubic, backT.set, (timer) => {
-      backTimer = timer;
-    });
-  };
-  const changeValue = () => {
-    previous.set(reading());
-    reading.set(reading() === "042.7" ? "071.3" : "042.7");
-    numT.set(0);
-    numTimer = stop(numTimer);
-    runTween(0, 1, 180, easeOutCubic, numT.set, (timer) => {
-      numTimer = timer;
-    });
-  };
-  const menuStyle = () => ({
-    opacity: clamp(menuT(), 0, 1),
-    transform: `translateY(${-8 * (1 - menuT())}px)`,
-    transformOrigin: "top left",
-  });
-  const backdropStyle = () => ({ opacity: clamp(backT(), 0, 1) });
-  const panelStyle = () => ({
-    opacity: clamp(dialogT(), 0, 1),
-    transform: `translateY(${24 * (1 - dialogT())}px)`,
-  });
+function DitherField(props: { level: number }) {
   return (
-    <Panel title="Slide" class="min-w-[280px] flex-1">
-      <View class="gap-4">
-        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
-          <View class="flex-row flex-wrap items-center gap-2">
-            <LabButton label="Menu ▾" onPress={toggleMenu} />
-            <LabButton label="Dialog" onPress={toggleDialog} />
-            <LabButton label="Value" onPress={changeValue} />
-          </View>
-          <View class="mt-4 flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
-            <View class="relative h-5 w-20 overflow-hidden">
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{
-                  opacity: clamp(1 - numT(), 0, 1),
-                  transform: `translateY(${-10 * numT()}px)`,
-                }}
-              >
-                {previous()}
-              </Text>
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{
-                  opacity: clamp(numT(), 0, 1),
-                  transform: `translateY(${10 * (1 - numT())}px)`,
-                }}
-              >
-                {reading()}
-              </Text>
-            </View>
-          </View>
-          <View
-            class={`absolute left-4 top-12 w-36 border border-border bg-popover ${
-              menu() ? "" : "pointer-events-none"
-            }`}
-            style={menuStyle()}
-          >
-            <MenuRows tone="ink" />
-          </View>
-          <View class={`absolute inset-0 ${dialog() ? "" : "pointer-events-none"}`}>
+    <View class="absolute inset-0 flex-col">
+      {Array.from({ length: 20 }, (_, y) => (
+        <View class="flex-1 flex-row">
+          {Array.from({ length: 28 }, (_, x) => (
             <View
-              class="absolute inset-0 bg-muted-foreground/50"
-              style={backdropStyle()}
-              onPress={() => {
-                if (dialog()) toggleDialog();
-              }}
+              class={`flex-1 ${
+                (x * 5 + y * 11) % 16 < props.level * 4
+                  ? "bg-muted-foreground"
+                  : "bg-transparent"
+              }`}
             />
-            <View class="absolute inset-0 flex items-center justify-center">
-              <View
-                class={`w-[200px] gap-3 border border-border bg-card p-3 ${
-                  dialog() ? "" : "pointer-events-none"
-                }`}
-                style={panelStyle()}
-              >
-                <Text class="font-mono text-xs font-bold text-foreground">
-                  Deploy release?
-                </Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">
-                  Down from its button, up from below.
-                </Text>
-                <LabButton
-                  label="Close"
-                  onPress={() => {
-                    if (dialog()) toggleDialog();
-                  }}
-                />
-              </View>
-            </View>
-          </View>
+          ))}
         </View>
-        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          Menus drop from their button, windows rise from below, numbers slide up. Direction does the talking.
-        </Text>
-      </View>
-    </Panel>
+      ))}
+    </View>
   );
 }
 
-function FadeDirection() {
+function TeletypeDirection() {
   const menu = signal(false);
-  const menuT = signal(0);
+  const menuPrint = signal(99);
   const dialog = signal(false);
-  const dialogT = signal(0);
+  const dialogPrint = signal(99);
   const reading = signal("042.7");
-  const previous = signal("042.7");
-  const numT = signal(1);
+  const shown = signal(5);
   let menuTimer: Timer | null = null;
   let dialogTimer: Timer | null = null;
-  let numTimer: Timer | null = null;
+  let typeTimer: Timer | null = null;
   cleanup(() => {
     menuTimer = stop(menuTimer);
     dialogTimer = stop(dialogTimer);
-    numTimer = stop(numTimer);
-  });
-  const toggleMenu = () => {
-    const next = !menu();
-    menu.set(next);
-    menuTimer = stop(menuTimer);
-    runTween(menuT(), next ? 1 : 0, 170, easeOutCubic, menuT.set, (timer) => {
-      menuTimer = timer;
-    });
-  };
-  const toggleDialog = () => {
-    const next = !dialog();
-    dialog.set(next);
-    dialogTimer = stop(dialogTimer);
-    runTween(dialogT(), next ? 1 : 0, 180, easeOutCubic, dialogT.set, (timer) => {
-      dialogTimer = timer;
-    });
-  };
-  const changeValue = () => {
-    previous.set(reading());
-    reading.set(reading() === "042.7" ? "071.3" : "042.7");
-    numT.set(0);
-    numTimer = stop(numTimer);
-    runTween(0, 1, 160, easeOutCubic, numT.set, (timer) => {
-      numTimer = timer;
-    });
-  };
-  return (
-    <Panel title="Fade" class="min-w-[280px] flex-1">
-      <View class="gap-4">
-        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
-          <View class="flex-row flex-wrap items-center gap-2">
-            <LabButton label="Menu ▾" onPress={toggleMenu} />
-            <LabButton label="Dialog" onPress={toggleDialog} />
-            <LabButton label="Value" onPress={changeValue} />
-          </View>
-          <View class="mt-4 flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
-            <View class="relative h-5 w-20 overflow-hidden">
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{ opacity: clamp(1 - numT(), 0, 1) }}
-              >
-                {previous()}
-              </Text>
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{ opacity: clamp(numT(), 0, 1) }}
-              >
-                {reading()}
-              </Text>
-            </View>
-          </View>
-          <View
-            class={`absolute left-4 top-12 w-36 border border-border bg-popover ${
-              menu() ? "" : "pointer-events-none"
-            }`}
-            style={{ opacity: clamp(menuT(), 0, 1) }}
-          >
-            <MenuRows tone="ink" />
-          </View>
-          <View class={`absolute inset-0 ${dialog() ? "" : "pointer-events-none"}`}>
-            <View
-              class="absolute inset-0 bg-muted-foreground/50"
-              style={{ opacity: clamp(dialogT(), 0, 1) }}
-              onPress={() => {
-                if (dialog()) toggleDialog();
-              }}
-            />
-            <View class="absolute inset-0 flex items-center justify-center">
-              <View
-                class={`w-[200px] gap-3 border border-border bg-card p-3 ${
-                  dialog() ? "" : "pointer-events-none"
-                }`}
-                style={{ opacity: clamp(dialogT(), 0, 1) }}
-              >
-                <Text class="font-mono text-xs font-bold text-foreground">
-                  Deploy release?
-                </Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">
-                  Only the light changes here.
-                </Text>
-                <LabButton
-                  label="Close"
-                  onPress={() => {
-                    if (dialog()) toggleDialog();
-                  }}
-                />
-              </View>
-            </View>
-          </View>
-        </View>
-        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          Everything fades in place; nothing moves or scales. Quiet and familiar.
-        </Text>
-      </View>
-    </Panel>
-  );
-}
-
-function BounceDirection() {
-  const menu = signal(false);
-  const menuT = signal(0);
-  const dialog = signal(false);
-  const dialogT = signal(0);
-  const backT = signal(0);
-  const reading = signal("042.7");
-  const previous = signal("042.7");
-  const numT = signal(1);
-  let menuTimer: Timer | null = null;
-  let dialogTimer: Timer | null = null;
-  let backTimer: Timer | null = null;
-  let numTimer: Timer | null = null;
-  cleanup(() => {
-    menuTimer = stop(menuTimer);
-    dialogTimer = stop(dialogTimer);
-    backTimer = stop(backTimer);
-    numTimer = stop(numTimer);
-  });
-  const toggleMenu = () => {
-    const next = !menu();
-    menu.set(next);
-    menuTimer = stop(menuTimer);
-    runTween(menuT(), next ? 1 : 0, 260, easeOutBack, menuT.set, (timer) => {
-      menuTimer = timer;
-    });
-  };
-  const toggleDialog = () => {
-    const next = !dialog();
-    dialog.set(next);
-    dialogTimer = stop(dialogTimer);
-    backTimer = stop(backTimer);
-    runTween(dialogT(), next ? 1 : 0, 240, easeOutBack, dialogT.set, (timer) => {
-      dialogTimer = timer;
-    });
-    runTween(backT(), next ? 1 : 0, 180, easeOutCubic, backT.set, (timer) => {
-      backTimer = timer;
-    });
-  };
-  const changeValue = () => {
-    previous.set(reading());
-    reading.set(reading() === "042.7" ? "071.3" : "042.7");
-    numT.set(0);
-    numTimer = stop(numTimer);
-    runTween(0, 1, 240, easeOutBack, numT.set, (timer) => {
-      numTimer = timer;
-    });
-  };
-  const menuStyle = () => {
-    const t = menuT();
-    return {
-      opacity: clamp(t, 0, 1),
-      transform: `translateY(${-8 * (1 - t)}px) scale(${0.82 + 0.18 * t})`,
-      transformOrigin: "top left",
-    };
-  };
-  const panelStyle = () => {
-    const t = dialogT();
-    return {
-      opacity: clamp(t, 0, 1),
-      transform: `translateY(${16 * (1 - t)}px) scale(${0.86 + 0.14 * t})`,
-    };
-  };
-  return (
-    <Panel title="Bounce" class="min-w-[280px] flex-1">
-      <View class="gap-4">
-        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
-          <View class="flex-row flex-wrap items-center gap-2">
-            <LabButton label="Menu ▾" onPress={toggleMenu} />
-            <LabButton label="Dialog" onPress={toggleDialog} />
-            <LabButton label="Value" onPress={changeValue} />
-          </View>
-          <View class="mt-4 flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
-            <View class="relative h-5 w-20 overflow-hidden">
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{
-                  opacity: clamp(1 - numT(), 0, 1),
-                  transform: `scale(${1 - 0.1 * numT()})`,
-                }}
-              >
-                {previous()}
-              </Text>
-              <Text
-                class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground"
-                style={{
-                  opacity: clamp(numT(), 0, 1),
-                  transform: `scale(${0.72 + 0.28 * numT()})`,
-                }}
-              >
-                {reading()}
-              </Text>
-            </View>
-          </View>
-          <View
-            class={`absolute left-4 top-12 w-36 border border-border bg-popover ${
-              menu() ? "" : "pointer-events-none"
-            }`}
-            style={menuStyle()}
-          >
-            <MenuRows tone="ink" />
-          </View>
-          <View class={`absolute inset-0 ${dialog() ? "" : "pointer-events-none"}`}>
-            <View
-              class="absolute inset-0 bg-muted-foreground/50"
-              style={{ opacity: clamp(backT(), 0, 1) }}
-              onPress={() => {
-                if (dialog()) toggleDialog();
-              }}
-            />
-            <View class="absolute inset-0 flex items-center justify-center">
-              <View
-                class={`w-[200px] gap-3 border border-border bg-card p-3 ${
-                  dialog() ? "" : "pointer-events-none"
-                }`}
-                style={panelStyle()}
-              >
-                <Text class="font-mono text-xs font-bold text-foreground">
-                  Deploy release?
-                </Text>
-                <Text class="font-mono text-[11px] text-muted-foreground">
-                  A springy pop, then it settles.
-                </Text>
-                <LabButton
-                  label="Close"
-                  onPress={() => {
-                    if (dialog()) toggleDialog();
-                  }}
-                />
-              </View>
-            </View>
-          </View>
-        </View>
-        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          Menus pop from their button, windows spring in, numbers bounce to the new value. Playful but short.
-        </Text>
-      </View>
-    </Panel>
-  );
-}
-
-function CascadeDirection() {
-  const menu = signal(false);
-  const menuT = signal(0);
-  const dialog = signal(false);
-  const dialogT = signal(0);
-  const reading = signal("042.7");
-  const previous = signal("042.7");
-  const numStep = signal(5);
-  let menuTimer: Timer | null = null;
-  let dialogTimer: Timer | null = null;
-  let numTimer: Timer | null = null;
-  cleanup(() => {
-    menuTimer = stop(menuTimer);
-    dialogTimer = stop(dialogTimer);
-    numTimer = stop(numTimer);
+    typeTimer = stop(typeTimer);
   });
   const toggleMenu = () => {
     if (menu()) {
       menu.set(false);
       menuTimer = stop(menuTimer);
-      menuT.set(0);
+      menuPrint.set(99);
       return;
     }
     menu.set(true);
-    menuTimer = stop(menuTimer);
-    menuT.set(0);
-    runTween(0, 1, 280, easeOutCubic, menuT.set, (timer) => {
-      menuTimer = timer;
+    menuPrint.set(0);
+    menuTimer = stepper(() => {
+      menuPrint.update((value) => value + 1);
+      if (menuPrint() >= 3) {
+        menuPrint.set(99);
+        menuTimer = null;
+        return true;
+      }
+      return false;
     });
   };
   const toggleDialog = () => {
     if (dialog()) {
       dialog.set(false);
       dialogTimer = stop(dialogTimer);
-      dialogT.set(0);
+      dialogPrint.set(99);
       return;
     }
     dialog.set(true);
-    dialogTimer = stop(dialogTimer);
-    dialogT.set(0);
-    runTween(0, 1, 320, easeOutCubic, dialogT.set, (timer) => {
-      dialogTimer = timer;
-    });
-  };
-  const changeValue = () => {
-    const next = reading() === "042.7" ? "071.3" : "042.7";
-    previous.set(reading());
-    reading.set(next);
-    numTimer = stop(numTimer);
-    numStep.set(0);
-    numTimer = stepper(() => {
-      numStep.update((value) => value + 1);
-      if (numStep() >= 5) {
-        numStep.set(5);
-        numTimer = null;
+    dialogPrint.set(0);
+    dialogTimer = stepper(() => {
+      dialogPrint.update((value) => value + 1);
+      if (dialogPrint() >= 2) {
+        dialogPrint.set(99);
+        dialogTimer = null;
         return true;
       }
       return false;
     });
   };
-  const rowProgress = (index: number) =>
-    clamp((menuT() - index * 0.16) / 0.5, 0, 1);
-  const lineProgress = (index: number) =>
-    clamp((dialogT() - index * 0.17) / 0.45, 0, 1);
-  const shownValue = () => {
-    const old = previous();
-    const now = reading();
-    const step = numStep();
-    return Array.from(now)
-      .map((ch, index) => (index < step ? ch : (old[index] ?? ch)))
-      .join("");
+  const typeValue = () => {
+    const next = reading() === "042.7" ? "071.3" : "042.7";
+    reading.set(next);
+    shown.set(0);
+    typeTimer = stop(typeTimer);
+    typeTimer = stepper(() => {
+      shown.update((value) => Math.min(next.length, value + 3));
+      if (shown() >= next.length) {
+        typeTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const menuCount = () => (menuPrint() === 99 ? 3 : menuPrint() + 1);
+  const dialogCount = () => (dialogPrint() === 99 ? 2 : dialogPrint() + 1);
+  const lines = ["Deploy release?", "3 files changed"];
+  return (
+    <Panel title="Teletype" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
+          <View class="flex-row flex-wrap items-center gap-2">
+            <LabButton label="> MENU" onPress={toggleMenu} />
+            <LabButton label="> DIALOG" onPress={toggleDialog} />
+            <LabButton label="> VALUE" onPress={typeValue} />
+          </View>
+          <View class="mt-4 flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
+            <View class="flex-row items-center">
+              <Text class="font-mono text-sm font-bold tabular-nums text-foreground">
+                {reading().slice(0, shown())}
+              </Text>
+              {shown() < reading().length ? <Text class="font-mono text-sm font-bold text-primary">█</Text> : null}
+            </View>
+          </View>
+          {menu() ? (
+            <View class="absolute left-4 top-12 w-40 border border-border bg-popover">
+              <View class="border-b border-border px-2 py-1 font-mono text-[10px] font-bold text-muted-foreground">
+                <Text>:: MENU</Text>
+              </View>
+              <View class="flex-col py-1">
+                {DIR_ROWS.map((label, index) =>
+                  index < menuCount() ? (
+                    <View class="flex-row items-center px-2 py-1 font-mono text-xs font-bold text-foreground">
+                      <Text>{`> ${label}`}</Text>
+                      {menuPrint() !== 99 && index === menuPrint() ? (
+                        <Text class="text-primary">█</Text>
+                      ) : null}
+                    </View>
+                  ) : null,
+                )}
+              </View>
+            </View>
+          ) : null}
+          {dialog() ? (
+            <View class="absolute inset-0 flex items-center justify-center bg-muted-foreground/50">
+              <View class="w-[210px] border border-border bg-card">
+                <View class="border-b border-border px-3 py-1.5 font-mono text-[10px] font-bold text-muted-foreground">
+                  <Text>:: DEPLOY</Text>
+                </View>
+                <View class="gap-1.5 p-3 font-mono text-xs font-bold text-foreground">
+                  {lines.map((line, index) =>
+                    index < dialogCount() ? (
+                      <View class="flex-row items-center">
+                        <Text>{`> ${line}`}</Text>
+                        {dialogPrint() !== 99 && index === dialogPrint() ? (
+                          <Text class="text-primary">█</Text>
+                        ) : null}
+                      </View>
+                    ) : null,
+                  )}
+                  {dialogPrint() === 99 ? (
+                    <View class="pt-1">
+                      <LabButton label="Close" onPress={() => toggleDialog()} />
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </View>
+        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
+          Frames land at once, then lines print in behind a block cursor. Terminal paper for the whole UI.
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+function GlyphDirection() {
+  const menu = signal(false);
+  const menuScan = signal(99);
+  const dialog = signal(false);
+  const dither = signal(0);
+  const reading = signal("042.7");
+  let menuTimer: Timer | null = null;
+  let dialogTimer: Timer | null = null;
+  cleanup(() => {
+    menuTimer = stop(menuTimer);
+    dialogTimer = stop(dialogTimer);
+  });
+  const toggleMenu = () => {
+    if (menu()) {
+      menu.set(false);
+      menuTimer = stop(menuTimer);
+      menuScan.set(99);
+      return;
+    }
+    menu.set(true);
+    menuScan.set(0);
+    menuTimer = stepper(() => {
+      menuScan.update((value) => value + 1);
+      if (menuScan() >= 3) {
+        menuScan.set(99);
+        menuTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const toggleDialog = () => {
+    if (dialog()) {
+      dialog.set(false);
+      dialogTimer = stop(dialogTimer);
+      dither.set(0);
+      return;
+    }
+    dialog.set(true);
+    dither.set(1);
+    dialogTimer = stepper(() => {
+      dither.update((value) => Math.min(4, value + 1));
+      if (dither() >= 4) {
+        dialogTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const rowWell = (index: number): { pattern: "none" | "seed" | "cross" | "full"; hot: boolean } => {
+    if (menuScan() === 99 || index < menuScan()) {
+      return { pattern: "full", hot: false };
+    }
+    if (index === menuScan()) {
+      return { pattern: "cross", hot: true };
+    }
+    return { pattern: "none", hot: false };
   };
   return (
-    <Panel title="Cascade" class="min-w-[280px] flex-1">
+    <Panel title="Glyph" class="min-w-[280px] flex-1">
       <View class="gap-4">
         <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
           <View class="flex-row flex-wrap items-center gap-2">
             <LabButton label="Menu ▾" onPress={toggleMenu} />
             <LabButton label="Dialog" onPress={toggleDialog} />
-            <LabButton label="Value" onPress={changeValue} />
+            <LabButton label="Value" onPress={() => reading.set(reading() === "042.7" ? "071.3" : "042.7")} />
+          </View>
+          <View class="mt-4 flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
+            <DotDigits value={reading()} style="led" size="sm" />
+          </View>
+          {menu() ? (
+            <View class="absolute left-4 top-12 w-40 border border-border bg-popover">
+              <View class="border-b border-border px-2 py-1 font-mono text-[10px] font-bold text-muted-foreground">
+                <Text>:: MENU</Text>
+              </View>
+              <View class="flex-col p-1">
+                {DIR_ROWS.map((label, index) => {
+                  const well = rowWell(index);
+                  return (
+                    <View class="flex-row items-center gap-2 px-1.5 py-1.5">
+                      <PixelWell pattern={well.pattern} hot={well.hot} />
+                      <Text
+                        class={`font-mono text-xs font-bold ${
+                          well.pattern === "none" ? "text-muted-foreground" : "text-foreground"
+                        }`}
+                      >
+                        {label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+          {dialog() ? (
+            <View class="absolute inset-0">
+              <DitherField level={dither()} />
+              <View class="absolute inset-0 z-20 flex items-center justify-center">
+                <View class="w-[210px] border border-border bg-card">
+                  <View class="border-b border-border px-3 py-1.5 font-mono text-[10px] font-bold text-muted-foreground">
+                    <Text>:: DEPLOY</Text>
+                  </View>
+                  <View class="gap-3 p-3">
+                    <Text class="font-mono text-xs font-bold text-foreground">Deploy release?</Text>
+                    <Text class="font-mono text-[11px] text-muted-foreground">The scrim is a dot field.</Text>
+                    <LabButton label="Close" onPress={() => toggleDialog()} />
+                  </View>
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </View>
+        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
+          Wells fill dot by dot, the scrim is a dot field, and the readout scrambles with its write head.
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+function glowRowClass(age: number) {
+  if (age < 0 || age >= 5) return "bg-transparent text-foreground";
+  if (age === 0) return "bg-primary text-primary-foreground";
+  if (age <= 2) return "bg-foreground text-background";
+  return "bg-muted text-foreground";
+}
+
+function AfterglowDirection() {
+  const menu = signal(false);
+  const menuWave = signal(99);
+  const dialog = signal(false);
+  const dialogAge = signal(99);
+  const reading = signal("042.7");
+  const valueAge = signal(99);
+  let menuTimer: Timer | null = null;
+  let dialogTimer: Timer | null = null;
+  let valueTimer: Timer | null = null;
+  cleanup(() => {
+    menuTimer = stop(menuTimer);
+    dialogTimer = stop(dialogTimer);
+    valueTimer = stop(valueTimer);
+  });
+  const toggleMenu = () => {
+    if (menu()) {
+      menu.set(false);
+      menuTimer = stop(menuTimer);
+      menuWave.set(99);
+      return;
+    }
+    menu.set(true);
+    menuWave.set(0);
+    menuTimer = stepper(() => {
+      menuWave.update((value) => value + 1);
+      if (menuWave() >= 7) {
+        menuWave.set(99);
+        menuTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const toggleDialog = () => {
+    if (dialog()) {
+      dialog.set(false);
+      dialogTimer = stop(dialogTimer);
+      dialogAge.set(99);
+      return;
+    }
+    dialog.set(true);
+    dialogAge.set(0);
+    dialogTimer = stepper(() => {
+      dialogAge.update((value) => value + 1);
+      if (dialogAge() >= 5) {
+        dialogAge.set(99);
+        dialogTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const pulseValue = () => {
+    reading.set(reading() === "042.7" ? "071.3" : "042.7");
+    valueAge.set(0);
+    valueTimer = stop(valueTimer);
+    valueTimer = stepper(() => {
+      valueAge.update((value) => value + 1);
+      if (valueAge() >= 5) {
+        valueAge.set(99);
+        valueTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  return (
+    <Panel title="Afterglow" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
+          <View class="flex-row flex-wrap items-center gap-2">
+            <LabButton label="Menu ▾" onPress={toggleMenu} />
+            <LabButton label="Dialog" onPress={toggleDialog} />
+            <LabButton label="Value" onPress={pulseValue} />
           </View>
           <View class="mt-4 flex-row items-center gap-2">
             <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
             <Text
-              class={`font-mono text-sm font-bold tabular-nums ${
-                numStep() < 5 ? "text-primary" : "text-foreground"
-              }`}
+              class={`px-1 font-mono text-sm font-bold tabular-nums ${glowRowClass(valueAge())}`}
             >
-              {shownValue()}
+              {reading()}
             </Text>
           </View>
           {menu() ? (
-            <View
-              class="absolute left-4 top-12 w-36 border border-border bg-popover p-1"
-              style={{ opacity: clamp(menuT() * 4, 0, 1) }}
-            >
-              {DIR_ROWS.map((label, index) => {
-                const local = rowProgress(index);
-                return (
-                  <View
-                    class="px-2 py-1.5 font-mono text-xs font-bold text-foreground"
-                    style={{
-                      opacity: local,
-                      transform: `translateY(${6 * (1 - local)}px)`,
-                    }}
-                  >
-                    <Text>{label}</Text>
-                  </View>
-                );
-              })}
+            <View class="absolute left-4 top-12 w-40 border border-border bg-popover py-1">
+              <View class="px-2 pb-1 font-mono text-[10px] font-bold text-muted-foreground">
+                <Text>:: MENU</Text>
+              </View>
+              {DIR_ROWS.map((label, index) => (
+                <View
+                  class={`px-2 py-1.5 font-mono text-xs font-bold ${glowRowClass(
+                    menuWave() === 99 ? 99 : menuWave() - index,
+                  )}`}
+                >
+                  <Text>{label}</Text>
+                </View>
+              ))}
             </View>
           ) : null}
           {dialog() ? (
-            <View class="absolute inset-0 flex items-center justify-center">
-              <View
-                class="absolute inset-0 bg-muted-foreground/50"
-                style={{ opacity: clamp(dialogT(), 0, 1) }}
-                onPress={() => toggleDialog()}
-              />
-              <View
-                class="relative w-[200px] gap-3 border border-border bg-card p-3"
-                style={{ opacity: clamp(dialogT() * 4, 0, 1) }}
-              >
+            <View class="absolute inset-0 flex items-center justify-center bg-muted-foreground/50">
+              <View class="w-[210px] border border-border bg-card">
                 <View
-                  style={{
-                    opacity: lineProgress(0),
-                    transform: `translateY(${6 * (1 - lineProgress(0))}px)`,
-                  }}
+                  class={`border-b border-border px-3 py-1.5 font-mono text-[10px] font-bold ${glowRowClass(
+                    dialogAge(),
+                  )}`}
                 >
-                  <Text class="font-mono text-xs font-bold text-foreground">
-                    Deploy release?
-                  </Text>
+                  <Text>:: DEPLOY</Text>
                 </View>
-                <View
-                  style={{
-                    opacity: lineProgress(1),
-                    transform: `translateY(${6 * (1 - lineProgress(1))}px)`,
-                  }}
-                >
+                <View class="gap-3 p-3">
+                  <Text class="font-mono text-xs font-bold text-foreground">Deploy release?</Text>
                   <Text class="font-mono text-[11px] text-muted-foreground">
-                    Lines arrive one after another.
+                    The header tells you it just changed.
                   </Text>
-                </View>
-                <View
-                  style={{
-                    opacity: lineProgress(2),
-                    transform: `translateY(${6 * (1 - lineProgress(2))}px)`,
-                  }}
-                >
                   <LabButton label="Close" onPress={() => toggleDialog()} />
                 </View>
               </View>
@@ -3288,7 +3018,132 @@ function CascadeDirection() {
           ) : null}
         </View>
         <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
-          The panel lands at once, then its rows and lines arrive one after another. Content does the moving.
+          Everything is already in place; whatever changed glows hot, flips to ink, cools to shade, and settles.
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+function DensityDirection() {
+  const menu = signal(false);
+  const menuDither = signal(0);
+  const dialog = signal(false);
+  const dialogDither = signal(0);
+  const reading = signal("042.7");
+  const readingDither = signal(0);
+  let menuTimer: Timer | null = null;
+  let dialogTimer: Timer | null = null;
+  let readingTimer: Timer | null = null;
+  cleanup(() => {
+    menuTimer = stop(menuTimer);
+    dialogTimer = stop(dialogTimer);
+    readingTimer = stop(readingTimer);
+  });
+  const toggleMenu = () => {
+    if (menu()) {
+      menu.set(false);
+      menuTimer = stop(menuTimer);
+      menuDither.set(0);
+      return;
+    }
+    menu.set(true);
+    menuDither.set(3);
+    menuTimer = stepper(() => {
+      menuDither.update((value) => Math.max(0, value - 1));
+      if (menuDither() <= 0) {
+        menuTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const toggleDialog = () => {
+    if (dialog()) {
+      dialog.set(false);
+      dialogTimer = stop(dialogTimer);
+      dialogDither.set(0);
+      return;
+    }
+    dialog.set(true);
+    dialogDither.set(1);
+    dialogTimer = stepper(() => {
+      dialogDither.update((value) => Math.min(3, value + 1));
+      if (dialogDither() >= 3) {
+        dialogTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  const changeValue = () => {
+    reading.set(reading() === "042.7" ? "071.3" : "042.7");
+    readingDither.set(2);
+    readingTimer = stop(readingTimer);
+    readingTimer = stepper(() => {
+      readingDither.update((value) => Math.max(0, value - 1));
+      if (readingDither() <= 0) {
+        readingTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+  return (
+    <Panel title="Density" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="relative h-[230px] overflow-hidden border border-border bg-background p-4">
+          <View class="flex-row flex-wrap items-center gap-2">
+            <LabButton label="Menu ▾" onPress={toggleMenu} />
+            <LabButton label="Dialog" onPress={toggleDialog} />
+            <LabButton label="Value" onPress={changeValue} />
+          </View>
+          <View class="mt-4 flex-row items-center gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">reading</Text>
+            <View class="relative h-5 w-16 overflow-hidden">
+              <Text class="absolute left-0 top-0 font-mono text-sm font-bold tabular-nums text-foreground">
+                {reading()}
+              </Text>
+              <DitherVeil level={readingDither()} rows={3} cols={14} />
+            </View>
+          </View>
+          {menu() ? (
+            <View class="absolute left-4 top-12 w-40 overflow-hidden border border-border bg-popover">
+              <View class="border-b border-border px-2 py-1 font-mono text-[10px] font-bold text-muted-foreground">
+                <Text>:: MENU</Text>
+              </View>
+              <View class="flex-col py-1">
+                {DIR_ROWS.map((label) => (
+                  <View class="px-2 py-1 font-mono text-xs font-bold text-foreground">
+                    <Text>{label}</Text>
+                  </View>
+                ))}
+              </View>
+              <DitherVeil level={menuDither()} rows={16} cols={40} />
+            </View>
+          ) : null}
+          {dialog() ? (
+            <View class="absolute inset-0">
+              <DitherVeil level={dialogDither()} rows={30} cols={84} />
+              <View class="absolute inset-0 z-20 flex items-center justify-center">
+                <View class="w-[210px] border border-border bg-card">
+                  <View class="border-b border-border px-3 py-1.5 font-mono text-[10px] font-bold text-muted-foreground">
+                    <Text>:: DEPLOY</Text>
+                  </View>
+                  <View class="gap-3 p-3">
+                    <Text class="font-mono text-xs font-bold text-foreground">Deploy release?</Text>
+                    <Text class="font-mono text-[11px] text-muted-foreground">
+                      The scrim is shade characters, not alpha.
+                    </Text>
+                    <LabButton label="Close" onPress={() => toggleDialog()} />
+                  </View>
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </View>
+        <Text class="font-mono text-[11px] leading-relaxed text-muted-foreground">
+          No fading: shade characters thin out of the panel, a shade field thickens into the scrim, the number wipes clean.
         </Text>
       </View>
     </Panel>
@@ -3298,11 +3153,10 @@ function CascadeDirection() {
 function Directions() {
   return (
     <View class="flex-row flex-wrap gap-4">
-      <NaturalDirection />
-      <SlideDirection />
-      <FadeDirection />
-      <BounceDirection />
-      <CascadeDirection />
+      <TeletypeDirection />
+      <GlyphDirection />
+      <AfterglowDirection />
+      <DensityDirection />
     </View>
   );
 }
@@ -3317,7 +3171,7 @@ export function Motion() {
       <Section
         index="00"
         title="Directions"
-        description="Natural stays as the baseline; four new styles sit beside it. Open the menu, open the dialog, change the reading, then tell me which one feels right."
+        description="Four examples built from the library's own vocabulary: terminal paper, dot glyphs, afterglow and dither. Open the menu, open the dialog, change the reading, then tell me which one feels right."
       >
         <Directions />
       </Section>
