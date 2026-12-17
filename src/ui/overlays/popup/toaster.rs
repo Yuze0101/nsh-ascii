@@ -22,7 +22,6 @@ use nsh_core::time::{Instant, now};
 
 use super::toast::{ToastPlacement, ToastTone};
 use crate::cn::cn;
-use crate::ui::foundation::motion::{LATTICE_TICK, Rung};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
 /// A toast's id.
@@ -31,48 +30,27 @@ pub type ToastId = u64;
 /// How long a toast shows unless it says otherwise.
 pub const DEFAULT_TOAST_DURATION: Duration = Duration::from_millis(4000);
 
-/// A toast's lifetime clock: how long it lasts and how much is left.
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct ReceiptClock {
-    total: Duration,
-    remaining: Duration,
-}
+type ShownToast = (ToastId, ToastRecord, ToastTransitionStatus);
 
-type ShownToast = (
-    ToastId,
-    ToastRecord,
-    ToastTransitionStatus,
-    Option<ReceiptClock>,
-);
-
-const TICK: Duration = LATTICE_TICK;
-const RECEIPT_CELLS: usize = 16;
-/// Toasts arrive at once, are cut away at once, and count their lifetime
-/// down in cells on the lattice clock; the stack keeps only its geometry
-/// tokens.
-fn receipt_motion() -> ToastMotion {
-    ToastMotion {
-        duration: Duration::ZERO,
-        exit_duration: Duration::ZERO,
-        ..ToastMotion::sonner()
-    }
-}
+const TICK: Duration = Duration::from_millis(50);
 const MAX_DURATION_MS: f64 = 86_400_000.0;
 
 const TOASTER: &str = "fixed z-50 flex w-80 flex-col gap-2";
 const TOAST: &str = "flex w-full flex-row items-start gap-2 border border-border bg-popover p-3 \
-    font-mono text-popover-foreground";
+    font-mono text-popover-foreground transition";
 const CONTENT: &str = "flex min-w-0 flex-1 flex-col gap-1";
 const TITLE: &str = "font-mono text-xs font-bold";
 const DESCRIPTION: &str = "text-xs leading-relaxed text-muted-foreground";
 const ACTIONS: &str = "ml-auto flex shrink-0 flex-row items-center gap-2";
 const ACTION: &str = "cursor-pointer border border-foreground bg-foreground px-2 py-1 \
-    font-mono text-[11px] font-bold text-background \
+    font-mono text-[11px] font-bold text-background transition \
     hover:border-primary hover:bg-primary hover:text-primary-foreground";
 const CLOSE: &str = "shrink-0 cursor-pointer font-mono text-xs font-bold \
-    text-muted-foreground hover:text-foreground";
-const RECEIPT_BAR: &str = "flex w-full flex-row gap-[2px] pt-1";
-const RECEIPT_CELL: &str = "h-1 min-w-0 flex-1";
+    text-muted-foreground transition hover:text-foreground";
+const STARTING_BOTTOM: &str = "opacity-0 translate-y-2";
+const ENDING_BOTTOM: &str = "opacity-0 translate-y-2";
+const STARTING_TOP: &str = "opacity-0 -translate-y-2";
+const ENDING_TOP: &str = "opacity-0 -translate-y-2";
 
 #[derive(Clone)]
 struct ToastAction {
@@ -150,17 +128,13 @@ impl ToastRecord {
 struct ToastStore {
     manager: ToastManager<ToastId, ToastRecord>,
     next_id: ToastId,
-    receipts: Vec<(ToastId, ReceiptClock)>,
-    advanced_at: Option<Instant>,
 }
 
 impl Default for ToastStore {
     fn default() -> Self {
         Self {
-            manager: ToastManager::new(receipt_motion()),
+            manager: ToastManager::new(ToastMotion::sonner()),
             next_id: 0,
-            receipts: Vec::new(),
-            advanced_at: None,
         }
     }
 }
@@ -190,16 +164,6 @@ impl ToastStore {
         timeout: Option<Duration>,
         at: Instant,
     ) -> Option<ToastRecord> {
-        self.receipts.retain(|(receipt_id, _)| *receipt_id != id);
-        if let Some(total) = timeout.filter(|total| !total.is_zero()) {
-            self.receipts.push((
-                id,
-                ReceiptClock {
-                    total,
-                    remaining: total,
-                },
-            ));
-        }
         self.manager
             .push(id, record, ToastOptions::timeout(timeout), at)
     }
@@ -227,49 +191,13 @@ impl ToastStore {
     }
 
     fn advance(&mut self, at: Instant, paused: bool) -> ToastAdvance<ToastId, ToastRecord> {
-        let delta = self
-            .advanced_at
-            .map_or(Duration::ZERO, |last| at.saturating_duration_since(last));
-        self.advanced_at = Some(at);
-        let present: Vec<ToastId> = self
-            .manager
-            .iter()
-            .filter(|(_, _, status)| *status == ToastTransitionStatus::Present)
-            .map(|(id, _, _)| *id)
-            .collect();
-        let mut result = self.manager.advance(at, paused);
-        let mut receipt_changed = false;
-        if !paused {
-            for (id, clock) in &mut self.receipts {
-                if present.contains(id) {
-                    let remaining = clock.remaining.saturating_sub(delta);
-                    if remaining != clock.remaining {
-                        clock.remaining = remaining;
-                        receipt_changed = true;
-                    }
-                }
-            }
-        }
-        let alive: Vec<ToastId> = self.manager.iter().map(|(id, _, _)| *id).collect();
-        let before = self.receipts.len();
-        self.receipts.retain(|(id, _)| alive.contains(id));
-        if receipt_changed || self.receipts.len() != before {
-            result.changed = true;
-        }
-        result
+        self.manager.advance(at, paused)
     }
 
     fn visible(&self, limit: usize) -> Vec<ShownToast> {
         self.manager
             .visible(limit)
-            .map(|(id, record, status)| {
-                let receipt = self
-                    .receipts
-                    .iter()
-                    .find(|(receipt_id, _)| receipt_id == id)
-                    .map(|(_, clock)| *clock);
-                (*id, record.clone(), status, receipt)
-            })
+            .map(|(id, record, status)| (*id, record.clone(), status))
             .collect()
     }
 }
@@ -456,12 +384,12 @@ pub fn update_toast(id: ToastId, title: impl Into<SharedString>) -> ToastRequest
     ToastRequest::update_request(id, title)
 }
 
-/// Starts closing the toast `id`; whether it was mounted.
+/// Starts the exit transition of the toast `id`; whether it was mounted.
 pub fn dismiss_toast(id: ToastId) -> bool {
     dismiss_store(id)
 }
 
-/// Starts closing every toast; how many were mounted.
+/// Starts the exit transition of every toast; how many were mounted.
 pub fn dismiss_all_toasts() -> usize {
     dismiss_all_store()
 }
@@ -565,12 +493,12 @@ impl ToastApi {
         Ok(id)
     }
 
-    /// Starts closing the toast `id`.
+    /// Starts the exit transition of the toast `id`.
     pub fn dismiss_toast(id: ToastId) {
         enqueue(ToastCommand::Dismiss(id));
     }
 
-    /// Starts closing every toast.
+    /// Starts the exit transition of every toast.
     pub fn dismiss_all_toasts() {
         enqueue(ToastCommand::DismissAll);
     }
@@ -619,14 +547,14 @@ pub fn Toaster(props: ToasterProps) -> impl IntoElement {
         untracked(|| shown.get())
             .iter()
             .rev()
-            .find(|(_, _, status, _)| *status != ToastTransitionStatus::Ending)
-            .map(|(id, _, _, _)| *id)
+            .find(|(_, _, status)| *status != ToastTransitionStatus::Ending)
+            .map(|(id, _, _)| *id)
     };
     view()
         .app_class(move || Some(cn([TOASTER, position.get().classes()])))
         .child(
             nsh_base::toast_stack()
-                .motion(receipt_motion())
+                .motion(ToastMotion::sonner())
                 .placement(move || position.get().anchor())
                 .state(state)
                 .app_class(Some(SharedString::from("w-full")))
@@ -637,13 +565,13 @@ pub fn Toaster(props: ToasterProps) -> impl IntoElement {
                 })
                 .child(each(
                     move || shown.get(),
-                    |(id, _, _, _)| *id,
-                    move |item, _| toast_item(item),
+                    |(id, _, _)| *id,
+                    move |item, _| toast_item(item, position),
                 )),
         )
 }
 
-fn toast_item(item: ReadSignal<ShownToast>) -> impl IntoElement {
+fn toast_item(item: ReadSignal<ShownToast>, position: Prop<ToastPlacement>) -> impl IntoElement {
     let id = item.get_untracked().0;
     let shown = move || item.get().1;
     nsh_base::toast()
@@ -661,6 +589,21 @@ fn toast_item(item: ReadSignal<ShownToast>) -> impl IntoElement {
             dismiss_store(id);
         })
         .app_class(move || Some(cn([TOAST, shown().tone.classes()])))
+        .starting_class(move || {
+            Some(SharedString::from(if position.get().is_top() {
+                STARTING_TOP
+            } else {
+                STARTING_BOTTOM
+            }))
+        })
+        .ending_class(move || {
+            Some(SharedString::from(if position.get().is_top() {
+                ENDING_TOP
+            } else {
+                ENDING_BOTTOM
+            }))
+        })
+        .swiping_class(Some(SharedString::from("transition-none")))
         .child(dynamic(move || {
             let (icon_name, icon_tone) = shown().tone.icon();
             pixel_icon_inline(icon_name, PixelIconSize::Sm, icon_tone)
@@ -675,25 +618,6 @@ fn toast_item(item: ReadSignal<ShownToast>) -> impl IntoElement {
                             .app_class(Some(SharedString::from(DESCRIPTION)))
                             .into_element()
                     })
-                }))
-                .child(dynamic(move || {
-                    let clock = item.get().3?;
-                    let total = clock.total.as_millis().max(1);
-                    let cells = (clock.remaining.as_millis() * RECEIPT_CELLS as u128)
-                        .div_ceil(total)
-                        .min(RECEIPT_CELLS as u128) as usize;
-                    let mut bar = view()
-                        .accessibility_elements_hidden(true)
-                        .app_class(Some(SharedString::from(RECEIPT_BAR)));
-                    for index in 0..RECEIPT_CELLS {
-                        let fill = if index < cells {
-                            Rung::Lit.cell()
-                        } else {
-                            Rung::Rest.cell()
-                        };
-                        bar = bar.child(view().app_class(Some(cn([RECEIPT_CELL, fill]))));
-                    }
-                    Some(bar.into_element())
                 })),
         )
         .child(
@@ -755,15 +679,13 @@ fn all_classes() -> String {
         ACTIONS,
         ACTION,
         CLOSE,
-        RECEIPT_BAR,
-        RECEIPT_CELL,
-        "w-full",
+        STARTING_BOTTOM,
+        ENDING_BOTTOM,
+        STARTING_TOP,
+        ENDING_TOP,
+        "transition-none w-full",
     ]
     .join(" ");
-    classes.push(' ');
-    classes.push_str(Rung::Lit.cell());
-    classes.push(' ');
-    classes.push_str(Rung::Rest.cell());
     for tone in [
         ToastTone::Default,
         ToastTone::Success,
@@ -843,42 +765,25 @@ mod tests {
     }
 
     #[test]
-    fn global_store_timeout_pauses_and_removal_is_immediate() {
+    fn global_store_timeout_pauses_and_removal_waits_for_exit() {
+        let motion = ToastMotion::sonner();
         let timeout = Duration::from_secs(1);
         let start = Instant::now();
         let mut store = ToastStore::default();
         store.show(record("timed"), Some(timeout), start);
 
-        let presented = store.advance(start, false);
+        let presented = store.advance(start + motion.duration, false);
         assert_eq!(presented.presented.len(), 1);
-        let paused_at = start + Duration::from_secs(2);
+        let paused_at = start + motion.duration + Duration::from_secs(2);
         let paused = store.advance(paused_at, true);
         assert!(!paused.changed);
 
         let ending = store.advance(paused_at + timeout, false);
         assert_eq!(ending.ending.len(), 1);
-        assert_eq!(ending.removed.len(), 1);
+        assert_eq!(store.len(), 1);
+        let removed = store.advance(paused_at + timeout + motion.exit_duration, false);
+        assert_eq!(removed.removed.len(), 1);
         assert!(store.is_empty());
-    }
-
-    #[test]
-    fn toast_receipt_counts_its_lifetime_down_in_cells() {
-        let timeout = Duration::from_secs(1);
-        let start = Instant::now();
-        let mut store = ToastStore::default();
-        store.show(record("timed"), Some(timeout), start);
-        store.advance(start, false);
-        store.advance(start + Duration::from_millis(250), false);
-        let shown = store.visible(3);
-        let receipt = shown[0].3.expect("timed toast has a receipt");
-        assert_eq!(receipt.total, timeout);
-        assert_eq!(receipt.remaining, Duration::from_millis(750));
-        let running = store.advance(start + Duration::from_millis(500), false);
-        assert!(running.changed);
-        assert_eq!(
-            store.visible(3)[0].3.unwrap().remaining,
-            Duration::from_millis(500)
-        );
     }
 
     #[test]

@@ -73,7 +73,7 @@ pub fn ImageViewer(props: ImageViewerProps, cx: Scope<ImageViewerEvent>) -> impl
             let button_close = state.clone();
             nsh_base::dialog()
                 .role(AccessibilityRole::Dialog)
-                .animation(ModalAnimation::None)
+                .animation(ModalAnimation::Fade)
                 .label(move || {
                     title
                         .get()

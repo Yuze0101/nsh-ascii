@@ -135,7 +135,15 @@ mod tests {
             }
             let source = std::fs::read_to_string(&path)
                 .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()));
+            // Toasts delegate their entrance/exit to nsh_base's platform
+            // transition contract; its swipe-follow class is transition-none.
+            let platform_toast = path
+                .file_name()
+                .is_some_and(|name| name == "toast.rs" || name == "toaster.rs");
             for token in forbidden {
+                if platform_toast && token == "transition-none" {
+                    continue;
+                }
                 assert!(
                     !source.contains(token),
                     "{} still uses `{token}`; use a stepped lattice clock instead",
