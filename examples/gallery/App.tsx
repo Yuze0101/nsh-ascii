@@ -492,7 +492,7 @@ function SearchDialog(props: {
               id: "page:motion",
               label: "Motion lab",
               group: "Explore",
-              keywords: ["motion", "animation", "effects", "flip-dot", "phosphor"],
+              keywords: ["motion", "animation", "effects", "dot field", "afterglow", "bloom", "dither"],
             },
             {
               id: "page:blocks",
@@ -1240,7 +1240,7 @@ function App() {
                   Motion
                 </Text>
                 <Muted class="max-w-[720px]">
-                  Instrument motion: flip-dot, raster scan, type-on and phosphor frames.
+                  Dot-field motion: one wave function, five laws, no opacity.
                 </Muted>
               </View>
             </View>

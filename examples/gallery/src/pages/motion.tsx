@@ -1,139 +1,238 @@
-import { cleanup, reduceMotion, signal, Text, View } from "nsh";
-import { Badge, Button, DotDigits } from "nsh-ascii";
-import { Card, CodeLabel, Eyebrow, Muted, Panel, Section } from "../ui";
+import { cleanup, reduceMotion, signal, Text, View, windowSize } from "nsh";
+import { Badge, Button } from "nsh-ascii";
+import { Card, CodeLabel, Muted, Panel, Section } from "../ui";
 
-// Mirror the library motion clocks (src/ui/foundation/motion.rs):
-// a ~90 ms stepped frame, a ~120 ms wave, a 530 ms hard blink and a slow
-// 1.4 s / 2.1 s standby heartbeat. Reduced motion freezes every lab on its
-// resting frame and creates no timers.
-const FRAME_MS = 90;
-const WAVE_MS = 120;
-const BLINK_MS = 530;
-const STANDBY_TICK_MS = 700;
+// Dot-field motion.
+//
+// The atom of this library is the cell, so nothing here slides, scales or
+// fades: state propagates through cells on one lattice clock. Every lab is
+// the same function with a different origin, speed and ladder:
+//
+//   delay(cell) = distance(cell, origin) / speed
+//   state(cell) = ladder(t - delay)
+//
+// Reduced motion settles every lab on its resting frame and starts no timer.
 
-const FLIP_PATTERNS: { name: string; rows: string[] }[] = [
-  {
-    name: "Heart",
-    rows: [
-      "..##......##..",
-      ".####....####.",
-      "##############",
-      "##############",
-      ".############.",
-      "..##########..",
-      "....######....",
-    ],
-  },
-  {
-    name: "Check",
-    rows: [
-      "..............",
-      "..........####",
-      ".........####.",
-      "##......####..",
-      ".####..####...",
-      "..########....",
-      "...######.....",
-    ],
-  },
-  {
-    name: "Play",
-    rows: [
-      ".....##.......",
-      "....####......",
-      "...######.....",
-      "..########....",
-      "...######.....",
-      "....####......",
-      ".....##.......",
-    ],
-  },
-];
+/** One lattice step. Cells change on this clock; nothing changes between ticks. */
+const TICK = 45;
+/** How long a receipt is held before it is cut away. */
+const BLINK = 530;
 
-const FLIP_COLS = 14;
-const FLIP_ROWS = 7;
+/** Cell fills, from quiet to loud. */
+const OFF = "bg-border";
+const COOL = "bg-muted-foreground";
+const LIT = "bg-foreground";
+const HOT = "bg-primary";
 
-function toCells(rows: string[]) {
-  return rows.flatMap((row) => Array.from(row).map((cell) => (cell === "#" ? 1 : 0)));
+type Timer = ReturnType<typeof setInterval>;
+type Wave = { x: number; y: number; t0: number; speed: number; life: number };
+
+function stop(timer: Timer | null): null {
+  if (timer) clearInterval(timer);
+  return null;
 }
 
-function FlipBoard() {
-  const from = signal(toCells(FLIP_PATTERNS[0].rows));
-  const to = signal(toCells(FLIP_PATTERNS[0].rows));
-  const wave = signal(30);
-  const active = signal(0);
-  const busy = signal(false);
-  let timer: ReturnType<typeof setInterval> | null = null;
+/** Steps `advance` once per tick until it reports `true`, which stops the clock. */
+function stepper(advance: () => boolean, interval = TICK): Timer {
+  const timer = setInterval(() => {
+    if (advance()) clearInterval(timer);
+  }, interval);
+  return timer;
+}
 
-  const start = (index: number) => {
-    if (busy() && index === active()) return;
-    if (timer) clearInterval(timer);
-    timer = null;
-    from.set(to());
-    to.set(toCells(FLIP_PATTERNS[index].rows));
-    active.set(index);
+function clamp(value: number, low: number, high: number): number {
+  return Math.max(low, Math.min(high, value));
+}
+
+/** The release ladder of a cell that changed `age` ticks ago: front, ink, shade, rest. */
+function afterglow(age: number): string {
+  if (age < 0) return OFF;
+  if (age === 0) return HOT;
+  if (age <= 2) return LIT;
+  if (age <= 4) return COOL;
+  return OFF;
+}
+
+/** The age of the freshest wave that has reached a cell, or 99 when none has. */
+function waveAge(waves: Wave[], tick: number, x: number, y: number): number {
+  let age = 99;
+  for (const wave of waves) {
+    const distance = Math.max(Math.abs(x - wave.x), Math.abs(y - wave.y));
+    const candidate = tick - wave.t0 - Math.floor(distance / wave.speed);
+    if (candidate >= 0 && candidate < age) age = candidate;
+  }
+  return age;
+}
+
+// ── Manifesto ──────────────────────────────────────────────────────────────
+
+const LAWS: [string, string, string][] = [
+  [
+    "01",
+    "Boxes never move",
+    "Only cells change state: no slides, no scales, no reflow. A thumb may step through two detents and a dragged surface follows the pointer; nothing else travels.",
+  ],
+  [
+    "02",
+    "Instant on, delayed off",
+    "Every change lands on the tick it is asked for, then cools for five ticks: accent, ink, shade, rest. Fast attack and a short tail are what make a machine feel alive.",
+  ],
+  [
+    "03",
+    "The accent is the wavefront",
+    "There is one accent, so it marks only what is happening now: the front of a wave, the column being written, the cell that just changed. A settled surface never wears it.",
+  ],
+  [
+    "04",
+    "Speed is measured in cells per tick",
+    "Timing comes from geometry, not from a duration. Frequent feedback ends inside 200 ms, page-level change inside 400 ms; only boot and terminal surfaces take longer.",
+  ],
+  [
+    "05",
+    "No opacity, only density",
+    "The web fades; this library dithers. Scrims, placeholders and reveals are dot patterns at a quarter, a half, three quarters or full.",
+  ],
+];
+
+function Manifesto() {
+  return (
+    <Card class="gap-4">
+      <View class="flex-row flex-wrap items-center justify-between gap-2">
+        <CodeLabel>Dot-field motion / one function</CodeLabel>
+        <View class="max-w-full min-w-0 flex-row flex-wrap items-center gap-2">
+          <Badge label={`${TICK} ms / tick`} variant="accent" />
+          <Badge label="0 ticks / attack" variant="outline" />
+          <Badge label="5 ticks / release" variant="outline" />
+          <Badge
+            label={reduceMotion() ? "Reduced motion: on" : "Reduced motion: off"}
+            variant="outline"
+          />
+        </View>
+      </View>
+      <View class="gap-1 border border-border bg-secondary px-3 py-2">
+        <Text class="font-mono text-xs text-foreground">
+          delay(cell) = distance(cell, origin) / speed
+        </Text>
+        <Text class="font-mono text-xs text-muted-foreground">
+          state(cell) = ladder(t − delay)
+        </Text>
+      </View>
+      <Muted>
+        Every lab below is that one function with a different origin, speed and ladder. Press
+        things: each lab answers within the tick and settles on its own.
+      </Muted>
+      {LAWS.map(([index, title, body]) => (
+        <View class="flex-row items-start gap-3 border-t border-border pt-3">
+          <Text class="font-mono text-[11px] font-bold text-primary">{index}</Text>
+          <View class="min-w-0 flex-1 gap-1">
+            <Text class="font-mono text-xs font-bold text-foreground">{title}</Text>
+            <Muted>{body}</Muted>
+          </View>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+// ── 01 Pond ────────────────────────────────────────────────────────────────
+
+const POND_COLS = 24;
+const POND_WIDE = 40;
+const POND_ROWS = 9;
+const POND_PITCH = 12;
+const POND_RAMP = 5;
+
+function Pond() {
+  const tick = signal(0);
+  const speed = signal(2);
+  const waves = signal<Wave[]>([]);
+  const mark = signal<{ x: number; y: number } | null>(null);
+  const cols = () => (windowSize().width >= 900 ? POND_WIDE : POND_COLS);
+  let timer: Timer | null = null;
+
+  const drop = (x: number, y: number, delay = 0) => {
     if (reduceMotion()) {
-      wave.set(30);
-      busy.set(false);
+      mark.set({ x, y });
       return;
     }
-    busy.set(true);
-    wave.set(0);
-    timer = setInterval(() => {
-      wave.update((value) => value + 1);
-      if (wave() > FLIP_COLS + FLIP_ROWS + 2) {
-        if (timer) clearInterval(timer);
-        timer = null;
-        from.set(to());
-        wave.set(30);
-        busy.set(false);
-      }
-    }, FRAME_MS);
+    const life = Math.ceil(Math.max(cols(), POND_ROWS) / speed()) + 1 + POND_RAMP;
+    waves.set([...waves(), { x, y, t0: tick() + delay, speed: speed(), life }]);
+    if (timer) return;
+    timer = stepper(() => {
+      tick.update((value) => value + 1);
+      const now = tick();
+      const alive = waves().filter((wave) => now - wave.t0 < wave.life);
+      waves.set(alive);
+      if (alive.length > 0) return false;
+      timer = null;
+      return true;
+    });
   };
 
+  const rain = () => {
+    for (let index = 0; index < 3; index += 1) {
+      drop(Math.floor(Math.random() * cols()), Math.floor(Math.random() * POND_ROWS), index * 6);
+    }
+  };
+
+  const boot = reduceMotion() ? null : setTimeout(rain, 0);
   cleanup(() => {
-    if (timer) clearInterval(timer);
+    timer = stop(timer);
+    if (boot) clearTimeout(boot);
   });
 
-  const cellClass = (x: number, y: number, index: number) => {
-    const distance = x + y;
-    const cursor = wave();
-    if (cursor >= 30) return to()[index] ? "bg-foreground" : "bg-muted";
-    if (distance < cursor - 1) return to()[index] ? "bg-foreground" : "bg-muted";
-    if (distance <= cursor) return "bg-primary";
-    return from()[index] ? "bg-foreground" : "bg-muted";
+  const cellClass = (x: number, y: number) => {
+    if (reduceMotion()) {
+      const origin = mark();
+      if (!origin) return OFF;
+      const distance = Math.max(Math.abs(x - origin.x), Math.abs(y - origin.y));
+      return distance === 0 ? HOT : distance === 1 ? LIT : OFF;
+    }
+    return afterglow(waveAge(waves(), tick(), x, y));
   };
 
   return (
-    <Panel title="Flip-dot board">
+    <Panel title="Pond">
       <View class="gap-4">
-        <View class="items-center justify-center border border-border bg-secondary p-5">
-          <View class="flex-col gap-[3px]">
-            {Array.from({ length: FLIP_ROWS }, (_, y) => (
-              <View class="flex-row gap-[3px]">
-                {Array.from({ length: FLIP_COLS }, (_, x) => (
-                  <View class={`h-[10px] w-[10px] ${cellClass(x, y, y * FLIP_COLS + x)}`} />
+        <View class="items-center justify-center border border-border bg-background p-4">
+          <View
+            class="flex-col gap-[2px]"
+            role="button"
+            accessibilityLabel="Dot field: press a cell to drop a wave"
+            onPress={(event) => {
+              if (event.clickCount === 0) {
+                drop(Math.floor(cols() / 2), Math.floor(POND_ROWS / 2));
+                return;
+              }
+              drop(
+                clamp(Math.floor(event.position.x / POND_PITCH), 0, cols() - 1),
+                clamp(Math.floor(event.position.y / POND_PITCH), 0, POND_ROWS - 1),
+              );
+            }}
+          >
+            {Array.from({ length: POND_ROWS }, (_, y) => (
+              <View class="flex-row gap-[2px]">
+                {Array.from({ length: cols() }, (_, x) => (
+                  <View class={`size-[10px] ${cellClass(x, y)}`} />
                 ))}
               </View>
             ))}
           </View>
         </View>
         <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <View class="flex-row flex-wrap items-center gap-2">
-            {FLIP_PATTERNS.map((pattern, index) => (
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Chebyshev distance · ${speed()} cell${speed() > 1 ? "s" : ""} per tick · front, ink, shade, rest`}
+          </Text>
+          <View class="max-w-full min-w-0 flex-row flex-wrap items-center gap-2">
+            {[1, 2, 4].map((value) => (
               <Button
-                label={pattern.name}
+                label={`${value} cell/tick`}
                 size="sm"
-                variant={index === active() ? "default" : "outline"}
-                onPress={() => start(index)}
+                variant={speed() === value ? "default" : "outline"}
+                onPress={() => speed.set(value)}
               />
             ))}
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text class="font-mono text-[11px] text-muted-foreground">
-              {busy() ? "Flipping" : "Settled"}
-            </Text>
-            <Badge label={FLIP_PATTERNS[active()].name} variant={busy() ? "outline" : "accent"} />
+            <Button label="Rain" size="sm" variant="outline" onPress={rain} />
           </View>
         </View>
       </View>
@@ -141,239 +240,950 @@ function FlipBoard() {
   );
 }
 
-const LED_BLOCKS = 24;
+// ── 02 Afterglow ───────────────────────────────────────────────────────────
 
-function Telemetry() {
-  const fromStr = signal("072.4");
-  const toStr = signal("072.4");
-  const step = signal(99);
-  let flipTimer: ReturnType<typeof setInterval> | null = null;
-  let pulseCursor = 0;
-
-  const shown = () => {
-    const from = fromStr();
-    const to = toStr();
-    const current = step();
-    if (current > 20) return to;
-    return Array.from(to)
-      .map((char, index) => {
-        if (char < "0" || char > "9") return char;
-        if (current <= index) return from[index] ?? char;
-        if (current <= index + 2) return String((current * 3 + index * 5) % 10);
-        return char;
-      })
-      .join("");
-  };
-
-  const flipTo = (next: number) => {
-    const nextStr = next.toFixed(1).padStart(5, "0");
-    if (nextStr === toStr()) return;
-    if (reduceMotion()) {
-      if (flipTimer) clearInterval(flipTimer);
-      flipTimer = null;
-      fromStr.set(nextStr);
-      toStr.set(nextStr);
-      step.set(99);
-      return;
-    }
-    fromStr.set(shown());
-    toStr.set(nextStr);
-    step.set(0);
-    if (flipTimer) clearInterval(flipTimer);
-    flipTimer = setInterval(() => {
-      step.update((value) => value + 1);
-      if (step() > 9) {
-        if (flipTimer) clearInterval(flipTimer);
-        flipTimer = null;
-        fromStr.set(toStr());
-        step.set(99);
-      }
-    }, FRAME_MS);
-  };
-
-  const pulse = () => {
-    pulseCursor += 0.9;
-    const wave =
-      Math.sin(pulseCursor * 1.7) * 0.28 + Math.sin(pulseCursor * 0.55) * 0.16 + 0.52;
-    const next = Math.max(28, Math.min(97, wave * 100));
-    flipTo(next);
-  };
-
-  const ticker = reduceMotion() ? null : setInterval(pulse, 1600);
-  cleanup(() => {
-    if (ticker) clearInterval(ticker);
-    if (flipTimer) clearInterval(flipTimer);
-  });
-
-  const lit = () => Math.max(1, Math.round((Number(toStr()) / 100) * LED_BLOCKS));
-
-  return (
-    <Panel title="Telemetry readout">
-      <View class="gap-5">
-        <View class="flex-row flex-wrap items-end justify-between gap-4">
-          <View class="gap-1">
-            <Eyebrow>Load</Eyebrow>
-            <DotDigits value={shown()} style="led" size="lg" tone="default" />
-          </View>
-          <View class="gap-1 items-end">
-            <Eyebrow>Clock</Eyebrow>
-            <Text class="font-mono text-[11px] text-muted-foreground">{`${FRAME_MS} ms / frame`}</Text>
-          </View>
-        </View>
-        <View class="flex-row gap-[2px] items-stretch">
-          {Array.from({ length: LED_BLOCKS }, (_, index) => (
-            <View
-              class={`h-3 flex-1 ${
-                index < lit()
-                  ? index === lit() - 1
-                    ? "bg-primary"
-                    : "bg-foreground"
-                  : "bg-muted"
-              }`}
-            />
-          ))}
-        </View>
-        <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <View class="flex-row items-center gap-2">
-            <View class="h-2 w-2 bg-primary" />
-            <Text class="font-mono text-[11px] text-muted-foreground">
-              Split-flap digits / leading edge accent
-            </Text>
-          </View>
-          <Button label="Pulse" size="sm" variant="outline" onPress={pulse} />
-        </View>
-      </View>
-    </Panel>
-  );
-}
-
-const SCAN_ROWS: { key: string; value: string }[] = [
-  { key: "channel", value: "Ch-07" },
-  { key: "carrier", value: "Locked" },
-  { key: "protocol", value: "Braille / LED" },
-  { key: "packets", value: "128 / 128" },
-  { key: "checksum", value: "0x3FA2" },
-  { key: "latency", value: "12 Ms" },
-  { key: "renderer", value: "Native" },
-  { key: "status", value: "[OK]" },
+const LEDGER_NAMES = ["plan", "search", "edit", "test", "ship"];
+const LEDGER_COLUMNS = ["STATE", "TOKENS", "LATENCY"];
+const LEDGER_SEED = [
+  ["OK", "1,204", "0.8s"],
+  ["OK", "3,912", "1.4s"],
+  ["RUN", "2,480", "2.1s"],
+  ["—", "0", "0.0s"],
+  ["—", "0", "0.0s"],
 ];
+const LEDGER_STATES = ["OK", "RUN", "ERR", "—"];
+const LEDGER_RAMP = 6;
 
-function RasterWindow() {
+type LedgerCell = { v: string; t: number };
+
+/** A value cell `age` ticks after it changed: hot, inverse, shaded, then plain again. */
+function ledgerClass(age: number): string {
+  if (age < 0 || age >= LEDGER_RAMP) return "bg-transparent text-foreground";
+  if (age <= 1) return "bg-primary text-primary-foreground";
+  if (age <= 3) return "bg-foreground text-background";
+  return "bg-muted text-foreground";
+}
+
+function Afterglow() {
+  const tick = signal(0);
+  const rows = signal<LedgerCell[][]>(
+    LEDGER_SEED.map((row) => row.map((v) => ({ v, t: -99 }))),
+  );
   const scan = signal(-1);
-  const ready = signal(false);
-  let timer: ReturnType<typeof setInterval> | null = null;
+  const lastWrite = signal(-99);
+  let timer: Timer | null = null;
 
-  const open = () => {
-    if (timer) clearInterval(timer);
-    timer = null;
-    ready.set(false);
+  const write = (row: number, column: number, value: string) => {
+    const stamp = reduceMotion() ? -99 : tick();
+    lastWrite.set(stamp);
+    rows.set(
+      rows().map((cells, index) =>
+        index === row
+          ? cells.map((cell, position) => (position === column ? { v: value, t: stamp } : cell))
+          : cells,
+      ),
+    );
+  };
+
+  const nextValue = (column: number) => {
+    if (column === 0) return LEDGER_STATES[Math.floor(Math.random() * LEDGER_STATES.length)];
+    if (column === 1) return Math.floor(200 + Math.random() * 9800).toLocaleString("en-US");
+    return `${(0.2 + Math.random() * 9.7).toFixed(1)}s`;
+  };
+
+  const mutateRow = (row: number, count: number) => {
+    const columns = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, count);
+    for (const column of columns) write(row, column, nextValue(column));
+  };
+
+  const run = () => {
+    if (timer) return;
+    timer = stepper(() => {
+      tick.update((value) => value + 1);
+      const now = tick();
+      if (scan() >= 0 && now % 2 === 0) {
+        const row = scan();
+        if (row < rows().length) mutateRow(row, Math.random() < 0.7 ? 1 : 2);
+        scan.set(row + 1 >= rows().length ? -1 : row + 1);
+      }
+      if (scan() < 0 && now - lastWrite() > LEDGER_RAMP) {
+        timer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+
+  const mutate = () => {
+    const picks = new Set<number>();
+    while (picks.size < 4) picks.add(Math.floor(Math.random() * 15));
+    for (const pick of picks) write(Math.floor(pick / 3), pick % 3, nextValue(pick % 3));
+    if (!reduceMotion()) run();
+  };
+
+  const pass = () => {
     if (reduceMotion()) {
-      scan.set(SCAN_ROWS.length);
-      ready.set(true);
+      for (let row = 0; row < rows().length; row += 1) mutateRow(row, 1);
       return;
     }
     scan.set(0);
-    timer = setInterval(() => {
-      scan.update((value) => value + 1);
-      if (scan() > SCAN_ROWS.length) {
-        if (timer) clearInterval(timer);
-        timer = null;
-        scan.set(SCAN_ROWS.length);
-        ready.set(true);
-      }
-    }, FRAME_MS);
+    run();
   };
 
-  const close = () => {
-    if (timer) clearInterval(timer);
-    timer = null;
-    ready.set(false);
-    scan.set(-1);
+  const boot = reduceMotion() ? null : setTimeout(pass, 120);
+  cleanup(() => {
+    timer = stop(timer);
+    if (boot) clearTimeout(boot);
+  });
+
+  return (
+    <Panel title="Afterglow">
+      <View class="gap-4">
+        <View class="border border-border bg-background">
+          <View class="h-7 flex-row items-center border-b border-border px-3">
+            <Text class="w-20 font-mono text-[11px] font-bold text-muted-foreground">STEP</Text>
+            {LEDGER_COLUMNS.map((column) => (
+              <Text class="w-16 font-mono text-[11px] font-bold text-muted-foreground">
+                {column}
+              </Text>
+            ))}
+          </View>
+          {rows().map((cells, row) => (
+            <View
+              class={`h-8 flex-row items-center border-b border-border px-3 ${
+                scan() === row ? "bg-secondary" : ""
+              }`}
+            >
+              <Text
+                class={`w-20 font-mono text-xs ${
+                  scan() === row ? "text-primary" : "text-foreground"
+                }`}
+              >
+                {`${scan() === row ? "▸" : " "} ${LEDGER_NAMES[row]}`}
+              </Text>
+              {cells.map((cell) => (
+                <View class="w-16">
+                  <View
+                    class={`h-5 w-14 items-center justify-center ${ledgerClass(tick() - cell.t)}`}
+                  >
+                    <Text class="font-mono text-xs tabular-nums">{cell.v}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <View class="min-w-[220px] flex-1 flex-row flex-wrap items-center gap-3">
+            {(
+              [
+                ["bg-transparent", "rest"],
+                ["bg-muted", "shade"],
+                ["bg-foreground", "ink"],
+                ["bg-primary", "hot"],
+              ] as const
+            ).map(([fill, label]) => (
+              <View class="flex-row items-center gap-1.5">
+                <View class={`h-4 w-6 border border-border ${fill}`} />
+                <Text class="font-mono text-[11px] text-muted-foreground">{label}</Text>
+              </View>
+            ))}
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              {`0 → ${LEDGER_RAMP} ticks`}
+            </Text>
+          </View>
+          <View class="flex-row flex-wrap items-center gap-2">
+            <Button label="Mutate" size="sm" variant="outline" onPress={mutate} />
+            <Button label="Agent pass" size="sm" onPress={pass} />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 03 Bloom ───────────────────────────────────────────────────────────────
+
+const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+const SEED = [0, 0, 0, 0, 1, 0, 0, 0, 0];
+const CROSS = [0, 1, 0, 1, 1, 1, 0, 1, 0];
+const FULL = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+const BLOOM_TABS = ["Signal", "Matrix", "Output"];
+const TAB_CELLS = 6;
+
+type Tone = "hot" | "ink";
+
+/** A 3x3 pixel well. Plain function on purpose: the caller owns the reactive reads. */
+function well(pattern: number[], tone: Tone, px: string, gap: string) {
+  const on = tone === "hot" ? HOT : LIT;
+  return (
+    <View class={`flex-col ${gap}`}>
+      {[0, 1, 2].map((y) => (
+        <View class={`flex-row ${gap}`}>
+          {[0, 1, 2].map((x) => (
+            <View class={`${px} ${pattern[y * 3 + x] ? on : OFF}`} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The frames of a bloom, drawn small, as a static legend. */
+function bloomStrip(frames: [number[], Tone, string][]) {
+  return (
+    <View class="flex-row items-end gap-3">
+      {frames.map(([pattern, tone, caption]) => (
+        <View class="items-center gap-1">
+          {well(pattern, tone, "size-[3px]", "gap-[1px]")}
+          <Text class="font-mono text-[11px] text-muted-foreground">{caption}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The thumb of a switch at four positions, drawn small, as a static legend. */
+function thumbStrip(frames: [number, Tone, string][]) {
+  return (
+    <View class="flex-row flex-wrap items-end gap-3">
+      {frames.map(([position, tone, caption]) => (
+        <View class="items-center gap-1">
+          <View class="flex-row gap-[1px]">
+            {Array.from({ length: 7 }, (_, index) => (
+              <View
+                class={`size-[3px] ${
+                  index >= position && index < position + 3
+                    ? tone === "hot"
+                      ? HOT
+                      : LIT
+                    : OFF
+                }`}
+              />
+            ))}
+          </View>
+          <Text class="font-mono text-[11px] text-muted-foreground">{caption}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Bloom() {
+  const checked = signal(false);
+  const checkPhase = signal(99);
+  const radio = signal(0);
+  const radioPhase = signal(99);
+  const on = signal(false);
+  const switchPhase = signal(99);
+  const tab = signal(0);
+  const prevTab = signal(0);
+  const tabPhase = signal(99);
+  let checkTimer: Timer | null = null;
+  let radioTimer: Timer | null = null;
+  let switchTimer: Timer | null = null;
+  let tabTimer: Timer | null = null;
+
+  cleanup(() => {
+    checkTimer = stop(checkTimer);
+    radioTimer = stop(radioTimer);
+    switchTimer = stop(switchTimer);
+    tabTimer = stop(tabTimer);
+  });
+
+  const toggleCheck = () => {
+    checked.set(!checked());
+    checkTimer = stop(checkTimer);
+    if (reduceMotion()) {
+      checkPhase.set(99);
+      return;
+    }
+    checkPhase.set(0);
+    checkTimer = stepper(() => {
+      checkPhase.update((value) => value + 1);
+      return checkPhase() >= 2;
+    });
+  };
+
+  const pickRadio = (index: number) => {
+    if (index === radio()) return;
+    radio.set(index);
+    radioTimer = stop(radioTimer);
+    if (reduceMotion()) {
+      radioPhase.set(99);
+      return;
+    }
+    radioPhase.set(0);
+    radioTimer = stepper(() => {
+      radioPhase.update((value) => value + 1);
+      return radioPhase() >= 1;
+    });
+  };
+
+  const toggleSwitch = () => {
+    on.set(!on());
+    switchTimer = stop(switchTimer);
+    if (reduceMotion()) {
+      switchPhase.set(99);
+      return;
+    }
+    switchPhase.set(0);
+    switchTimer = stepper(() => {
+      switchPhase.update((value) => value + 1);
+      return switchPhase() >= 2;
+    });
+  };
+
+  const pickTab = (index: number) => {
+    if (index === tab()) return;
+    prevTab.set(tab());
+    tab.set(index);
+    tabTimer = stop(tabTimer);
+    if (reduceMotion()) {
+      prevTab.set(index);
+      tabPhase.set(99);
+      return;
+    }
+    tabPhase.set(0);
+    tabTimer = stepper(() => {
+      tabPhase.update((value) => value + 1);
+      return tabPhase() >= 3;
+    });
+  };
+
+  const checkPattern = () => {
+    const phase = checkPhase();
+    if (phase === 0) return checked() ? SEED : CROSS;
+    if (phase === 1) return checked() ? CROSS : SEED;
+    return checked() ? FULL : NONE;
+  };
+
+  const radioPattern = (index: number) => {
+    if (index !== radio()) return NONE;
+    return radioPhase() === 0 ? SEED : CROSS;
+  };
+
+  const switchPosition = () => {
+    const phase = switchPhase();
+    if (phase >= 2) return on() ? 4 : 0;
+    if (on()) return phase === 0 ? 1 : 2;
+    return phase === 0 ? 2 : phase === 1 ? 1 : 0;
+  };
+
+  const tabCell = (index: number, cell: number) => {
+    const phase = tabPhase();
+    if (index === tab()) {
+      const drawn = phase >= 3 ? TAB_CELLS : (phase + 1) * 2;
+      if (cell >= drawn) return OFF;
+      return phase < 3 && cell >= drawn - 2 ? HOT : LIT;
+    }
+    if (index === prevTab() && phase < 2) return COOL;
+    return OFF;
+  };
+
+  return (
+    <Panel title="Bloom">
+      <View class="flex-row flex-wrap gap-3">
+        <View class="min-w-[200px] flex-1 gap-3 border border-border bg-background p-3">
+          <View
+            class="flex-row items-center gap-2.5"
+            role="checkbox"
+            accessibilityLabel="Verify build"
+            accessibilityState={{ checked: checked() }}
+            onPress={toggleCheck}
+          >
+            <View class="size-7 items-center justify-center border border-border bg-card">
+              {well(checkPattern(), checkPhase() < 2 ? "hot" : "ink", "size-[5px]", "gap-[2px]")}
+            </View>
+            <Text class="font-mono text-xs text-foreground">Verify build</Text>
+          </View>
+          {bloomStrip([
+            [NONE, "ink", "t0"],
+            [SEED, "hot", "t1"],
+            [CROSS, "hot", "t2"],
+            [FULL, "ink", "t3"],
+          ])}
+        </View>
+
+        <View class="min-w-[200px] flex-1 gap-3 border border-border bg-background p-3">
+          <View class="gap-2">
+            {["Auto", "Manual"].map((label, index) => (
+              <View
+                class="flex-row items-center gap-2.5"
+                role="radio"
+                accessibilityLabel={`${label} mode`}
+                accessibilityState={{ checked: radio() === index }}
+                onPress={() => pickRadio(index)}
+              >
+                <View class="size-7 items-center justify-center border border-border bg-card">
+                  {well(
+                    radioPattern(index),
+                    radio() === index && radioPhase() === 0 ? "hot" : "ink",
+                    "size-[5px]",
+                    "gap-[2px]",
+                  )}
+                </View>
+                <Text class="font-mono text-xs text-foreground">{label}</Text>
+              </View>
+            ))}
+          </View>
+          {bloomStrip([
+            [NONE, "ink", "t0"],
+            [SEED, "hot", "t1"],
+            [CROSS, "ink", "t2"],
+          ])}
+        </View>
+
+        <View class="min-w-[200px] flex-1 gap-3 border border-border bg-background p-3">
+          <View
+            class="flex-row items-center gap-2.5"
+            role="switch"
+            accessibilityLabel="Live telemetry"
+            accessibilityState={{ checked: on() }}
+            onPress={toggleSwitch}
+          >
+            <View class="h-7 flex-row items-center gap-[2px] border border-border bg-card px-1.5">
+              {Array.from({ length: 7 }, (_, index) => {
+                const position = switchPosition();
+                const thumb = index >= position && index < position + 3;
+                return (
+                  <View
+                    class={`size-[5px] ${thumb ? (switchPhase() < 2 ? HOT : LIT) : OFF}`}
+                  />
+                );
+              })}
+            </View>
+            <Text class="font-mono text-xs text-foreground">Live telemetry</Text>
+          </View>
+          {thumbStrip([
+            [0, "ink", "t0"],
+            [1, "hot", "t1"],
+            [2, "hot", "t2"],
+            [4, "ink", "t3"],
+          ])}
+          <Text class="font-mono text-[11px] text-muted-foreground">
+            A thumb is three lit cells: it steps through two detents.
+          </Text>
+        </View>
+
+        <View class="min-w-[200px] flex-1 gap-3 border border-border bg-background p-3">
+          <View class="flex-row gap-2">
+            {BLOOM_TABS.map((label, index) => (
+              <View
+                class="flex-1 gap-1.5"
+                role="tab"
+                accessibilityLabel={`${label} tab`}
+                accessibilityState={{ selected: tab() === index }}
+                onPress={() => pickTab(index)}
+              >
+                <Text
+                  class={`font-mono text-[11px] font-bold ${
+                    tab() === index ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {`${tab() === index ? "▸" : " "} ${label}`}
+                </Text>
+                <View class="flex-row gap-[2px]">
+                  {Array.from({ length: TAB_CELLS }, (_, cell) => (
+                    <View class={`h-[5px] flex-1 ${tabCell(index, cell)}`} />
+                  ))}
+                </View>
+              </View>
+            ))}
+          </View>
+          <Text class="font-mono text-[11px] text-muted-foreground">
+            The new rule inks left to right, two cells per tick; the old one lingers as shade.
+          </Text>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 04 Ripple ──────────────────────────────────────────────────────────────
+
+const KEY_COLS = 25;
+const KEY_ROWS = 9;
+const KEY_PITCH = 12;
+const KEY_SPEED = 3;
+const KEY_GLYPHS: Record<string, number[]> = {
+  R: [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
+  U: [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+  N: [0b10001, 0b11001, 0b10101, 0b10011, 0b10001, 0b10001, 0b10001],
+  D: [0b11100, 0b10010, 0b10001, 0b10001, 0b10001, 0b10010, 0b11100],
+  O: [0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+  E: [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
+};
+
+function wordCells(word: string): Set<string> {
+  const offset = Math.floor((KEY_COLS - (word.length * 6 - 1)) / 2);
+  const cells = new Set<string>();
+  Array.from(word).forEach((char, index) => {
+    (KEY_GLYPHS[char] ?? []).forEach((bits, y) => {
+      for (let x = 0; x < 5; x += 1) {
+        if ((bits >> (4 - x)) & 1) cells.add(`${offset + index * 6 + x},${y + 1}`);
+      }
+    });
+  });
+  return cells;
+}
+
+const KEY_WORDS: Record<string, Set<string>> = { RUN: wordCells("RUN"), DONE: wordCells("DONE") };
+
+function RippleKey() {
+  const tick = signal(0);
+  const waves = signal<Wave[]>([]);
+  const word = signal("RUN");
+  let timer: Timer | null = null;
+  let revert: ReturnType<typeof setTimeout> | null = null;
+
+  const press = (x: number, y: number) => {
+    if (reduceMotion()) return;
+    if (revert) clearTimeout(revert);
+    revert = null;
+    word.set("RUN");
+    const life = Math.ceil(Math.max(KEY_COLS, KEY_ROWS) / KEY_SPEED) + 1 + 5;
+    waves.set([...waves(), { x, y, t0: tick(), speed: KEY_SPEED, life }]);
+    if (timer) return;
+    timer = stepper(() => {
+      tick.update((value) => value + 1);
+      const now = tick();
+      const alive = waves().filter((wave) => now - wave.t0 < wave.life);
+      waves.set(alive);
+      if (alive.length === 0) {
+        timer = null;
+        revert = setTimeout(() => {
+          word.set("RUN");
+          revert = null;
+        }, BLINK);
+        return true;
+      }
+      if (now - waves()[waves().length - 1].t0 === 4) word.set("DONE");
+      return false;
+    });
   };
 
   cleanup(() => {
-    if (timer) clearInterval(timer);
+    timer = stop(timer);
+    if (revert) clearTimeout(revert);
   });
 
-  const isOpen = () => scan() >= 0;
+  const cellClass = (x: number, y: number) => {
+    const inWord = KEY_WORDS[word()].has(`${x},${y}`);
+    if (reduceMotion()) return inWord ? LIT : OFF;
+    const age = waveAge(waves(), tick(), x, y);
+    if (age <= 4) return afterglow(age);
+    if (!inWord) return OFF;
+    return word() === "DONE" ? HOT : LIT;
+  };
 
   return (
-    <Panel title="Raster window">
+    <Panel title="Ripple key" class="min-w-[280px] flex-1">
       <View class="gap-4">
-        <View class="h-[300px] border border-border bg-secondary relative overflow-hidden">
-          {isOpen() ? (
-            <View class="flex-col h-full">
-              <View class="h-8 flex-row items-center justify-between border-b border-primary bg-foreground px-3">
-                <Text class="font-mono text-[11px] font-bold text-background">
-                  :: INCOMING TRANSMISSION
-                </Text>
-                <Text class="font-mono text-[11px] font-bold text-background">
-                  {ready() ? "Open" : "Scanning"}
-                </Text>
-              </View>
-              <View class="flex-col">
-                {SCAN_ROWS.map((row, index) => (
-                  <View
-                    class={`h-7 flex-row items-center justify-between border-b border-border px-3 ${
-                      ready() || index < scan()
-                        ? "bg-card"
-                        : index === scan()
-                          ? "bg-primary"
-                          : "bg-muted"
-                    }`}
-                  >
-                    <View class="flex-1 flex-row items-center justify-between">
-                      <Text
-                        class={`font-mono ${
-                          ready() || index < scan()
-                            ? "text-xs text-foreground"
-                            : index === scan()
-                              ? "text-[11px] font-bold text-primary-foreground"
-                              : "text-xs text-muted-foreground"
-                        }`}
-                      >
-                        {ready() || index < scan()
-                          ? row.key
-                          : index === scan()
-                            ? `▸ ${row.key}`
-                            : "░"}
-                      </Text>
-                      <Text
-                        class={`font-mono ${
-                          ready() || index < scan()
-                            ? "text-xs text-muted-foreground"
-                            : index === scan()
-                              ? "text-[11px] text-primary-foreground"
-                              : "text-xs text-muted-foreground"
-                        }`}
-                      >
-                        {ready() || index < scan()
-                          ? row.value
-                          : index === scan()
-                            ? "▓▓▓▒░"
-                            : "░"}
-                      </Text>
-                    </View>
-                  </View>
+        <View class="items-center justify-center border border-border bg-background p-4">
+          <View
+            class="flex-col gap-[2px]"
+            role="button"
+            accessibilityLabel="Run key: press to ripple from the press point"
+            onPress={(event) => {
+              if (event.clickCount === 0) {
+                press(Math.floor(KEY_COLS / 2), Math.floor(KEY_ROWS / 2));
+                return;
+              }
+              press(
+                clamp(Math.floor(event.position.x / KEY_PITCH), 0, KEY_COLS - 1),
+                clamp(Math.floor(event.position.y / KEY_PITCH), 0, KEY_ROWS - 1),
+              );
+            }}
+          >
+            {Array.from({ length: KEY_ROWS }, (_, y) => (
+              <View class="flex-row gap-[2px]">
+                {Array.from({ length: KEY_COLS }, (_, x) => (
+                  <View class={`size-[10px] ${cellClass(x, y)}`} />
                 ))}
               </View>
+            ))}
+          </View>
+        </View>
+        <Text class="font-mono text-[11px] text-muted-foreground">
+          {`The key lights from the cell you pressed, ${KEY_SPEED} cells per tick, then reads DONE for one blink. The press point is the origin.`}
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+const EDGE_TOP = 22;
+const EDGE_SIDE = 4;
+const EDGE_TOTAL = 2 * EDGE_TOP + 2 * EDGE_SIDE;
+const EDGE_STEP = EDGE_TOTAL / 3;
+
+/** A border of cells in perimeter order: top, right, bottom, left. */
+function edgeRing(classAt: (index: number) => string) {
+  const cell = (index: number, horizontal: boolean) => (
+    <View class={`${horizontal ? "h-[2px] w-[6px]" : "h-[6px] w-[2px]"} ${classAt(index)}`} />
+  );
+  return (
+    <View class="pointer-events-none absolute left-0 top-0 h-full w-full">
+      <View class="absolute left-0 top-0 flex-row gap-[2px]">
+        {Array.from({ length: EDGE_TOP }, (_, index) => cell(index, true))}
+      </View>
+      <View class="absolute right-0 top-[6px] flex-col gap-[2px]">
+        {Array.from({ length: EDGE_SIDE }, (_, index) => cell(EDGE_TOP + index, false))}
+      </View>
+      <View class="absolute bottom-0 left-0 flex-row gap-[2px]">
+        {Array.from({ length: EDGE_TOP }, (_, index) =>
+          cell(EDGE_TOP + EDGE_SIDE + (EDGE_TOP - 1 - index), true),
+        )}
+      </View>
+      <View class="absolute left-0 top-[6px] flex-col gap-[2px]">
+        {Array.from({ length: EDGE_SIDE }, (_, index) =>
+          cell(2 * EDGE_TOP + EDGE_SIDE + (EDGE_SIDE - 1 - index), false),
+        )}
+      </View>
+    </View>
+  );
+}
+
+function EdgeTrace() {
+  const phase = signal(99);
+  let timer: Timer | null = null;
+
+  const press = () => {
+    if (reduceMotion()) return;
+    timer = stop(timer);
+    phase.set(0);
+    timer = stepper(() => {
+      phase.update((value) => value + 1);
+      return phase() >= 6;
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const cellClass = (index: number) => {
+    const step = phase();
+    if (step >= 6) return "bg-border";
+    if (step === 5) return COOL;
+    if (step >= 3) return LIT;
+    const drawn = Math.ceil(EDGE_STEP * (step + 1));
+    if (index >= drawn) return "bg-border";
+    return index >= drawn - EDGE_STEP ? HOT : LIT;
+  };
+
+  return (
+    <Panel title="Edge trace" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="items-center justify-center border border-border bg-background p-4">
+          <View
+            class="relative h-[42px] w-[174px] items-center justify-center"
+            role="button"
+            accessibilityLabel="Edge key: press to ink the border"
+            onPress={press}
+          >
+            {edgeRing(cellClass)}
+            <Text class="font-mono text-xs font-bold text-foreground">RUN</Text>
+          </View>
+        </View>
+        <Text class="font-mono text-[11px] text-muted-foreground">
+          {`The cheap version: the label stays still and the border inks clockwise in three ticks, holds for two, then cools in one. ${EDGE_TOTAL} cells, one third per tick.`}
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 05 Scramble lock ───────────────────────────────────────────────────────
+
+const FONT: Record<string, number[]> = {
+  "0": [0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110],
+  "1": [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
+  "2": [0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111],
+  "3": [0b11110, 0b00001, 0b00001, 0b01110, 0b00001, 0b00001, 0b11110],
+  "4": [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
+  "5": [0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110],
+  "6": [0b01110, 0b10000, 0b11110, 0b10001, 0b10001, 0b10001, 0b01110],
+  "7": [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
+  "8": [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
+  "9": [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100],
+  ".": [0, 0, 0, 0, 0, 0b01100, 0b01100],
+  " ": [0, 0, 0, 0, 0, 0, 0],
+};
+const METER_CELLS = 24;
+
+function ScrambleLock() {
+  const value = signal("042.7");
+  const previous = signal("042.7");
+  const head = signal(99);
+  const streaming = signal(false);
+  let timer: Timer | null = null;
+
+  const write = (next: string) => {
+    if (next === value()) return;
+    previous.set(value());
+    value.set(next);
+    timer = stop(timer);
+    if (reduceMotion()) {
+      head.set(99);
+      return;
+    }
+    head.set(0);
+    timer = stepper(() => {
+      head.update((position) => position + 1);
+      return head() >= next.length + 2;
+    });
+  };
+
+  const pulse = () => write((Math.random() * 100).toFixed(1).padStart(5, "0"));
+
+  const stream = reduceMotion()
+    ? null
+    : setInterval(() => {
+        if (streaming()) pulse();
+      }, 1000);
+  const boot = reduceMotion() ? null : setTimeout(() => write("071.3"), 240);
+  cleanup(() => {
+    timer = stop(timer);
+    if (stream) clearInterval(stream);
+    if (boot) clearTimeout(boot);
+  });
+
+  const idle = () => head() > value().length + 1;
+  const digits = () => (idle() ? Number(value()) : Number(previous()));
+
+  const column = (index: number) => {
+    const now = value();
+    const position = head();
+    if (idle() || index < position - 2) return { char: now[index] ?? " ", tone: LIT };
+    if (index > position) return { char: previous()[index] ?? " ", tone: LIT };
+    if (index === position) return { char: String((position * 7 + index * 3) % 10), tone: HOT };
+    return { char: now[index] ?? " ", tone: HOT };
+  };
+
+  const glyph = (char: string, tone: string) => (
+    <View class="flex-col gap-[2px]">
+      {(FONT[char] ?? FONT[" "]).map((bits) => (
+        <View class="flex-row gap-[2px]">
+          {[4, 3, 2, 1, 0].map((bit) => (
+            <View class={`size-[5px] ${(bits >> bit) & 1 ? tone : OFF}`} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+
+  const meterCell = (index: number) => {
+    const lit = clamp(Math.round((digits() / 100) * METER_CELLS), 1, METER_CELLS);
+    if (index < lit) return index === lit - 1 && !idle() ? HOT : LIT;
+    const was = clamp(Math.round((Number(previous()) / 100) * METER_CELLS), 1, METER_CELLS);
+    if (!idle() && index < was) return COOL;
+    return OFF;
+  };
+
+  const delta = () => Number(value()) - Number(previous());
+
+  return (
+    <Panel title="Scramble lock">
+      <View class="gap-5">
+        <View class="flex-row flex-wrap items-end justify-between gap-4 border border-border bg-background p-4">
+          <View class="gap-2">
+            <Text class="font-mono text-[11px] font-bold tracking-[0.22em] text-muted-foreground">
+              THROUGHPUT
+            </Text>
+            <View class="flex-row items-end gap-3">
+              <View class="flex-row items-end gap-3" accessibilityElementsHidden>
+                {Array.from(value()).map((_, index) => {
+                  const cell = column(index);
+                  return glyph(cell.char, cell.tone);
+                })}
+              </View>
+              <View
+                class={`h-5 items-center justify-center px-1.5 ${
+                  idle() ? "bg-transparent" : "bg-primary"
+                }`}
+              >
+                <Text
+                  class={`font-mono text-[11px] font-bold tabular-nums ${
+                    idle() ? "text-muted-foreground" : "text-primary-foreground"
+                  }`}
+                >
+                  {`${delta() >= 0 ? "▲" : "▼"} ${Math.abs(delta()).toFixed(1)}`}
+                </Text>
+              </View>
             </View>
+          </View>
+          <Text class="font-mono text-[11px] text-muted-foreground">
+            {`head ${idle() ? "settled" : `${Math.min(head() + 1, value().length)} / ${value().length}`}`}
+          </Text>
+        </View>
+        <View class="flex-row items-stretch gap-[2px]">
+          {Array.from({ length: METER_CELLS }, (_, index) => (
+            <View class={`h-3 flex-1 ${meterCell(index)}`} />
+          ))}
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`A three-column write head crosses at one column per tick; the meter keeps the old level as shade until the head is through.`}
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-2">
+            <Button label="Pulse" size="sm" variant="outline" onPress={pulse} />
+            <Button
+              label={streaming() ? "Stop stream" : "Stream"}
+              size="sm"
+              variant={streaming() ? "default" : "outline"}
+              onPress={() => streaming.update((value) => !value)}
+            />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 06 Print ───────────────────────────────────────────────────────────────
+
+const FRAME_W = 44;
+const FRAME_ROWS = [":: DEPLOY", "Build 0412 → production", "3 migrations applied", "", "", "[ CANCEL ]   [ SHIP ]"];
+const FRAME_H = FRAME_ROWS.length + 2;
+const PERIMETER = 2 * FRAME_W + 2 * (FRAME_H - 2);
+const FRAME_DONE = 3 + FRAME_ROWS.length - 1;
+
+function perimeterIndex(row: number, col: number): number {
+  if (row === 0) return col;
+  if (col === FRAME_W - 1) return FRAME_W + (row - 1);
+  if (row === FRAME_H - 1) return FRAME_W + (FRAME_H - 2) + (FRAME_W - 1 - col);
+  return FRAME_W + (FRAME_H - 2) + (FRAME_W - 1) + (FRAME_H - 1 - row);
+}
+
+/** The top or bottom edge: corners are always there, the runs are inked up to `revealed`. */
+function frameEdge(bottom: boolean, revealed: number): string {
+  let line = "";
+  for (let col = 0; col < FRAME_W; col += 1) {
+    const row = bottom ? FRAME_H - 1 : 0;
+    if (col === 0) line += bottom ? "└" : "┌";
+    else if (col === FRAME_W - 1) line += bottom ? "┘" : "┐";
+    else line += perimeterIndex(row, col) < revealed ? "─" : "┄";
+  }
+  return line;
+}
+
+function frameSide(row: number, left: boolean, revealed: number): string {
+  const col = left ? 0 : FRAME_W - 1;
+  return perimeterIndex(row, col) < revealed ? "│" : "┊";
+}
+
+function PrintFrame() {
+  const phase = signal(-1);
+  const untrace = signal(-1);
+  let timer: Timer | null = null;
+
+  const open = () => {
+    timer = stop(timer);
+    untrace.set(-1);
+    if (reduceMotion()) {
+      phase.set(FRAME_DONE);
+      return;
+    }
+    phase.set(0);
+    timer = stepper(() => {
+      phase.update((value) => value + 1);
+      return phase() >= FRAME_DONE;
+    });
+  };
+
+  const close = () => {
+    timer = stop(timer);
+    if (reduceMotion()) {
+      phase.set(-1);
+      untrace.set(-1);
+      return;
+    }
+    phase.set(-1);
+    untrace.set(0);
+    timer = stepper(() => {
+      untrace.update((value) => value + 1);
+      if (untrace() < 2) return false;
+      untrace.set(-1);
+      return true;
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const revealed = () => {
+    if (untrace() >= 0) return untrace() === 0 ? PERIMETER / 2 : 0;
+    const step = phase();
+    if (step < 0) return 0;
+    return step >= 3 ? PERIMETER : Math.ceil((PERIMETER * (step + 1)) / 3);
+  };
+
+  const printed = () => (untrace() >= 0 || phase() < 0 ? 0 : Math.min(FRAME_ROWS.length, phase() - 2));
+
+  const rowText = (index: number) => {
+    const count = printed();
+    if (index < count - 1 || phase() >= FRAME_DONE) return FRAME_ROWS[index];
+    return index === count - 1 ? null : "";
+  };
+
+  return (
+    <Panel title="Print" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="h-[190px] items-center justify-center border border-border bg-background p-3">
+          {phase() < 0 && untrace() < 0 ? (
+            <Button label="Open dialog" size="sm" onPress={open} />
           ) : (
-            <View class="h-full items-center justify-center gap-2">
-              <Text class="font-mono text-xs text-muted-foreground">{"> Awaiting open_"}</Text>
-              <Text class="font-mono text-[11px] text-muted-foreground">
-                {`Row-by-row / ${FRAME_MS} ms`}
+            <View class="flex-col self-start">
+              <Text class="h-4 font-mono text-[11px] leading-4 text-foreground">
+                {frameEdge(false, revealed())}
+              </Text>
+              {FRAME_ROWS.map((_, index) => {
+                const content = rowText(index);
+                return (
+                  <View class="h-4 flex-row">
+                    <Text class="font-mono text-[11px] leading-4 text-foreground">
+                      {frameSide(index + 1, true, revealed())}
+                    </Text>
+                    <View class="flex-1 px-2">
+                      {content === null ? (
+                        <View class="h-2 flex-1 bg-primary" />
+                      ) : (
+                        <Text
+                          class={`font-mono text-[11px] leading-4 ${
+                            index === 0 ? "font-bold text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {content}
+                        </Text>
+                      )}
+                    </View>
+                    <Text class="font-mono text-[11px] leading-4 text-foreground">
+                      {frameSide(index + 1, false, revealed())}
+                    </Text>
+                  </View>
+                );
+              })}
+              <Text class="h-4 font-mono text-[11px] leading-4 text-foreground">
+                {frameEdge(true, revealed())}
               </Text>
             </View>
           )}
         </View>
         <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <Text class="font-mono text-[11px] text-muted-foreground">
-            Scanline reveal / no fade
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Perimeter in three ticks, then one row per tick; closing is two ticks.`}
           </Text>
           <View class="flex-row items-center gap-2">
-            <Button label="Open" size="sm" onPress={open} />
-            <Button label="Close" size="sm" variant="outline" onPress={close} disabled={!isOpen()} />
+            <Button
+              label="Close dialog"
+              size="sm"
+              variant="outline"
+              disabled={phase() < 0}
+              onPress={close}
+            />
           </View>
         </View>
       </View>
@@ -381,430 +1191,1499 @@ function RasterWindow() {
   );
 }
 
-const TYPE_LINES = [
-  "> status --watch  [OK]",
-  "renderer: BRAILLE / LED",
-  "12 frames per second",
-  "> run motion --check_",
-];
+const ACCORDION = [
+  ["Motion foundation", ["Clocks: tick, blink", "Ladder: hot, ink, shade, rest", "Guard: reduced motion"]],
+  ["Dot matrix", ["Braille 2x4 cells", "LED and flip-dot grids", "5x7 numerals"]],
+] as const;
 
-function PrintTerminal() {
-  const phrase = signal(0);
-  const text = signal(reduceMotion() ? TYPE_LINES[0] : "");
-  const printing = signal(!reduceMotion());
-  const cursorOn = signal(true);
-  const receiptId = signal(0);
-  const receiptChars = signal(0);
-  let receiptSeq = 0;
-  let receiptTimer: ReturnType<typeof setInterval> | null = null;
-  let hideTimer: ReturnType<typeof setInterval> | null = null;
+function PrintRows() {
+  const open = signal(0);
+  const shown = signal(99);
+  let timer: Timer | null = null;
 
-  const receiptText = () => `[OK] RECEIPT #${String(receiptId()).padStart(4, "0")} PRINTED`;
-
-  const typeTimer = reduceMotion()
-    ? null
-    : setInterval(() => {
-        if (!printing()) return;
-        const target = TYPE_LINES[phrase()];
-        if (text().length < target.length) {
-          text.set(target.slice(0, text().length + 1));
-        } else {
-          printing.set(false);
-        }
-      }, FRAME_MS);
-
-  const cycleTimer = reduceMotion()
-    ? null
-    : setInterval(() => {
-        if (printing()) return;
-        phrase.update((value) => (value + 1) % TYPE_LINES.length);
-        text.set("");
-        printing.set(true);
-      }, 1700);
-
-  const cursorTimer = reduceMotion()
-    ? null
-    : setInterval(() => cursorOn.update((value) => !value), BLINK_MS);
-
-  const printReceipt = () => {
-    receiptSeq += 1;
-    receiptId.set(receiptSeq);
-    if (receiptTimer) clearInterval(receiptTimer);
-    receiptTimer = null;
-    if (hideTimer) clearInterval(hideTimer);
-    hideTimer = null;
-    if (reduceMotion()) {
-      receiptChars.set(receiptText().length);
+  const toggle = (index: number) => {
+    timer = stop(timer);
+    if (open() === index) {
+      open.set(-1);
       return;
     }
-    receiptChars.set(0);
-    receiptTimer = setInterval(() => {
-      receiptChars.update((value) => value + 1);
-      if (receiptChars() >= receiptText().length) {
-        if (receiptTimer) clearInterval(receiptTimer);
-        receiptTimer = null;
-        hideTimer = setInterval(() => {
-          receiptId.set(0);
-          receiptChars.set(0);
-          if (hideTimer) clearInterval(hideTimer);
-          hideTimer = null;
-        }, 1600);
-      }
-    }, FRAME_MS);
+    open.set(index);
+    if (reduceMotion()) {
+      shown.set(99);
+      return;
+    }
+    shown.set(0);
+    timer = stepper(() => {
+      shown.update((value) => value + 1);
+      return shown() >= 3;
+    });
   };
 
   cleanup(() => {
-    if (typeTimer) clearInterval(typeTimer);
-    if (cycleTimer) clearInterval(cycleTimer);
-    if (cursorTimer) clearInterval(cursorTimer);
-    if (receiptTimer) clearInterval(receiptTimer);
-    if (hideTimer) clearInterval(hideTimer);
+    timer = stop(timer);
   });
 
   return (
-    <Panel title="Print head">
+    <Panel title="Print rows" class="min-w-[280px] flex-1">
+      <View class="gap-3">
+        <View class="border border-border bg-background">
+          {ACCORDION.map(([title, rows], index) => (
+            <View class="border-b border-border">
+              <View
+                class="h-9 flex-row items-center gap-2 px-3"
+                role="button"
+                accessibilityLabel={`${title} section`}
+                accessibilityState={{ expanded: open() === index }}
+                onPress={() => toggle(index)}
+              >
+                <Text class="font-mono text-xs text-foreground">{open() === index ? "▾" : "▸"}</Text>
+                <Text class="font-mono text-xs font-bold text-foreground">{title}</Text>
+              </View>
+              {open() === index
+                ? rows.map((row, position) => (
+                    <View class="h-7 flex-row items-center gap-2 px-3">
+                      <Text class="font-mono text-xs text-muted-foreground">
+                        {position < shown() ? row : position === shown() ? "▓▓▓▓▓▓▓▓" : ""}
+                      </Text>
+                    </View>
+                  ))
+                : null}
+            </View>
+          ))}
+        </View>
+        <Text class="font-mono text-[11px] text-muted-foreground">
+          Disclosure does not grow a box: the rows print one per tick and the box is its final size
+          from the first frame.
+        </Text>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 07 Plot ────────────────────────────────────────────────────────────────
+
+const BARS = 12;
+const LEVELS = 8;
+const BAR_SEED = [3, 5, 2, 6, 4, 7, 5, 3, 6, 4, 2, 5];
+const LINE_COLS = 28;
+const LINE_ROWS = 8;
+const LINE_SPEED = 4;
+const LINE_TOTAL = Math.ceil(LINE_COLS / LINE_SPEED);
+const PLOT_RAMP = 5;
+
+type Bar = { from: number; h: number; t: number };
+
+function lineFor(phase: number): number[] {
+  return Array.from({ length: LINE_COLS }, (_, col) =>
+    clamp(
+      Math.round(3.5 + 2.6 * Math.sin(col / 3.3 + phase) + 0.9 * Math.sin(col / 1.7 + phase * 2)),
+      0,
+      LINE_ROWS - 1,
+    ),
+  );
+}
+
+function PlotLab() {
+  const tick = signal(0);
+  const bars = signal<Bar[]>(BAR_SEED.map((h) => ({ from: 0, h, t: 0 })));
+  const line = signal<number[]>(lineFor(0.6));
+  const lineFrom = signal<number[]>([]);
+  const lineT = signal(0);
+  let timer: Timer | null = null;
+
+  const run = () => {
+    if (timer) return;
+    timer = stepper(() => {
+      tick.update((value) => value + 1);
+      const done =
+        tick() - lineT() > LINE_TOTAL + PLOT_RAMP &&
+        bars().every((bar) => tick() - bar.t >= Math.abs(bar.h - bar.from));
+      if (done) timer = null;
+      return done;
+    });
+  };
+
+  const resample = () => {
+    const now = tick();
+    bars.set(
+      bars().map((bar) => ({
+        from: bar.h,
+        h: 1 + Math.floor(Math.random() * LEVELS),
+        t: now,
+      })),
+    );
+    lineFrom.set(line());
+    line.set(lineFor(Math.random() * 6.28));
+    lineT.set(now);
+    if (!reduceMotion()) run();
+  };
+
+  const replay = () => {
+    const now = tick();
+    bars.set(bars().map((bar) => ({ from: 0, h: bar.h, t: now })));
+    lineFrom.set([]);
+    lineT.set(now);
+    if (!reduceMotion()) run();
+  };
+
+  if (!reduceMotion()) run();
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const shown = (bar: Bar) => {
+    if (reduceMotion()) return bar.h;
+    const span = Math.abs(bar.h - bar.from);
+    return bar.from + Math.sign(bar.h - bar.from) * Math.min(span, tick() - bar.t);
+  };
+
+  const barCell = (bar: Bar, level: number) => {
+    const height = shown(bar);
+    if (level < height) return height < bar.h && level === height - 1 ? HOT : LIT;
+    const span = Math.abs(bar.h - bar.from);
+    if (bar.from > bar.h && level < bar.from && tick() - bar.t - span < PLOT_RAMP) return COOL;
+    return OFF;
+  };
+
+  const lineCell = (col: number, row: number) => {
+    if (reduceMotion()) return line()[col] === row ? LIT : OFF;
+    const age = tick() - lineT();
+    const head = Math.min(LINE_COLS, age * LINE_SPEED);
+    if (col < head) {
+      if (line()[col] !== row) return OFF;
+      return head < LINE_COLS && col >= head - LINE_SPEED ? HOT : LIT;
+    }
+    if (lineFrom()[col] === row && age <= LINE_TOTAL + PLOT_RAMP) return COOL;
+    return OFF;
+  };
+
+  return (
+    <Panel title="Plot">
       <View class="gap-4">
-        <View class="border border-border bg-foreground px-4 py-5 gap-2">
-          <View class="flex-row items-center gap-2">
-            <Text class="font-mono text-sm text-background">{text()}</Text>
-            <View class={`h-4 w-2 ${cursorOn() ? "bg-primary" : "bg-background"}`} />
+        <View class="flex-row flex-wrap items-end justify-around gap-6 border border-border bg-background p-4">
+          <View class="gap-2">
+            <View class="flex-row items-end gap-[3px]" accessibilityElementsHidden>
+              {bars().map((bar) => (
+                <View class="flex-col-reverse gap-[2px]">
+                  {Array.from({ length: LEVELS }, (_, level) => (
+                    <View class={`size-[10px] ${barCell(bar, level)}`} />
+                  ))}
+                </View>
+              ))}
+            </View>
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              {`bars · one cell per tick${reduceMotion() ? "" : " · front in accent"}`}
+            </Text>
           </View>
-          <Text class="font-mono text-[11px] text-background">
-            {`LINE ${String(phrase() + 1).padStart(2, "0")} / 04`}
+          <View class="gap-2">
+            <View class="flex-col gap-[1px]" accessibilityElementsHidden>
+              {Array.from({ length: LINE_ROWS }, (_, row) => (
+                <View class="flex-row gap-[1px]">
+                  {Array.from({ length: LINE_COLS }, (_, col) => (
+                    <View class={`size-[6px] ${lineCell(col, row)}`} />
+                  ))}
+                </View>
+              ))}
+            </View>
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              {`line · ${LINE_SPEED} columns per tick`}
+            </Text>
+          </View>
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            A falling bar leaves its old level as shade for five ticks: the previous value is
+            readable while the new one arrives.
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-2">
+            <Button label="Replay" size="sm" variant="outline" onPress={replay} />
+            <Button label="Resample" size="sm" onPress={resample} />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 08 Density ─────────────────────────────────────────────────────────────
+
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+const COVER_COLS = 40;
+const COVER_ROWS = 12;
+const DISSOLVE_AT = 12;
+const DISSOLVE_LEVELS = [16, 12, 8, 4];
+
+function Dissolve() {
+  const phase = signal(99);
+  let timer: Timer | null = null;
+
+  const reload = () => {
+    timer = stop(timer);
+    if (reduceMotion()) {
+      phase.set(99);
+      return;
+    }
+    phase.set(0);
+    timer = stepper(() => {
+      phase.update((value) => value + 1);
+      return phase() >= DISSOLVE_AT + DISSOLVE_LEVELS.length;
+    });
+  };
+
+  const boot = reduceMotion() ? null : setTimeout(reload, 360);
+  cleanup(() => {
+    timer = stop(timer);
+    if (boot) clearTimeout(boot);
+  });
+
+  const coverCell = (x: number, y: number) => {
+    const threshold = BAYER[y % 4][x % 4];
+    const step = phase();
+    if (step < DISSOLVE_AT) {
+      if (y === step) return threshold < 8 ? COOL : "bg-card";
+      return threshold < 4 ? OFF : "bg-card";
+    }
+    const level = DISSOLVE_LEVELS[step - DISSOLVE_AT] ?? 0;
+    return threshold < level ? "bg-card" : "bg-transparent";
+  };
+
+  const status = () => {
+    const step = phase();
+    if (step >= DISSOLVE_AT + DISSOLVE_LEVELS.length) return "content";
+    if (step >= DISSOLVE_AT) return "dissolving";
+    return "loading";
+  };
+
+  return (
+    <Panel title="Dissolve" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="items-center justify-center border border-border bg-card p-4">
+          <View class="relative h-[72px] w-[240px] overflow-hidden bg-card">
+            <View class="absolute left-0 top-0 h-full w-full justify-center gap-1 px-2">
+              <Text class="font-mono text-xs font-bold text-foreground">:: RELEASE 0412</Text>
+              <Text class="font-mono text-xs text-muted-foreground">12 files · 3 migrations</Text>
+              <Text class="font-mono text-xs text-muted-foreground">Signed by CI</Text>
+            </View>
+            {phase() < DISSOLVE_AT + DISSOLVE_LEVELS.length ? (
+              <View class="absolute left-0 top-0 flex-col" accessibilityElementsHidden>
+                {Array.from({ length: COVER_ROWS }, (_, y) => (
+                  <View class="flex-row">
+                    {Array.from({ length: COVER_COLS }, (_, x) => (
+                      <View class={`size-[6px] ${coverCell(x, y)}`} />
+                    ))}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`${status()} · a scanline looks for content, then the cover thins: full, ¾, ½, ¼`}
+          </Text>
+          <Button label="Reload" size="sm" variant="outline" onPress={reload} />
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+const SCRIM_COLS = 40;
+const SCRIM_ROWS = 16;
+const SCRIM_STEPS = [
+  ["Off", 0],
+  ["░ 25%", 1],
+  ["▒ 50%", 2],
+  ["▓ 75%", 3],
+] as const;
+
+function Scrim() {
+  const level = signal(2);
+  const target = signal(2);
+  let timer: Timer | null = null;
+
+  const aim = (value: number) => {
+    target.set(value);
+    timer = stop(timer);
+    if (reduceMotion()) {
+      level.set(value);
+      return;
+    }
+    timer = stepper(() => {
+      if (level() === target()) return true;
+      level.update((current) => current + (target() > current ? 1 : -1));
+      return level() === target();
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const dot = (x: number, y: number) => (
+    <View class="size-[6px]">
+      {BAYER[y % 4][x % 4] < level() * 4 ? <View class="size-[3px] bg-muted-foreground" /> : null}
+    </View>
+  );
+
+  return (
+    <Panel title="Scrim" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="items-center justify-center border border-border bg-background p-4">
+          <View class="relative h-[96px] w-[240px] overflow-hidden">
+            <View class="absolute left-0 top-0 h-full w-full justify-center gap-1 px-2">
+              <Text class="font-mono text-xs text-foreground">Page content</Text>
+              <Text class="font-mono text-xs text-muted-foreground">Runs 0410, 0411, 0412</Text>
+              <Text class="font-mono text-xs text-muted-foreground">3 environments</Text>
+            </View>
+            {level() > 0 ? (
+              <View class="absolute left-0 top-0 flex-col" accessibilityElementsHidden>
+                {Array.from({ length: SCRIM_ROWS }, (_, y) => (
+                  <View class="flex-row">
+                    {Array.from({ length: SCRIM_COLS }, (_, x) => dot(x, y))}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <View class="absolute left-10 top-5 w-[160px] gap-1 border border-border bg-card p-2">
+              <Text class="font-mono text-[11px] font-bold text-foreground">:: DIALOG</Text>
+              <Text class="font-mono text-[11px] text-muted-foreground">
+                The scrim is dots, not alpha.
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            Density steps one level per tick.
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-2">
+            {SCRIM_STEPS.map(([label, value]) => (
+              <Button
+                label={label}
+                size="sm"
+                variant={target() === value ? "default" : "outline"}
+                onPress={() => aim(value)}
+              />
+            ))}
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 09 Detent ──────────────────────────────────────────────────────────────
+
+const DETENT_CELLS = 24;
+const DETENT_STEP = 4;
+
+function DetentSlider() {
+  const value = signal(12);
+  const changed = signal(-99);
+  const tick = signal(0);
+  let timer: Timer | null = null;
+  let trackWidth = 0;
+
+  const set = (next: number) => {
+    const snapped = clamp(Math.round(next / DETENT_STEP) * DETENT_STEP, 0, DETENT_CELLS);
+    if (snapped === value()) return;
+    value.set(snapped);
+    changed.set(reduceMotion() ? -99 : tick());
+    timer = stop(timer);
+    if (reduceMotion()) return;
+    timer = stepper(() => {
+      tick.update((current) => current + 1);
+      return tick() - changed() >= 4;
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const cellClass = (index: number) => {
+    const thumb = Math.max(0, value() - 1);
+    if (index === thumb) return tick() - changed() < 3 ? HOT : LIT;
+    return index < value() ? LIT : OFF;
+  };
+
+  return (
+    <Panel title="Detent" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="gap-2 border border-border bg-background p-4">
+          <View class="flex-row items-center justify-between">
+            <Text class="font-mono text-[11px] font-bold tracking-[0.22em] text-muted-foreground">
+              GAIN
+            </Text>
+            <Text class="font-mono text-xs tabular-nums text-foreground">
+              {`${String(value()).padStart(2, "0")} / ${DETENT_CELLS}`}
+            </Text>
+          </View>
+          <View
+            class="flex-row items-stretch gap-[2px]"
+            role="adjustable"
+            accessibilityLabel="Gain"
+            accessibilityValue={{ min: 0, max: DETENT_CELLS, now: value() }}
+            onLayout={(event) => {
+              trackWidth = event.bounds.size.width;
+            }}
+            onPress={(event) => {
+              const cell = event.clickCount === 0
+                ? Math.floor(DETENT_CELLS / 2)
+                : clamp(
+                    Math.floor(
+                      event.position.x / ((trackWidth - (DETENT_CELLS - 1) * 2) / DETENT_CELLS + 2),
+                    ),
+                    0,
+                    DETENT_CELLS - 1,
+                  ) + 1;
+              set(cell);
+            }}
+          >
+            {Array.from({ length: DETENT_CELLS }, (_, index) => (
+              <View class={`h-4 flex-1 ${cellClass(index)}`} />
+            ))}
+          </View>
+          <View class="flex-row items-start gap-[2px]" accessibilityElementsHidden>
+            {Array.from({ length: DETENT_CELLS }, (_, index) => (
+              <View class="h-1 flex-1 items-center">
+                {index % DETENT_STEP === 0 ? <View class="h-1 w-[2px] bg-muted-foreground" /> : null}
+              </View>
+            ))}
+            <View class="h-1 w-[2px] bg-muted-foreground" />
+          </View>
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Seven detents, ${DETENT_STEP} cells apart. A press anywhere snaps to the nearest one; the thumb stays hot for three ticks.`}
+          </Text>
+          <View class="flex-row items-center gap-2">
+            <Button
+              label="−"
+              size="sm"
+              variant="outline"
+              disabled={value() <= 0}
+              onPress={() => set(value() - DETENT_STEP)}
+            />
+            <Button
+              label="+"
+              size="sm"
+              variant="outline"
+              disabled={value() >= DETENT_CELLS}
+              onPress={() => set(value() + DETENT_STEP)}
+            />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+function Shake() {
+  const phase = signal(99);
+  const offset = signal(0);
+  const state = signal<"idle" | "error" | "ok">("idle");
+  let timer: Timer | null = null;
+
+  const submit = (valid: boolean) => {
+    state.set(valid ? "ok" : "error");
+    timer = stop(timer);
+    if (reduceMotion()) {
+      phase.set(99);
+      offset.set(0);
+      return;
+    }
+    phase.set(0);
+    offset.set(valid ? 0 : -1);
+    timer = stepper(() => {
+      phase.update((value) => value + 1);
+      const step = phase();
+      offset.set(valid || step >= 2 ? 0 : 1);
+      return step >= 2;
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const rest = () =>
+    state() === "error" ? "bg-destructive" : state() === "ok" ? LIT : "bg-border";
+
+  const cellClass = (index: number) => {
+    const step = phase();
+    const drawn = Math.ceil((EDGE_TOTAL * (step + 1)) / 2);
+    if (step >= 2 || index >= drawn) return rest();
+    return index >= drawn - EDGE_TOTAL / 2 ? HOT : rest();
+  };
+
+  return (
+    <Panel title="Shake" class="min-w-[280px] flex-1">
+      <View class="gap-4">
+        <View class="h-[104px] justify-center gap-2 border border-border bg-background p-4">
+          <View class={offset() < 0 ? "-ml-2" : offset() > 0 ? "ml-2" : "ml-0"}>
+            <View class="relative h-[42px] w-[174px] flex-row items-center px-3">
+              {edgeRing(cellClass)}
+              <Text class="font-mono text-xs text-muted-foreground">deploy@prod</Text>
+            </View>
+          </View>
+          <Text
+            class={`font-mono text-[11px] ${
+              state() === "error"
+                ? "text-destructive"
+                : state() === "ok"
+                  ? "text-foreground"
+                  : "text-muted-foreground"
+            }`}
+          >
+            {state() === "error"
+              ? "!! host is required"
+              : state() === "ok"
+                ? "✓ accepted"
+                : "// press submit"}
           </Text>
         </View>
         <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <Text class="font-mono text-[11px] text-muted-foreground">
-            {`Type-on ${FRAME_MS} ms / cursor ${BLINK_MS} ms`}
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            An invalid submit inks the border in two ticks and steps the field one cell left, one
+            right, home.
           </Text>
-          <Button label="Print receipt" size="sm" variant="outline" onPress={printReceipt} />
-        </View>
-        {receiptId() > 0 ? (
-          <View class="flex-row items-center justify-between border border-primary bg-card px-3 py-2">
-            <Text class="font-mono text-xs text-foreground">
-              {receiptText().slice(0, receiptChars())}
-            </Text>
-            {receiptChars() >= receiptText().length ? <Badge label="Printed" variant="accent" /> : null}
+          <View class="flex-row flex-wrap items-center gap-2">
+            <Button label="Submit empty" size="sm" variant="outline" onPress={() => submit(false)} />
+            <Button label="Submit valid" size="sm" onPress={() => submit(true)} />
           </View>
-        ) : null}
+        </View>
       </View>
     </Panel>
   );
 }
 
-const SCOPE_COLS = 96;
-const SCOPE_ROWS = 7;
+// ── 10 Sweep ───────────────────────────────────────────────────────────────
 
-function PhosphorScope() {
-  const samples = signal<number[]>(
-    Array.from({ length: SCOPE_COLS }, (_, index) =>
-      Math.max(1, Math.round((Math.sin(index / 9) * 0.3 + 0.5) * SCOPE_ROWS)),
-    ),
-  );
-  const running = signal(true);
-  let phase = 0;
+const DAY_COLS = 7;
+const DAY_COUNT = 31;
+const DAY_LEAD = 2;
+const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const SWEEP_SPEED = 2;
 
-  const timer = reduceMotion()
-    ? null
-    : setInterval(() => {
-        if (!running()) return;
-        phase += 0.34;
-        const level =
-          Math.sin(phase * 1.7) * 0.28 + Math.sin(phase * 0.6) * 0.18 + 0.5;
-        const next = Math.max(1, Math.min(SCOPE_ROWS, Math.round(level * SCOPE_ROWS)));
-        samples.update((rows) => [...rows.slice(1), next]);
-      }, WAVE_MS);
+function Sweep() {
+  const first = signal(9);
+  const last = signal(18);
+  const anchor = signal<number | null>(null);
+  const tick = signal(0);
+  const t0 = signal(reduceMotion() ? -99 : 0);
+  let timer: Timer | null = null;
 
+  const run = () => {
+    if (reduceMotion() || timer) return;
+    timer = stepper(() => {
+      tick.update((value) => value + 1);
+      const done = tick() - t0() > Math.ceil(DAY_COUNT / SWEEP_SPEED) + 3;
+      if (done) timer = null;
+      return done;
+    });
+  };
+
+  const press = (day: number) => {
+    t0.set(reduceMotion() ? -99 : tick());
+    if (anchor() === null) {
+      first.set(day);
+      last.set(day);
+      anchor.set(day);
+    } else {
+      const from = anchor() ?? day;
+      anchor.set(null);
+      if (day >= from) {
+        last.set(day);
+      } else {
+        first.set(day);
+        last.set(from);
+      }
+    }
+    run();
+  };
+
+  if (!reduceMotion()) run();
   cleanup(() => {
-    if (timer) clearInterval(timer);
+    timer = stop(timer);
   });
 
-  const cellClass = (x: number, y: number) => {
-    const rows = samples();
-    const height = rows[x];
-    if (SCOPE_ROWS - 1 - y >= height) return "bg-secondary";
-    const age = SCOPE_COLS - 1 - x;
-    if (age === 0) return "bg-primary";
-    if (age <= 2) return "bg-foreground";
-    return "bg-muted-foreground";
+  const dayClass = (day: number) => {
+    const from = first();
+    const to = last();
+    if (day < from || day > to) return "bg-transparent text-foreground";
+    const age = tick() - t0() - Math.floor((day - from) / SWEEP_SPEED);
+    if (age < 0) return "bg-transparent text-foreground";
+    if (age === 0) return "bg-primary text-primary-foreground";
+    if (age <= 2) return "bg-foreground text-background";
+    return day === from || day === to
+      ? "bg-foreground text-background"
+      : "bg-muted text-foreground";
   };
 
   return (
-    <Panel title="Phosphor scope">
+    <Panel title="Sweep">
       <View class="gap-4">
-        <View class="items-center justify-center border border-border bg-secondary p-4">
-          <View class="flex-row gap-[2px]">
-            {Array.from({ length: SCOPE_COLS }, (_, x) => (
-              <View class="flex-col gap-[1px]">
-                {Array.from({ length: SCOPE_ROWS }, (_, y) => (
-                  <View class={`h-[5px] w-[5px] ${cellClass(x, y)}`} />
-                ))}
+        <View class="items-center justify-center border border-border bg-background p-4">
+          <View class="gap-1">
+            <View class="flex-row gap-1">
+              {WEEKDAYS.map((day) => (
+                <View class="h-6 w-9 items-center justify-center">
+                  <Text class="font-mono text-[11px] font-bold text-muted-foreground">{day}</Text>
+                </View>
+              ))}
+            </View>
+            {Array.from({ length: Math.ceil((DAY_LEAD + DAY_COUNT) / DAY_COLS) }, (_, row) => (
+              <View class="flex-row gap-1">
+                {Array.from({ length: DAY_COLS }, (_, col) => {
+                  const day = row * DAY_COLS + col - DAY_LEAD + 1;
+                  if (day < 1 || day > DAY_COUNT) return <View class="h-8 w-9" />;
+                  return (
+                    <View
+                      class={`h-8 w-9 items-center justify-center ${dayClass(day)}`}
+                      role="button"
+                      accessibilityLabel={`Day ${day}`}
+                      accessibilityState={{ selected: day >= first() && day <= last() }}
+                      onPress={() => press(day)}
+                    >
+                      <Text class="font-mono text-xs tabular-nums">{String(day).padStart(2, "0")}</Text>
+                    </View>
+                  );
+                })}
               </View>
             ))}
           </View>
         </View>
         <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <View class="flex-row items-center gap-3">
-            <View class="flex-row items-center gap-1.5">
-              <View class="h-2 w-2 bg-primary" />
-              <Text class="font-mono text-[11px] text-muted-foreground">Now</Text>
-            </View>
-            <View class="flex-row items-center gap-1.5">
-              <View class="h-2 w-2 bg-foreground" />
-              <Text class="font-mono text-[11px] text-muted-foreground">Trail</Text>
-            </View>
-            <View class="flex-row items-center gap-1.5">
-              <View class="h-2 w-2 bg-muted-foreground" />
-              <Text class="font-mono text-[11px] text-muted-foreground">Decay</Text>
-            </View>
-          </View>
-          <Button
-            label={running() ? "Hold" : "Resume"}
-            size="sm"
-            variant="outline"
-            onPress={() => running.update((value) => !value)}
-          />
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Press a day, then another: the range fills from the first to the last at ${SWEEP_SPEED} days per tick, in reading order, like a carriage.`}
+          </Text>
+          <Text class="font-mono text-[11px] text-muted-foreground">
+            {anchor() === null ? `${first()} → ${last()}` : `${anchor()} → …`}
+          </Text>
         </View>
       </View>
     </Panel>
   );
 }
 
-function Standby() {
-  const beat = signal(0);
-  const timer = reduceMotion()
-    ? null
-    : setInterval(() => beat.update((value) => (value + 1) % 5), STANDBY_TICK_MS);
-  cleanup(() => {
-    if (timer) clearInterval(timer);
-  });
-  const lit = () => reduceMotion() || beat() < 2;
+// ── 11 Receipt ─────────────────────────────────────────────────────────────
 
-  return (
-    <Panel title="Standby">
-      <View class="flex-row flex-wrap items-center justify-between gap-4">
-        <View class="flex-row items-center gap-3">
-          <View class={`h-3 w-3 ${lit() ? "bg-primary" : "bg-muted"}`} />
-          <View class="gap-1">
-            <Text class="font-mono text-[11px] font-bold text-foreground">
-              Awaiting input
-            </Text>
-            <Text class="font-mono text-[11px] text-muted-foreground">Standby clock / 1.4 s on</Text>
-          </View>
-        </View>
-        <View class="flex-row items-center gap-2">
-          <Badge label="1.4s on" variant="outline" />
-          <Badge label="2.1s off" variant="outline" />
-        </View>
-      </View>
-    </Panel>
-  );
-}
+const RECEIPT_CELLS = 16;
+const RECEIPT_HOLD = 5;
 
-const DETENT_TABS = ["Signal", "Matrix", "Output"];
-const DETENT_DOTS = 8;
-const DETENT_STEPS = 4;
+function Receipt() {
+  const shown = signal(false);
+  const left = signal(RECEIPT_CELLS);
+  const count = signal(0);
+  let timer: Timer | null = null;
 
-function Detent() {
-  const prev = signal(0);
-  const active = signal(0);
-  const phase = signal(DETENT_STEPS);
-  const checked = signal(false);
-  const mid = signal(false);
-  const presses = signal(0);
-  let tabTimer: ReturnType<typeof setInterval> | null = null;
-  let checkTimer: ReturnType<typeof setInterval> | null = null;
-
-  const selectTab = (index: number) => {
-    if (index === active()) return;
-    if (tabTimer) clearInterval(tabTimer);
-    tabTimer = null;
-    prev.set(active());
-    active.set(index);
-    if (reduceMotion()) {
-      prev.set(index);
-      phase.set(DETENT_STEPS);
-      return;
-    }
-    phase.set(0);
-    tabTimer = setInterval(() => {
-      phase.update((value) => value + 1);
-      if (phase() >= DETENT_STEPS) {
-        if (tabTimer) clearInterval(tabTimer);
-        tabTimer = null;
-        prev.set(active());
-        phase.set(DETENT_STEPS);
+  const send = () => {
+    timer = stop(timer);
+    count.update((value) => value + 1);
+    shown.set(true);
+    left.set(RECEIPT_CELLS);
+    if (reduceMotion()) return;
+    timer = stepper(() => {
+      if (left() <= 0) {
+        shown.set(false);
+        return true;
       }
-    }, FRAME_MS);
+      left.update((value) => value - 1);
+      return false;
+    }, TICK * RECEIPT_HOLD);
   };
 
-  const toggleCheck = () => {
-    if (checkTimer) clearInterval(checkTimer);
-    checkTimer = null;
-    const next = !checked();
-    if (reduceMotion()) {
-      checked.set(next);
-      mid.set(false);
-      return;
-    }
-    mid.set(true);
-    checkTimer = setInterval(() => {
-      if (checkTimer) clearInterval(checkTimer);
-      checkTimer = null;
-      checked.set(next);
-      mid.set(false);
-    }, FRAME_MS);
-  };
-
+  const boot = reduceMotion() ? null : setTimeout(send, 480);
   cleanup(() => {
-    if (tabTimer) clearInterval(tabTimer);
-    if (checkTimer) clearInterval(checkTimer);
+    timer = stop(timer);
+    if (boot) clearTimeout(boot);
   });
 
-  const dotClass = (tab: number, index: number) => {
-    if (phase() >= DETENT_STEPS) return tab === active() ? "bg-primary" : "bg-muted";
-    const lit = phase() * 2;
-    if (tab === active()) {
-      if (index < lit) return index === lit - 1 ? "bg-primary" : "bg-foreground";
-      return "bg-muted";
-    }
-    if (tab === prev()) return index >= lit ? "bg-foreground" : "bg-muted";
-    return "bg-muted";
-  };
-
   return (
-    <Panel title="Mechanical detent">
-      <View class="gap-5">
-        <View class="flex-row flex-wrap gap-3">
-          {DETENT_TABS.map((name, index) => (
-            <View
-              class="min-w-[120px] flex-1 cursor-pointer gap-2 border border-border bg-card p-3 hover:border-foreground"
-              role="button"
-              accessibilityLabel={`Select ${name}`}
-              accessibilityState={{ selected: index === active() }}
-              onPress={() => selectTab(index)}
-            >
-              <Text
-                class={`font-mono text-[11px] font-bold ${
-                  index === active() ? "text-foreground" : "text-muted-foreground"
-                }`}
-              >
-                {name}
+    <Panel title="Receipt">
+      <View class="gap-4">
+        <View class="h-[124px] justify-end border border-border bg-background p-3">
+          {shown() ? (
+            <View class="w-[300px] gap-2 border border-border bg-card p-3">
+              <View class="flex-row items-center justify-between">
+                <Text class="font-mono text-xs font-bold text-foreground">[OK] DEPLOYED</Text>
+                <Text class="font-mono text-[11px] tabular-nums text-muted-foreground">
+                  {`#${String(count()).padStart(4, "0")}`}
+                </Text>
+              </View>
+              <Text class="font-mono text-xs text-muted-foreground">
+                3 migrations · 0 warnings
               </Text>
-              <View class="flex-row gap-[3px]">
-                {Array.from({ length: DETENT_DOTS }, (_, dot) => (
-                  <View class={`h-[6px] w-[6px] ${dotClass(index, dot)}`} />
+              <View class="flex-row gap-[2px]" accessibilityElementsHidden>
+                {Array.from({ length: RECEIPT_CELLS }, (_, index) => (
+                  <View class={`h-1 flex-1 ${index < left() ? LIT : OFF}`} />
                 ))}
               </View>
             </View>
-          ))}
+          ) : (
+            <Text class="font-mono text-[11px] text-muted-foreground">// no active receipt</Text>
+          )}
         </View>
-        <View class="flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-          <View class="flex-row flex-wrap items-center gap-3">
-            <View
-              class="cursor-pointer flex-row items-center gap-2 border border-border bg-card px-3 py-2 hover:border-foreground"
-              role="button"
-              accessibilityLabel="Toggle handshake"
-              onPress={toggleCheck}
-            >
-              <Text class="font-mono text-sm text-foreground">
-                {mid() ? "[■]" : checked() ? "[✓]" : "[ ]"}
-              </Text>
-              <Text class="font-mono text-xs text-foreground">Handshake</Text>
-            </View>
-            <Text class="font-mono text-[11px] text-muted-foreground">
-              {mid() ? "Mid frame / 90 ms" : checked() ? "Settled / checked" : "Settled / open"}
-            </Text>
-          </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`A toast is a printed receipt that counts its own lifetime down in cells, one every ${RECEIPT_HOLD} ticks, and is cut away when the bar runs out.`}
+          </Text>
           <View class="flex-row items-center gap-3">
-            <Button
-              label="Execute"
-              size="sm"
-              variant="outline"
-              onPress={() => presses.update((value) => value + 1)}
-            />
-            <Text class="font-mono text-[11px] text-muted-foreground">
-              {`Pressed ${String(presses()).padStart(2, "0")}`}
+            <Text class="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {count() === 0
+                ? "no receipt yet"
+                : `receipt #${String(count()).padStart(4, "0")} · ${(RECEIPT_CELLS * RECEIPT_HOLD * TICK) / 1000} s`}
             </Text>
+            <Button label="Send toast" size="sm" onPress={send} />
           </View>
         </View>
       </View>
     </Panel>
   );
 }
+
+// ── 12 Stream ──────────────────────────────────────────────────────────────
+
+const STREAM_TEXT =
+  "Refactored the motion lab around one wave function: cells never move, only change state. No opacity, only density.";
+const STREAM_TRACE = ["plan · done", "search · 3 results", "edit · pending"];
+
+function Stream() {
+  const chars = signal(STREAM_TEXT.length);
+  const streaming = signal(false);
+  const cursor = signal(true);
+  const trace = signal(2);
+  let timer: Timer | null = null;
+
+  const play = () => {
+    timer = stop(timer);
+    if (reduceMotion()) {
+      chars.set(STREAM_TEXT.length);
+      streaming.set(false);
+      trace.set(2);
+      return;
+    }
+    chars.set(0);
+    streaming.set(true);
+    trace.set(0);
+    timer = stepper(() => {
+      const next = Math.min(STREAM_TEXT.length, chars() + 3);
+      chars.set(next);
+      if (next / STREAM_TEXT.length > 0.45) trace.set(1);
+      if (next >= STREAM_TEXT.length) {
+        streaming.set(false);
+        trace.set(2);
+        return true;
+      }
+      return false;
+    });
+  };
+
+  const blink = reduceMotion()
+    ? null
+    : setInterval(() => cursor.update((value) => !value), BLINK);
+  const boot = reduceMotion() ? null : setTimeout(play, 600);
+  cleanup(() => {
+    timer = stop(timer);
+    if (blink) clearInterval(blink);
+    if (boot) clearTimeout(boot);
+  });
+
+  const cursorOn = () => !reduceMotion() && (streaming() || cursor());
+
+  return (
+    <Panel title="Stream">
+      <View class="gap-4">
+        <View class="gap-3 border border-border bg-background p-4">
+          <View class="gap-1">
+            {STREAM_TRACE.map((label, index) => {
+              const done = index < trace();
+              const running = index === trace();
+              return (
+                <View class="flex-row items-center gap-2">
+                  <Text
+                    class={`font-mono text-xs ${
+                      running ? "text-primary" : done ? "text-foreground" : "text-muted-foreground"
+                    }`}
+                  >
+                    {running ? (cursorOn() ? "▸" : " ") : done ? "✓" : "·"}
+                  </Text>
+                  <Text
+                    class={`font-mono text-xs ${
+                      running || done ? "text-foreground" : "text-muted-foreground"
+                    }`}
+                  >
+                    {label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <View class="border-t border-border pt-3">
+            <Text class="font-mono text-xs leading-relaxed text-foreground">
+              {STREAM_TEXT.slice(0, chars())}
+              {cursorOn() ? <Text class="text-primary">█</Text> : null}
+            </Text>
+          </View>
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Three characters per tick behind a hard-cut cursor; the running step blinks on the slow clock.`}
+          </Text>
+          <Button label="Stream again" size="sm" variant="outline" onPress={play} />
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 13 Drag ────────────────────────────────────────────────────────────────
+
+const DRAG_SEED = ["draft", "review", "build", "ship"];
+const DRAG_RAMP = 5;
+
+/** Row fill `age` ticks after it was dropped. */
+function glowRow(age: number): string {
+  if (age < 0 || age >= DRAG_RAMP) return "";
+  if (age === 0) return "bg-primary text-primary-foreground";
+  if (age <= 2) return "bg-foreground text-background";
+  return "bg-muted text-foreground";
+}
+
+function DragLab() {
+  const items = signal<string[]>([...DRAG_SEED]);
+  const marker = signal<{ index: number; before: boolean } | null>(null);
+  const landed = signal<{ id: string; index: number } | null>(null);
+  const age = signal(99);
+  const beat = signal(true);
+  let dropTimer: Timer | null = null;
+  let blinkTimer: Timer | null = null;
+
+  const clearMarker = () => {
+    marker.set(null);
+    blinkTimer = stop(blinkTimer);
+    beat.set(true);
+  };
+
+  const aim = (index: number, before: boolean) => {
+    marker.set({ index, before });
+    if (reduceMotion() || blinkTimer) return;
+    beat.set(true);
+    blinkTimer = stepper(() => {
+      if (marker() === null) {
+        blinkTimer = null;
+        return true;
+      }
+      beat.update((value) => !value);
+      return false;
+    }, BLINK);
+  };
+
+  const dropAt = (index: number, before: boolean, value: unknown) => {
+    clearMarker();
+    if (typeof value !== "string") return;
+    const current = items();
+    const from = current.indexOf(value);
+    if (from < 0) return;
+    let slot = before ? index : index + 1;
+    if (slot > from) slot -= 1;
+    slot = clamp(slot, 0, current.length - 1);
+    if (slot === from) return;
+    const next = [...current];
+    next.splice(from, 1);
+    next.splice(slot, 0, value);
+    items.set(next);
+    landed.set({ id: value, index: slot });
+    dropTimer = stop(dropTimer);
+    if (reduceMotion()) {
+      age.set(99);
+      return;
+    }
+    age.set(0);
+    dropTimer = stepper(() => {
+      age.update((value) => value + 1);
+      if (age() >= DRAG_RAMP) {
+        age.set(99);
+        dropTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+
+  const nudge = (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= items().length) return;
+    dropAt(target, delta < 0, items()[index]);
+  };
+
+  const reset = () => {
+    dropTimer = stop(dropTimer);
+    clearMarker();
+    items.set([...DRAG_SEED]);
+    landed.set(null);
+    age.set(99);
+  };
+
+  cleanup(() => {
+    dropTimer = stop(dropTimer);
+    blinkTimer = stop(blinkTimer);
+  });
+
+  const status = () => {
+    const aimAt = marker();
+    if (aimAt) {
+      return `drop ${aimAt.before ? "before" : "after"} slot ${String(aimAt.index + 1).padStart(2, "0")}`;
+    }
+    const hit = landed();
+    if (hit) return `dropped ${hit.id} → slot ${String(hit.index + 1).padStart(2, "0")}`;
+    return "drag a row to reorder";
+  };
+
+  return (
+    <Panel title="Drag">
+      <View class="gap-4">
+        <View class="border border-border bg-background">
+          {items().map((label, index) => (
+            <View
+              class={`relative h-9 flex-row items-center gap-3 px-3 data-dragging:border-dashed data-dragging:border-primary data-dragging:bg-secondary data-dragging:text-muted-foreground ${
+                landed()?.index === index && glowRow(age())
+                  ? `border-b border-border ${glowRow(age())}`
+                  : "border-b border-border bg-card text-foreground"
+              }`}
+              accessibilityLabel={`Row ${label}`}
+              accessibilityHint="Drag to reorder"
+              dragValue={label}
+              dragPreview={
+                <View class="flex-row items-center gap-2 border border-primary bg-background px-2 py-1 text-foreground">
+                  <Text class="font-mono text-xs text-muted-foreground">⠿</Text>
+                  <Text class="font-mono text-[11px] font-bold text-muted-foreground">
+                    {String(index + 1).padStart(2, "0")}
+                  </Text>
+                  <Text class="font-mono text-xs font-bold">{label}</Text>
+                </View>
+              }
+              canDrop={(value) => value !== label && typeof value === "string" && items().includes(value)}
+              onDragEnter={() => aim(index, true)}
+              onDragOver={(event) => aim(index, event.y < event.height / 2)}
+              onDragLeave={() => {
+                if (marker()?.index === index) clearMarker();
+              }}
+              onDrop={(event) => dropAt(index, event.y < event.height / 2, event.value)}
+            >
+              <Text
+                class={`font-mono text-xs ${
+                  landed()?.index === index && age() === 0
+                    ? "text-primary-foreground"
+                    : landed()?.index === index && age() <= 2
+                      ? "text-background"
+                      : "text-muted-foreground"
+                }`}
+              >
+                ⠿
+              </Text>
+              <Text
+                class={`w-6 font-mono text-[11px] tabular-nums ${
+                  landed()?.index === index && age() === 0
+                    ? "text-primary-foreground"
+                    : landed()?.index === index && age() <= 2
+                      ? "text-background"
+                      : "text-muted-foreground"
+                }`}
+              >
+                {String(index + 1).padStart(2, "0")}
+              </Text>
+              <Text class="flex-1 font-mono text-xs">{label}</Text>
+              <View
+                class={`flex size-5 items-center justify-center ${
+                  index === 0
+                    ? "text-muted-foreground opacity-30"
+                    : "cursor-pointer border border-transparent text-muted-foreground hover:border-border hover:bg-card hover:text-foreground"
+                }`}
+                role="button"
+                accessibilityLabel={`Move ${label} up`}
+                onPress={() => nudge(index, -1)}
+              >
+                <Text class="font-mono text-[11px]">▲</Text>
+              </View>
+              <View
+                class={`flex size-5 items-center justify-center ${
+                  index === items().length - 1
+                    ? "text-muted-foreground opacity-30"
+                    : "cursor-pointer border border-transparent text-muted-foreground hover:border-border hover:bg-card hover:text-foreground"
+                }`}
+                role="button"
+                accessibilityLabel={`Move ${label} down`}
+                onPress={() => nudge(index, 1)}
+              >
+                <Text class="font-mono text-[11px]">▼</Text>
+              </View>
+              {marker()?.index === index && marker()?.before ? (
+                <View
+                  class={`pointer-events-none absolute left-0 right-0 top-0 h-[2px] ${
+                    beat() || reduceMotion() ? "bg-primary" : "bg-transparent"
+                  }`}
+                />
+              ) : null}
+              {marker()?.index === index && marker()?.before === false ? (
+                <View
+                  class={`pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] ${
+                    beat() || reduceMotion() ? "bg-primary" : "bg-transparent"
+                  }`}
+                />
+              ) : null}
+            </View>
+          ))}
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Drag a row onto another: a line blinks at the drop slot on the slow clock, the order cuts at once, and the moved row keeps a ${DRAG_RAMP}-tick afterglow. The arrows are the same move without a pointer.`}
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Text class="font-mono text-[11px] text-muted-foreground">{status()}</Text>
+            <Button label="Reset order" size="sm" variant="outline" onPress={reset} />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 14 Patch ───────────────────────────────────────────────────────────────
+
+const PATCH_OLD = [
+  "const tick = 45;",
+  "const ramp = [hot, ink];",
+  "const rows = data.map(r => r);",
+  "return { ramp, rows };",
+];
+const PATCH_NEW = [
+  "const tick = 45;",
+  "const ramp = [hot, ink, rest];",
+  "const rows = data.map((r, i) => i);",
+  "return { ramp, rows, tick };",
+];
+const PATCH_CHANGED = [1, 2, 3];
+const PATCH_RAMP = 5;
+const PATCH_END = PATCH_CHANGED.length + PATCH_RAMP;
+
+function PatchLab() {
+  const applied = signal(false);
+  const wave = signal(99);
+  const copied = signal(false);
+  let waveTimer: Timer | null = null;
+  let copyTimer: Timer | null = null;
+
+  const flip = (next: boolean) => {
+    applied.set(next);
+    waveTimer = stop(waveTimer);
+    if (reduceMotion()) {
+      wave.set(99);
+      return;
+    }
+    wave.set(0);
+    waveTimer = stepper(() => {
+      wave.update((value) => value + 1);
+      if (wave() >= PATCH_END) {
+        wave.set(99);
+        waveTimer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+
+  const copy = () => {
+    copied.set(true);
+    copyTimer = stop(copyTimer);
+    if (reduceMotion()) return;
+    copyTimer = stepper(() => {
+      copied.set(false);
+      copyTimer = null;
+      return true;
+    }, BLINK);
+  };
+
+  cleanup(() => {
+    waveTimer = stop(waveTimer);
+    copyTimer = stop(copyTimer);
+  });
+
+  const orderOf = (index: number) => PATCH_CHANGED.indexOf(index);
+  const ageOf = (index: number) => {
+    const order = orderOf(index);
+    if (order < 0 || wave() > PATCH_END) return 99;
+    return wave() - order;
+  };
+  const updated = (index: number) => {
+    if (orderOf(index) < 0 || wave() > PATCH_END) return true;
+    return wave() - orderOf(index) >= 0;
+  };
+
+  const rowClass = (index: number) => {
+    const age = ageOf(index);
+    if (age < 0 || age >= PATCH_RAMP) return "bg-background text-foreground";
+    if (age === 0) return "bg-primary text-primary-foreground";
+    if (age <= 2) return "bg-foreground text-background";
+    return "bg-muted text-foreground";
+  };
+
+  const lineTone = (index: number) => {
+    const age = ageOf(index);
+    if (age === 0) return "text-primary-foreground";
+    if (age > 0 && age <= 2) return "text-background";
+    return "text-muted-foreground";
+  };
+
+  const lineText = (index: number) => {
+    const target = applied() ? PATCH_NEW : PATCH_OLD;
+    const source = applied() ? PATCH_OLD : PATCH_NEW;
+    return updated(index) ? target[index] : source[index];
+  };
+
+  return (
+    <Panel title="Patch">
+      <View class="gap-4">
+        <View class="border border-border bg-background">
+          <View class="h-8 flex-row items-center justify-between border-b border-border px-3">
+            <Text class="font-mono text-[11px] text-muted-foreground">motion.ts</Text>
+            <View
+              class={`h-6 cursor-pointer flex-row items-center px-2 ${
+                copied()
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-foreground"
+              }`}
+              role="button"
+              accessibilityLabel="Copy patch"
+              onPress={copy}
+            >
+              <Text class="font-mono text-[11px] font-bold">{copied() ? "✓ COPIED" : "COPY"}</Text>
+            </View>
+          </View>
+          {PATCH_OLD.map((_, index) => (
+            <View class={`h-7 flex-row items-center gap-2 px-3 ${rowClass(index)}`}>
+              <Text class={`w-4 font-mono text-[11px] ${lineTone(index)}`}>
+                {orderOf(index) < 0 ? " " : applied() ? "+" : "~"}
+              </Text>
+              <Text class={`w-4 font-mono text-[11px] tabular-nums ${lineTone(index)}`}>
+                {index + 1}
+              </Text>
+              <Text class="font-mono text-[11px]">{lineText(index)}</Text>
+            </View>
+          ))}
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`A patch flips its changed lines as the wave reaches them, one line per tick, and leaves the same ${PATCH_RAMP}-tick afterglow. Copy answers with a glyph receipt for one blink.`}
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              {applied() ? "patched · 3 lines changed" : "original · 0 lines changed"}
+            </Text>
+            <Button
+              label={applied() ? "Revert" : "Apply patch"}
+              size="sm"
+              onPress={() => flip(!applied())}
+            />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── 15 Sort ────────────────────────────────────────────────────────────────
+
+type SortKey = "name" | "tokens";
+type SortRow = { name: string; state: string; tokens: number };
+
+const SORT_ROWS: SortRow[] = [
+  { name: "plan", state: "OK", tokens: 1204 },
+  { name: "search", state: "OK", tokens: 3912 },
+  { name: "edit", state: "ERR", tokens: 2480 },
+  { name: "test", state: "—", tokens: 0 },
+  { name: "ship", state: "OK", tokens: 8766 },
+];
+const SORT_RAMP = 5;
+
+function SortLab() {
+  const key = signal<SortKey>("name");
+  const dir = signal<"asc" | "desc">("asc");
+  const onlyErrors = signal(false);
+  const wave = signal(99);
+  let timer: Timer | null = null;
+
+  const run = () => {
+    timer = stop(timer);
+    if (reduceMotion()) {
+      wave.set(99);
+      return;
+    }
+    wave.set(0);
+    timer = stepper(() => {
+      wave.update((value) => value + 1);
+      if (wave() >= SORT_ROWS.length + SORT_RAMP) {
+        wave.set(99);
+        timer = null;
+        return true;
+      }
+      return false;
+    });
+  };
+
+  cleanup(() => {
+    timer = stop(timer);
+  });
+
+  const rows = () => {
+    const list = SORT_ROWS.filter((row) => !onlyErrors() || row.state === "ERR");
+    return [...list].sort((a, b) => {
+      const order = key() === "name" ? a.name.localeCompare(b.name) : a.tokens - b.tokens;
+      return dir() === "asc" ? order : -order;
+    });
+  };
+
+  const sortBy = (next: SortKey) => {
+    if (key() === next) {
+      dir.update((value) => (value === "asc" ? "desc" : "asc"));
+    } else {
+      key.set(next);
+      dir.set("asc");
+    }
+    run();
+  };
+
+  const toggleFilter = () => {
+    onlyErrors.update((value) => !value);
+    run();
+  };
+
+  const ageOf = (index: number) => {
+    const step = wave();
+    return step > 50 ? 99 : step - index;
+  };
+
+  const rowClass = (index: number) => {
+    const age = ageOf(index);
+    if (age < 0 || age >= SORT_RAMP) return "bg-card text-foreground";
+    if (age === 0) return "bg-primary text-primary-foreground";
+    if (age <= 2) return "bg-foreground text-background";
+    return "bg-muted text-foreground";
+  };
+
+  const mutedOnRow = (index: number) => {
+    const age = ageOf(index);
+    if (age >= 0 && age <= 2) return age === 0 ? "text-primary-foreground" : "text-background";
+    return "text-muted-foreground";
+  };
+
+  const headerClass = (active: boolean) =>
+    `cursor-pointer px-2 py-1 font-mono text-[11px] font-bold ${
+      active ? "text-foreground" : "text-muted-foreground"
+    }`;
+
+  const indicator = (name: SortKey) =>
+    key() === name ? (dir() === "asc" ? " ▲" : " ▼") : "";
+  const count = () => rows().length;
+
+  return (
+    <Panel title="Sort">
+      <View class="gap-4">
+        <View class="border border-border bg-background">
+          <View class="h-8 flex-row items-center border-b border-border px-3">
+            <View
+              class="flex-1"
+              role="button"
+              accessibilityLabel="Sort by name"
+              onPress={() => sortBy("name")}
+            >
+              <Text class={headerClass(key() === "name")}>{`AGENT${indicator("name")}`}</Text>
+            </View>
+            <Text class="w-16 px-2 font-mono text-[11px] font-bold text-muted-foreground">STATE</Text>
+            <View
+              class="w-20 items-end"
+              role="button"
+              accessibilityLabel="Sort by tokens"
+              onPress={() => sortBy("tokens")}
+            >
+              <Text class={headerClass(key() === "tokens")}>{`TOKENS${indicator("tokens")}`}</Text>
+            </View>
+          </View>
+          {rows().map((row, index) => (
+            <View class={`h-8 flex-row items-center border-b border-border px-3 ${rowClass(index)}`}>
+              <Text class="flex-1 font-mono text-xs">{row.name}</Text>
+              <Text class={`w-16 px-2 font-mono text-xs ${mutedOnRow(index)}`}>{row.state}</Text>
+              <Text class={`w-20 text-right font-mono text-xs tabular-nums ${mutedOnRow(index)}`}>
+                {row.tokens.toLocaleString("en-US")}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <View class="flex-row flex-wrap items-center justify-between gap-3">
+          <Text class="min-w-[220px] flex-1 font-mono text-[11px] text-muted-foreground">
+            {`Sorting or filtering never slides rows: the table cuts to its new order, then a scan confirms it from the top down, one row per tick. The old order is gone in one frame.`}
+          </Text>
+          <View class="flex-row flex-wrap items-center gap-3">
+            <Text class="font-mono text-[11px] text-muted-foreground">
+              {`sorted by ${key()} ${dir()} · ${count()} ${count() === 1 ? "row" : "rows"}`}
+            </Text>
+            <Button
+              label={onlyErrors() ? "Show all" : "Errors only"}
+              size="sm"
+              variant={onlyErrors() ? "default" : "outline"}
+              onPress={toggleFilter}
+            />
+          </View>
+        </View>
+      </View>
+    </Panel>
+  );
+}
+
+// ── Page ───────────────────────────────────────────────────────────────────
 
 export function Motion() {
   return (
     <View class="gap-10">
-      <Card class="gap-3">
-        <CodeLabel>Instrument motion / four clocks</CodeLabel>
-        <View class="flex-row flex-wrap items-center gap-2">
-          <Badge label="0 ms / key" />
-          <Badge label={`${FRAME_MS} ms / frame`} variant="accent" />
-          <Badge label={`${BLINK_MS} ms / blink`} variant="outline" />
-          <Badge label="1.4 s / standby" variant="outline" />
-        </View>
-        <Muted>
-          Immediate keys, a stepped frame clock, a hard-cut blink and a slow standby heartbeat: hardware
-          metaphors on fixed clocks instead of eased web transitions. Every lab below uses the same rhythm
-          and freezes on its resting frame when reduced motion is on.
-        </Muted>
-      </Card>
+      <Manifesto />
 
       <Section
         index="01"
-        title="Flip-dot board"
-        description="State changes travel as a diagonal flip wave across a dot matrix, cell by cell."
+        title="Propagation"
+        description="A wave leaves the cell you touched and crosses the field on the lattice clock."
       >
-        <FlipBoard />
+        <Pond />
       </Section>
 
       <Section
         index="02"
-        title="Split-flap telemetry"
-        description="Digits cycle through intermediate glyphs in a staggered wave while the LED bar tracks the live edge."
+        title="Afterglow"
+        description="A changed value is hot for two ticks, inverse for two, shaded for two. You can see what just changed."
       >
-        <Telemetry />
+        <Afterglow />
       </Section>
 
       <Section
         index="03"
-        title="Raster window"
-        description="Surfaces do not fade in; they refresh row by row behind a scanline."
+        title="Bloom"
+        description="A commit grows out of the centre of its well instead of appearing."
       >
-        <RasterWindow />
+        <Bloom />
       </Section>
 
       <Section
         index="04"
-        title="Print head"
-        description="Machine voice types on at frame pace with a hard-cut cursor and a printed receipt."
+        title="Ripple"
+        description="A key lights from the press point. Where there is no room for cells, the border inks around the edge."
       >
-        <PrintTerminal />
+        <View class="flex-row flex-wrap gap-4">
+          <RippleKey />
+          <EdgeTrace />
+        </View>
       </Section>
 
       <Section
         index="05"
-        title="Phosphor scope"
-        description="Live data leaves a short stepped afterglow: now, trail, decay."
+        title="Scramble lock"
+        description="A write head rewrites a readout column by column and leaves a receipt."
       >
-        <PhosphorScope />
+        <ScrambleLock />
       </Section>
 
       <Section
         index="06"
-        title="Mechanical detent"
-        description="Tabs swap their dot strip cell by cell, checkboxes answer with a two-frame handshake, and press feedback lands immediately."
+        title="Print"
+        description="Surfaces do not fade in. A frame is inked along its perimeter, then its rows print."
       >
-        <Detent />
+        <View class="flex-row flex-wrap gap-4">
+          <PrintFrame />
+          <PrintRows />
+        </View>
       </Section>
 
       <Section
         index="07"
-        title="Standby"
-        description="A slow idle heartbeat that says the instrument is powered on without competing for attention."
+        title="Plot"
+        description="Bars climb one cell per tick and the line is drawn across; the previous value lingers as shade."
       >
-        <Standby />
+        <PlotLab />
+      </Section>
+
+      <Section
+        index="08"
+        title="Density"
+        description="There is no opacity here. A placeholder is a dot pattern, a reveal thins it, a scrim is made of it."
+      >
+        <View class="flex-row flex-wrap gap-4">
+          <Dissolve />
+          <Scrim />
+        </View>
+      </Section>
+
+      <Section
+        index="09"
+        title="Detent"
+        description="Controls have positions, not transitions: the thumb snaps, an invalid field steps aside."
+      >
+        <View class="flex-row flex-wrap gap-4">
+          <DetentSlider />
+          <Shake />
+        </View>
+      </Section>
+
+      <Section
+        index="10"
+        title="Sweep"
+        description="A range fills from its first day to its last, in reading order."
+      >
+        <Sweep />
+      </Section>
+
+      <Section
+        index="11"
+        title="Receipt"
+        description="A toast shows its own remaining life as cells."
+      >
+        <Receipt />
+      </Section>
+
+      <Section
+        index="12"
+        title="Stream"
+        description="Text arrives on the tick behind a hard-cut cursor."
+      >
+        <Stream />
+      </Section>
+
+      <Section
+        index="13"
+        title="Drag"
+        description="A dragged row is the one thing that may follow the pointer: the drop slot blinks, the order cuts at once and the landing keeps a short afterglow."
+      >
+        <DragLab />
+      </Section>
+
+      <Section
+        index="14"
+        title="Patch"
+        description="A changed line flips as the wave reaches it; a copy action answers with a glyph receipt."
+      >
+        <PatchLab />
+      </Section>
+
+      <Section
+        index="15"
+        title="Sort"
+        description="A reordered table snaps, then confirms itself with a top-down scan."
+      >
+        <SortLab />
       </Section>
     </View>
   );
