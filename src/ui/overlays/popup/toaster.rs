@@ -221,7 +221,7 @@ fn edit<R>(f: impl FnOnce(&mut ToastStore) -> R) -> R {
             .borrow_mut()
             .get_or_insert_with(ToastStore::default))
     });
-    store.update(|store| store.version += 1);
+    untracked(|| store.update(|store| store.version += 1));
     result
 }
 
@@ -538,7 +538,7 @@ pub fn Toaster(props: ToasterProps) -> impl IntoElement {
                     .is_some_and(|state| state.advance(now(), paused).changed)
             });
             if changed {
-                store.update(|store| store.version += 1);
+                untracked(|| store.update(|store| store.version += 1));
             }
         });
         cleanup(move || task.cancel());

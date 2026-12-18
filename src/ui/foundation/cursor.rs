@@ -62,11 +62,11 @@ pub fn Cursor(props: CursorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let visible = signal(true);
     effect(move || {
         if !motion_active(props.blink.get()) {
-            visible.set(true);
+            untracked(|| visible.set(true));
             return;
         }
         let task = set_interval(BLINK_INTERVAL, move || {
-            visible.update(|v| *v = !*v);
+            untracked(|| visible.update(|v| *v = !*v));
         });
         cleanup(move || task.cancel());
     });

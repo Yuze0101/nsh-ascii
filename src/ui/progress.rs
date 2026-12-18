@@ -47,11 +47,11 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let head = signal(0usize);
     effect(move || {
         if !motion_active(props.indeterminate.get()) {
-            head.set(0);
+            untracked(|| head.set(0));
             return;
         }
         let task = set_interval(SCAN_INTERVAL, move || {
-            head.update(|n| *n = n.wrapping_add(1));
+            untracked(|| head.update(|n| *n = n.wrapping_add(1)));
         });
         cleanup(move || task.cancel());
     });
@@ -62,8 +62,11 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         let value = props.value.get();
         let before = last.replace(value);
         if before != value {
-            previous.set(before);
-            glow.pulse(motion_active(true) && !props.indeterminate.get_untracked());
+            let active = motion_active(true) && !props.indeterminate.get_untracked();
+            untracked(|| {
+                previous.set(before);
+                glow.pulse(active);
+            });
         }
     });
 

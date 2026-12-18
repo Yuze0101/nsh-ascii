@@ -114,11 +114,11 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let tick = signal(0usize);
     effect(move || {
         if !motion_active(props.animated.get()) {
-            tick.set(0);
+            untracked(|| tick.set(0));
             return;
         }
         let task = set_interval(FRAME_INTERVAL, move || {
-            tick.update(|n| *n = n.wrapping_add(1));
+            untracked(|| tick.update(|n| *n = n.wrapping_add(1)));
         });
         cleanup(move || task.cancel());
     });

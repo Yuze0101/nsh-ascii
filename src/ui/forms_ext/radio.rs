@@ -141,10 +141,11 @@ pub fn Radio(props: RadioProps, cx: Scope<RadioEvent>) -> impl IntoElement {
         let now = selected.get();
         if last.replace(now) != now {
             if now {
-                run.play(motion_active(true), 1, move |elapsed| phase.set(elapsed));
+                let active = motion_active(true);
+                run.play(active, 1, move |elapsed| phase.set(elapsed));
             } else {
                 run.stop();
-                phase.set(BLOOM_TICKS);
+                untracked(|| phase.set(BLOOM_TICKS));
             }
         }
     });

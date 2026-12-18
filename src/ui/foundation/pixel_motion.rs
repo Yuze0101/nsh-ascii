@@ -347,13 +347,13 @@ pub fn PixelMotion(props: PixelMotionProps, _cx: Scope<NoEvent>) -> impl IntoEle
     effect(move || {
         let pattern = props.pattern.get();
         if !motion_active(props.animated.get()) {
-            phase.set(pattern.resting_phase());
+            untracked(|| phase.set(pattern.resting_phase()));
             return;
         }
-        phase.set(pattern.resting_phase());
+        untracked(|| phase.set(pattern.resting_phase()));
         let count = pattern.frame_count();
         let task = set_interval(pattern.interval(), move || {
-            phase.update(|n| *n = (*n + 1) % count);
+            untracked(|| phase.update(|n| *n = (*n + 1) % count));
         });
         cleanup(move || task.cancel());
     });

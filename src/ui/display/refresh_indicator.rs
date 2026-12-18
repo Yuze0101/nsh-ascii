@@ -57,11 +57,11 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
     let phase = signal(0usize);
     effect(move || {
         if !motion_active(refreshing.get()) {
-            phase.set(0);
+            untracked(|| phase.set(0));
             return;
         }
         let task = set_interval(FRAME_INTERVAL, move || {
-            phase.update(|n| *n = n.wrapping_add(1));
+            untracked(|| phase.update(|n| *n = n.wrapping_add(1)));
         });
         cleanup(move || task.cancel());
     });

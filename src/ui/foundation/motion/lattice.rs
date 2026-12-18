@@ -125,10 +125,10 @@ impl TickRun {
     pub(crate) fn play(&self, animated: bool, ticks: u32, step: impl Fn(u32) + 'static) {
         self.stop();
         if !motion_active(animated) {
-            step(ticks);
+            untracked(|| step(ticks));
             return;
         }
-        step(0);
+        untracked(|| step(0));
         if ticks == 0 {
             return;
         }
@@ -142,7 +142,7 @@ impl TickRun {
             }
             let next = elapsed.get() + 1;
             elapsed.replace(next);
-            step(next.min(ticks));
+            untracked(|| step(next.min(ticks)));
             if next >= ticks {
                 let task = state.task.try_with(|slot| slot.take()).flatten();
                 if let Some(task) = task {
@@ -222,11 +222,11 @@ impl Blink {
         if let Some(task) = previous {
             task.cancel();
         }
-        self.lit.set(true);
+        untracked(|| self.lit.set(true));
         if active {
             let lit = self.lit;
             let task = set_interval(BLINK_INTERVAL, move || {
-                lit.update(|value| *value = !*value);
+                untracked(|| lit.update(|value| *value = !*value));
             });
             self.task.try_with(|slot| *slot = Some(task));
         }
@@ -269,7 +269,7 @@ impl Refusal {
                     });
             } else if !now {
                 state.run.stop();
-                state.phase.set(REFUSAL_TICKS);
+                untracked(|| state.phase.set(REFUSAL_TICKS));
             }
         });
     }
@@ -316,12 +316,12 @@ impl Receipt {
         if let Some(task) = previous {
             task.cancel();
         }
-        self.lit.set(true);
+        untracked(|| self.lit.set(true));
         if !motion_active(animated) || ticks == 0 {
             return;
         }
         let lit = self.lit;
-        let task = set_timeout(LATTICE_TICK * ticks, move || lit.set(false));
+        let task = set_timeout(LATTICE_TICK * ticks, move || untracked(|| lit.set(false)));
         self.task.try_with(|slot| *slot = Some(task));
     }
 }

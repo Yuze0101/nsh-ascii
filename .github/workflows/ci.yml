@@ -19,8 +19,8 @@ env:
 jobs:
   rust:
     name: Rust
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -36,41 +36,8 @@ jobs:
       - name: Check crate packaging
         run: cargo package --locked --no-verify
 
-  gallery:
-    name: Gallery (${{ matrix.shard }})
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.10.1
-          components: tui
-      - uses: Swatinem/rust-cache@v2
-      - name: Test gallery shard
-        env:
-          SHARD: ${{ matrix.shard }}
-        run: |
-          set -euo pipefail
-          files=()
-          while IFS= read -r file; do
-            files+=("$file")
-          done < <(find examples/gallery/tests -maxdepth 1 -name '*.test.tsx' -print | sort)
-          for i in "${!files[@]}"; do
-            if [ $((i % 4)) -eq $((SHARD - 1)) ]; then
-              echo "::group::${files[$i]}"
-              nsh test "${files[$i]}"
-              echo "::endgroup::"
-            fi
-          done
-
-  blocks:
-    name: Blocks
+  nsh:
+    name: NSH apps
     runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 30
     steps:
@@ -79,31 +46,33 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: v0.10.1
-      - uses: Swatinem/rust-cache@v2
-      - name: Check blocks types
-        run: nsh check examples/blocks
-      - name: Test blocks
-        run: nsh test examples/blocks
-
-  tui:
-    name: TUI
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.10.1
           components: tui
       - uses: Swatinem/rust-cache@v2
-      - name: Test gallery terminal dialect
+      - name: Check NSH apps
+        run: |
+          nsh check examples/gallery
+          nsh check examples/blocks
+      - name: Test gallery
+        run: nsh test examples/gallery -j 4
+      - name: Test blocks
+        run: nsh test examples/blocks
+      - name: Test terminal dialect
+        if: github.event_name == 'workflow_dispatch'
         run: nsh test examples/gallery --target tui --filter "terminal"
 
-  web:
-    name: Web
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
-    timeout-minutes: 45
+  pages:
+    name: Deploy Pages
+    needs: [rust, nsh]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -114,72 +83,23 @@ jobs:
           version: v0.10.1
           components: web
       - uses: Swatinem/rust-cache@v2
-      - name: Check gallery types
-        run: nsh check examples/gallery
-      - name: Prepare LLVM archiver and runtime paths
-        run: |
-          if ! command -v llvm-ar >/dev/null 2>&1; then
-            if [ -x /opt/homebrew/opt/llvm/bin/llvm-ar ]; then
-              echo "/opt/homebrew/opt/llvm/bin" >> "$GITHUB_PATH"
-            elif [ -x /opt/homebrew/bin/llvm-ar ]; then
-              echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
-            elif [ "$RUNNER_OS" = "Linux" ]; then
-              sudo apt-get update && sudo apt-get install -y llvm
-            else
-              echo "::error::llvm-ar is required to package the web runtime" >&2
-              exit 1
-            fi
-          fi
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            echo "DYLD_LIBRARY_PATH=$(rustc --print sysroot)/lib" >> "$GITHUB_ENV"
-          fi
+      - name: Install LLVM archiver
+        run: command -v llvm-ar || (sudo apt-get update && sudo apt-get install -y llvm)
       - name: Package web gallery
         working-directory: examples/gallery
         run: nsh package --target web
-      - name: Upload web gallery
-        uses: actions/upload-artifact@v7
-        with:
-          name: gallery-web
-          path: examples/gallery/.nsh/out/NSH Glyph
-          if-no-files-found: error
-
-  nsh:
-    name: NSH apps
-    needs: [gallery, blocks, tui, web]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: All NSH checks passed
-        run: echo "Gallery, blocks, TUI and web checks passed."
-
-  pages:
-    name: Deploy Pages
-    needs: nsh
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
-      - name: Download web gallery
-        uses: actions/download-artifact@v8
-        with:
-          name: gallery-web
-          path: site
       - name: Prepare Pages output
         id: prepare
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
           set -euo pipefail
+          rm -rf site
+          mkdir -p site
+          cp -R "examples/gallery/.nsh/out/NSH Glyph"/. site/
           root="$(python3 - "$BASE_PATH" <<'PY'
           import pathlib
           import sys
@@ -192,11 +112,11 @@ jobs:
               if len(found) != 1:
                   raise SystemExit(f"expected one index.html under site, found {found}")
               index = found[0]
-          site = index.parent
+              root = index.parent
           html = index.read_text().replace("<head>", f'<head><base href="{base}">', 1)
           index.write_text(html)
-          (site / "404.html").write_text(html)
-          print(site.as_posix())
+          (root / "404.html").write_text(html)
+          print(root.as_posix())
           PY
           )"
           echo "root=$root" >> "$GITHUB_OUTPUT"

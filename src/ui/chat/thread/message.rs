@@ -54,7 +54,7 @@ impl Counter {
         }
         cleanup(move || {
             if counted.get() {
-                self.0.update(|n| *n = n.saturating_sub(1));
+                untracked(|| self.0.update(|n| *n = n.saturating_sub(1)));
             }
         });
     }

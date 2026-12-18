@@ -233,7 +233,7 @@ pub fn SelectValue(props: SelectValueProps, _cx: Scope<NoEvent>) -> impl IntoEle
     let placeholder = props.placeholder;
     effect(move || {
         if let Some(value) = placeholder.get() {
-            context.prompt.set(Some(value));
+            untracked(|| context.prompt.set(Some(value)));
         }
     });
     view()
@@ -265,11 +265,12 @@ pub fn SelectTrigger(props: SelectTriggerProps, _cx: Scope<NoEvent>) -> impl Int
     let look = context.look;
     context.refusal.watch(move || invalid.get());
     effect(move || {
-        look.set(Some(TriggerLook {
+        let next = TriggerLook {
             size: size.get_untracked(),
             invalid: invalid.get_untracked(),
             label: label.get_untracked(),
-        }));
+        };
+        untracked(|| look.set(Some(next)));
     });
     view().child(props.children)
 }
@@ -519,20 +520,11 @@ pub fn SelectItem(props: SelectItemProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     let title = props.title;
     let disabled = props.disabled;
     let group = props.group;
-    let first = value.get_untracked();
-    if let Some(first_value) = first.clone() {
-        registry.register(RegisteredItem {
-            value: first_value.clone(),
-            title: first_value,
-            disabled: disabled.get_untracked(),
-            group: group.get_untracked(),
-        });
-    }
     let cleanup_registry = registry.clone();
-    let cleanup_value = first;
+    let cleanup_value = value.get_untracked();
     cleanup(move || {
         if let Some(value) = &cleanup_value {
-            cleanup_registry.unregister(value);
+            untracked(|| cleanup_registry.unregister(value));
         }
     });
     effect(move || {
@@ -540,12 +532,13 @@ pub fn SelectItem(props: SelectItemProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             let section = group
                 .get()
                 .or_else(|| group_context.as_ref().and_then(|group| group.label.get()));
-            registry.register(RegisteredItem {
+            let item = RegisteredItem {
                 title: title.get().unwrap_or_else(|| value.clone()),
                 value,
                 disabled: disabled.get(),
                 group: section,
-            });
+            };
+            untracked(|| registry.register(item));
         }
     });
     view()
@@ -582,8 +575,9 @@ pub fn SelectLabel(props: SelectLabelProps, _cx: Scope<NoEvent>) -> impl IntoEle
     let group = use_context::<SelectGroupContext>();
     let label = props.label;
     effect(move || {
+        let label = label.get();
         if let Some(group) = &group {
-            group.label.set(label.get());
+            untracked(|| group.label.set(label));
         }
     });
     view()

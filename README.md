@@ -136,14 +136,16 @@ component page, LED/Skeleton/control adapters and menu marks). The blocks
 showcase runs on the web with `nsh run examples/blocks --target web`.
 
 Continuous integration in [.github/workflows/ci.yml](.github/workflows/ci.yml)
-runs the Rust, gallery, blocks, TUI and web checks in parallel on every push
-and pull request. On `main` it also deploys the packaged web gallery to
+runs the Rust, gallery and blocks checks on every push and pull request.
+Manual workflow runs also execute the TUI terminal-dialect suite. On `main` it
+packages the web gallery and deploys it to
 [GitHub Pages](https://yuze0101.github.io/nsh-glyph/). Releases in
 [.github/workflows/release.yml](.github/workflows/release.yml) are tag-driven:
 push a `v*` tag matching the `Cargo.toml` version, or run the Release workflow
 manually with a version tag, to publish the crate to crates.io and create a
 GitHub Release with the packaged web gallery archive and its checksums (the
-crates.io publish step reads the `CARGO_REGISTRY_TOKEN` repository secret).
+crates.io publish step reads the `CARGO_REGISTRY_TOKEN` environment secret,
+and the crates.io account must have a verified email address).
 Release commits must be on `main`, where the protected CI checks have passed.
 
 ## References

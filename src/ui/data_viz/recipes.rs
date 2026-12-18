@@ -107,16 +107,16 @@ fn source_text(
         let run = generation.get() + 1;
         generation.replace(run);
         let Some(text) = text else {
-            out.set(None);
+            untracked(|| out.set(None));
             return;
         };
         match text.texts_now(&rows) {
-            Some(texts) => out.set(Some(texts)),
+            Some(texts) => untracked(|| out.set(Some(texts))),
             None => {
                 spawn(async move {
                     let texts = text.texts(&rows).await;
                     if generation.get() == run {
-                        out.set(Some(texts));
+                        untracked(|| out.set(Some(texts)));
                     }
                 });
             }

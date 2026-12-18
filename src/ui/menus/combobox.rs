@@ -223,10 +223,13 @@ pub fn ComboboxTrigger(props: ComboboxTriggerProps, _cx: Scope<NoEvent>) -> impl
     let context =
         use_context::<ComboboxContext>().expect("ComboboxTrigger must be inside a Combobox");
     let label = props.label;
-    let mark = label
-        .get_untracked()
-        .unwrap_or_else(|| SharedString::from("v"));
-    context.trigger.set(Some(mark));
+    let effect_context = context.clone();
+    let cleanup_context = context;
+    effect(move || {
+        let mark = label.get().unwrap_or_else(|| SharedString::from("v"));
+        untracked(|| effect_context.trigger.set(Some(mark)));
+    });
+    cleanup(move || untracked(|| cleanup_context.trigger.set(None)));
     view()
 }
 
@@ -247,12 +250,17 @@ pub fn ComboboxChips(props: ComboboxChipsProps, _cx: Scope<NoEvent>) -> impl Int
     let slot = context.chips_render;
     let render = props.render;
     effect(move || {
-        slot.set(render.get());
-        chips.set(true);
+        let render = render.get();
+        untracked(|| {
+            slot.set(render);
+            chips.set(true);
+        });
     });
     cleanup(move || {
-        slot.set(None);
-        chips.set(false);
+        untracked(|| {
+            slot.set(None);
+            chips.set(false);
+        });
     });
     view()
 }
@@ -572,20 +580,11 @@ pub fn ComboboxItem(props: ComboboxItemProps, _cx: Scope<NoEvent>) -> impl IntoE
     let title = props.title;
     let disabled = props.disabled;
     let group = props.group;
-    let first = value.get_untracked();
-    if let Some(first_value) = first.clone() {
-        registry.register(RegisteredItem {
-            value: first_value.clone(),
-            title: first_value,
-            disabled: disabled.get_untracked(),
-            group: group.get_untracked(),
-        });
-    }
     let cleanup_registry = registry.clone();
-    let cleanup_value = first;
+    let cleanup_value = value.get_untracked();
     cleanup(move || {
         if let Some(value) = &cleanup_value {
-            cleanup_registry.unregister(value);
+            untracked(|| cleanup_registry.unregister(value));
         }
     });
     effect(move || {
@@ -593,12 +592,13 @@ pub fn ComboboxItem(props: ComboboxItemProps, _cx: Scope<NoEvent>) -> impl IntoE
             let section = group
                 .get()
                 .or_else(|| group_context.as_ref().and_then(|group| group.label.get()));
-            registry.register(RegisteredItem {
+            let item = RegisteredItem {
                 title: title.get().unwrap_or_else(|| value.clone()),
                 value,
                 disabled: disabled.get(),
                 group: section,
-            });
+            };
+            untracked(|| registry.register(item));
         }
     });
     view()
@@ -641,8 +641,9 @@ pub fn ComboboxLabel(props: ComboboxLabelProps, _cx: Scope<NoEvent>) -> impl Int
     let group = use_context::<ComboboxGroupContext>();
     let label = props.label;
     effect(move || {
+        let label = label.get();
         if let Some(group) = &group {
-            group.label.set(label.get());
+            untracked(|| group.label.set(label));
         }
     });
     view()
@@ -663,8 +664,11 @@ pub fn ComboboxEmpty(props: ComboboxEmptyProps, _cx: Scope<NoEvent>) -> impl Int
         use_context::<ComboboxContext>().expect("ComboboxEmpty must be inside a Combobox");
     let label = props.label;
     let empty = context.empty;
-    effect(move || empty.set(label.get()));
-    cleanup(move || empty.set(None));
+    effect(move || {
+        let label = label.get();
+        untracked(|| empty.set(label));
+    });
+    cleanup(move || untracked(|| empty.set(None)));
     view()
 }
 

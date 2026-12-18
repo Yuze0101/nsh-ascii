@@ -149,12 +149,12 @@ pub fn TraceLine(props: TraceLineProps, cx: Scope<TraceLineEvent>) -> impl IntoE
     let lit = signal(true);
     effect(move || {
         if status.get() != TraceStatus::Running || !motion_active(true) {
-            lit.set(true);
+            untracked(|| lit.set(true));
             return;
         }
-        lit.set(true);
+        untracked(|| lit.set(true));
         let task = set_interval(BLINK_INTERVAL, move || {
-            lit.update(|value| *value = !*value);
+            untracked(|| lit.update(|value| *value = !*value));
         });
         cleanup(move || task.cancel());
     });
@@ -212,13 +212,14 @@ pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                     .get_untracked()
                     .map_or(0, |value| value.chars().count() as u32);
                 let ticks = full.div_ceil(STREAM_CHARS);
-                run.play(motion_active(true), ticks, move |elapsed| {
+                let active = motion_active(true);
+                run.play(active, ticks, move |elapsed| {
                     typed.set((elapsed * STREAM_CHARS).min(full));
                 });
             } else if !running {
                 first.replace(false);
                 run.stop();
-                typed.set(u32::MAX);
+                untracked(|| typed.set(u32::MAX));
             }
         });
     }
