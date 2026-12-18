@@ -1,7 +1,7 @@
-# NSH ASCII Blocks
+# NSH Glyph Blocks
 
 A standalone TSX showcase of full-page blocks composed from the existing
-`nsh-ascii` components:
+`nsh-glyph` components:
 
 - SaaS dashboard: sidebar navigation, metrics, projects, billing usage and activity.
 - AI agent workspace: conversation, visible trace, artifacts and approval guardrails.
@@ -14,7 +14,7 @@ nsh test blocks
 ```
 
 No new component primitives live here. Every visible control comes from
-`nsh-ascii`; this app only supplies page composition, copy and example state.
+`nsh-glyph`; this app only supplies page composition, copy and example state.
 
 Routes are registered in `App.tsx` and restored from `UrlScheme`:
 

@@ -6,9 +6,12 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::motion::{Glow, Rung, motion_active};
+use crate::ui::foundation::terminal::is_terminal;
 
 const ROOT: &str = "flex w-full items-center select-none disabled:opacity-40";
 const ROOT_VERTICAL: &str = "h-full min-h-44 w-auto flex-col";
+const ROOT_TERMINAL: &str = "flex w-full flex-col select-none";
+const ROOT_VERTICAL_TERMINAL: &str = "flex h-full flex-row select-none";
 const TRACK: &str = "flex flex-1 items-center";
 const TRACK_VERTICAL: &str = "flex-col self-stretch";
 const RAIL: &str = "relative grow border border-border bg-secondary";
@@ -100,6 +103,10 @@ pub enum SliderEvent {
 pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
     let orientation = props.orientation.get_untracked();
     let classes = classes(orientation);
+    let root_terminal = match orientation {
+        SliderOrientation::Horizontal => ROOT_TERMINAL,
+        SliderOrientation::Vertical => ROOT_VERTICAL_TERMINAL,
+    };
     let glow = Glow::new();
     let slider = nsh_base::slider()
         .default_value(props.default_value)
@@ -114,7 +121,11 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
             cx.emit(SliderEvent::Change(*value));
         })
         .on_change_end(move |value: &SliderValue| cx.emit(SliderEvent::ChangeEnd(*value)))
-        .app_class(Some(SharedString::from(classes[0])))
+        .app_class(Some(SharedString::from(if is_terminal() {
+            root_terminal
+        } else {
+            classes[0]
+        })))
         .track_class(Some(SharedString::from(classes[1])))
         .indicator_class(Some(SharedString::from(format!(
             "{RAIL} {}",
@@ -166,7 +177,8 @@ mod tests {
     fn every_class_is_known_to_nsh() {
         let all = format!(
             "{} {} {ROOT} {TRACK} {RAIL} {RANGE} {THUMB_BASE} {THUMB} {THUMB_HOT} {THUMB_LIT} \
-             {THUMB_COOL} {RAIL_HORIZONTAL} {RAIL_VERTICAL} {RANGE_HORIZONTAL} {RANGE_VERTICAL}",
+             {THUMB_COOL} {RAIL_HORIZONTAL} {RAIL_VERTICAL} {RANGE_HORIZONTAL} {RANGE_VERTICAL} \
+             {ROOT_TERMINAL} {ROOT_VERTICAL_TERMINAL}",
             classes(SliderOrientation::Horizontal).join(" "),
             classes(SliderOrientation::Vertical).join(" ")
         );

@@ -16,7 +16,7 @@ pub use nsh_base::{
 const ROOT: &str = "relative grid w-full min-h-48 overflow-hidden rounded-none border \
     border-border bg-card p-1 font-mono text-xs text-foreground";
 
-/// An `nsh-ascii` terminal element.
+/// An `nsh-glyph` terminal element.
 pub type TerminalElement = ComponentElement<Terminal>;
 
 /// A native terminal with a square terminal-paper frame.
@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn the_ref_surface_matches_nsh_base() {
-        let mut ours = Registry::ui_set("nsh-ascii");
+        let mut ours = Registry::ui_set("nsh-glyph");
         register(&mut ours);
         let ours = surface(&ours, "Terminal");
 

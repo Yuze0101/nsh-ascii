@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::ui::foundation::terminal::{cell_height, is_terminal};
+
 /// Which way a [`Separator`] runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
 #[non_exhaustive]
@@ -25,6 +27,38 @@ pub struct SeparatorProps {
 #[component]
 pub fn Separator(props: SeparatorProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let horizontal = move || props.orientation.get() == SeparatorOrientation::Horizontal;
+    if is_terminal() {
+        if horizontal() {
+            return view()
+                .accessibility_elements_hidden(true)
+                .app_class(Some(SharedString::from(
+                    "w-full shrink-0 overflow-hidden whitespace-nowrap",
+                )))
+                .child(
+                    text("─".repeat(400))
+                        .app_class(Some(SharedString::from("font-mono leading-none")))
+                        .text_color(|| nsh_base::theme().border),
+                );
+        }
+        let rows = signal(1usize);
+        let cell = cell_height();
+        return view()
+            .accessibility_elements_hidden(true)
+            .app_class(Some(SharedString::from(
+                "h-full w-2 shrink-0 overflow-hidden",
+            )))
+            .on_layout(move |frame: &Bounds<Points>| {
+                let n = ((frame.size.height.0 / cell).floor() as usize).clamp(1, 80);
+                if rows.get_untracked() != n {
+                    rows.set(n);
+                }
+            })
+            .child(
+                text(move || SharedString::from(vec!["│"; rows.get()].join("\n")))
+                    .app_class(Some(SharedString::from("font-mono leading-none")))
+                    .text_color(|| nsh_base::theme().border),
+            );
+    }
     view()
         .accessibility_elements_hidden(true)
         .bg(move || nsh_base::theme().border)
@@ -51,4 +85,22 @@ impl SeparatorElement {
 )]
 pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Separator>();
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::cn::cn;
+
+    #[test]
+    fn every_class_is_known_to_nsh() {
+        let all = cn([
+            "w-full shrink-0 overflow-hidden whitespace-nowrap",
+            "h-full w-2 shrink-0 overflow-hidden",
+            "font-mono leading-none",
+            "h-px w-full",
+            "h-full w-px",
+        ]);
+        let unknown = crate::cn::unknown_classes(all.as_ref());
+        assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
+    }
 }

@@ -788,7 +788,7 @@ mod tests {
 
     #[test]
     fn registry_exports_toaster_and_flat_toast_functions() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         assert!(registry.specs().iter().any(|spec| spec.export == "Toaster"));
         let module = registry

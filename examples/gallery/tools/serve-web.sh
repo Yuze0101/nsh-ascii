@@ -15,5 +15,5 @@ nsh package --target web
 
 port="${PORT:-4173}"
 echo "Serving http://127.0.0.1:$port/"
-exec python3 tools/serve.py ".nsh/out/NSH ASCII" "$port"
+exec python3 tools/serve.py ".nsh/out/NSH Glyph" "$port"
 

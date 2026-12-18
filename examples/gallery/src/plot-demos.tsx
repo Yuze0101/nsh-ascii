@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
-import { Badge, Button } from "nsh-ascii";
+import { Badge, Button } from "nsh-glyph";
 import {
   AnalysisCorrelationMatrix,
   AnalysisFactorRadar,

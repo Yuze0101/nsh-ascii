@@ -118,7 +118,7 @@ fn merge_classes(user: &DataTableClasses) -> DataTableClasses {
     out
 }
 
-/// An `nsh-ascii` data-table element.
+/// An `nsh-glyph` data-table element.
 pub type DataTableElement = ComponentElement<DataTable>;
 
 /// A sortable, selectable terminal data table.
@@ -244,7 +244,7 @@ mod tests {
 
     #[test]
     fn the_full_upstream_surface_is_preserved() {
-        let mut ours = Registry::ui_set("nsh-ascii");
+        let mut ours = Registry::ui_set("nsh-glyph");
         register(&mut ours);
         let ours = surface(&ours, "DataTable");
 

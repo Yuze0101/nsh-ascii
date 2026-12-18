@@ -54,7 +54,7 @@ mod tests {
 
     #[test]
     fn the_native_export_keeps_the_upstream_name() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         super::register(&mut registry);
         assert!(
             registry

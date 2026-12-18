@@ -82,6 +82,25 @@ system's controls on iOS and Android and need `nsh-system-controls`.
 - Refine `Stat` hierarchy and theme contrast across Graph Paper, Amber
   Phosphor and Flip-Dot Monochrome.
 
+## Phase 5.6: terminal (TUI) dialect (complete)
+
+- Add the shared terminal dialect helper (`src/ui/foundation/terminal.rs`)
+  with `is_terminal()`, Cell metrics and 5×5 Braille encoding.
+- Adapt LED/point primitives to Cells: `DotMatrix` LED → Braille rows,
+  `DotDigits` LED → Braille text, `PixelMotion` → 3×2 Braille, `Spinner` →
+  single-cell Braille/ASCII frames, `RefreshIndicator` → Braille glyph.
+- Adapt layout-sensitive pieces: `Skeleton` Cell-height fill, `Progress` base
+  terminal bar, `Radio` base terminal mark, `Tabs` base selected band,
+  `Slider` perpendicular root so the base track fills, `Separator` and
+  `StatusLine` glyph forms.
+- Let `nsh/base` terminal forms own checkable menu rows and selects
+  (`✓` / `●`) instead of drawing custom pixel wells.
+- Make the gallery terminal-aware: single-column live TUI component catalog,
+  per-component TUI previews, `examples/gallery/tools/preview-tui.sh`, and
+  terminal-only tests covering the catalog, every component page and adapted
+  primitives (`nsh test examples/gallery --target tui --filter "terminal"`).
+- Document the dialect contract and mappings in [TUI.md](TUI.md).
+
 ## Phase 6: distribution and docs (planned)
 
 - Publish the Rust crate and verify `nsh add` installation.
@@ -102,7 +121,8 @@ system's controls on iOS and Android and need `nsh-system-controls`.
 6. First component milestone: forms, overlays, or the signature terminal
    compositions?
 7. Platform order: macOS/web first, or equal review across desktop, mobile and
-   terminal backends?
+   terminal backends? (Terminal is now part of the equal-review contract: the
+   gallery and its tests run on `--target tui`.)
 8. Package identity and license: crate name, app id, repository owner and
    licensing model.
 

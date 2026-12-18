@@ -10,7 +10,7 @@ import {
   PlotLabel,
   Sankey,
   Treemap,
-} from "nsh-ascii";
+} from "nsh-glyph";
 import {
   chartAlpha as withAlpha,
   chartAxisStyle,

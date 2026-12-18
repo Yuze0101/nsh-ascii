@@ -286,7 +286,7 @@ import {
   type ColumnVisibility,
   type DataTableSelection,
   type DataTableSort,
-} from "nsh-ascii";
+} from "nsh-glyph";
 import { EmojiPicker } from "nsh/base";
 import {
   checkAscii,
@@ -1822,7 +1822,7 @@ function DisplayBasicDemo(props: { kind: string }) {
           <MatrixPanel title="Associated label" note="Above control">
             <View class="w-full max-w-[480px]">
               <Label label="Project name" required>
-                <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+                <Input defaultValue="nsh-glyph" accessibilityLabel="Project name" />
               </Label>
             </View>
           </MatrixPanel>
@@ -2052,7 +2052,7 @@ function DisplayBasicDemo(props: { kind: string }) {
               <TableBody>
                 <TableRow>
                   <TableCell>
-                    <Text class="font-mono text-xs">nsh-ascii</Text>
+                    <Text class="font-mono text-xs">nsh-glyph</Text>
                   </TableCell>
                   <TableCell>
                     <Text class="font-mono text-xs">0.1.0</Text>
@@ -3825,20 +3825,20 @@ function NavigationDemo(props: { kind: string }) {
         <View class="w-full max-w-[460px]">
           <Collapsible>
             <View class="flex-row items-center justify-between gap-4 px-1">
-              <Text class="text-sm font-bold">@nsh-ascii starred 3 repositories</Text>
+              <Text class="text-sm font-bold">@nsh-glyph starred 3 repositories</Text>
               <CollapsibleTrigger label="Toggle repositories" />
             </View>
             <View class="gap-2 pt-2">
               <View class="border border-border px-4 py-2">
-                <Mono>@nsh-ascii/primitives</Mono>
+                <Mono>@nsh-glyph/primitives</Mono>
               </View>
               <CollapsibleContent>
                 <View class="gap-2">
                   <View class="border border-border px-4 py-2">
-                    <Mono>@nsh-ascii/tokens</Mono>
+                    <Mono>@nsh-glyph/tokens</Mono>
                   </View>
                   <View class="border border-border px-4 py-2">
-                    <Mono>@nsh-ascii/cli</Mono>
+                    <Mono>@nsh-glyph/cli</Mono>
                   </View>
                 </View>
               </CollapsibleContent>
@@ -3889,7 +3889,7 @@ function NavigationDemo(props: { kind: string }) {
                   <CardContent>
                     <View class="gap-4">
                       <Field label="Current password">
-                        <Input defaultValue="nsh-ascii" masked accessibilityLabel="Current password" />
+                        <Input defaultValue="nsh-glyph" masked accessibilityLabel="Current password" />
                       </Field>
                       <Field label="New password">
                         <Input defaultValue="pixel-grid" masked accessibilityLabel="New password" />

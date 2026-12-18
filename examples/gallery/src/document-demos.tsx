@@ -9,8 +9,8 @@ import {
   RichEditor,
   Terminal,
   TextView,
-} from "nsh-ascii";
-import type { DockPanel, DockTab } from "nsh-ascii";
+} from "nsh-glyph";
+import type { DockPanel, DockTab } from "nsh-glyph";
 
 const OLD_SOURCE = `fn build() {
     run(false);

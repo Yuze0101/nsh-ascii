@@ -1,4 +1,4 @@
-# Working on nsh-ascii
+# Working on nsh-glyph
 
 A dot-pixel and ASCII-art component library for NSH 0.10.x.
 
@@ -11,7 +11,7 @@ A dot-pixel and ASCII-art component library for NSH 0.10.x.
 ## Conventions
 
 - Rust is the single source of truth. TSX consumption goes through the
-  `#[native_module("nsh-ascii")]` registry.
+  `#[native_module("nsh-glyph")]` registry.
 - Keep component behavior on `nsh/base` where a counterpart exists.
 - Use semantic theme tokens or named design tokens. Do not scatter color
   literals through components.

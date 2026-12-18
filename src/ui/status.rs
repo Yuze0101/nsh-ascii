@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::ui::foundation::motion::{Glow, Rung, motion_active};
+use crate::ui::foundation::terminal::is_terminal;
 
 /// The state shown by a [`StatusLine`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -29,6 +30,22 @@ impl StatusTone {
             StatusTone::Warning => "border border-foreground bg-background",
             StatusTone::Danger => "bg-destructive",
             StatusTone::Muted => "bg-muted-foreground",
+        }
+    }
+
+    fn glyph(self) -> &'static str {
+        match self {
+            StatusTone::Warning => "○",
+            _ => "●",
+        }
+    }
+
+    fn ink(self) -> &'static str {
+        match self {
+            StatusTone::Active | StatusTone::Warning => "text-foreground",
+            StatusTone::Success => "text-primary",
+            StatusTone::Danger => "text-destructive",
+            StatusTone::Muted => "text-muted-foreground",
         }
     }
 }
@@ -69,13 +86,32 @@ pub fn StatusLine(props: StatusLineProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                 .flex_row()
                 .items_center()
                 .gap_2()
-                .child(view().h(px(8.0)).w(px(8.0)).app_class(move || {
+                .child(dynamic(move || {
                     let rung = glow.rung();
-                    Some(SharedString::from(if rung == Rung::Rest {
-                        props.tone.get().dot().to_owned()
-                    } else {
-                        rung.cell().to_owned()
-                    }))
+                    if is_terminal() {
+                        let tone = props.tone.get();
+                        let classes = if rung == Rung::Rest {
+                            tone.ink().to_owned()
+                        } else {
+                            "text-primary".to_owned()
+                        };
+                        return Some(
+                            text(tone.glyph())
+                                .app_class(Some(SharedString::from(classes)))
+                                .into_element(),
+                        );
+                    }
+                    Some(
+                        view()
+                            .h(px(8.0))
+                            .w(px(8.0))
+                            .app_class(Some(SharedString::from(if rung == Rung::Rest {
+                                props.tone.get().dot().to_owned()
+                            } else {
+                                rung.cell().to_owned()
+                            })))
+                            .into_element(),
+                    )
                 }))
                 .child(dynamic(move || {
                     label.get().map(|label| {

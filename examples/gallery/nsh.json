@@ -1,17 +1,17 @@
 {
-  "name": "NSH ASCII",
-  "id": "dev.nshascii.gallery",
+  "name": "NSH Glyph",
+  "id": "dev.nshglyph.gallery",
   "version": "1.0.0",
   "build": 1,
   "icon": "icon.png",
   "dependencies": {
-    "nsh-ascii": {
+    "nsh-glyph": {
       "path": "../.."
     }
   },
   "theme": "theme.json",
   "window": {
-    "title": "NSH ASCII",
+    "title": "NSH Glyph",
     "defaultSize": {
       "width": 1180,
       "height": 820
@@ -20,5 +20,8 @@
       "width": 820,
       "height": 600
     }
+  },
+  "tui": {
+    "pointsPerCell": "8x16"
   }
 }

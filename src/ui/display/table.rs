@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn the_native_set_exports_the_caption() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         super::register(&mut registry);
         assert!(
             registry

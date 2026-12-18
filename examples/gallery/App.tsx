@@ -7,6 +7,7 @@ import {
   keymap,
   mount,
   openUrl,
+  platform,
   Scroll,
   setColorScheme,
   signal,
@@ -33,9 +34,9 @@ import {
   StatusLine,
   Switch,
   Toaster,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
-const REPO_URL = "https://github.com/Yuze0101/nsh-ascii";
+const REPO_URL = "https://github.com/Yuze0101/nsh-glyph";
 import {
   catalog,
   catalogPages,
@@ -47,7 +48,7 @@ import {
   type Family,
 } from "./src/catalog";
 import { apiByComponent } from "./src/api";
-import { ComponentPreview } from "./src/component-preview";
+import { ComponentPreview, ComponentPreviewTerminal } from "./src/component-preview";
 import { CodeLines, type CodeLanguage } from "./src/code-highlight";
 import { ComponentDemo } from "./src/demos";
 import { IconsPage } from "./src/pages/icons";
@@ -225,6 +226,36 @@ function ComponentCard(props: {
   hidden?: boolean;
   onOpen: () => void;
 }) {
+  if (platform.idiom === "terminal") {
+    return (
+      <View
+        class={`w-full overflow-hidden border border-border bg-card ${
+          props.hidden ? "hidden" : ""
+        }`}
+      >
+        <View class="flex-row items-center justify-between gap-3 border-b border-border px-3 py-2">
+          <View
+            class="flex-row items-center gap-2 cursor-pointer"
+            role="button"
+            accessibilityLabel={`Open ${props.item.title}`}
+            onPress={props.onOpen}
+          >
+            <Text class="font-display text-base font-bold tracking-tight text-foreground">
+              {props.item.title}
+            </Text>
+            <Text class="font-mono text-[11px] font-bold tracking-[0.16em] text-muted-foreground">
+              {props.item.family}
+            </Text>
+          </View>
+          <Button label="Open" size="sm" variant="ascii" onPress={props.onOpen} />
+        </View>
+        <ComponentPreviewTerminal item={props.item} index={props.index} />
+        <View class="p-3">
+          <Muted class="text-xs leading-relaxed">{props.item.description}</Muted>
+        </View>
+      </View>
+    );
+  }
   return (
     <View
       class={`min-w-[260px] flex-1 basis-[280px] cursor-pointer overflow-hidden border border-border bg-card transition hover:border-foreground active:translate-y-px ${props.hidden ? "hidden" : ""}`}
@@ -354,7 +385,7 @@ function Header(props: {
       <View
         class="flex-row items-center gap-2.5 cursor-pointer"
         role="button"
-        accessibilityLabel="NSH ASCII home"
+        accessibilityLabel="NSH Glyph home"
         onPress={props.onIntro}
       >
         <Image src={brandIcon} class="h-7 w-7" accessibilityElementsHidden />
@@ -696,16 +727,16 @@ function IntroPage(props: {
         </View>
         <View class="flex-row flex-wrap gap-4">
           <View class="min-w-[280px] flex-1">
-            <CodeBlock label="Rust" language="rust">{`cargo add nsh-ascii
+            <CodeBlock label="Rust" language="rust">{`cargo add nsh-glyph
 
-use nsh_ascii as ui;
+use nsh_glyph as ui;
 
 ui::button("Save changes")`}</CodeBlock>
           </View>
           <View class="min-w-[280px] flex-1">
-            <CodeBlock label="TSX" language="tsx">{`nsh add nsh-ascii
+            <CodeBlock label="TSX" language="tsx">{`nsh add nsh-glyph
 
-import { Button } from "nsh-ascii";
+import { Button } from "nsh-glyph";
 
 <Button label="Save changes" />`}</CodeBlock>
           </View>
@@ -729,8 +760,20 @@ function ComponentsPage(props: {
             Components
           </Text>
           <Muted class="max-w-[640px]">
-            {`${catalog.length} Rust-first components across ${families.length} families. Select any component to inspect its live demo and API.`}
+            {platform.idiom === "terminal"
+              ? `${catalog.length} Rust-first components across ${families.length} families, rendered live in the terminal's Cell dialect. Open any component for its full demo and API.`
+              : `${catalog.length} Rust-first components across ${families.length} families. Select any component to inspect its live demo and API.`}
           </Muted>
+          {platform.idiom === "terminal" ? (
+            <Text
+              role="header"
+              accessibilityLevel={2}
+              class="font-mono text-xs font-bold text-primary"
+              testID="tui-preview-heading"
+            >
+              TUI component previews
+            </Text>
+          ) : null}
         </View>
 
         <View class="flex-row flex-wrap gap-1.5 border-y border-border py-3">
@@ -756,7 +799,13 @@ function ComponentsPage(props: {
 
       <DraftingBand />
 
-      <View class="flex-row flex-wrap gap-4 px-6 py-8 sm:px-8 lg:px-10">
+      <View
+        class={
+          platform.idiom === "terminal"
+            ? "flex-col gap-4 px-6 py-8 sm:px-8 lg:px-10"
+            : "flex-row flex-wrap gap-4 px-6 py-8 sm:px-8 lg:px-10"
+        }
+      >
         {shownPages.map((item, index) => (
           <ComponentCard
             item={item}
@@ -957,7 +1006,7 @@ function ComponentPage(props: {
             <CodeBlock label={`${item().name}.tsx`} language="tsx">
               {usageFor(item().name)}
             </CodeBlock>
-            <CodeBlock label="Install" language="shell">{`cargo add nsh-ascii\n\nnsh add nsh-ascii`}</CodeBlock>
+            <CodeBlock label="Install" language="shell">{`cargo add nsh-glyph\n\nnsh add nsh-glyph`}</CodeBlock>
           </View>
         ) : (
           <ApiPanel name={item().name} />
@@ -1017,7 +1066,7 @@ function Footer(props: { onIntro: () => void; onComponents: () => void; onIcons:
           <View class="max-w-[340px] gap-2.5">
             <View class="flex-row items-center gap-2.5">
               <Image src={brandIcon} class="h-6 w-6" accessibilityElementsHidden />
-              <Text class="font-display text-base font-bold tracking-tight text-foreground">NSH ASCII</Text>
+              <Text class="font-display text-base font-bold tracking-tight text-foreground">NSH Glyph</Text>
             </View>
             <Text class="font-mono text-xs leading-relaxed text-muted-foreground">
               Native UI components for Rust and TSX on NSH 0.10.
@@ -1303,8 +1352,11 @@ function App() {
   };
 
   return (
-    <Window id="main" title="NSH ASCII">
-      <View class="flex-1 flex-col bg-background font-mono text-foreground">
+    <Window id="main" title="NSH Glyph">
+      <View
+        testID={platform.idiom === "terminal" ? "terminal-root" : "gui-root"}
+        class="flex-1 flex-col bg-background font-mono text-foreground"
+      >
         <Header
           route={route}
           onIntro={showIntro}

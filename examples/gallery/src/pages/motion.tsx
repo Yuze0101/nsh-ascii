@@ -1,5 +1,5 @@
 import { cleanup, reduceMotion, signal, Text, View, windowSize } from "nsh";
-import { Badge, Button, DotDigits } from "nsh-ascii";
+import { Badge, Button, DotDigits } from "nsh-glyph";
 import { Card, CodeLabel, Muted, Panel, Section } from "../ui";
 
 // Dot-field motion.

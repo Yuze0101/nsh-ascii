@@ -49,7 +49,7 @@ mod tests {
 
     #[test]
     fn the_native_set_exports_the_workspace_family() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let mut names: Vec<_> = registry
             .specs()
@@ -62,7 +62,7 @@ mod tests {
 
     #[test]
     fn wrappers_keep_the_upstream_prop_and_event_surface() {
-        let mut ours = Registry::ui_set("nsh-ascii");
+        let mut ours = Registry::ui_set("nsh-glyph");
         register(&mut ours);
 
         let mut upstream = Registry::ui_set("nsh/base");
@@ -70,7 +70,7 @@ mod tests {
             .register::<nsh_base::DockArea>()
             .register::<nsh_base::Terminal>();
 
-        let expected = [("DockArea", 37, 6), ("Terminal", 8, 4)];
+        let expected = [("DockArea", 37, 6), ("Terminal", 11, 4)];
         for (export, props, events) in expected {
             let spec = ours
                 .specs()

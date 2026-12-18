@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::motion::{Rung, TickRun, motion_active};
+use crate::ui::foundation::terminal::is_terminal;
 
 /// The direction a tab list runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -263,6 +264,15 @@ pub fn TabsTrigger(props: TabsTriggerProps, _cx: Scope<NoEvent>) -> impl IntoEle
             label.get().map(|label| text(label).into_element())
         }))
         .child(props.children);
+    let body = if is_terminal() {
+        top.into_element()
+    } else {
+        view()
+            .app_class(Some(SharedString::from(COLUMN)))
+            .child(top)
+            .child(strip)
+            .into_element()
+    };
     nsh_base::tab()
         .selected(move || selected.get())
         .disabled(props.disabled)
@@ -273,12 +283,7 @@ pub fn TabsTrigger(props: TabsTriggerProps, _cx: Scope<NoEvent>) -> impl IntoEle
             }
         })
         .app_class(Some(trigger_classes(variant, orientation)))
-        .child(
-            view()
-                .app_class(Some(SharedString::from(COLUMN)))
-                .child(top)
-                .child(strip),
-        )
+        .child(body)
 }
 
 /// Props for [`TabsContent`].

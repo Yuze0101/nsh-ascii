@@ -1,5 +1,5 @@
 import { Clipboard, signal, Text, View } from "nsh";
-import { Badge, Button, Input, PixelIcon } from "nsh-ascii";
+import { Badge, Button, Input, PixelIcon } from "nsh-glyph";
 import {
   ICON_CATEGORIES,
   ICON_SOURCE,

@@ -10,7 +10,7 @@ import {
   PlotAxis,
   PlotLabel,
   Rule,
-} from "nsh-ascii";
+} from "nsh-glyph";
 import {
   chartAlpha as alpha,
   chartAxisStyle,

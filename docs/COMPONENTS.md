@@ -1,6 +1,6 @@
 # Component completion plan
 
-This is the authoritative completion checklist for `nsh-ascii`.
+This is the authoritative completion checklist for `nsh-glyph`.
 
 ## Definition of complete
 
@@ -8,7 +8,7 @@ A component or family is complete only when all of these exist:
 
 - a Rust `#[component]` implementation and public props/events;
 - Rust constructors and crate-root exports;
-- TSX registration through `#[native_module("nsh-ascii")]`;
+- TSX registration through `#[native_module("nsh-glyph")]`;
 - `nsh/base` behavior where a counterpart exists;
 - dot-pixel / printable-ASCII presentation;
 - accessibility labels, roles and decorative hiding where relevant;
@@ -205,7 +205,7 @@ reusable `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HeatmapChart` and
 
 ### Themes
 
-`nsh-ascii` reads the app's design tokens as `nsh/base` does, so the built-in
+`nsh-glyph` reads the app's design tokens as `nsh/base` does, so the built-in
 themes are theme files read through `Theme` and switched at run time.
 
 | Status | Theme | Notes |
@@ -220,7 +220,7 @@ themes are theme files read through `Theme` and switched at run time.
 `Text`, `Image`, `Scroll`, `List`, `Canvas`, `Shader`, `WebView` and `Video`
 are `nsh` core elements, not `nsh/base` components. They remain available
 from `nsh` and are intentionally not wrapped by this visual component layer.
-`nsh-ascii` compositions use them directly where a surface needs media,
+`nsh-glyph` compositions use them directly where a surface needs media,
 scrolling or a canvas.
 
 ### Signature compositions

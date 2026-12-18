@@ -1307,7 +1307,7 @@ mod tests {
 
     #[test]
     fn registration_uses_local_wrapper_names() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let mut names: Vec<_> = registry
             .specs()
@@ -1330,7 +1330,7 @@ mod tests {
                 "Sparkline",
             ]
         );
-        let mut combined = Registry::ui_set("nsh-ascii");
+        let mut combined = Registry::ui_set("nsh-glyph");
         super::super::plot::register(&mut combined);
         register(&mut combined);
         let combined_names: Vec<_> = combined

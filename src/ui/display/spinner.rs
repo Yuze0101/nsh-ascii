@@ -12,6 +12,7 @@ use crate::ui::foundation::pixel_motion::{
     PixelMotionPattern, PixelMotionSize, PixelMotionTone, pixel_motion_frame,
     pixel_motion_mask_frame, single_dot_orbit_mask,
 };
+use crate::ui::foundation::terminal::is_terminal;
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center \
     font-mono font-bold text-current";
@@ -135,41 +136,52 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             } else {
                 0
             };
-            let frame = match variant {
-                SpinnerVariant::Braille => glyph_frame(&BRAILLE_FRAMES, tick, size),
-                SpinnerVariant::Matrix => pixel_motion_frame(
-                    PixelMotionPattern::Flip,
-                    tick,
-                    size.pixel_size(),
-                    PixelMotionTone::Inherit,
-                ),
-                SpinnerVariant::Dots => pixel_motion_mask_frame(
-                    single_dot_orbit_mask(tick),
-                    size.pixel_size(),
-                    PixelMotionTone::Inherit,
-                ),
-                SpinnerVariant::Led => pixel_motion_frame(
-                    PixelMotionPattern::Orbit,
-                    tick,
-                    size.pixel_size(),
-                    PixelMotionTone::Inherit,
-                ),
-                SpinnerVariant::Ascii => glyph_frame(&ASCII_FRAMES, tick, size),
+            let terminal = is_terminal();
+            let frame = if terminal {
+                match variant {
+                    SpinnerVariant::Ascii => glyph_frame(&ASCII_FRAMES, tick, size),
+                    _ => glyph_frame(&BRAILLE_FRAMES, tick, size),
+                }
+            } else {
+                match variant {
+                    SpinnerVariant::Braille => glyph_frame(&BRAILLE_FRAMES, tick, size),
+                    SpinnerVariant::Matrix => pixel_motion_frame(
+                        PixelMotionPattern::Flip,
+                        tick,
+                        size.pixel_size(),
+                        PixelMotionTone::Inherit,
+                    ),
+                    SpinnerVariant::Dots => pixel_motion_mask_frame(
+                        single_dot_orbit_mask(tick),
+                        size.pixel_size(),
+                        PixelMotionTone::Inherit,
+                    ),
+                    SpinnerVariant::Led => pixel_motion_frame(
+                        PixelMotionPattern::Orbit,
+                        tick,
+                        size.pixel_size(),
+                        PixelMotionTone::Inherit,
+                    ),
+                    SpinnerVariant::Ascii => glyph_frame(&ASCII_FRAMES, tick, size),
+                }
             };
-            let mut row = view().flex_row().items_center().gap_1().child(
-                view()
-                    .app_class(Some(SharedString::from(cn([
-                        INDICATOR,
-                        size.frame_classes(),
-                    ]))))
-                    .child(frame),
-            );
+            let indicator_class = if terminal {
+                cn([INDICATOR])
+            } else {
+                cn([INDICATOR, size.frame_classes()])
+            };
+            let label_class = if terminal {
+                cn([LABEL])
+            } else {
+                cn([LABEL, size.label_classes()])
+            };
+            let mut row = view()
+                .flex_row()
+                .items_center()
+                .gap_1()
+                .child(view().app_class(Some(indicator_class)).child(frame));
             if let Some(val) = content {
-                row = row.child(
-                    text(val)
-                        .app_class(Some(SharedString::from(cn([LABEL, size.label_classes()]))))
-                        .into_element(),
-                );
+                row = row.child(text(val).app_class(Some(label_class)).into_element());
             }
             row.into_element()
         }))

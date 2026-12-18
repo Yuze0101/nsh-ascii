@@ -130,7 +130,7 @@ import {
   TraceLine,
   TraceTitle,
   TitleBar,
-} from "nsh-ascii";
+} from "nsh-glyph";
 import type { CatalogEntry, Family } from "./catalog";
 
 const FAMILY_GLYPH: Record<Family, string> = {
@@ -176,7 +176,7 @@ const FAMILY_BACKDROP: Record<Family, string> = {
     "> Input_______________________________",
     "▰▰▰▰▰▰▱▱▱▱ 60%   ▰▰▰▰▰▰▰▰▱▱ 80%",
     "┌──────────┐ ┌──────────┐ [ENTER]",
-    "> nsh-ascii_ > password_ > value____",
+    "> nsh-glyph_ > password_ > value____",
   ].join("\n"),
   Overlays: [
     "┌─ MODAL ───────────┐ ┌─ POPOVER ─────────┐",
@@ -319,7 +319,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
       return (
         <View class="w-full gap-1.5">
           <Label label="Project name" required />
-          <Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />
+          <Input defaultValue="nsh-glyph" accessibilityLabel="Project name" />
         </View>
       );
     case "Kbd":
@@ -480,7 +480,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
     case "Input":
       return (
         <View class="w-full gap-2">
-          <Input defaultValue="nsh-ascii" accessibilityLabel="Package name" />
+          <Input defaultValue="nsh-glyph" accessibilityLabel="Package name" />
           <Caption>FOCUS / INVALID / DISABLED</Caption>
         </View>
       );
@@ -1383,6 +1383,25 @@ export function ComponentPreview(props: { item: CatalogEntry; index: number }) {
           <View class="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-primary" />
           <PreviewBody name={props.item.name} />
         </View>
+      </View>
+    </View>
+  );
+}
+
+/** A terminal-idiom specimen: the live component flows in the Cell grid
+ *  instead of being cropped into the fixed desktop preview box. */
+export function ComponentPreviewTerminal(props: { item: CatalogEntry; index: number }) {
+  const number = String(props.index + 1).padStart(3, "0");
+  return (
+    <View class="w-full gap-2 border-b border-border bg-muted/40 p-3">
+      <View class="flex-row items-center gap-2">
+        <View class="h-1.5 w-1.5 bg-primary" />
+        <Text class="font-mono text-[11px] font-bold tracking-[0.18em] text-muted-foreground">
+          {`TUI SPECIMEN ${number}`}
+        </Text>
+      </View>
+      <View class="w-full items-start justify-center overflow-hidden border border-border bg-background p-3">
+        <PreviewBody name={props.item.name} />
       </View>
     </View>
   );
