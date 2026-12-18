@@ -37,5 +37,6 @@ nsh test examples/gallery --target tui --filter "terminal"
 examples/gallery/tools/serve-web.sh
 ```
 
-CI runs these checks in `.github/workflows/ci.yml`.
+CI runs the Rust, gallery and blocks checks in `.github/workflows/ci.yml`.
+Manual workflow runs also run the TUI checks; `main` builds and deploys Pages.
 
