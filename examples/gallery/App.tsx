@@ -47,15 +47,23 @@ import {
   type CatalogEntry,
   type Family,
 } from "./src/catalog";
+import {
+  addressPath,
+  componentPath,
+  readAddress,
+  type BlockId,
+  type DetailTab,
+  type Route,
+} from "./src/address";
 import { apiByComponent } from "./src/api";
 import { ComponentPreview, ComponentPreviewTerminal } from "./src/component-preview";
 import { CodeLines, type CodeLanguage } from "./src/code-highlight";
 import { ComponentDemo } from "./src/demos";
 import { IconsPage } from "./src/pages/icons";
 import { Motion } from "./src/pages/motion";
-import { AiAgentWorkspace } from "../../blocks/src/blocks/ai-agent-workspace";
-import { LoginBlock, SignupBlock } from "../../blocks/src/blocks/auth";
-import { SaasDashboard } from "../../blocks/src/blocks/saas-dashboard";
+import { AiAgentWorkspace } from "../blocks/src/blocks/ai-agent-workspace";
+import { LoginBlock, SignupBlock } from "../blocks/src/blocks/auth";
+import { SaasDashboard } from "../blocks/src/blocks/saas-dashboard";
 import { PIXEL_ICON_CATALOG } from "./src/icon-catalog";
 import {
   CodeLabel,
@@ -68,8 +76,6 @@ import {
 } from "./src/ui";
 import { usageFor } from "./src/usage";
 
-type Route = "intro" | "components" | "component" | "icons" | "motion" | "blocks";
-type BlockId = "saas" | "ai-agent" | "login" | "signup";
 
 const GALLERY_BLOCKS: Array<{
   id: BlockId;
@@ -102,59 +108,6 @@ const GALLERY_BLOCKS: Array<{
     description: "Account creation, trial onboarding and a launch sequence preview.",
   },
 ];
-
-function readBlockId(value: string | undefined): BlockId {
-  if (value === "ai-agent" || value === "ai") return "ai-agent";
-  if (value === "login") return "login";
-  if (value === "signup" || value === "register") return "signup";
-  return "saas";
-}
-type DetailTab = "preview" | "usage" | "api";
-
-interface AppAddress {
-  route: Route;
-  componentId?: string;
-  tab?: DetailTab;
-  block?: BlockId;
-  filter?: string;
-}
-
-function readAddress(url: string | null): AppAddress {
-  const path = (url ?? "")
-    .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/]*/, "")
-    .split("#")[0]
-    .split("?")[0]
-    .replace(/^\/+|\/+$/g, "");
-  const parts = path.split("/").filter(Boolean);
-  if (parts[0] === "components") {
-    const filter = families.find((family) => family.toLowerCase() === parts[1]?.toLowerCase());
-    return { route: "components", filter: filter ?? "All" };
-  }
-  if (parts[0] === "icons") {
-    return { route: "icons" };
-  }
-  if (parts[0] === "motion") {
-    return { route: "motion" };
-  }
-  if (parts[0] === "blocks") {
-    return { route: "blocks", block: readBlockId(parts[1]) };
-  }
-  if (parts[0] === "c" && parts[1]) {
-    const component = componentGroups.find((entry) => entry.id === decodeURIComponent(parts[1]));
-    if (component) {
-      return {
-        route: "component",
-        componentId: component.id,
-        tab: parts[2] === "usage" ? "usage" : parts[2] === "api" ? "api" : "preview",
-      };
-    }
-  }
-  return { route: "intro" };
-}
-
-function componentPath(id: string, tab: DetailTab) {
-  return `/c/${id}${tab === "preview" ? "" : `/${tab}`}`;
-}
 
 let applyAddress: ((url: string) => void) | null = null;
 UrlScheme.on("change", (change) => applyAddress?.(change.url));
@@ -1167,7 +1120,7 @@ function App() {
     mainScroll.node?.scrollTo({ y: 0, animated: false });
   };
   const remember = (path: string) => {
-    UrlScheme.setUrl(path, { history: "push" });
+    UrlScheme.setUrl(addressPath(initial.base, path), { history: "push" });
   };
 
   const selected = () =>

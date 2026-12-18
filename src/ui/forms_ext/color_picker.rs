@@ -145,11 +145,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<ColorPickerEvent>) -> impl
     };
     view()
         .role(AccessibilityRole::Group)
-        .optional_label(move || {
-            Some(SharedString::from(
-                label.get().unwrap_or_else(|| SharedString::from("COLOR")),
-            ))
-        })
+        .optional_label(move || Some(label.get().unwrap_or_else(|| SharedString::from("COLOR"))))
         .child(
             base_color_picker()
                 .value(props.value)

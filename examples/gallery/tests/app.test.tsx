@@ -1,8 +1,8 @@
 import { expect, open, test } from "nsh/test";
-import { catalog, families } from "./src/catalog";
+import { catalog, families } from "../src/catalog";
 
 test("navigates the component docs and runs live demos", async () => {
-  const app = await open(".");
+  const app = await open("../App.tsx");
   await app.setViewport(1440, 900);
   expect(app.texts()).toContain("Native UI components for Rust and TSX.");
   expect(app.texts()).toContain(

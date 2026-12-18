@@ -29,7 +29,13 @@ A dot-pixel and ASCII-art component library for NSH 0.10.x.
 cargo test
 cargo fmt --check
 cargo clippy --all-targets
+nsh check examples/gallery
+nsh check examples/blocks
 nsh test examples/gallery
+nsh test examples/blocks
+nsh test examples/gallery --target tui --filter "terminal"
 examples/gallery/tools/serve-web.sh
 ```
+
+CI runs these checks in `.github/workflows/ci.yml`.
 

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - name: Check crate packaging
+        run: cargo package --locked --no-verify
+
+  nsh:
+    name: NSH apps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.10.1
+          components: web, tui
+      - uses: Swatinem/rust-cache@v2
+      - name: Check gallery types
+        run: nsh check examples/gallery
+      - name: Check blocks types
+        run: nsh check examples/blocks
+      - name: Test gallery
+        run: nsh test examples/gallery
+      - name: Test blocks
+        run: nsh test examples/blocks
+      - name: Test gallery terminal dialect
+        run: nsh test examples/gallery --target tui --filter "terminal"
+      - name: Install LLVM archiver
+        run: command -v llvm-ar || (sudo apt-get update && sudo apt-get install -y llvm)
+      - name: Package web gallery
+        working-directory: examples/gallery
+        run: nsh package --target web
+      - name: Upload web gallery
+        uses: actions/upload-artifact@v7
+        with:
+          name: gallery-web
+          path: examples/gallery/.nsh/out/
+          if-no-files-found: error
