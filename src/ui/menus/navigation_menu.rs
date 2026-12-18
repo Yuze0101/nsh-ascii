@@ -441,7 +441,7 @@ mod tests {
 
     #[test]
     fn navigation_menu_exports_its_complete_surface() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let names: Vec<_> = registry
             .specs()

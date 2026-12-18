@@ -1,7 +1,7 @@
-# nsh-ascii
+# nsh-glyph
 
-A dot-pixel component library for [NSH (Native Shell)](https://nsh.dev), with
-ASCII art as part of the visual and interaction language.
+A glyph-drawn and dot-pixel component library for [NSH (Native Shell)](https://nsh.dev),
+with ASCII art as part of the visual and interaction language.
 
 Status: **planned catalog complete**. The Rust nshm and TSX web showcase cover
 all 121 top-level components; the API is still allowed to evolve.
@@ -26,11 +26,17 @@ The working visual thesis is **ASCII + Unicode + Matrix Dot precision UI**:
   frozen on a resting frame under reduced-motion settings.
 
 The design contract and open visual questions are in [DESIGN.md](DESIGN.md).
-The build plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+The build plan is in [docs/ROADMAP.md](docs/ROADMAP.md), and the terminal
+(Cell) dialect is documented in [docs/TUI.md](docs/TUI.md).
+
+One Rust component tree renders on every NSH target, including the terminal:
+`nsh run --target tui` draws the same components in their Cell dialect
+(Braille, block and box-drawing glyphs, one-Cell rows, `nsh/base` terminal
+marks) while desktop and web keep the pixel-grid presentation.
 
 ## Architecture
 
-`nsh-ascii` follows the `nshm` model used by other NSH component libraries:
+`nsh-glyph` follows the `nshm` model used by other NSH component libraries:
 
 ```text
 src/                  Rust component crate, the single implementation
@@ -41,7 +47,7 @@ docs/                 design, roadmap and component specifications
 
 The Rust crate is the source of truth. Rust apps call constructors such as
 `button("Run")`; TSX apps import components registered by
-`#[native_module("nsh-ascii")]`. This avoids maintaining separate React and
+`#[native_module("nsh-glyph")]`. This avoids maintaining separate React and
 Rust component implementations.
 
 ## Current components
@@ -107,11 +113,19 @@ The authoritative completion checklist is tracked in
 cargo test
 cd examples/gallery
 nsh test
+nsh test --target tui --filter "terminal"
+./tools/preview-tui.sh
 ./tools/serve-web.sh
 ```
 
 The library targets NSH 0.10.x. `serve-web.sh` builds and serves the static web
-showcase at `http://127.0.0.1:4173/`.
+showcase at `http://127.0.0.1:4173/`. `preview-tui.sh` (or
+`nsh run --target tui`) opens the gallery in the terminal: its Components page
+becomes a single-column TUI catalog with a live cell-dialect specimen for
+every component, and each detail page opens the full TUI demo plus usage and
+API. `nsh test --target tui --filter "terminal"` runs the terminal-only gallery
+tests (the TUI catalog, every component page, LED/Skeleton/control adapters and
+menu marks).
 
 ## References
 

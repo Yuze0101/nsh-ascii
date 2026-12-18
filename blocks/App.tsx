@@ -9,7 +9,7 @@ import {
   View,
 } from "nsh";
 import { Window } from "nsh/desktop";
-import { Badge, Button, Toaster } from "nsh-ascii";
+import { Badge, Button, Toaster } from "nsh-glyph";
 
 import { AiAgentWorkspace } from "./src/blocks/ai-agent-workspace";
 import { LoginBlock, SignupBlock } from "./src/blocks/auth";
@@ -96,11 +96,11 @@ function App() {
   };
 
   return (
-    <Window id="main" title="NSH ASCII Blocks">
+    <Window id="main" title="NSH Glyph Blocks">
       <View class="flex h-full min-h-0 w-full flex-col bg-background font-mono text-foreground">
         <View class="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
           <View class="flex min-w-0 flex-row items-center gap-3">
-            <Badge label="NSH-ASCII" variant="accent" />
+            <Badge label="NSH GLYPH" variant="accent" />
             <Text class="font-display text-lg font-bold tracking-tight text-foreground">
               BLOCKS
             </Text>

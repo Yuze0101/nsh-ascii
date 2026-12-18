@@ -12,11 +12,13 @@ use nsh_core::prelude::*;
 
 #[cfg(test)]
 use crate::cn::cn;
+use crate::ui::foundation::matrix::BRAILLE_FRAMES;
 use crate::ui::foundation::motion::{FRAME_INTERVAL, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 use crate::ui::foundation::pixel_motion::{
     PixelMotionPattern, PixelMotionSize, PixelMotionTone, pixel_motion_frame,
 };
+use crate::ui::foundation::terminal::is_terminal;
 
 const ROOT: &str =
     "pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center py-2";
@@ -86,14 +88,21 @@ pub fn RefreshIndicator(props: RefreshIndicatorProps, _cx: Scope<NoEvent>) -> im
                     .accessibility_elements_hidden(true)
                     .app_class(Some(SharedString::from(CHIP)))
                     .child(dynamic(move || {
+                        let terminal = is_terminal();
                         if strip_refreshing.get() {
                             let phase = if motion_active(true) { phase.get() } else { 0 };
-                            pixel_motion_frame(
-                                PixelMotionPattern::Orbit,
-                                phase,
-                                PixelMotionSize::Xs,
-                                PixelMotionTone::Accent,
-                            )
+                            if terminal {
+                                text(BRAILLE_FRAMES[phase % BRAILLE_FRAMES.len()]).into_element()
+                            } else {
+                                pixel_motion_frame(
+                                    PixelMotionPattern::Orbit,
+                                    phase,
+                                    PixelMotionSize::Xs,
+                                    PixelMotionTone::Accent,
+                                )
+                            }
+                        } else if terminal {
+                            text("v").into_element()
                         } else {
                             pixel_icon_inline(
                                 "arrow-down",

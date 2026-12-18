@@ -1,6 +1,6 @@
 import type { JSX, TextStyle, ViewStyle } from "nsh";
 import { Text, token, View } from "nsh";
-import { Button } from "nsh-ascii";
+import { Button } from "nsh-glyph";
 
 export type ChartTone = "default" | "accent" | "danger" | "up" | "down";
 

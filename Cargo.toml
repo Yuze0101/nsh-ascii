@@ -1,20 +1,20 @@
 [package]
-name = "nsh-ascii"
+name = "nsh-glyph"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "A dot-pixel and ASCII-art component library for NSH (Native Shell)"
-keywords = ["nsh", "ascii", "pixel", "ui", "components"]
+description = "A glyph-drawn and dot-pixel component library for NSH (Native Shell)"
+keywords = ["nsh", "glyph", "ascii", "pixel", "ui"]
 categories = ["gui"]
 
 [lib]
-name = "nsh_ascii"
+name = "nsh_glyph"
 
 [dependencies]
 log = "0.4"
 serde_json = "1"
-nsh-core = "0.10.0"
-nsh-base = { version = "0.10.0", default-features = false, features = [
+nsh-core = "0.10.1"
+nsh-base = { version = "0.10.1", default-features = false, features = [
     "editor",
     "emoji-picker",
     "plot",
@@ -23,7 +23,7 @@ nsh-base = { version = "0.10.0", default-features = false, features = [
 ] }
 
 [dev-dependencies]
-nsh-engine = { version = "0.10.0", default-features = false }
+nsh-engine = { version = "0.10.1", default-features = false }
 
 [workspace]
 

@@ -3,6 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::cn::cn;
+use crate::ui::foundation::terminal::is_terminal;
 
 const BASE: &str = "inline-flex flex-col border border-border bg-card p-2 \
     font-mono text-[10px] leading-none text-foreground";
@@ -220,6 +221,16 @@ pub fn DotMatrix(props: DotMatrixProps, _cx: Scope<NoEvent>) -> impl IntoElement
                 DotMatrixMode::Braille => {
                     let columns = props.columns.get().clamp(2, 160) as usize;
                     let rows = props.rows.get().clamp(4, 80) as usize;
+                    let mut matrix = view().flex_col();
+                    for line in braille_lines(&values, columns, rows, dither) {
+                        matrix = matrix
+                            .child(text(line).app_class(Some(SharedString::from(BRAILLE_ROW))));
+                    }
+                    matrix.into_element()
+                }
+                DotMatrixMode::Led if is_terminal() => {
+                    let columns = props.columns.get().clamp(1, 160) as usize;
+                    let rows = props.rows.get().clamp(1, 80) as usize;
                     let mut matrix = view().flex_col();
                     for line in braille_lines(&values, columns, rows, dither) {
                         matrix = matrix

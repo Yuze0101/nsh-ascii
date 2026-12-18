@@ -1,11 +1,11 @@
 const examples: Record<string, string> = {
-  AsciiRule: `import { AsciiRule } from "nsh-ascii";
+  AsciiRule: `import { AsciiRule } from "nsh-glyph";
 
 <AsciiRule label="Section" length={18} />`,
-  PixelGrid: `import { PixelGrid } from "nsh-ascii";
+  PixelGrid: `import { PixelGrid } from "nsh-glyph";
 
 <PixelGrid columns={24} rows={4} glyph="." />`,
-  DotMatrix: `import { DotMatrix } from "nsh-ascii";
+  DotMatrix: `import { DotMatrix } from "nsh-glyph";
 
 <DotMatrix
   columns={48}
@@ -14,26 +14,26 @@ const examples: Record<string, string> = {
   mode="braille"
   tone="accent"
 />`,
-  DotDigits: `import { DotDigits } from "nsh-ascii";
+  DotDigits: `import { DotDigits } from "nsh-glyph";
 
 <DotDigits value="98.4%" style="led" tone="accent" size="md" />
 <DotDigits value="12:48" style="braille" size="lg" />`,
-  PixelMotion: `import { PixelMotion } from "nsh-ascii";
+  PixelMotion: `import { PixelMotion } from "nsh-glyph";
 
 <PixelMotion pattern="orbit" size="md" tone="accent" />
 <PixelMotion pattern="dither" size="sm" tone="default" />`,
-  DitherSurface: `import { DitherSurface } from "nsh-ascii";
+  DitherSurface: `import { DitherSurface } from "nsh-glyph";
 
 <DitherSurface pattern="dots" tone="accent">
   <Text>Build summary</Text>
 </DitherSurface>`,
-  Cursor: `import { Cursor } from "nsh-ascii";
+  Cursor: `import { Cursor } from "nsh-glyph";
 
 <Cursor mode="block" blink />`,
-  PixelIcon: `import { PixelIcon } from "nsh-ascii";
+  PixelIcon: `import { PixelIcon } from "nsh-glyph";
 
 <PixelIcon name="terminal" size="lg" tone="primary" />`,
-  Button: `import { Button } from "nsh-ascii";
+  Button: `import { Button } from "nsh-glyph";
 
 <Button
   label="Run audit"
@@ -41,23 +41,23 @@ const examples: Record<string, string> = {
   onPress={runAudit}
 />`,
 
-  Stat: `import { Stat, StatGroup } from "nsh-ascii";
+  Stat: `import { Stat, StatGroup } from "nsh-glyph";
 
 <StatGroup>
   <Stat label="Build" value="42" unit="s" note="last run" />
   <Stat label="Files" value="128" tone="accent" />
 </StatGroup>`,
-  RefreshIndicator: `import { RefreshIndicator } from "nsh-ascii";
+  RefreshIndicator: `import { RefreshIndicator } from "nsh-glyph";
 
 <RefreshIndicator refreshing={saving()} label="Syncing" />`,
-  CollapsingHeader: `import { CollapsingHeader, CollapsingHeaderBar, CollapsingHeaderTitle } from "nsh-ascii";
+  CollapsingHeader: `import { CollapsingHeader, CollapsingHeaderBar, CollapsingHeaderTitle } from "nsh-glyph";
 
 <CollapsingHeader collapsed={collapsed()}>
   <CollapsingHeaderBar>
     <CollapsingHeaderTitle text="Recent" />
   </CollapsingHeaderBar>
 </CollapsingHeader>`,
-  ImageViewer: `import { ImageViewer } from "nsh-ascii";
+  ImageViewer: `import { ImageViewer } from "nsh-glyph";
 
 <ImageViewer
   open={viewer()}
@@ -65,7 +65,7 @@ const examples: Record<string, string> = {
   alt="Cover"
   onClose={() => viewer.set(false)}
 />`,
-  Trace: `import { Trace, TraceIcon, TraceLine, TraceTitle } from "nsh-ascii";
+  Trace: `import { Trace, TraceIcon, TraceLine, TraceTitle } from "nsh-glyph";
 
 <Trace>
   <TraceLine status="running">
@@ -73,7 +73,7 @@ const examples: Record<string, string> = {
     <TraceTitle text="Reading the log" />
   </TraceLine>
 </Trace>`,
-  CodeBlock: `import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from "nsh-ascii";
+  CodeBlock: `import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from "nsh-glyph";
 
 <CodeBlock>
   <CodeBlockHeader>
@@ -81,14 +81,14 @@ const examples: Record<string, string> = {
   </CodeBlockHeader>
   <CodeBlockContent code={"fn main() {\n    run();\n}"} lineNumbers />
 </CodeBlock>`,
-  ButtonGroup: `import { Button, ButtonGroup } from "nsh-ascii";
+  ButtonGroup: `import { Button, ButtonGroup } from "nsh-glyph";
 
 <ButtonGroup accessibilityLabel="Document actions">
   <Button label="Back" variant="outline" size="sm" />
   <Button label="Save" variant="outline" size="sm" />
   <Button label="Run" variant="outline" size="sm" />
 </ButtonGroup>`,
-  Toggle: `import { Toggle } from "nsh-ascii";
+  Toggle: `import { Toggle } from "nsh-glyph";
 
 <Toggle
   icon="bookmark"
@@ -98,7 +98,7 @@ const examples: Record<string, string> = {
   pressed={saved()}
   onPressedChange={(event) => saved.set(event.pressed)}
 />`,
-  DragDrop: `import { DragDrop } from "nsh-ascii";
+  DragDrop: `import { DragDrop } from "nsh-glyph";
 
 <DragDrop value={{ kind: "signal", id: "sig-a" }} preview="SIG-A">
   <Text>SIG-A</Text>
@@ -107,7 +107,7 @@ const examples: Record<string, string> = {
 <DragDrop accept="signal" label="Route A" onDrop={(event) => route(event.value)}>
   <Text>2 signals routed</Text>
 </DragDrop>`,
-  SortableList: `import { SortableList } from "nsh-ascii";
+  SortableList: `import { SortableList } from "nsh-glyph";
 
 <SortableList
   items={items()}
@@ -116,7 +116,7 @@ const examples: Record<string, string> = {
     items.set(event.order.map((id) => byId.get(id)!));
   }}
 />`,
-  ToggleGroup: `import { ToggleGroup, ToggleGroupItem } from "nsh-ascii";
+  ToggleGroup: `import { ToggleGroup, ToggleGroupItem } from "nsh-glyph";
 
 <ToggleGroup
   type="multiple"
@@ -128,18 +128,18 @@ const examples: Record<string, string> = {
   <ToggleGroupItem value="grid" icon="grid-2x2-2" label="Grid" />
   <ToggleGroupItem value="ascii" icon="terminal" label="ASCII" />
 </ToggleGroup>`,
-  Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-ascii";
+  Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-glyph";
 
 <Alert title="Build failed" tone="danger">
   <AlertTitle title="Unable to process the build" />
   <AlertDescription description="Retry after the missing module is restored." />
 </Alert>`,
-  AspectRatio: `import { AspectRatio } from "nsh-ascii";
+  AspectRatio: `import { AspectRatio } from "nsh-glyph";
 
 <AspectRatio ratio={16 / 9}>
   <View class="h-full w-full" />
 </AspectRatio>`,
-  Avatar: `import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "nsh-ascii";
+  Avatar: `import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "nsh-glyph";
 
 <Avatar src={avatarUrl} alt="Ada Lovelace" fallback="Al" size="lg" />
 <Avatar fallback="Cn">
@@ -150,11 +150,11 @@ const examples: Record<string, string> = {
   <Avatar fallback="Ay" alt="Avery Yang" />
   <AvatarGroupCount count="+3" />
 </AvatarGroup>`,
-  Badge: `import { Badge } from "nsh-ascii";
+  Badge: `import { Badge } from "nsh-glyph";
 
 <Badge label="stable" />
 <Badge label="verified" variant="secondary" icon="check" />`,
-  Breadcrumb: `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "nsh-ascii";
+  Breadcrumb: `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "nsh-glyph";
 
 <Breadcrumb>
   <BreadcrumbList>
@@ -170,7 +170,7 @@ const examples: Record<string, string> = {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 <Card>
   <CardHeader>
@@ -192,7 +192,7 @@ const examples: Record<string, string> = {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 <Empty>
   <EmptyHeader>
@@ -204,7 +204,7 @@ const examples: Record<string, string> = {
     <Button label="Create project" size="sm" />
   </EmptyContent>
 </Empty>`,
-  Item: `import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-ascii";
+  Item: `import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-glyph";
 
 <ItemGroup>
   <Item selected>
@@ -214,40 +214,40 @@ const examples: Record<string, string> = {
     </ItemContent>
   </Item>
 </ItemGroup>`,
-  Kbd: `import { Kbd, KbdGroup } from "nsh-ascii";
+  Kbd: `import { Kbd, KbdGroup } from "nsh-glyph";
 
 <KbdGroup>
   <Kbd label="CMD" />
   <Kbd label="K" />
 </KbdGroup>`,
-  Label: `import { Input, Label } from "nsh-ascii";
+  Label: `import { Input, Label } from "nsh-glyph";
 
 <Label label="Project name" required />
-<Input defaultValue="nsh-ascii" accessibilityLabel="Project name" />`,
-  Pagination: `import { Pagination } from "nsh-ascii";
+<Input defaultValue="nsh-glyph" accessibilityLabel="Project name" />`,
+  Pagination: `import { Pagination } from "nsh-glyph";
 
 <Pagination
   page={page()}
   totalPages={12}
   onChange={(event) => page.set(event.page)}
 />`,
-  Progress: `import { Progress } from "nsh-ascii";
+  Progress: `import { Progress } from "nsh-glyph";
 
 <Progress value={64} accessibilityLabel="Build progress" />
 <Progress indeterminate accessibilityLabel="Connecting" />`,
-  AsciiMeter: `import { AsciiMeter } from "nsh-ascii";
+  AsciiMeter: `import { AsciiMeter } from "nsh-glyph";
 
 <AsciiMeter value={64} width={24} accessibilityLabel="Build progress" />`,
-  Separator: `import { Separator } from "nsh-ascii";
+  Separator: `import { Separator } from "nsh-glyph";
 
 <Separator />`,
-  Skeleton: `import { Skeleton } from "nsh-ascii";
+  Skeleton: `import { Skeleton } from "nsh-glyph";
 
 <Skeleton class="h-4 w-full" />`,
-  Spinner: `import { Spinner } from "nsh-ascii";
+  Spinner: `import { Spinner } from "nsh-glyph";
 
 <Spinner label="syncing" />`,
-  Table: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ascii";
+  Table: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-glyph";
 
 <Table accessibilityLabel="Builds">
   <TableHeader>
@@ -258,22 +258,22 @@ const examples: Record<string, string> = {
   </TableBody>
   <TableCaption><Text>UPDATED 12:04</Text></TableCaption>
 </Table>`,
-  StatusLine: `import { StatusLine } from "nsh-ascii";
+  StatusLine: `import { StatusLine } from "nsh-glyph";
 
 <StatusLine label="Engine" value="Ready" tone="success" />`,
-  Checkbox: `import { Checkbox } from "nsh-ascii";
+  Checkbox: `import { Checkbox } from "nsh-glyph";
 
 <Checkbox
   label="Compile components"
   checked={enabled()}
   onCheckedChange={(event) => enabled.set(event.checked)}
 />`,
-  Field: `import { Field, Input } from "nsh-ascii";
+  Field: `import { Field, Input } from "nsh-glyph";
 
 <Field label="Summary" description="A short release note." required>
   <Input placeholder="What changed?" />
 </Field>`,
-  Input: `import { Input } from "nsh-ascii";
+  Input: `import { Input } from "nsh-glyph";
 
 <Input
   value={command()}
@@ -287,7 +287,7 @@ const examples: Record<string, string> = {
   InputGroupInput,
   InputGroupText,
   PixelIcon,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 <InputGroup>
   <InputGroupAddon>
@@ -298,32 +298,32 @@ const examples: Record<string, string> = {
     <InputGroupText label="12 results" />
   </InputGroupAddon>
 </InputGroup>`,
-  InputOtp: `import { InputOtp } from "nsh-ascii";
+  InputOtp: `import { InputOtp } from "nsh-glyph";
 
 <InputOtp length={6} groups={3} compact accessibilityLabel="Recovery code" />`,
-  NativeSelect: `import { NativeSelect } from "nsh-ascii";
+  NativeSelect: `import { NativeSelect } from "nsh-glyph";
 
 <NativeSelect
   value={target()}
   options={[{ value: "core", title: "core" }, { value: "forms", title: "forms" }]}
   onChange={(event) => target.set(event.value)}
 />`,
-  RadioGroup: `import { Radio, RadioGroup } from "nsh-ascii";
+  RadioGroup: `import { Radio, RadioGroup } from "nsh-glyph";
 
 <RadioGroup value={mode()} onValueChange={(event) => mode.set(event.value)}>
   <Radio value="pixel" label="Pixel terminal" />
   <Radio value="paper" label="Printed system" />
 </RadioGroup>`,
-  Slider: `import { Slider } from "nsh-ascii";
+  Slider: `import { Slider } from "nsh-glyph";
 
 <Slider value={density()} min={0} max={100} accessibilityLabel="Density" onChange={(event) => density.set(Number(event.value))} />`,
-  Switch: `import { Switch } from "nsh-ascii";
+  Switch: `import { Switch } from "nsh-glyph";
 
 <Switch label="Cursor blink" checked={blink()} onCheckedChange={(event) => blink.set(event.checked)} />`,
-  Textarea: `import { Textarea } from "nsh-ascii";
+  Textarea: `import { Textarea } from "nsh-glyph";
 
 <Textarea value={notes()} placeholder="Add implementation notes" onChange={(event) => notes.set(event.value)} />`,
-  NumberInput: `import { NumberInput } from "nsh-ascii";
+  NumberInput: `import { NumberInput } from "nsh-glyph";
 
 <NumberInput
   value={count()}
@@ -333,7 +333,7 @@ const examples: Record<string, string> = {
   accessibilityLabel="Build count"
   onChange={(event) => count.set(event.value)}
 />`,
-  DatePicker: `import { DatePicker } from "nsh-ascii";
+  DatePicker: `import { DatePicker } from "nsh-glyph";
 
 <DatePicker
   label="Release"
@@ -342,7 +342,7 @@ const examples: Record<string, string> = {
   presets={[{ label: "Today", value: "2026-12-12" }]}
   onChange={(event) => release.set(event.value)}
 />`,
-  TimeField: `import { TimeField } from "nsh-ascii";
+  TimeField: `import { TimeField } from "nsh-glyph";
 
 <TimeField
   label="Start"
@@ -351,7 +351,7 @@ const examples: Record<string, string> = {
   hourCycle="h23"
   onChange={(event) => start.set(event.value)}
 />`,
-  ColorPicker: `import { ColorPicker } from "nsh-ascii";
+  ColorPicker: `import { ColorPicker } from "nsh-glyph";
 
 <ColorPicker
   label="Accent"
@@ -359,7 +359,7 @@ const examples: Record<string, string> = {
   defaultValue="#b4f83d"
   onChange={(event) => accent.set(event.value)}
 />`,
-  Accordion: `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "nsh-ascii";
+  Accordion: `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "nsh-glyph";
 
 <Accordion defaultValue={["build"]}>
   <AccordionItem value="build">
@@ -367,10 +367,10 @@ const examples: Record<string, string> = {
     <AccordionContent>cargo test -> nsh test</AccordionContent>
   </AccordionItem>
 </Accordion>`,
-  Calendar: `import { Calendar } from "nsh-ascii";
+  Calendar: `import { Calendar } from "nsh-glyph";
 
 <Calendar mode="single" defaultSelected="2026-12-12" />`,
-  Carousel: `import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "nsh-ascii";
+  Carousel: `import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "nsh-glyph";
 
 <Carousel accessibilityLabel="Release notes">
   <CarouselContent>
@@ -379,14 +379,14 @@ const examples: Record<string, string> = {
   </CarouselContent>
   <CarouselPrevious /><CarouselNext />
 </Carousel>`,
-  Collapsible: `import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "nsh-ascii";
+  Collapsible: `import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "nsh-glyph";
 
 <Collapsible defaultOpen>
   <CollapsibleTrigger label="Keyboard map" />
   <CollapsibleContent>CTRL+K</CollapsibleContent>
 </Collapsible>`,
   NavStack: `import { View } from "nsh";
-import { NavPage, NavStack, TitleBar } from "nsh-ascii";
+import { NavPage, NavStack, TitleBar } from "nsh-glyph";
 
 <View class="h-[480px]">
   <NavStack state={navigation} class="h-full w-full">
@@ -394,7 +394,7 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
   </NavStack>
 </View>`,
   NavPage: `import { View } from "nsh";
-import { NavPage, NavStack, TitleBar } from "nsh-ascii";
+import { NavPage, NavStack, TitleBar } from "nsh-glyph";
 
 <View class="h-[480px]">
   <NavStack state={navigation} class="h-full w-full">
@@ -409,7 +409,7 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
     )}
   </NavStack>
 </View>`,
-  Tabs: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ascii";
+  Tabs: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-glyph";
 
 <Tabs defaultValue="tokens">
   <TabsList accessibilityLabel="Sections">
@@ -419,35 +419,35 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
   <TabsContent value="tokens">Semantic color tokens.</TabsContent>
   <TabsContent value="usage">Install and compose.</TabsContent>
 </Tabs>`,
-  Stepper: `import { Stepper } from "nsh-ascii";
+  Stepper: `import { Stepper } from "nsh-glyph";
 
 <Stepper steps={["Plan", "Build", "Verify", "Ship"]} current={2} />`,
-  Toolbar: `import { Button, Toolbar, ToolbarGroup, ToolbarSeparator } from "nsh-ascii";
+  Toolbar: `import { Button, Toolbar, ToolbarGroup, ToolbarSeparator } from "nsh-glyph";
 
 <Toolbar accessibilityLabel="Document actions">
   <ToolbarGroup accessibilityLabel="History"><Button label="Back" size="sm" /></ToolbarGroup>
   <ToolbarSeparator />
   <ToolbarGroup accessibilityLabel="Document"><Button label="Save" size="sm" /></ToolbarGroup>
 </Toolbar>`,
-  TitleBar: `import { Button, TitleBar } from "nsh-ascii";
+  TitleBar: `import { Button, TitleBar } from "nsh-glyph";
 
 <TitleBar
   title="Workspace"
   status="Ready"
   trailing={<Button label="Save" size="sm" variant="outline" />}
 />`,
-  Resizable: `import { ResizablePanel, ResizablePanelGroup } from "nsh-ascii";
+  Resizable: `import { ResizablePanel, ResizablePanelGroup } from "nsh-glyph";
 
 <ResizablePanelGroup orientation="horizontal" withHandle handleAccessibilityLabel="Resize panels">
   <ResizablePanel size={220}><View /></ResizablePanel>
   <ResizablePanel size={260}><View /></ResizablePanel>
 </ResizablePanelGroup>`,
-  ScrollArea: `import { ScrollArea } from "nsh-ascii";
+  ScrollArea: `import { ScrollArea } from "nsh-glyph";
 
 <ScrollArea class="h-[220px]">
   <View>Scrollable content</View>
 </ScrollArea>`,
-  Sidebar: `import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "nsh-ascii";
+  Sidebar: `import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "nsh-glyph";
 
 <Sidebar>
   <SidebarContent>
@@ -456,12 +456,12 @@ import { NavPage, NavStack, TitleBar } from "nsh-ascii";
     </SidebarMenu>
   </SidebarContent>
 </Sidebar>`,
-  Scrollbar: `import { Scrollbar } from "nsh-ascii";
+  Scrollbar: `import { Scrollbar } from "nsh-glyph";
 
 <Scrollbar scroll={scrollRef} orientation="vertical" mode="hover" />`,
   SplitView: `import { signal, View } from "nsh";
 import { type ColumnVisibility, createNavStack } from "nsh/base";
-import { NavPage, NavStack, SplitView } from "nsh-ascii";
+import { NavPage, NavStack, SplitView } from "nsh-glyph";
 
 const visibility = signal<ColumnVisibility>("automatic");
 const sidebarNav = createNavStack(["Mailboxes"]);
@@ -477,21 +477,21 @@ const detailNav = createNavStack(["Message"]);
     detail={<NavStack state={detailNav} children={(route) => <NavPage>{route}</NavPage>} />}
   />
 </View>`,
-  NavigationMenu: `import { NavigationMenu } from "nsh-ascii";
+  NavigationMenu: `import { NavigationMenu } from "nsh-glyph";
 
 <NavigationMenu
   open={open()}
   onOpenChange={(event) => open.set(event.open)}
   items={[{ label: "Components", items: [{ value: "forms", title: "Forms" }] }]}
 />`,
-  Dialog: `import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "nsh-ascii";
+  Dialog: `import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "nsh-glyph";
 
 <Dialog trigger={<Button label="Open dialog" />}>
   <DialogContent>
     <DialogHeader><DialogTitle text="Build settings" /></DialogHeader>
   </DialogContent>
 </Dialog>`,
-  AlertDialog: `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogTitle, Button } from "nsh-ascii";
+  AlertDialog: `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogTitle, Button } from "nsh-glyph";
 
 <AlertDialog trigger={<Button label="Delete build" variant="destructive" />}>
   <AlertDialogContent>
@@ -500,36 +500,36 @@ const detailNav = createNavStack(["Message"]);
     <AlertDialogAction label="Delete" variant="destructive" />
   </AlertDialogContent>
 </AlertDialog>`,
-  Sheet: `import { Button, Sheet, SheetContent, SheetHeader, SheetTitle } from "nsh-ascii";
+  Sheet: `import { Button, Sheet, SheetContent, SheetHeader, SheetTitle } from "nsh-glyph";
 
 <Sheet trigger={<Button label="Open sheet" />}>
   <SheetContent side="right">
     <SheetHeader><SheetTitle text="Inspector" /></SheetHeader>
   </SheetContent>
 </Sheet>`,
-  Drawer: `import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "nsh-ascii";
+  Drawer: `import { Button, Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "nsh-glyph";
 
 <Drawer trigger={<Button label="Open drawer" />}>
   <DrawerContent direction="bottom">
     <DrawerHeader><DrawerTitle text="Console" /></DrawerHeader>
   </DrawerContent>
 </Drawer>`,
-  Popover: `import { Button, Popover, PopoverContent, PopoverTitle } from "nsh-ascii";
+  Popover: `import { Button, Popover, PopoverContent, PopoverTitle } from "nsh-glyph";
 
 <Popover trigger={<Button label="Open popover" />}>
   <PopoverContent><PopoverTitle text="Build status" /></PopoverContent>
 </Popover>`,
-  Tooltip: `import { Button, Tooltip, TooltipContent } from "nsh-ascii";
+  Tooltip: `import { Button, Tooltip, TooltipContent } from "nsh-glyph";
 
 <Tooltip trigger={<Button label="Hint" variant="ghost" />}>
   <TooltipContent text="Runs the current task" />
 </Tooltip>`,
-  HoverCard: `import { Button, HoverCard, HoverCardContent, HoverCardTitle } from "nsh-ascii";
+  HoverCard: `import { Button, HoverCard, HoverCardContent, HoverCardTitle } from "nsh-glyph";
 
 <HoverCard trigger={<Button label="Preview" variant="ghost" />}>
   <HoverCardContent><HoverCardTitle text="Runtime details" /></HoverCardContent>
 </HoverCard>`,
-  Toast: `import { Toaster, showToast } from "nsh-ascii";
+  Toast: `import { Toaster, showToast } from "nsh-glyph";
 
 // Once, at the page root:
 <Toaster position="bottomRight" visibleToasts={3} />
@@ -537,30 +537,30 @@ const detailNav = createNavStack(["Message"]);
 // From anywhere:
 const id = showToast("Build complete", "The bundle is ready.", "success");
 showToast("Update available", "Restart to apply.", "warning", 0, "Restart", restart);`,
-  DropdownMenu: `import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuLabel } from "nsh-ascii";
+  DropdownMenu: `import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuLabel } from "nsh-glyph";
 
 <DropdownMenu trigger={<Button label="Actions" size="sm" />}>
   <DropdownMenuLabel label="Build" />
   <DropdownMenuItem label="Run" shortcut="Ctrl+R" />
   <DropdownMenuItem label="Open log" />
 </DropdownMenu>`,
-  ContextMenu: `import { ContextMenu, ContextMenuItem, ContextMenuTrigger } from "nsh-ascii";
+  ContextMenu: `import { ContextMenu, ContextMenuItem, ContextMenuTrigger } from "nsh-glyph";
 
 <ContextMenu trigger={<ContextMenuTrigger label="Right click" />}>
   <ContextMenuItem label="Copy" shortcut="Ctrl+C" />
   <ContextMenuItem label="Inspect" />
 </ContextMenu>`,
-  Menubar: `import { Menubar, MenubarItem, MenubarMenu } from "nsh-ascii";
+  Menubar: `import { Menubar, MenubarItem, MenubarMenu } from "nsh-glyph";
 
 <Menubar accessibilityLabel="Application menu">
   <MenubarMenu label="File" onOpenChange={(event) => open.set(event.open)}>
     <MenubarItem label="Open" />
   </MenubarMenu>
 </Menubar>`,
-  ApplicationMenuBar: `import { ApplicationMenuBar } from "nsh-ascii";
+  ApplicationMenuBar: `import { ApplicationMenuBar } from "nsh-glyph";
 
 <ApplicationMenuBar titleClass="px-3" itemClass="px-2" />`,
-  Select: `import { Select } from "nsh-ascii";
+  Select: `import { Select } from "nsh-glyph";
 
 <Select
   items={[{ value: "core", title: "core" }, { value: "forms", title: "forms" }]}
@@ -574,7 +574,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   ComboboxContent,
   ComboboxItem,
   ComboboxTrigger,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 <Combobox multiple accessibilityLabel="Component families">
   <ComboboxChips />
@@ -584,42 +584,42 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
     <ComboboxItem value="forms" title="Forms" />
   </ComboboxContent>
 </Combobox>`,
-  ComboboxChips: `import { ComboboxChips } from "nsh-ascii";
+  ComboboxChips: `import { ComboboxChips } from "nsh-glyph";
 
 <ComboboxChips />`,
-  ComboboxChip: `import { ComboboxChip } from "nsh-ascii";
+  ComboboxChip: `import { ComboboxChip } from "nsh-glyph";
 
 <ComboboxChip value="core" />`,
-  ComboboxContent: `import { ComboboxContent } from "nsh-ascii";
+  ComboboxContent: `import { ComboboxContent } from "nsh-glyph";
 
 <ComboboxContent>
   <ComboboxItem value="core" title="Core" />
 </ComboboxContent>`,
-  ComboboxItem: `import { ComboboxItem } from "nsh-ascii";
+  ComboboxItem: `import { ComboboxItem } from "nsh-glyph";
 
 <ComboboxItem value="core" title="Core" />`,
-  ComboboxTrigger: `import { ComboboxTrigger } from "nsh-ascii";
+  ComboboxTrigger: `import { ComboboxTrigger } from "nsh-glyph";
 
 <ComboboxTrigger />`,
-  ComboboxGroup: `import { ComboboxGroup } from "nsh-ascii";
+  ComboboxGroup: `import { ComboboxGroup } from "nsh-glyph";
 
 <ComboboxGroup label="Basics">
   <ComboboxLabel label="Basics" />
   <ComboboxItem value="badge" title="Badge" />
 </ComboboxGroup>`,
-  ComboboxLabel: `import { ComboboxLabel } from "nsh-ascii";
+  ComboboxLabel: `import { ComboboxLabel } from "nsh-glyph";
 
 <ComboboxLabel label="Basics" />`,
-  ComboboxEmpty: `import { ComboboxEmpty } from "nsh-ascii";
+  ComboboxEmpty: `import { ComboboxEmpty } from "nsh-glyph";
 
 <ComboboxEmpty label="No matching item" />`,
-  ComboboxOption: `import { ComboboxOption } from "nsh-ascii";
+  ComboboxOption: `import { ComboboxOption } from "nsh-glyph";
 
 <ComboboxContent renderItem={(item) => <ComboboxOption item={item} />} />`,
-  ComboboxGroupLabel: `import { ComboboxGroupLabel } from "nsh-ascii";
+  ComboboxGroupLabel: `import { ComboboxGroupLabel } from "nsh-glyph";
 
 <ComboboxContent renderGroup={(group) => <ComboboxGroupLabel group={group} />} />`,
-  Command: `import { Command } from "nsh-ascii";
+  Command: `import { Command } from "nsh-glyph";
 
 <Command
   items={[
@@ -629,22 +629,22 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   placeholder="Search commands..."
   onSelect={(event) => runCommand(event.id)}
 />`,
-  CommandRow: `import { CommandRow } from "nsh-ascii";
+  CommandRow: `import { CommandRow } from "nsh-glyph";
 
 <Command renderItem={(entry) => <CommandRow entry={entry} />} />`,
-  CommandHeading: `import { CommandHeading } from "nsh-ascii";
+  CommandHeading: `import { CommandHeading } from "nsh-glyph";
 
 <Command renderGroup={(group) => <CommandHeading group={group} />} />`,
-  CommandEmpty: `import { CommandEmpty } from "nsh-ascii";
+  CommandEmpty: `import { CommandEmpty } from "nsh-glyph";
 
 <Command empty={<CommandEmpty label="No command matches." />} />`,
-  CommandShortcut: `import { CommandShortcut } from "nsh-ascii";
+  CommandShortcut: `import { CommandShortcut } from "nsh-glyph";
 
 <CommandShortcut keys="mod+r" />`,
-  CommandSeparator: `import { CommandSeparator } from "nsh-ascii";
+  CommandSeparator: `import { CommandSeparator } from "nsh-glyph";
 
 <CommandSeparator />`,
-  MenuButton: `import { MenuButton } from "nsh-ascii";
+  MenuButton: `import { MenuButton } from "nsh-glyph";
 
 <MenuButton
   label="Actions"
@@ -655,7 +655,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   ]}
   onSelect={(event) => runCommand(event.id)}
 />`,
-  Submenu: `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuItem, Submenu } from "nsh-ascii";
+  Submenu: `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuItem, Submenu } from "nsh-glyph";
 
 <DropdownMenu class="w-fit" trigger={<DropdownMenuTrigger label="Export" />}>
   <Submenu label="Export as">
@@ -663,7 +663,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
     <DropdownMenuItem label="CSV" />
   </Submenu>
 </DropdownMenu>`,
-  EmojiPicker: `import { EmojiPicker } from "nsh-ascii";
+  EmojiPicker: `import { EmojiPicker } from "nsh-glyph";
 
 <EmojiPicker
   accessibilityLabel="Choose an emoji"
@@ -671,7 +671,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   recent={["🎉", "🚀", "👀"]}
   onSelect={(event) => insert(event.emoji)}
 />`,
-  Chart: `import { Chart, ChartArea, ChartBar, ChartLine } from "nsh-ascii";
+  Chart: `import { Chart, ChartArea, ChartBar, ChartLine } from "nsh-glyph";
 
 <Chart
   config={[
@@ -692,7 +692,7 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   <ChartLine dataKey="builds" dot />
   <ChartBar dataKey="errors" />
 </Chart>`,
-  Plot: `import { Area, Bar, Grid, Line, Pie, Plot, PlotAxis, RadialGrid, RadialLine, Sankey, Treemap } from "nsh-ascii";
+  Plot: `import { Area, Bar, Grid, Line, Pie, Plot, PlotAxis, RadialGrid, RadialLine, Sankey, Treemap } from "nsh-glyph";
 
 <Plot data={rows} x="day" y="value" accessibilityLabel="Weekly builds">
   <Grid />
@@ -705,14 +705,14 @@ showToast("Update available", "Restart to apply.", "warning", 0, "Restart", rest
   <Pie value="value" color="name" label="name" innerRadius="48%" />
 </Plot>
 
-import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart } from "nsh-ascii";
+import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart } from "nsh-glyph";
 
 <WaterfallChart rows={profitBridge} accessibilityLabel="Profit bridge" />
 <FunnelChart stages={stages} accessibilityLabel="Conversion stage by stage" />
 <CandlestickChart rows={candles} accessibilityLabel="Daily candles" />
 <HeatmapChart data={activity} x="day" y="slot" value="trades" label="trades" accessibilityLabel="Trading activity" />
 <RadarChart data={factors} label="factor" series={[{ key: "portfolio", label: "Portfolio" }]} accessibilityLabel="Factor exposure" />`,
-  ChartLegend: `import { ChartLegend } from "nsh-ascii";
+  ChartLegend: `import { ChartLegend } from "nsh-glyph";
 
 <ChartLegend
   config={[
@@ -721,7 +721,7 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   ]}
   align="bottom"
 />`,
-  ChartTooltip: `import { ChartTooltip } from "nsh-ascii";
+  ChartTooltip: `import { ChartTooltip } from "nsh-glyph";
 
 <ChartTooltip
   label="12:04"
@@ -731,7 +731,7 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   ]}
   indicator="dashed"
 />`,
-  DataTable: `import { DataTable } from "nsh-ascii";
+  DataTable: `import { DataTable } from "nsh-glyph";
 
 <DataTable
   ref={(table) => void table?.fitColumn("coverage")}
@@ -748,27 +748,27 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   ]}
   data={[{ component: "Button", state: "ready", coverage: "100%" }]}
 />`,
-  Tree: `import { Tree } from "nsh-ascii";
+  Tree: `import { Tree } from "nsh-glyph";
 
 <Tree
   defaultExpanded={["src"]}
   items={[{ id: "src", label: "src", children: [{ id: "ui", label: "ui" }] }]}
 />`,
-  Attachment: `import { Attachment } from "nsh-ascii";
+  Attachment: `import { Attachment } from "nsh-glyph";
 
 <Attachment name="build.log" meta="18 KB / text/plain" status="ready" />`,
-  Bubble: `import { Bubble, BubbleContent } from "nsh-ascii";
+  Bubble: `import { Bubble, BubbleContent } from "nsh-glyph";
 
 <Bubble align="end">
   <BubbleContent text="Compiled and ready." />
 </Bubble>`,
-  Marker: `import { Marker, MarkerContent, MarkerIcon } from "nsh-ascii";
+  Marker: `import { Marker, MarkerContent, MarkerIcon } from "nsh-glyph";
 
 <Marker>
   <MarkerIcon icon="git-branch" />
   <MarkerContent text="Switched to a new branch" />
 </Marker>`,
-  Message: `import { Avatar, Message, MessageAvatar, MessageContent, MessageHeader } from "nsh-ascii";
+  Message: `import { Avatar, Message, MessageAvatar, MessageContent, MessageHeader } from "nsh-glyph";
 
 <Message align="start">
   <MessageAvatar><Avatar fallback="Op" alt="Op" /></MessageAvatar>
@@ -777,15 +777,15 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
     The web build is online.
   </MessageContent>
 </Message>`,
-  MessageScroller: `import { MessageScroller } from "nsh-ascii";
+  MessageScroller: `import { MessageScroller } from "nsh-glyph";
 
 <MessageScroller accessibilityLabel="Build chat" class="h-[340px]">
   <View>Transcript</View>
 </MessageScroller>`,
-  Direction: `import { Direction } from "nsh-ascii";
+  Direction: `import { Direction } from "nsh-glyph";
 
 <Direction direction="system">Transcript opened.</Direction>`,
-  DiffView: `import { DiffView } from "nsh-ascii";
+  DiffView: `import { DiffView } from "nsh-glyph";
 
 <DiffView
   oldValue={"fn build() { run(false); }"}
@@ -793,7 +793,7 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   language="rust"
   layout="split"
 />`,
-  Editor: `import { Editor } from "nsh-ascii";
+  Editor: `import { Editor } from "nsh-glyph";
 
 <Editor
   defaultValue={"fn main() {\\n    run();\\n}"}
@@ -802,19 +802,19 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   softWrap
   accessibilityLabel="Rust editor"
 />`,
-  RichEditor: `import { RichEditor } from "nsh-ascii";
+  RichEditor: `import { RichEditor } from "nsh-glyph";
 
 <RichEditor content={releaseNotes} placeholder="Write a release note..." />`,
-  TextView: `import { TextView } from "nsh-ascii";
+  TextView: `import { TextView } from "nsh-glyph";
 
 <TextView markdown={"# Release notes\\n\\n- Build passed"} selectable />`,
-  DockArea: `import { DockArea } from "nsh-ascii";
+  DockArea: `import { DockArea } from "nsh-glyph";
 
 <DockArea
   defaultLayout={{ center: { type: "tabs", panels: ["notes", "preview"] } }}
   renderPanel={(panel) => <Text>{panel.id}</Text>}
 />`,
-  Terminal: `import { Terminal } from "nsh-ascii";
+  Terminal: `import { Terminal } from "nsh-glyph";
 
 <Terminal
   scrollback={1000}
@@ -824,7 +824,7 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
 };
 
 export function usageFor(name: string): string {
-  return examples[name] ?? `import { ${name} } from "nsh-ascii";\n\n<${name} />`;
+  return examples[name] ?? `import { ${name} } from "nsh-glyph";\n\n<${name} />`;
 }
 
 export function hasUsage(name: string): boolean {

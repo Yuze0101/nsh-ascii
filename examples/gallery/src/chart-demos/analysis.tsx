@@ -12,7 +12,7 @@ import {
   RadialGrid,
   RadialLine,
   Rule,
-} from "nsh-ascii";
+} from "nsh-glyph";
 import {
   chartAxisStyle,
   chartBaselineStyle,

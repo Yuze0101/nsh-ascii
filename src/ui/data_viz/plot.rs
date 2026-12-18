@@ -7,13 +7,13 @@
 //! terminal-paper surface, square marks and theme-token defaults.
 //!
 //! Rust apps use the builders here, which start from the same props and
-//! events as `nsh/base` and apply the `nsh-ascii` classes first. TSX apps
-//! import the registered components from `nsh-ascii`; their wrappers delegate
+//! events as `nsh/base` and apply the `nsh-glyph` classes first. TSX apps
+//! import the registered components from `nsh-glyph`; their wrappers delegate
 //! to `nsh/base` with the same props, events and accessibility behavior.
 //! App classes and styles still come last and win.
 //!
 //! ```ignore
-//! use nsh_ascii::{area, grid, line, plot, plot_axis, Area, Line, Rows};
+//! use nsh_glyph::{area, grid, line, plot, plot_axis, Area, Line, Rows};
 //! use nsh_core::element::RowAccessor;
 //!
 //! let rows = Rows::from_columns(
@@ -218,7 +218,7 @@ pub(crate) mod native {
         nsh_base::plot::PlotAppearScopeProps,
         NoEvent,
         "",
-        "Remembers finished plot appearances within an nsh-ascii list."
+        "Remembers finished plot appearances within an nsh-glyph list."
     );
 
     native_component!(
@@ -227,7 +227,7 @@ pub(crate) mod native {
         nsh_base::plot::LineProps,
         NoEvent,
         LINE,
-        "A line series on an nsh-ascii Plot."
+        "A line series on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -236,7 +236,7 @@ pub(crate) mod native {
         nsh_base::plot::AreaProps,
         NoEvent,
         AREA,
-        "A filled area series on an nsh-ascii Plot."
+        "A filled area series on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -245,7 +245,7 @@ pub(crate) mod native {
         nsh_base::plot::BarProps,
         NoEvent,
         BAR_OR_DOT,
-        "A square bar series on an nsh-ascii Plot.",
+        "A square bar series on an nsh-glyph Plot.",
     );
 
     native_component!(
@@ -254,7 +254,7 @@ pub(crate) mod native {
         nsh_base::plot::RuleProps,
         NoEvent,
         RULE_MARK,
-        "A straight rule mark on an nsh-ascii Plot."
+        "A straight rule mark on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -263,7 +263,7 @@ pub(crate) mod native {
         nsh_base::plot::DotProps,
         NoEvent,
         BAR_OR_DOT,
-        "A dot or bubble series on an nsh-ascii Plot."
+        "A dot or bubble series on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -272,7 +272,7 @@ pub(crate) mod native {
         nsh_base::plot::CellProps,
         NoEvent,
         TREEMAP,
-        "A heatmap cell series on an nsh-ascii Plot.",
+        "A heatmap cell series on an nsh-glyph Plot.",
     );
 
     native_component!(
@@ -281,7 +281,7 @@ pub(crate) mod native {
         nsh_base::plot::GridProps,
         NoEvent,
         GRID,
-        "Theme-border grid lines on an nsh-ascii Plot."
+        "Theme-border grid lines on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -290,7 +290,7 @@ pub(crate) mod native {
         nsh_base::plot::PlotAxisProps,
         NoEvent,
         AXIS_TEXT,
-        "An axis on an nsh-ascii Plot with small monospace tick labels."
+        "An axis on an nsh-glyph Plot with small monospace tick labels."
     );
 
     native_component!(
@@ -299,7 +299,7 @@ pub(crate) mod native {
         nsh_base::plot::PlotLabelProps,
         NoEvent,
         MARK_TEXT,
-        "Point labels on an nsh-ascii Plot."
+        "Point labels on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -308,7 +308,7 @@ pub(crate) mod native {
         nsh_base::plot::PieProps,
         NoEvent,
         PIE,
-        "A pie or donut on an nsh-ascii Plot with square, separated slices.",
+        "A pie or donut on an nsh-glyph Plot with square, separated slices.",
     );
 
     native_component!(
@@ -317,7 +317,7 @@ pub(crate) mod native {
         nsh_base::plot::ArcProps,
         NoEvent,
         ARC,
-        "An arc or gauge track on an nsh-ascii Plot."
+        "An arc or gauge track on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -326,7 +326,7 @@ pub(crate) mod native {
         nsh_base::plot::RadialLineProps,
         NoEvent,
         RADIAL_LINE,
-        "A radar series on an nsh-ascii Plot."
+        "A radar series on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -335,7 +335,7 @@ pub(crate) mod native {
         nsh_base::plot::RadialGridProps,
         NoEvent,
         RADIAL_GRID,
-        "Theme-border radar rings and spokes on an nsh-ascii Plot."
+        "Theme-border radar rings and spokes on an nsh-glyph Plot."
     );
 
     native_component!(
@@ -344,7 +344,7 @@ pub(crate) mod native {
         nsh_base::plot::SankeyProps,
         NoEvent,
         SANKEY,
-        "A Sankey flow diagram on an nsh-ascii Plot.",
+        "A Sankey flow diagram on an nsh-glyph Plot.",
     );
 
     native_component!(
@@ -353,7 +353,7 @@ pub(crate) mod native {
         nsh_base::plot::TreemapProps,
         NoEvent,
         TREEMAP,
-        "A squarified treemap on an nsh-ascii Plot.",
+        "A squarified treemap on an nsh-glyph Plot.",
     );
 }
 
@@ -450,7 +450,7 @@ mod tests {
 
     #[test]
     fn the_native_set_exports_the_whole_plot_family() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let mut names: Vec<_> = registry
             .specs()

@@ -52,7 +52,7 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 const CONVERSATIONS = [
   { label: "Incident triage", icon: "sparkles" },

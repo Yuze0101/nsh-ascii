@@ -20,7 +20,7 @@ import {
   Stat,
   StatusLine,
   Stepper,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 function BrandHeader() {
   return (

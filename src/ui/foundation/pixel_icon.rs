@@ -93,7 +93,7 @@ fn svg_document_for(name: &str) -> ImageSrc {
     ImageSrc::svg_markup(&markup)
 }
 
-/// Internal helper for rendering a decorative 24×24 pixel icon inside other `nsh-ascii` controls.
+/// Internal helper for rendering a decorative 24×24 pixel icon inside other `nsh-glyph` controls.
 pub(crate) fn pixel_icon_inline(
     name: &'static str,
     size: PixelIconSize,

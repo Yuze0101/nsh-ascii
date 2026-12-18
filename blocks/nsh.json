@@ -1,16 +1,16 @@
 {
-  "name": "NSH ASCII Blocks",
-  "id": "dev.nshascii.blocks",
+  "name": "NSH Glyph Blocks",
+  "id": "dev.nshglyph.blocks",
   "version": "1.0.0",
   "build": 1,
   "dependencies": {
-    "nsh-ascii": {
+    "nsh-glyph": {
       "path": ".."
     }
   },
   "theme": "../src/theme/themes/ascii/theme.json",
   "window": {
-    "title": "NSH ASCII Blocks",
+    "title": "NSH Glyph Blocks",
     "defaultSize": {
       "width": 1240,
       "height": 860

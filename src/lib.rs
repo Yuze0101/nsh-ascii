@@ -1,10 +1,10 @@
-//! Dot-pixel and ASCII-art components for [NSH](https://nsh.dev).
+//! Glyph-drawn, dot-pixel and ASCII-art components for [NSH](https://nsh.dev).
 //!
 //! The crate is one Rust `nshm`: Rust apps call its constructors and TSX
 //! apps import the same components after installing the package.
 //!
 //! ```ignore
-//! use nsh_ascii as ui;
+//! use nsh_glyph as ui;
 //!
 //! #[component]
 //! fn Toolbar() -> impl IntoElement {
@@ -115,11 +115,11 @@ pub fn status_line(
         .value(Some(value.into()))
 }
 
-/// Registers the components exported to TSX as `nsh-ascii`.
+/// Registers the components exported to TSX as `nsh-glyph`.
 ///
 /// Each component is a statement of its own, so `#[native_module]` splits the
 /// set into parts and a web build links only the components the app imports.
-#[native_module("nsh-ascii")]
+#[native_module("nsh-glyph")]
 #[allow(
     clippy::too_many_lines,
     reason = "the set, one statement per component"

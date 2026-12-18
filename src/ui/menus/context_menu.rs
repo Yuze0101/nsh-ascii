@@ -188,7 +188,7 @@ pub fn ContextMenuCheckboxItem(
                 !checked.get_untracked(),
             ))
         })
-        .child(dynamic(move || matrix_check_well(checked.get(), false)))
+        .indicator(dynamic(move || matrix_check_well(checked.get(), false)))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))
@@ -229,7 +229,7 @@ pub fn ContextMenuRadioItem(
         .checked(move || Some(checked.get()))
         .app_class(Some(SharedString::from(CHECKABLE)))
         .on_select(move || cx.emit(ContextMenuRadioItemEvent::Select))
-        .child(dynamic(move || matrix_radio_well(checked.get())))
+        .indicator(dynamic(move || matrix_radio_well(checked.get())))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))
@@ -317,7 +317,7 @@ mod tests {
 
     #[test]
     fn the_native_set_exports_checkbox_and_radio_rows() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let names: Vec<_> = registry
             .specs()

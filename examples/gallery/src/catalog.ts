@@ -757,7 +757,7 @@ NO PROJECTS
   Kbd: `[CTRL] + [K]
 [SHIFT] + [ENTER]`,
   Label: `PROJECT NAME *
-[ nsh-ascii      ]`,
+[ nsh-glyph      ]`,
   Pagination: `<PAGE] 1 2 ... 4 ... 12 [NEXT>`,
   Progress: `[########........] 64%`,
   AsciiMeter: `BUILD [#####.....] 72%`,

@@ -1,16 +1,25 @@
-# NSH ASCII gallery
+# NSH Glyph gallery
 
-The TSX showcase for the Rust `nsh-ascii` nshm.
+The TSX showcase for the Rust `nsh-glyph` nshm.
 
 ```sh
 nsh run
 nsh test
+nsh test --target tui --filter "terminal"
+./tools/preview-tui.sh
 ./tools/serve-web.sh
 ```
 
 `serve-web.sh` builds the static web app and serves it at
 `http://127.0.0.1:4173/`. On macOS it supplies the LLVM paths the NSH web
 runtime's `rust-lld` needs.
+
+`preview-tui.sh` opens the gallery on NSH's terminal host (`nsh run --target
+tui`). In the terminal, **Components** switches to a single-column TUI catalog:
+every component shows a live `TUI SPECIMEN` in the Cell dialect and opens its
+full live demo, usage and API page. The sidebar and `Cmd/Ctrl+K` command
+palette navigate all component pages. `nsh test --target tui --filter "terminal"`
+runs the terminal-only tests; without the target they are skipped.
 
 The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
 
@@ -33,9 +42,14 @@ The gallery is a TSX documentation site modeled on the `nsh-shadcn` site:
 - a Blocks section that composes full pages (SaaS dashboard, AI agent workspace,
   login and sign-up) from the same components, importing `blocks/src` directly.
 
-It imports the components from `nsh-ascii` directly; the Rust crate stays the
+It imports the components from `nsh-glyph` directly; the Rust crate stays the
 single implementation. The showcase includes a light/dark switch, controlled
 inputs and checkboxes, overlay interactions, menus, the full Plot scenario
 set, reusable Rust chart recipes, document/workspace surfaces and chat surfaces.
+
+The same showcase runs in the terminal with `--target tui`: the Components
+index uses a terminal layout with live per-component TUI previews, and every
+detail page renders in the Cell dialect. See [../../docs/TUI.md](../../docs/TUI.md)
+for the dialect contract and mappings.
 
 

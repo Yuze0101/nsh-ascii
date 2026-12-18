@@ -1171,7 +1171,7 @@ mod tests {
 
     #[test]
     fn recipe_components_are_exported() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         register(&mut registry);
         let mut specs: Vec<ComponentSpec> = registry
             .specs()

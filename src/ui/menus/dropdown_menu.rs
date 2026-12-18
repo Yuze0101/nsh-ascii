@@ -203,7 +203,7 @@ pub fn DropdownMenuCheckboxItem(
         .checked(move || Some(checked.get()))
         .app_class(Some(SharedString::from(CHECKABLE)))
         .on_select(move || cx.emit(DropdownMenuCheckboxItemEvent::CheckedChange(next())))
-        .child(dynamic(move || matrix_check_well(checked.get(), false)))
+        .indicator(dynamic(move || matrix_check_well(checked.get(), false)))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))
@@ -244,7 +244,7 @@ pub fn DropdownMenuRadioItem(
         .checked(move || Some(checked.get()))
         .app_class(Some(SharedString::from(CHECKABLE)))
         .on_select(move || cx.emit(DropdownMenuRadioItemEvent::Select))
-        .child(dynamic(move || matrix_radio_well(checked.get())))
+        .indicator(dynamic(move || matrix_radio_well(checked.get())))
         .child(dynamic(move || {
             props.label.get().map(|label| text(label).into_element())
         }))

@@ -8,9 +8,11 @@ use crate::cn::cn;
 use crate::ui::foundation::motion::{
     BLINK_INTERVAL, FRAME_INTERVAL, SCAN_INTERVAL, WAVE_INTERVAL, motion_active,
 };
+use crate::ui::foundation::terminal::{braille_5x5, is_terminal};
 
 const BASE: &str = "inline-flex shrink-0 items-center justify-center";
 const GRID: &str = "inline-flex shrink-0 flex-col";
+const TERMINAL_FRAME: &str = "whitespace-nowrap font-mono leading-none tracking-normal";
 const ROW: &str = "flex flex-row";
 const CELL: &str = "shrink-0 rounded-none";
 const CELL_OFF: &str = "bg-muted";
@@ -168,6 +170,16 @@ impl PixelMotionTone {
             PixelMotionTone::Inherit => "bg-current",
         }
     }
+
+    fn text_class(self) -> &'static str {
+        match self {
+            PixelMotionTone::Default => "text-foreground",
+            PixelMotionTone::Accent => "text-primary",
+            PixelMotionTone::Danger => "text-destructive",
+            PixelMotionTone::Muted => "text-muted-foreground",
+            PixelMotionTone::Inherit => "text-current",
+        }
+    }
 }
 
 fn bit(x: usize, y: usize) -> u32 {
@@ -249,6 +261,23 @@ fn blink_mask(phase: usize) -> u32 {
         }
     }
     mask
+}
+
+/// The terminal (Cell) form of a 5x5 LED mask: two rows of three Braille
+/// Cells, in the tone's ink.
+pub(crate) fn pixel_motion_terminal_frame(
+    pattern: PixelMotionPattern,
+    phase: usize,
+    tone: PixelMotionTone,
+) -> AnyElement {
+    let [top, bottom] = braille_5x5(pattern.mask(phase));
+    let cls = cn([TERMINAL_FRAME, tone.text_class()]);
+    view()
+        .accessibility_elements_hidden(true)
+        .flex_col()
+        .child(text(top).app_class(Some(cls.clone())))
+        .child(text(bottom).app_class(Some(cls)))
+        .into_element()
 }
 
 pub(crate) fn pixel_motion_frame(
@@ -341,7 +370,11 @@ pub fn PixelMotion(props: PixelMotionProps, _cx: Scope<NoEvent>) -> impl IntoEle
             } else {
                 pattern.resting_phase()
             };
-            pixel_motion_frame(pattern, phase, props.size.get(), props.tone.get())
+            if is_terminal() {
+                pixel_motion_terminal_frame(pattern, phase, props.tone.get())
+            } else {
+                pixel_motion_frame(pattern, phase, props.size.get(), props.tone.get())
+            }
         }))
 }
 
@@ -396,7 +429,7 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = cn([BASE, GRID, ROW, CELL, CELL_OFF]).to_string();
+        let mut all = cn([BASE, GRID, ROW, CELL, CELL_OFF, TERMINAL_FRAME]).to_string();
         for size in [
             PixelMotionSize::Xs,
             PixelMotionSize::Sm,
@@ -415,6 +448,8 @@ mod tests {
         ] {
             all.push(' ');
             all.push_str(tone.on_class());
+            all.push(' ');
+            all.push_str(tone.text_class());
         }
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");

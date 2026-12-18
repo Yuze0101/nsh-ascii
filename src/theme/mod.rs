@@ -1,6 +1,6 @@
 //! Runtime themes: the built-in palettes and the switch between them.
 //!
-//! `nsh-ascii` reads the app's design tokens exactly as `nsh/base` does, so a
+//! `nsh-glyph` reads the app's design tokens exactly as `nsh/base` does, so a
 //! theme is a theme file (`{ "cssVars": ... }`) and the switch sets the
 //! core's tokens: the components follow at once, and so do the classes and
 //! platform controls that name them.
@@ -78,7 +78,7 @@ pub fn select_theme(id: &str) {
     }
 }
 
-/// The module `Theme` of `nsh-ascii`: `selectTheme(id)`, `currentThemeId()`
+/// The module `Theme` of `nsh-glyph`: `selectTheme(id)`, `currentThemeId()`
 /// and the catalogue.
 #[module]
 #[derive(Debug)]

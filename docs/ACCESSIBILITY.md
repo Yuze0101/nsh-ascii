@@ -1,6 +1,6 @@
 # Accessibility contract
 
-`nsh-ascii` is a visual layer over NSH's native semantics. A component may
+`nsh-glyph` is a visual layer over NSH's native semantics. A component may
 change its glyphs, borders and density, but it must not replace the platform's
 roles, focus movement, dismissal or value reporting.
 
@@ -44,7 +44,7 @@ roles, focus movement, dismissal or value reporting.
 ## Showcase rules
 
 - Each component page has Preview, Usage and API views.
-- API tables are generated from `examples/gallery/.nsh/types/nsh-ascii.d.ts`;
+- API tables are generated from `examples/gallery/.nsh/types/nsh-glyph.d.ts`;
   the Rust declarations remain the source of truth.
 - Component and section titles expose header roles and levels.
 - The mobile navigation is a labeled dialog, closes after choosing a

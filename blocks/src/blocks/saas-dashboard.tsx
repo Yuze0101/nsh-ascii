@@ -43,7 +43,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "nsh-ascii";
+} from "nsh-glyph";
 
 const NAV_GROUPS = [
   {

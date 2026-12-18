@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
 import { colorScheme, Text, View } from "nsh";
-import { AsciiFrame, Badge, DotDigits } from "nsh-ascii";
+import { AsciiFrame, Badge, DotDigits } from "nsh-glyph";
 
 /** Subtle 2H graphite drafting-paper grid for the Gallery viewport canvas. */
 export function draftingGridStyle() {

@@ -80,7 +80,7 @@ mod tests {
 
     #[test]
     fn application_menu_bar_is_registered() {
-        let mut registry = Registry::ui_set("nsh-ascii");
+        let mut registry = Registry::ui_set("nsh-glyph");
         super::super::register(&mut registry);
         let spec = registry
             .specs()

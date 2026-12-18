@@ -220,6 +220,25 @@ resting frame.
 5. **Recipes**: terminal window, status bar, boot screen, data console; built
    only from primitives and controls, not one-off visual hacks.
 
+## Media contract (GUI pixel / terminal Cell)
+
+One Rust implementation renders on every NSH target; the presentation dialect
+is chosen inside components (`nsh_base::terminal::is_terminal()`, TSX
+`platform.idiom === "terminal"`), never by app screens.
+
+Guaranteed on every medium: `nsh/base` behavior and keyboard/pointer parity,
+roles and labels, accessible state and reading order, semantic theme tokens,
+a complete resting frame under reduced motion.
+
+GUI-only decoration the terminal painter may drop: fills, rings, outlines,
+shadows, opacity, soft gradients, blur, non-translation transforms and
+sub-Cell pixel sizes. Pixel LED views are therefore never the only carrier:
+in the terminal, `DotMatrix`/`DotDigits` LED modes become 2×4 Braille text,
+`PixelMotion` and `Spinner` become Braille frames, `Skeleton` fills rows from
+the Cell grid, and controls that `nsh/base` has terminal forms for use its
+glyphs (`[✓]`, `[●]`, `━─`, `│`) instead of app-drawn pixel parts. The full
+mapping and preview/test commands are in [docs/TUI.md](TUI.md).
+
 ## API principles
 
 - Preserve NSH's names and behavior where `nsh/base` already provides them.
