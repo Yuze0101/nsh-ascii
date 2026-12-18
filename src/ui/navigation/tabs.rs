@@ -133,8 +133,9 @@ pub fn Tabs(props: TabsProps, cx: Scope<TabsEvent>) -> impl IntoElement {
         let now = value.get();
         let before = last.replace(now.clone());
         if before != now {
-            previous.set(before);
-            run.play(motion_active(true), TAB_SETTLE_TICKS, move |elapsed| {
+            let active = motion_active(true);
+            untracked(|| previous.set(before));
+            run.play(active, TAB_SETTLE_TICKS, move |elapsed| {
                 phase.set(elapsed);
             });
         }

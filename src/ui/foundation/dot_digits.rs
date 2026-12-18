@@ -348,8 +348,9 @@ pub fn DotDigits(props: DotDigitsProps, _cx: Scope<NoEvent>) -> impl IntoElement
             return;
         }
         let ticks = next.chars().count() as u32 + 2;
-        previous.set(Some(old));
-        run.play(motion_active(true), ticks, move |elapsed| {
+        let active = motion_active(true);
+        untracked(|| previous.set(Some(old)));
+        run.play(active, ticks, move |elapsed| {
             head.set(elapsed);
         });
     });

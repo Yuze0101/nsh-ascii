@@ -57,8 +57,11 @@ impl OpenContext {
 
     pub(crate) fn register_title(&self, title: impl Fn() -> Option<SharedString> + 'static) {
         let slot = self.title;
-        effect(move || slot.set(title()));
-        cleanup(move || slot.set(None));
+        effect(move || {
+            let title = title();
+            untracked(|| slot.set(title));
+        });
+        cleanup(move || untracked(|| slot.set(None)));
     }
 
     pub(crate) fn register_description(
@@ -66,8 +69,11 @@ impl OpenContext {
         description: impl Fn() -> Option<SharedString> + 'static,
     ) {
         let slot = self.description;
-        effect(move || slot.set(description()));
-        cleanup(move || slot.set(None));
+        effect(move || {
+            let description = description();
+            untracked(|| slot.set(description));
+        });
+        cleanup(move || untracked(|| slot.set(None)));
     }
 }
 

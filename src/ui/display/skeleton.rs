@@ -36,11 +36,11 @@ pub fn Skeleton(props: SkeletonProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let phase = signal(REST_PHASE);
     effect(move || {
         if !motion_active(true) {
-            phase.set(REST_PHASE);
+            untracked(|| phase.set(REST_PHASE));
             return;
         }
         let task = set_interval(BLINK_INTERVAL, move || {
-            phase.update(|value| *value = (*value + 1) % LEVELS.len());
+            untracked(|| phase.update(|value| *value = (*value + 1) % LEVELS.len()));
         });
         cleanup(move || task.cancel());
     });

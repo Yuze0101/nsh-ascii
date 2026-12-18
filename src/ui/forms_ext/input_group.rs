@@ -109,12 +109,11 @@ pub fn InputGroupAddon(props: InputGroupAddonProps, _cx: Scope<NoEvent>) -> impl
     let align = props.align;
     if let Some(group) = use_context::<InputGroupContext>() {
         effect(move || {
-            if matches!(
+            let block = matches!(
                 align.get(),
                 InputGroupAddonAlign::BlockStart | InputGroupAddonAlign::BlockEnd
-            ) {
-                group.block.set(true);
-            }
+            );
+            untracked(|| group.block.set(block));
         });
     }
     view()
