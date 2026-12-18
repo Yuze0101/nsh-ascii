@@ -19,7 +19,7 @@ env:
 jobs:
   rust:
     name: Rust
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-mac' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -38,7 +38,7 @@ jobs:
 
   gallery:
     name: Gallery (${{ matrix.shard }})
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-mac' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -71,7 +71,7 @@ jobs:
 
   blocks:
     name: Blocks
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-mac' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -87,7 +87,7 @@ jobs:
 
   tui:
     name: TUI
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-mac' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -102,7 +102,7 @@ jobs:
 
   web:
     name: Web
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-mac' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || 'nsh-local' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
