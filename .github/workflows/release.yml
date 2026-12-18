@@ -25,7 +25,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -60,6 +60,12 @@ jobs:
             exit 1
           fi
 
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Release commit must be on main; releases rely on the protected main CI checks"
+            exit 1
+          fi
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             if remote="$(git ls-remote --tags origin "refs/tags/$tag")" && [ -n "$remote" ]; then
               read -r remote_sha _ <<< "$remote"
@@ -75,30 +81,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
           targets: wasm32-unknown-unknown
       - uses: native-shell/setup-nsh@v1
         with:
           version: v0.10.1
-          components: web, tui
+          components: web
       - uses: Swatinem/rust-cache@v2
-
-      - name: Check formatting
-        run: cargo fmt --all --check
-      - name: Lint
-        run: cargo clippy --all-targets --locked -- -D warnings
-      - name: Test Rust crate
-        run: cargo test --locked
-      - name: Check gallery types
-        run: nsh check examples/gallery
-      - name: Check blocks types
-        run: nsh check examples/blocks
-      - name: Test gallery
-        run: nsh test examples/gallery
-      - name: Test blocks
-        run: nsh test examples/blocks
-      - name: Test gallery terminal dialect
-        run: nsh test examples/gallery --target tui --filter "terminal"
 
       - name: Install LLVM archiver
         run: command -v llvm-ar || (sudo apt-get update && sudo apt-get install -y llvm)

@@ -36,8 +36,69 @@ jobs:
       - name: Check crate packaging
         run: cargo package --locked --no-verify
 
-  nsh:
-    name: NSH apps
+  gallery:
+    name: Gallery (${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.10.1
+          components: tui
+      - uses: Swatinem/rust-cache@v2
+      - name: Test gallery shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find examples/gallery/tests -maxdepth 1 -name '*.test.tsx' -print | sort)
+          for i in "${!files[@]}"; do
+            if [ $((i % 4)) -eq $((SHARD - 1)) ]; then
+              echo "::group::${files[$i]}"
+              nsh test "${files[$i]}"
+              echo "::endgroup::"
+            fi
+          done
+
+  blocks:
+    name: Blocks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.10.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Check blocks types
+        run: nsh check examples/blocks
+      - name: Test blocks
+        run: nsh test examples/blocks
+
+  tui:
+    name: TUI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.10.1
+          components: tui
+      - uses: Swatinem/rust-cache@v2
+      - name: Test gallery terminal dialect
+        run: nsh test examples/gallery --target tui --filter "terminal"
+
+  web:
+    name: Web
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -48,18 +109,10 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: v0.10.1
-          components: web, tui
+          components: web
       - uses: Swatinem/rust-cache@v2
       - name: Check gallery types
         run: nsh check examples/gallery
-      - name: Check blocks types
-        run: nsh check examples/blocks
-      - name: Test gallery
-        run: nsh test examples/gallery
-      - name: Test blocks
-        run: nsh test examples/blocks
-      - name: Test gallery terminal dialect
-        run: nsh test examples/gallery --target tui --filter "terminal"
       - name: Install LLVM archiver
         run: command -v llvm-ar || (sudo apt-get update && sudo apt-get install -y llvm)
       - name: Package web gallery
@@ -69,5 +122,70 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: gallery-web
-          path: examples/gallery/.nsh/out/
+          path: examples/gallery/.nsh/out/NSH Glyph
           if-no-files-found: error
+
+  nsh:
+    name: NSH apps
+    needs: [gallery, blocks, tui, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All NSH checks passed
+        run: echo "Gallery, blocks, TUI and web checks passed."
+
+  pages:
+    name: Deploy Pages
+    needs: nsh
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Download web gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: gallery-web
+          path: site
+      - name: Prepare Pages output
+        id: prepare
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          set -euo pipefail
+          root="$(python3 - "$BASE_PATH" <<'PY'
+          import pathlib
+          import sys
+
+          base = sys.argv[1].rstrip("/") + "/"
+          root = pathlib.Path("site")
+          index = root / "index.html"
+          if not index.exists():
+              found = list(root.rglob("index.html"))
+              if len(found) != 1:
+                  raise SystemExit(f"expected one index.html under site, found {found}")
+              index = found[0]
+          site = index.parent
+          html = index.read_text().replace("<head>", f'<head><base href="{base}">', 1)
+          index.write_text(html)
+          (site / "404.html").write_text(html)
+          print(site.as_posix())
+          PY
+          )"
+          echo "root=$root" >> "$GITHUB_OUTPUT"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.prepare.outputs.root }}
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
