@@ -5,10 +5,10 @@
   "build": 1,
   "dependencies": {
     "nsh-glyph": {
-      "path": ".."
+      "path": "../.."
     }
   },
-  "theme": "../src/theme/themes/ascii/theme.json",
+  "theme": "../../src/theme/themes/ascii/theme.json",
   "window": {
     "title": "NSH Glyph Blocks",
     "defaultSize": {

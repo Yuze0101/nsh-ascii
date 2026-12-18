@@ -41,10 +41,7 @@ fn with_default(
 ) -> Prop<Option<SharedString>> {
     Prop::bind(move || {
         let extra = field.get();
-        Some(SharedString::from(cn([
-            default,
-            extra.as_deref().unwrap_or(""),
-        ])))
+        Some(cn([default, extra.as_deref().unwrap_or("")]))
     })
 }
 

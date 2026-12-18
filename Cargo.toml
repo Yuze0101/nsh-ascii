@@ -2,7 +2,8 @@
 name = "nsh-glyph"
 version = "0.1.0"
 edition = "2024"
-publish = false
+license = "MIT"
+repository = "https://github.com/Yuze0101/nsh-glyph"
 description = "A glyph-drawn and dot-pixel component library for NSH (Native Shell)"
 keywords = ["nsh", "glyph", "ascii", "pixel", "ui"]
 categories = ["gui"]

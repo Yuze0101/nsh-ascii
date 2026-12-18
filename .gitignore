@@ -1,4 +1,6 @@
 target/
+.nsh/
+__pycache__/
 .DS_Store
 *.swp
 

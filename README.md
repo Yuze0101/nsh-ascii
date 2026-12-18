@@ -41,8 +41,11 @@ marks) while desktop and web keep the pixel-grid presentation.
 ```text
 src/                  Rust component crate, the single implementation
   ui/                 components and their public props/events
-examples/gallery/     standalone NSH app for visual and interaction review
-docs/                 design, roadmap and component specifications
+assets/               fonts shipped by the crate's assets!()
+brand/                repository brand artwork
+examples/gallery/     TSX documentation showcase for visual and interaction review
+examples/blocks/      full-page block compositions built from nsh-glyph
+docs/                 design, roadmap, audits and component specifications
 ```
 
 The Rust crate is the source of truth. Rust apps call constructors such as
@@ -111,21 +114,37 @@ The authoritative completion checklist is tracked in
 
 ```sh
 cargo test
-cd examples/gallery
-nsh test
-nsh test --target tui --filter "terminal"
-./tools/preview-tui.sh
-./tools/serve-web.sh
+cargo fmt --check
+cargo clippy --all-targets
+nsh check examples/gallery
+nsh check examples/blocks
+nsh test examples/gallery
+nsh test examples/blocks
+nsh test examples/gallery --target tui --filter "terminal"
+examples/gallery/tools/preview-tui.sh
+examples/gallery/tools/serve-web.sh
 ```
 
 The library targets NSH 0.10.x. `serve-web.sh` builds and serves the static web
 showcase at `http://127.0.0.1:4173/`. `preview-tui.sh` (or
-`nsh run --target tui`) opens the gallery in the terminal: its Components page
-becomes a single-column TUI catalog with a live cell-dialect specimen for
-every component, and each detail page opens the full TUI demo plus usage and
-API. `nsh test --target tui --filter "terminal"` runs the terminal-only gallery
-tests (the TUI catalog, every component page, LED/Skeleton/control adapters and
-menu marks).
+`nsh run examples/gallery --target tui`) opens the gallery in the terminal:
+its Components page becomes a single-column TUI catalog with a live
+cell-dialect specimen for every component, and each detail page opens the full
+TUI demo plus usage and API. `nsh test examples/gallery --target tui --filter
+"terminal"` runs the terminal-only gallery tests (the TUI catalog, every
+component page, LED/Skeleton/control adapters and menu marks). The blocks
+showcase runs on the web with `nsh run examples/blocks --target web`.
+
+Continuous integration in [.github/workflows/ci.yml](.github/workflows/ci.yml)
+runs the Rust, gallery, blocks, TUI and web checks in parallel on every push
+and pull request. On `main` it also deploys the packaged web gallery to
+[GitHub Pages](https://yuze0101.github.io/nsh-glyph/). Releases in
+[.github/workflows/release.yml](.github/workflows/release.yml) are tag-driven:
+push a `v*` tag matching the `Cargo.toml` version, or run the Release workflow
+manually with a version tag, to publish the crate to crates.io and create a
+GitHub Release with the packaged web gallery archive and its checksums (the
+crates.io publish step reads the `CARGO_REGISTRY_TOKEN` repository secret).
+Release commits must be on `main`, where the protected CI checks have passed.
 
 ## References
 
@@ -137,5 +156,5 @@ menu marks).
 
 ## License
 
-TBD before the first public release.
+MIT. See [LICENSE](LICENSE).
 

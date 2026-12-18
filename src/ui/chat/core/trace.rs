@@ -247,9 +247,10 @@ pub fn TraceTitle(props: TraceTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
 /// A quieter note after the title: a duration, a count.
 #[component]
 pub fn TraceDescription(props: TracePartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    // Its child is a `Text`'s content, never a view's.
     view()
         .app_class(Some(SharedString::from(DESCRIPTION)))
-        .child(props.children)
+        .child(text("").child(props.children))
 }
 
 /// A line and the content it opens onto.

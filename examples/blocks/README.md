@@ -8,9 +8,9 @@ A standalone TSX showcase of full-page blocks composed from the existing
 - Login and sign-up: authentication forms with workspace context panels.
 
 ```sh
-nsh run blocks --target web
-nsh check blocks
-nsh test blocks
+nsh run examples/blocks --target web
+nsh check examples/blocks
+nsh test examples/blocks
 ```
 
 No new component primitives live here. Every visible control comes from

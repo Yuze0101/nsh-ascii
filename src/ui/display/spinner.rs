@@ -40,7 +40,7 @@ pub enum SpinnerVariant {
 
 fn glyph_frame(frames: &'static [&'static str], tick: usize, size: SpinnerSize) -> AnyElement {
     text(frames[tick % frames.len()])
-        .app_class(Some(SharedString::from(cn([FRAME, size.glyph_classes()]))))
+        .app_class(Some(cn([FRAME, size.glyph_classes()])))
         .into_element()
 }
 

@@ -255,7 +255,7 @@ impl Refusal {
 
     /// Watches an invalid flag and pulses on false→true.
     pub(crate) fn watch(&self, invalid: impl Fn() -> bool + Copy + 'static) {
-        let initial = untracked(|| invalid());
+        let initial = untracked(invalid);
         let last = stored(initial);
         let state = *self;
         effect(move || {

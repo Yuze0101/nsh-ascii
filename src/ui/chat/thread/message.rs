@@ -6,8 +6,6 @@ use std::rc::Rc;
 
 use nsh_core::prelude::*;
 
-use crate::cn::cn;
-
 /// What a message knows of the parts inside it, for the classes shadcn
 /// writes with `has-*`.
 #[derive(Clone, Copy)]
@@ -234,6 +232,7 @@ pub(crate) fn register(registry: &mut Registry) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cn::cn;
 
     #[test]
     fn every_class_is_known_to_nsh() {
