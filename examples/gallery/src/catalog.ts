@@ -81,7 +81,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     ["06"],
   ),
 
-  entry("Button", "Actions", "Seven treatments, eight sizes and visible press feedback.", "controls", ["01"]),
+  entry("Button", "Actions", "Seven treatments, eight sizes, truncating labels and visible press feedback.", "controls", ["01"]),
   entry("ButtonGroup", "Actions", "Joined actions with collapsed interior borders and shared seams.", "controls", ["07"]),
   entry("Toggle", "Actions", "A two-state action with icon, label, variants and four sizes.", "controls", ["07"]),
   entry("ToggleGroup", "Actions", "Single or multiple pressed options sharing icon, variant and size.", "controls", ["07"]),
@@ -100,7 +100,8 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     "controls",
     ["06"],
   ),
-  entry("Alert", "Display", "A callout for attention, with semantic tone and ASCII state.", "controls", ["05"]),
+  entry("Alert", "Display", "A callout for attention, with semantic tone, ASCII state and a structured action area.", "controls", ["05"]),
+  entry("AlertAction", "Display", "The structured action row inside an alert.", "controls", ["05"]),
   entry("AspectRatio", "Display", "A fixed-ratio surface for media and diagrams.", "data", ["04"]),
   entry("Avatar", "Display", "Images, initials, badges and overlapping groups in one avatar family.", "data", ["06"]),
   entry("Badge", "Display", "Compact labels for state, provenance and counts.", "controls", ["02"]),
@@ -113,7 +114,7 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     "data",
     ["06"],
   ),
-  entry("Item", "Display", "Structured rows with media, title, metadata and actions.", "data", ["04"]),
+  entry("Item", "Display", "Structured rows and selectable two-line cards with media, badges and keyboard access.", "data", ["04"]),
   entry("Kbd", "Display", "A hard-edged key cap for shortcuts and sequences.", "controls", ["02"]),
   entry("Label", "Display", "A standalone label with native association support.", "forms", ["06"]),
   entry("Pagination", "Display", "One-based page navigation with current and ellipsis states.", "data", ["05"]),
@@ -137,6 +138,13 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Slider", "Forms", "A native range control with a readable value.", "forms", ["07"]),
   entry("Switch", "Forms", "A binary setting with a square pixel thumb.", "forms", ["05"]),
   entry("Textarea", "Forms", "A multiline field that keeps the terminal cadence.", "forms", ["06"]),
+  entry(
+    "Composer",
+    "Forms",
+    "A prompt composer with an ASCII prompt, native multiline input and submit or stop controls.",
+    "forms",
+    ["06"],
+  ),
   entry("NumberInput", "Forms", "A numeric field with ASCII step controls and clamped values.", "forms", ["07"]),
   entry("DatePicker", "Forms", "A calendar picker for dates, ranges and optional time.", "forms", ["08"]),
   entry("TimeField", "Forms", "Segment-based time editing with 12/24-hour cycles.", "forms", ["07"]),
@@ -170,6 +178,13 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     "Dialog",
     "Overlays",
     "A centered modal surface with focus containment and native dismissal.",
+    "controls",
+    ["08"],
+  ),
+  entry(
+    "DialogBody",
+    "Overlays",
+    "A bounded, scrollable dialog body that keeps the header and footer visible.",
     "controls",
     ["08"],
   ),
@@ -318,6 +333,13 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
     ["10"],
   ),
   entry(
+    "CodeText",
+    "Documents",
+    "Selectable code and output text that preserves leading whitespace in every dialect.",
+    "data",
+    ["10"],
+  ),
+  entry(
     "Editor",
     "Documents",
     "A native code editor with language highlighting, folding, search and diagnostics.",
@@ -358,7 +380,25 @@ const sourceCatalog: (Omit<CatalogEntry, "family"> & { family: string })[] = [
   entry("Bubble", "Chat", "Conversational content with direction and grouping.", "terminal", ["05"]),
   entry("Marker", "Chat", "A system note, status row or labeled separator.", "terminal", ["05"]),
   entry("Message", "Chat", "Avatar, header, body and footer in one turn.", "terminal", ["05"]),
-  entry("MessageScroller", "Chat", "A bounded transcript with native scrolling.", "terminal", ["05"]),
+  entry(
+    "MessageScroller",
+    "Chat",
+    "A bounded transcript with controlled auto-follow, thresholded pause, jump control and a ref.",
+    "terminal",
+    ["05"],
+  ),
+  entry(
+    "ToolCall",
+    "Chat",
+    "A tool call card with status, command, changed files and a bounded lazy output viewer.",
+    "terminal",
+    ["05"],
+  ),
+  entry("ToolCallHeader", "Chat", "The tool name, status, duration and exit code of a tool call.", "terminal", ["05"]),
+  entry("ToolCallCommand", "Chat", "The selectable command a tool ran, with preserved indentation.", "terminal", ["05"]),
+  entry("ToolCallChanges", "Chat", "A bounded list of changed files with status, counts and show-all control.", "terminal", ["05"]),
+  entry("ToolCallFile", "Chat", "One changed-file row with a status glyph, truncating path and counts.", "terminal", ["05"]),
+  entry("ToolCallOutput", "Chat", "A bounded output preview with expansion, lazy-load progress and open-file action.", "terminal", ["05"]),
   entry("Direction", "Chat", "Incoming, outgoing and system conversation direction.", "terminal", ["05"]),
 
 
@@ -403,6 +443,18 @@ const parts: [string, string[]][] = [
     ],
   ],
   ["command", ["command-row", "command-heading", "command-empty", "command-shortcut", "command-separator"]],
+  ["alert", ["alert-action"]],
+  ["dialog", ["dialog-body"]],
+  [
+    "tool-call",
+    [
+      "tool-call-header",
+      "tool-call-command",
+      "tool-call-changes",
+      "tool-call-file",
+      "tool-call-output",
+    ],
+  ],
 ];
 
 const referenceFamily: Record<string, Family> = {
@@ -429,7 +481,9 @@ const referenceFamily: Record<string, Family> = {
   Slider: "Forms",
   Switch: "Forms",
   Textarea: "Forms",
+  Composer: "Forms",
   Alert: "Basics",
+  AlertAction: "Basics",
   AspectRatio: "Basics",
   Avatar: "Basics",
   Badge: "Basics",
@@ -458,6 +512,7 @@ const referenceFamily: Record<string, Family> = {
   CollapsingHeader: "Layout",
   NavigationMenu: "Menus",
   Dialog: "Overlays",
+  DialogBody: "Overlays",
   AlertDialog: "Overlays",
   Sheet: "Overlays",
   Drawer: "Overlays",
@@ -494,6 +549,7 @@ const referenceFamily: Record<string, Family> = {
   Plot: "Data",
   Trace: "Data",
   CodeBlock: "Documents",
+  CodeText: "Documents",
   DataTable: "Data",
   Tree: "Data",
   DiffView: "Documents",
@@ -507,6 +563,12 @@ const referenceFamily: Record<string, Family> = {
   Marker: "Chat",
   Message: "Chat",
   MessageScroller: "Chat",
+  ToolCall: "Chat",
+  ToolCallHeader: "Chat",
+  ToolCallCommand: "Chat",
+  ToolCallChanges: "Chat",
+  ToolCallFile: "Chat",
+  ToolCallOutput: "Chat",
   Direction: "Chat",
   NavStack: "Layout",
   NavPage: "Layout",
@@ -737,6 +799,7 @@ STATE / ON`,
   Alert: `[OK]  SYSTEM READY
 [!]   INPUT REQUIRED
 [ERR] LINK DOWN`,
+  AlertAction: `[ CONNECT ] [ LATER ]`,
   AspectRatio: `+-- 16:9 --------+
 |     MEDIA      |
 +----------------+`,
@@ -792,6 +855,10 @@ help / error text`,
   Textarea: `+----------------+
 | multiline text |
 +----------------+`,
+  Composer: `> ask anything____
+--------+--------+
+|        | [SEND] |
++--------+--------+`,
   NumberInput: `[-]  [ 42 ]  [+]`,
   DatePicker: `DATE [DEC 12, 2026 v]
      +--CALENDAR--+`,
@@ -840,6 +907,10 @@ PLAN BUILD VERIFY`,
 | FOCUS TRAPPED |
 | [ CLOSE ]     |
 +---------------+`,
+  DialogBody: `+-- MODAL ------+
+| scroll region|
+| [ OK ]       |
++--------------+`,
   AlertDialog: `+-- CONFIRM ----+
 | DELETE BUILD? |
 | [NO]   [YES]  |
@@ -932,6 +1003,17 @@ READY
      message...`,
   MessageScroller: `[ transcript ]
 OP ... ME ...`,
+  ToolCall: `[OK] RUN COMMAND
+$ nsh build
++- 3 files changed
+| 18 lines output
+[SHOW FULL] [OPEN]`,
+  ToolCallHeader: `[OK] run_command  1.2s  exit 0`,
+  ToolCallCommand: `$ nsh build`,
+  ToolCallChanges: `+ ADDED   src/new.rs   +42 -0`,
+  ToolCallFile: `~ MODIFIED src/ui.rs +12 -3`,
+  ToolCallOutput: `OUTPUT / 1.2 KB / 4.8 KB
+[##########----------]`,
   Direction: `SYSTEM
 INCOMING ->
 OUTGOING <-`,

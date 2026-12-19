@@ -94,8 +94,12 @@ impl SpinnerSize {
 /// Props for [`Spinner`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct SpinnerProps {
-    /// The visible and spoken activity label.
+    /// The visible and spoken activity label. Drawn beside the spinner.
     pub label: Prop<Option<SharedString>>,
+    /// Spoken activity label when no visible text should be drawn, or when
+    /// the visible label is not enough. Overrides `label` for assistive
+    /// technology without changing what is drawn.
+    pub accessibility_label: Prop<Option<SharedString>>,
     /// The spinner size.
     #[prop(default)]
     pub size: Prop<SpinnerSize>,
@@ -107,10 +111,20 @@ pub struct SpinnerProps {
     pub animated: Prop<bool>,
 }
 
+fn spoken_label(
+    visible: Option<SharedString>,
+    accessibility: Option<SharedString>,
+) -> SharedString {
+    accessibility
+        .or(visible)
+        .unwrap_or_else(|| SharedString::from("Loading"))
+}
+
 /// A stepped dot-matrix activity indicator with an optional label.
 #[component]
 pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let label = props.label;
+    let visible_label = props.label;
+    let accessibility_label = props.accessibility_label;
     let tick = signal(0usize);
     effect(move || {
         if !motion_active(props.animated.get()) {
@@ -125,12 +139,12 @@ pub fn Spinner(props: SpinnerProps, _cx: Scope<NoEvent>) -> impl IntoElement {
 
     view()
         .role(AccessibilityRole::Progressbar)
-        .label(move || label.get().unwrap_or_else(|| SharedString::from("Loading")))
+        .label(move || spoken_label(visible_label.get(), accessibility_label.get()))
         .app_class(Some(SharedString::from(BASE)))
         .child(dynamic(move || {
             let variant = props.variant.get();
             let size = props.size.get();
-            let content = label.get();
+            let content = visible_label.get();
             let tick = if motion_active(props.animated.get()) {
                 tick.get()
             } else {
@@ -265,5 +279,17 @@ mod tests {
             };
             assert!(has_frames, "{variant:?} has no animation frames");
         }
+    }
+
+    #[test]
+    fn accessibility_label_overrides_the_spoken_name() {
+        let visible = SharedString::from("syncing");
+        let spoken = SharedString::from("Uploading build artifacts");
+        assert_eq!(
+            spoken_label(Some(visible.clone()), Some(spoken.clone())),
+            spoken
+        );
+        assert_eq!(spoken_label(Some(visible.clone()), None), visible);
+        assert_eq!(spoken_label(None, None), SharedString::from("Loading"));
     }
 }

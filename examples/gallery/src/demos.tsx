@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
+  AlertAction,
   AlertDescription,
   AlertDialog,
   AlertDialogAction,
@@ -83,6 +84,7 @@ import {
   CommandEmpty,
   CommandHeading,
   CommandRow,
+  Composer,
   ColorPicker,
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -96,6 +98,7 @@ import {
   DataTable,
   DatePicker,
   Dialog,
+  DialogBody,
   DialogTrigger,
   DialogClose,
   DialogContent,
@@ -253,6 +256,7 @@ import {
   CodeBlockContent,
   CodeBlockHeader,
   CodeBlockTitle,
+  CodeText,
   SplitView,
   StatusLine,
   Stepper,
@@ -278,6 +282,11 @@ import {
   Toolbar,
   ToolbarGroup,
   ToolbarSeparator,
+  ToolCall,
+  ToolCallChanges,
+  ToolCallCommand,
+  ToolCallHeader,
+  ToolCallOutput,
   Tooltip,
   TooltipContent,
   TitleBar,
@@ -321,6 +330,21 @@ const dueDate = signal<string | null>("2026-12-12");
 const startTime = signal("09:30");
 const accentColor = signal("#b4f83d");
 const pickedEmoji = signal("None");
+const composerDraft = signal("Fix the failing tests and explain the change.");
+const composerLog = signal("IDLE / no submission");
+const composerRunning = signal(false);
+const composerCancelling = signal(false);
+const composerError = signal<string | null>(null);
+const submittedNotes = signal("None");
+const selectedConfig = signal("local");
+const transcriptFollow = signal(true);
+const toolOutput = signal(
+  "$ cargo test --all-targets\n   Compiling nsh-glyph v0.1.0\n    Finished test build in 2.1s\n     Running 197 tests\n        PASS  ui::button::tests\n        PASS  ui::chat::core::tool_call::tests\n",
+);
+const toolOutputEof = signal(false);
+const toolOutputLoaded = signal(1536);
+const toolOutputTotal = signal(4096);
+const toolOpenedFile = signal("None");
 const dataTableSelection = signal<DataTableSelection | null>(null);
 const dataTableSort = signal<DataTableSort | null>(null);
 const dataTableStatus = signal("REF / idle");
@@ -357,6 +381,17 @@ let dataTableRef:
       fitColumn(key: string): Promise<number>;
       dump(start?: number, end?: number): Promise<{ headers: string[]; rows: string[][] }>;
       scrollToRow(row: number, animated?: boolean): void;
+    }
+  | undefined;
+let transcriptRef:
+  | {
+      scrollToEnd(animated?: boolean): void;
+      following(): Promise<boolean>;
+    }
+  | undefined;
+let composerRef:
+  | {
+      focus(): void;
     }
   | undefined;
 
@@ -574,6 +609,28 @@ function ButtonDemo() {
           <Button label="Please wait" variant="secondary" loading />
         </View>
       </MatrixPanel>
+      <MatrixPanel title="Truncating labels" note="Padding stays; ellipsis keeps the button compact">
+        <View class="flex-row flex-wrap items-start gap-3">
+          <View class="w-48">
+            <Button
+              label="Connect to production workspace"
+              truncate
+              class="w-full"
+              onPress={press}
+            />
+          </View>
+          <View class="w-40">
+            <Button
+              label="Open the full deployment report"
+              variant="outline"
+              size="sm"
+              truncate
+              class="w-full"
+              onPress={press}
+            />
+          </View>
+        </View>
+      </MatrixPanel>
       <MatrixPanel title="Disabled" note="No press events">
         <View class="flex-row flex-wrap items-center gap-3">
           <Button label="Button" disabled />
@@ -588,6 +645,239 @@ function ButtonDemo() {
         <View class="flex-1" />
         <Badge label="controlled" variant="outline" dot />
       </View>
+    </View>
+  );
+}
+
+function ComposerDemo() {
+  return (
+    <View class="w-full gap-4">
+      <MatrixPanel title="Prompt composer" note={composerRunning() ? "RUNNING / STOP AVAILABLE" : "ENTER SENDS / SHIFT+ENTER ADDS A LINE"}>
+        <View class="w-full max-w-[680px] gap-2">
+          <Composer
+            ref={(node) => {
+              composerRef = node;
+            }}
+            value={composerDraft()}
+            placeholder="Ask the agent to make a change..."
+            accessibilityLabel="Agent prompt"
+            fieldTestID="agent-prompt"
+            hint="Enter sends / Shift+Enter adds a line"
+            running={composerRunning()}
+            cancelling={composerCancelling()}
+            error={composerError()}
+            invalid={composerError() !== null}
+            trailing={
+              <Button
+                label="Retry"
+                variant="outline"
+                size="sm"
+                onPress={() => {
+                  composerError.set(null);
+                  composerLog.set("RETRY / ready");
+                }}
+              />
+            }
+            footer={
+              <Text class="w-full font-mono text-[11px] text-muted-foreground">
+                CMD+N NEW · CMD+F SEARCH · ENTER SEND · SHIFT+ENTER NEWLINE
+              </Text>
+            }
+            onChange={(event) => composerDraft.set(event.value)}
+            onSubmit={(event) => {
+              composerError.set(null);
+              composerLog.set(`SUBMITTED / ${event.value.length} chars`);
+              composerCancelling.set(false);
+              composerRunning.set(true);
+            }}
+            onStop={() => {
+              composerRunning.set(false);
+              composerCancelling.set(false);
+              composerLog.set("STOPPED / draft kept");
+            }}
+          />
+          <View class="flex-row flex-wrap items-center justify-between gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">{composerLog()}</Text>
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button
+                label="Focus prompt"
+                variant="ghost"
+                size="xs"
+                onPress={() => composerRef?.focus()}
+              />
+              <Button
+                label="Request cancel"
+                variant="outline"
+                size="xs"
+                onPress={() => {
+                  if (composerRunning()) {
+                    composerCancelling.set(true);
+                    composerLog.set("CANCELLING / stop locked");
+                  }
+                }}
+              />
+              <Button
+                label="Finish cancel"
+                variant="ghost"
+                size="xs"
+                onPress={() => {
+                  if (composerRunning()) {
+                    composerRunning.set(false);
+                    composerCancelling.set(false);
+                    composerLog.set("CANCELLED / draft kept");
+                  }
+                }}
+              />
+            </View>
+          </View>
+        </View>
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <StateCell label="Empty" note="Submit disabled until text">
+          <Composer placeholder="Describe a task..." accessibilityLabel="Empty composer" />
+        </StateCell>
+        <StateCell label="Error" note="Invalid frame and message">
+          <Composer
+            value="Continue with the old token"
+            placeholder="Message"
+            error="Credentials expired. Reconnect before sending."
+            invalid
+            accessibilityLabel="Errored composer"
+          />
+        </StateCell>
+        <StateCell label="Disabled" note="Locked while offline">
+          <Composer
+            value="Queued prompt"
+            placeholder="Message"
+            hint="Reconnect to edit"
+            disabled
+            accessibilityLabel="Disabled composer"
+          />
+        </StateCell>
+      </View>
+    </View>
+  );
+}
+
+function CodeTextDemo() {
+  const expandedTabs = "fn compare(left: i32, right: i32) -> bool {\n\tlet delta = left - right;\n    if delta == 0 {\n        return true;\n    }\n    println!(\"delta={delta}\");\n    false\n}";
+  return (
+    <View class="w-full gap-4">
+      <MatrixPanel title="Preserved indentation" note="Spaces and tab stops">
+        <View class="w-full max-w-[640px] border border-border bg-card p-3">
+          <CodeText
+            text={expandedTabs}
+            tabSize={4}
+            accessibilityLabel="Rust function with indentation"
+          />
+        </View>
+      </MatrixPanel>
+      <View class="w-full flex-col gap-4 md:flex-row">
+        <StateCell label="Clamped output" note="maxLines=2">
+          <View class="w-full border border-border bg-card p-3">
+            <CodeText
+              text={"    compiling module\n    linking binary\n    writing archive\n    signing bundle\n    finished"}
+              maxLines={2}
+              tabSize={4}
+              accessibilityLabel="Clamped build log"
+            />
+          </View>
+        </StateCell>
+        <StateCell label="No wrap" note="wrap={false}">
+          <View class="w-full overflow-hidden border border-border bg-card p-3">
+            <CodeText
+              text={"    long-command --with-many-arguments --that-keeps-going --without-wrapping"}
+              wrap={false}
+              selectable
+              accessibilityLabel="Long command line"
+            />
+          </View>
+        </StateCell>
+      </View>
+      <MatrixPanel title="Copyable plain text" note="Ordinary spaces retained">
+        <View class="w-full max-w-[640px] border border-border bg-card p-3">
+          <CodeText
+            text={"first\n    second\n        third"}
+            accessibilityLabel="Indented plain text"
+          />
+        </View>
+      </MatrixPanel>
+    </View>
+  );
+}
+
+const toolCallChanges = [
+  { path: "crates/ui/src/composer.rs", status: "added" as const, added: 128, removed: 0 },
+  { path: "crates/ui/src/transcript.rs", status: "modified" as const, added: 32, removed: 14 },
+  { path: "crates/ui/src/tool_call.rs", status: "added" as const, added: 240, removed: 0 },
+  { path: "crates/ui/src/legacy.rs", status: "deleted" as const, added: 0, removed: 88 },
+  { path: "crates/ui/tests/composer.test.tsx", status: "added" as const, added: 62, removed: 0 },
+  { path: "crates/ui/tests/transcript.test.tsx", status: "modified" as const, added: 24, removed: 8 },
+  { path: "crates/ui/src/select.rs", status: "modified" as const, added: 18, removed: 4 },
+  { path: "crates/ui/src/scroll.rs", status: "modified" as const, added: 41, removed: 19 },
+  { path: "assets/terminal.png", status: "modified" as const, binary: true },
+  { path: "crates/ui/src/lib.rs", status: "modified" as const, added: 6, removed: 1 },
+];
+
+function ToolCallDemo() {
+  return (
+    <View class="w-full gap-4">
+      <MatrixPanel title="Running command" note="preview / lazy chunks / open file">
+        <View class="w-full max-w-[760px] gap-2">
+          <ToolCall>
+            <ToolCallHeader name="run_command" status="running" durationMs={1200} />
+            <ToolCallCommand command="cargo test --all-targets" />
+            <ToolCallChanges files={toolCallChanges} maxFiles={6} />
+            <ToolCallOutput
+              output={toolOutput()}
+              path="target/test-output.log"
+              eof={toolOutputEof()}
+              loadedBytes={toolOutputLoaded()}
+              totalBytes={toolOutputTotal()}
+              previewLines={4}
+              previewChars={420}
+              loadMoreLabel="Load more output"
+              openFileLabel="Open output file"
+              onLoadMore={() => {
+                toolOutput.set(
+                  `${toolOutput()}\n        PASS  examples::gallery\n        PASS  examples::blocks\n        OK / 40 passed\n`,
+                );
+                toolOutputLoaded.set(4096);
+                toolOutputEof.set(true);
+              }}
+              onOpenFile={() => toolOpenedFile.set("target/test-output.log")}
+            />
+          </ToolCall>
+          <Text class="font-mono text-[11px] text-muted-foreground">{`OPENED / ${toolOpenedFile()}`}</Text>
+        </View>
+      </MatrixPanel>
+      <MatrixPanel title="Status matrix" note="queued / ok / error / cancelled">
+        <View class="w-full max-w-[760px] flex-col gap-3">
+          <ToolCall>
+            <ToolCallHeader name="read_file" status="queued" />
+            <ToolCallOutput output="Waiting for the worker to start." eof={false} loading />
+          </ToolCall>
+          <ToolCall>
+            <ToolCallHeader name="apply_patch" status="ok" durationMs={420} exitCode={0} />
+            <ToolCallCommand command="apply_patch src/composer.rs" />
+          </ToolCall>
+          <ToolCall>
+            <ToolCallHeader name="run_command" status="error" durationMs={2100} exitCode={2} />
+            <ToolCallOutput
+              output={"error: unresolved import\n    at src/lib.rs:12"}
+              path="src/lib.rs"
+              error="Command failed with exit code 2."
+            />
+          </ToolCall>
+          <ToolCall>
+            <ToolCallHeader name="run_command" status="cancelled" durationMs={840} />
+            <ToolCallOutput
+              output={"    partial output kept after cancel\n    no error was recorded"}
+              previewLines={2}
+            />
+          </ToolCall>
+        </View>
+      </MatrixPanel>
     </View>
   );
 }
@@ -1082,6 +1372,7 @@ function AsciiPrimitiveDemo(props: {
         <View class="w-full gap-4" testID="core-ascii-rule">
           <MatrixPanel title="Labeled / unlabeled" note="Full width">
             <View class="w-full min-w-0 gap-3 overflow-hidden">
+              <AsciiRule label="Stretched" stretch />
               <AsciiRule label="Section" length={12} />
               <AsciiRule length={18} glyph="-" decorative />
             </View>
@@ -1401,6 +1692,25 @@ function DisplayBasicDemo(props: { kind: string }) {
               <Mono>No remote services are configured for this workspace.</Mono>
             </Alert>
           </MatrixPanel>
+          <MatrixPanel title="Structured actions" note="Credential guidance">
+            <Alert title="Credential required" tone="warning">
+              <AlertTitle title="The model provider needs a fresh token" />
+              <AlertDescription description="Connect the provider in Settings, then resume the queued request." />
+              <AlertAction accessibilityLabel="Credential actions">
+                <Button
+                  label="Reconnect provider"
+                  size="sm"
+                  onPress={() => showToast("Provider", "Credential flow opened.", "info")}
+                />
+                <Button
+                  label="Copy request"
+                  size="sm"
+                  variant="outline"
+                  onPress={() => showToast("Copied", "Pending request copied.", "success")}
+                />
+              </AlertAction>
+            </Alert>
+          </MatrixPanel>
         </View>
       );
     case "AspectRatio":
@@ -1496,6 +1806,13 @@ function DisplayBasicDemo(props: { kind: string }) {
               <Badge label="8" />
               <Badge label="99" variant="destructive" />
               <Badge label="20+" variant="outline" />
+            </View>
+          </MatrixPanel>
+          <MatrixPanel title="With state dots" note="Terminal draws a visible glyph">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Badge label="Live" dot />
+              <Badge label="Cached" variant="secondary" dot />
+              <Badge label="Review" variant="outline" dot />
             </View>
           </MatrixPanel>
           <MatrixPanel title="With spinner" note="Async status">
@@ -1723,6 +2040,69 @@ function DisplayBasicDemo(props: { kind: string }) {
                 </ItemActions>
               </Item>
             </ItemGroup>
+          </MatrixPanel>
+          <MatrixPanel title="Selectable cards" note="Two lines / badge / keyboard">
+            <ItemGroup>
+              <Item
+                variant="card"
+                density="compact"
+                pressable
+                selected={selectedConfig() === "local"}
+                accessibilityLabel="Local workspace connection"
+                onPress={() => selectedConfig.set("local")}
+              >
+                <ItemContent>
+                  <ItemTitle text="Local workspace — development connection" truncate />
+                  <ItemDescription
+                    text="Ships with the app, no credentials, bounded to this machine."
+                    maxLines={2}
+                  />
+                </ItemContent>
+                <ItemActions>
+                  <Badge
+                    label={selectedConfig() === "local" ? "DEFAULT" : "SELECT"}
+                    variant={selectedConfig() === "local" ? "default" : "outline"}
+                  />
+                </ItemActions>
+              </Item>
+              <Item
+                variant="card"
+                density="compact"
+                pressable
+                selected={selectedConfig() === "remote"}
+                accessibilityLabel="Remote sandbox connection"
+                onPress={() => selectedConfig.set("remote")}
+              >
+                <ItemContent>
+                  <ItemTitle text="Remote sandbox" />
+                  <ItemDescription text="Isolated runner with network access." />
+                </ItemContent>
+                <ItemActions>
+                  <Badge
+                    label={selectedConfig() === "remote" ? "DEFAULT" : "SELECT"}
+                    variant={selectedConfig() === "remote" ? "default" : "outline"}
+                  />
+                </ItemActions>
+              </Item>
+              <Item
+                variant="card"
+                density="compact"
+                pressable
+                disabled
+                accessibilityLabel="Enterprise connection, unavailable"
+              >
+                <ItemContent>
+                  <ItemTitle text="Enterprise runner" />
+                  <ItemDescription text="Unavailable until the workspace token is renewed." />
+                </ItemContent>
+                <ItemActions>
+                  <Badge label="LOCKED" variant="outline" />
+                </ItemActions>
+              </Item>
+            </ItemGroup>
+            <Text class="mt-2 font-mono text-[11px] text-muted-foreground">
+              {`SELECTED / ${selectedConfig()}`}
+            </Text>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="Actionable" note="Trailing controls">
@@ -1974,6 +2354,14 @@ function DisplayBasicDemo(props: { kind: string }) {
             <View class="flex-row flex-wrap items-center justify-between gap-3">
               <Text class="font-mono text-xs">Bundle 14.9 MB</Text>
               <Spinner label="verifying" size="sm" />
+            </View>
+          </StateCell>
+          <StateCell label="Spoken label" note="Announces without drawing text">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Spinner accessibilityLabel="Background sync in progress" size="sm" />
+              <Text class="font-mono text-xs text-muted-foreground">
+                Glyph only / screen-reader name
+              </Text>
             </View>
           </StateCell>
         </View>
@@ -2504,6 +2892,22 @@ function FormDemo(props: { kind: string }) {
               </InputGroup>
             </View>
           </MatrixPanel>
+          <MatrixPanel title="Multiline" note="Block addon + native textarea surface">
+            <View class="w-full max-w-[560px]">
+              <InputGroup>
+                <InputGroupAddon align="blockStart">
+                  <InputGroupText label="PROMPT" />
+                </InputGroupAddon>
+                <InputGroupTextarea
+                  defaultValue={"Run the build.\n    Keep the log bounded."}
+                  placeholder="Write a multiline command..."
+                  submitBehavior="submit"
+                  autoCorrect={false}
+                  accessibilityLabel="Multiline command"
+                />
+              </InputGroup>
+            </View>
+          </MatrixPanel>
 
           <View class="w-full flex-col gap-4 md:flex-row">
             <StateCell label="Text" note="Units around a value">
@@ -2764,8 +3168,15 @@ function FormDemo(props: { kind: string }) {
               <Textarea
                 value={notes()}
                 placeholder="Add implementation notes"
+                submitBehavior="submit"
+                autoCorrect={false}
                 onChange={(event) => notes.set(event.value)}
+                onSubmit={(event) => submittedNotes.set(event.value)}
+                accessibilityLabel="Implementation notes"
               />
+              <Text class="mt-2 font-mono text-[11px] text-muted-foreground">
+                {`SUBMITTED / ${submittedNotes()}`}
+              </Text>
             </View>
           </MatrixPanel>
           <View class="w-full flex-col gap-4 md:flex-row">
@@ -2794,11 +3205,11 @@ function FormDemo(props: { kind: string }) {
           </View>
           <MatrixPanel title="With button" note="Composed action">
             <View class="w-full max-w-[560px] gap-2">
-              <Textarea defaultValue="Please review the release notes." accessibilityLabel="Message draft" />
-              <Button
-                label="Send message"
-                size="sm"
-                onPress={() => showToast("Message sent", "Release notes draft dispatched.", "success")}
+              <Composer
+                defaultValue="Please review the release notes."
+                placeholder="Message"
+                hint="Enter sends / Shift+Enter adds a line"
+                onSubmit={() => showToast("Message sent", "Release notes draft dispatched.", "success")}
               />
             </View>
           </MatrixPanel>
@@ -2822,14 +3233,14 @@ function OverlayDemo(props: { kind: string }) {
                   <DialogTitle text="Edit profile" />
                   <DialogDescription text="Make changes to your profile here. Click save when you're done." />
                 </DialogHeader>
-                <View class="gap-4">
+                <DialogBody accessibilityLabel="Profile fields">
                   <Field label="Name">
                     <Input defaultValue="Pedro Duarte" accessibilityLabel="Name" />
                   </Field>
                   <Field label="Username">
                     <Input defaultValue="@peduarte" accessibilityLabel="Username" />
                   </Field>
-                </View>
+                </DialogBody>
                 <DialogFooter>
                   <DialogClose button={<Button label="Cancel" variant="outline" size="sm" />} />
                   <DialogClose button={<Button label="Save changes" size="sm" />} />
@@ -2847,6 +3258,43 @@ function OverlayDemo(props: { kind: string }) {
                 <DialogFooter>
                   <DialogClose button={<Button label="Cancel" variant="outline" size="sm" />} />
                   <DialogClose button={<Button label="Archive" size="sm" />} />
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </MatrixPanel>
+          <MatrixPanel title="Scrollable body" note="Header and footer stay visible">
+            <Dialog trigger={<Button label="Open long dialog" variant="outline" />}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle text="Runner configuration" />
+                  <DialogDescription text="Twelve settings fit inside a bounded scroll region." />
+                </DialogHeader>
+                <DialogBody size="sm" gutter accessibilityLabel="Runner settings">
+                  {[
+                    "Concurrency",
+                    "Timeout",
+                    "Retry count",
+                    "Working directory",
+                    "Environment",
+                    "Network access",
+                    "Cache policy",
+                    "Output retention",
+                    "Log level",
+                    "Resource class",
+                    "Artifact rule",
+                    "Approval gate",
+                  ].map((label, index) => (
+                    <Field label={label}>
+                      <Input
+                        defaultValue={`value ${String(index + 1).padStart(2, "0")}`}
+                        accessibilityLabel={label}
+                      />
+                    </Field>
+                  ))}
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose button={<Button label="Cancel" variant="outline" size="sm" />} />
+                  <DialogClose button={<Button label="Save runner" size="sm" />} />
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -4735,7 +5183,13 @@ function ChatDemo(props: { kind: string }) {
       );
     case "MessageScroller":
       return (
-        <MessageScrollerProvider>
+        <MessageScrollerProvider
+          follow={transcriptFollow()}
+          onFollowChange={(event) => transcriptFollow.set(event.follow)}
+          ref={(node) => {
+            transcriptRef = node;
+          }}
+        >
           <View class="h-[360px] w-full flex-col overflow-hidden border border-border bg-card">
             <View class="flex-row items-start gap-3 border-b border-border px-4 py-3">
               <View class="flex-1 gap-1">
@@ -4814,11 +5268,19 @@ function ChatDemo(props: { kind: string }) {
             </MessageScrollerViewport>
             <View class="flex-row items-center gap-2 border-t border-border px-4 py-3">
               <Text class="flex-1 font-mono text-[11px] text-muted-foreground">
-                STREAM / ANCHOR / SCROLL
+                {`FOLLOW / ${transcriptFollow() ? "ON" : "PAUSED"}`}
               </Text>
-              <MessageScrollerButton>
-                <Text class="font-mono text-[11px] font-bold">[ SEND ]</Text>
-              </MessageScrollerButton>
+              <Button
+                label="Jump via ref"
+                size="xs"
+                variant="ghost"
+                onPress={() => transcriptRef?.scrollToEnd(false)}
+              />
+              {transcriptFollow() ? null : (
+                <MessageScrollerButton scrollToBottomLabel="Return to latest">
+                  <Text class="font-mono text-[11px] font-bold">[ RETURN TO LATEST ]</Text>
+                </MessageScrollerButton>
+              )}
             </View>
           </View>
         </MessageScrollerProvider>
@@ -5099,6 +5561,17 @@ function renderDemo(name: string) {
       );
     case "Button":
       return <ButtonDemo />;
+    case "Composer":
+      return <ComposerDemo />;
+    case "CodeText":
+      return <CodeTextDemo />;
+    case "ToolCall":
+    case "ToolCallHeader":
+    case "ToolCallCommand":
+    case "ToolCallChanges":
+    case "ToolCallFile":
+    case "ToolCallOutput":
+      return <ToolCallDemo />;
     case "Stat":
     case "RefreshIndicator":
     case "ImageViewer":
@@ -5113,6 +5586,7 @@ function renderDemo(name: string) {
     case "ToggleGroup":
       return <ToggleDemo group />;
     case "Alert":
+    case "AlertAction":
     case "AspectRatio":
     case "Avatar":
     case "Badge":
@@ -5173,6 +5647,7 @@ function renderDemo(name: string) {
     case "TitleBar":
       return <TitleBarDemo />;
     case "Dialog":
+    case "DialogBody":
     case "AlertDialog":
     case "Sheet":
     case "Drawer":

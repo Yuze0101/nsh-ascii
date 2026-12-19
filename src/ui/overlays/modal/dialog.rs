@@ -12,21 +12,25 @@ use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon
 #[cfg(test)]
 use super::open::TRIGGER;
 use super::open::{OpenContext, close, trigger, trigger_button};
-#[cfg(test)]
 use crate::cn::cn;
 
 pub(crate) const OVERLAY: &str = "fixed inset-0 z-50 bg-muted-foreground/50";
 pub(crate) const CENTER: &str = "fixed inset-0 z-50 flex items-center justify-center p-4";
 const CONTENT: &str = "relative z-50 flex w-full flex-col gap-4 rounded-none border \
-    border-border bg-popover p-6 font-mono text-popover-foreground outline-none sm:max-w-lg";
+    border-border bg-popover p-6 font-mono text-popover-foreground outline-none \
+    max-h-full min-h-0 overflow-hidden sm:max-w-lg";
 const CLOSE: &str = "absolute right-4 top-4 h-8 w-8 cursor-pointer items-center justify-center \
     border border-border bg-card font-mono text-xs font-semibold text-foreground \
     hover:border-foreground hover:bg-secondary hover:text-foreground active:translate-y-px \
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const HEADER: &str = "flex flex-col gap-1 pr-10";
-const FOOTER: &str = "flex flex-row flex-wrap items-center justify-end gap-2 pt-2";
+const HEADER: &str = "flex shrink-0 flex-col gap-1 pr-10";
+const FOOTER: &str = "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 pt-2";
 const TITLE: &str = "font-[family-name:Doto,monospace] text-lg font-bold tracking-tight";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
+const BODY_ROOT: &str = "flex min-h-0 w-full flex-none flex-col";
+const BODY_SCROLL: &str = "min-h-0 w-full";
+const BODY_CONTENT: &str = "flex w-full flex-col gap-3";
+const BODY_CONTENT_GUTTER: &str = "pr-3";
 
 /// Shows the modal overlay while `state` is open; `content` draws the card.
 pub(crate) fn modal(
@@ -181,6 +185,44 @@ pub struct DialogPartProps {
     pub children: Prop<Children>,
 }
 
+/// The maximum height of a scrollable [`DialogBody`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+#[non_exhaustive]
+pub enum DialogBodySize {
+    /// 160 points.
+    Sm,
+    /// 320 points.
+    #[default]
+    Md,
+    /// 480 points.
+    Lg,
+}
+
+impl DialogBodySize {
+    fn points(self) -> f32 {
+        match self {
+            DialogBodySize::Sm => 160.0,
+            DialogBodySize::Md => 320.0,
+            DialogBodySize::Lg => 480.0,
+        }
+    }
+}
+
+/// Props for [`DialogBody`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DialogBodyProps {
+    /// The tallest the body grows before scrolling.
+    #[prop(default)]
+    pub size: Prop<DialogBodySize>,
+    /// Reserves trailing padding for a scrollbar.
+    #[prop(default = true)]
+    pub gutter: Prop<bool>,
+    /// Spoken name for the scrollable region.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Scrollable content between the header and footer.
+    pub children: Prop<Children>,
+}
+
 /// The title and description area of a [`DialogContent`].
 #[component]
 pub fn DialogHeader(props: DialogPartProps) -> impl IntoElement {
@@ -195,6 +237,32 @@ pub fn DialogFooter(props: DialogPartProps) -> impl IntoElement {
     view()
         .app_class(Some(SharedString::from(FOOTER)))
         .child(props.children)
+}
+
+/// The bounded, scrollable middle of a [`DialogContent`].
+#[component]
+pub fn DialogBody(props: DialogBodyProps) -> impl IntoElement {
+    let size = props.size;
+    view().app_class(Some(SharedString::from(BODY_ROOT))).child(
+        scroll()
+            .app_class(Some(SharedString::from(BODY_SCROLL)))
+            .style_with(move |style| style.max_h(px(size.get().points())))
+            .optional_label(props.accessibility_label)
+            .child(
+                view()
+                    .app_class(move || {
+                        Some(cn([
+                            BODY_CONTENT,
+                            if props.gutter.get() {
+                                BODY_CONTENT_GUTTER
+                            } else {
+                                ""
+                            },
+                        ]))
+                    })
+                    .child(props.children),
+            ),
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -240,6 +308,10 @@ pub(crate) fn all_classes() -> SharedString {
         FOOTER,
         TITLE,
         DESCRIPTION,
+        BODY_ROOT,
+        BODY_SCROLL,
+        BODY_CONTENT,
+        BODY_CONTENT_GUTTER,
         TRIGGER,
     ])
 }

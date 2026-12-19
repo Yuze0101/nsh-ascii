@@ -4,7 +4,8 @@ A glyph-drawn and dot-pixel component library for [NSH (Native Shell)](https://n
 with ASCII art as part of the visual and interaction language.
 
 Status: **planned catalog complete**. The Rust nshm and TSX web showcase cover
-all 121 top-level components; the API is still allowed to evolve.
+all 126 catalog entries: 93 top-level pages (103 selectable variants) and 23
+composition-only parts. The API is still allowed to evolve.
 
 ## Direction
 
@@ -61,15 +62,17 @@ The showcase follows the reference `nsh-shadcn` families and page order:
 - Basics: alert, aspect ratio, avatar, badge, breadcrumb, card, empty, item,
   kbd, label, pagination, progress, separator, skeleton, spinner and table,
   with their composable parts.
-- Forms: input, textarea, checkbox, radio group, switch, slider, toggle,
-  toggle group, button group, native select, input OTP, input group and field.
+- Forms: input, textarea, composer, checkbox, radio group, switch, slider,
+  toggle, toggle group, button group, native select, input OTP, input group and
+  field.
 - Overlays: dialog, alert dialog, sheet, drawer, popover, hover card, tooltip
   and toast.
 - Menus: dropdown menu, context menu, menubar, select, combobox, command and
   navigation menu, plus the platform application menu and emoji picker.
 - Layout: tabs, accordion, collapsible, scroll area, resizable, sidebar,
   carousel, calendar and chart.
-- Chat: message, message scroller, bubble, attachment, marker and direction.
+- Chat: message, message scroller, tool call, bubble, attachment, marker and
+  direction.
 
 The runtime theme module ships three built-in palettes (ASCII Terminal,
 Amber Phosphor and Monochrome) and switches them with `selectTheme(id)`,
@@ -83,9 +86,10 @@ dither, dot matrix, cursor, pixel icons and LED frame motion).
 - Recipes: terminal windows, boot sequences, log viewers, process tables and
   status dashboards.
 
-The completion checklist contains **121 top-level components** plus exported
-compound parts such as menu checkbox rows, table captions and the individual
-color-picker controls. The Plot catalog entry exposes the native NSH plot
+The completion checklist contains **126 catalog entries**: 93 top-level pages
+(103 selectable variants) plus exported composition parts such as menu
+checkbox rows, table captions, dialog bodies and the individual color-picker
+controls. The Plot catalog entry exposes the native NSH plot
 engine with line, area, bar, rule, dot, cell, grid, axis, label, pie, arc,
 radial, Sankey and treemap marks. The Chart family composes the same engine
 with typed rows, axes, grid, tooltip, legend and registered line, area and bar
