@@ -6,10 +6,12 @@ use nsh_core::prelude::*;
 
 use crate::cn::cn;
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
+use crate::ui::foundation::terminal::is_terminal;
 
 const EMPTY: &str = "flex min-w-0 flex-1 flex-col items-center justify-center gap-6 \
     rounded-none border-dashed p-6 text-center text-balance md:p-12 text-base";
 const HEADER: &str = "flex max-w-sm flex-col items-center gap-2 text-center";
+const HEADER_TERMINAL: &str = "flex w-full max-w-sm flex-col items-center gap-2 text-center";
 const MEDIA: &str = "mb-2 flex shrink-0 items-center justify-center";
 const TITLE: &str = "text-lg font-medium tracking-tight";
 const DESCRIPTION: &str = "text-sm/relaxed text-muted-foreground";
@@ -64,7 +66,11 @@ pub fn Empty(props: EmptyPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
 #[component]
 pub fn EmptyHeader(props: EmptyPartProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     view()
-        .app_class(Some(SharedString::from(HEADER)))
+        .app_class(Some(SharedString::from(if is_terminal() {
+            HEADER_TERMINAL
+        } else {
+            HEADER
+        })))
         .child(props.children)
 }
 
@@ -161,7 +167,16 @@ mod tests {
 
     #[test]
     fn every_class_is_known_to_nsh() {
-        let mut all = cn([EMPTY, HEADER, MEDIA, TITLE, DESCRIPTION, CONTENT]).to_string();
+        let mut all = cn([
+            EMPTY,
+            HEADER,
+            HEADER_TERMINAL,
+            MEDIA,
+            TITLE,
+            DESCRIPTION,
+            CONTENT,
+        ])
+        .to_string();
         for variant in [EmptyMediaVariant::Default, EmptyMediaVariant::Icon] {
             all.push(' ');
             all.push_str(variant.classes());
