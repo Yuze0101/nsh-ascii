@@ -18,6 +18,8 @@ ui::composer()
     .component_ref(&composer)
     .value(draft.get())
     .running(running.get())
+    .cancelling(cancelling.get())
+    .field_test_id("prompt")
     .hint("Enter sends / Shift+Enter adds a line")
     .trailing(ui::button("Retry").outline())
     .footer(text("CMD+N NEW · ENTER SEND"))
@@ -46,6 +48,8 @@ if let Some(api) = composer.api::<ComposerApi>() {
   }}
   value={draft()}
   running={running()}
+  cancelling={cancelling()}
+  fieldTestID="prompt"
   hint="Enter sends / Shift+Enter adds a line"
   trailing={
     <Button label="Retry" variant="outline" size="sm" onPress={retry} />
@@ -74,6 +78,9 @@ if let Some(api) = composer.api::<ComposerApi>() {
   optional `trailing` slot adds app-owned controls to the action row before
   Send/Stop, its `footer` slot adds a full-width row below the toolbar, and
   its ref exposes `focus()` to return keyboard focus to the prompt field.
+  `fieldTestID` forwards a stable test identity to the inner native multiline
+  field so a test can target it by `id:<fieldTestID>` instead of its
+  accessibility label.
 
 ## Props and defaults
 
@@ -93,8 +100,12 @@ if let Some(api) = composer.api::<ComposerApi>() {
 
 - `value`, `defaultValue`, `placeholder`.
 - `prompt=">"`, `submitLabel="Send"`, `stopLabel="Stop"`.
-- `hint`, `error`; `running=false`, `disabled=false`, `invalid=false`.
+- `hint`, `error`; `running=false`, `cancelling=false`, `disabled=false`,
+  `invalid=false`.
 - `accessibilityLabel` for the field.
+- `fieldTestID`: optional test identity forwarded to the inner native
+  multiline field (`id:<fieldTestID>` in tests; `field_test_id` in Rust). It
+  does not change the Composer's own `testID`, which names the outer group.
 - `trailing`: optional named slot for extra action controls (for example
   Retry or Cancel). It renders in the actions row before the built-in
   Send/Stop button; the app owns the controls' labels, disabled state and
@@ -122,6 +133,12 @@ disabled textarea stays unfocused.
 - Disabled: editing and actions are blocked; the value stays legible.
 - Running: Composer shows Stop instead of Send and marks the group busy; the
   field remains editable so the next prompt can be written.
+- Cancelling (`running` with `cancelling`): the field remains editable (unless
+  `disabled` is set), the Stop action is disabled and does not emit `Stop`,
+  and the status row shows `Cancelling. Stop is unavailable.` as a polite live
+  region. Pressing Return does not emit `Submit` while running or cancelling.
+  Clearing `cancelling` or setting `running=false` restores the normal action
+  state.
 - Error: destructive frame, `invalid` accessibility state and a plain-language
   error line.
 - Return with `submitBehavior="newline"` inserts a newline. With `"submit"` it
@@ -137,8 +154,11 @@ named buttons, and running or invalid state is not color-only. Controls
 passed into `trailing` or `footer` keep their own roles and names, so the app
 must label them as it would standalone actions. Focusing through the ref
 moves the native keyboard focus to the multiline field without changing the
-group's state. The inner `InputGroupTextarea` keeps the same roles and labels
-as a standalone field.
+group's state. `fieldTestID` adds a test identifier to the inner native field
+without replacing its spoken label or the outer group's identity. The group is
+busy while `running` or `cancelling`; the cancelling status is a polite live
+region and Stop exposes its disabled state. The inner `InputGroupTextarea`
+keeps the same roles and labels as a standalone field.
 
 ## TUI dialect
 
@@ -149,7 +169,9 @@ terminal, while `submitBehavior`, `autoCorrect` and every event keep their
 meaning. The prompt, toolbar, hint row and optional `footer` use Cells and
 box-free ASCII chrome. `trailing` controls keep their native keyboard order
 before Send/Stop; the `focus()` ref and the Return/Shift+Return key behavior
-are identical to desktop.
+are identical to desktop. `cancelling` disables the terminal Stop action and
+shows the same status line; `fieldTestID` names the native terminal input for
+tests.
 
 ## Open questions
 

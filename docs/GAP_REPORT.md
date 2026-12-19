@@ -364,22 +364,19 @@ Complete:
   `pressable`, `selected`, `ItemContent`, `ItemActions`), rather than a second
   card component. Covered by the Item demo and headless test.
 
+Resolved in the final adoption follow-up
+([FINAL_FOLLOWUP_REPORT.md](FINAL_FOLLOWUP_REPORT.md)):
+
+- **DiffView invalid-patch error state.** `DiffView` keeps every upstream prop,
+  event and part, and adds a structural unified-diff check, a plain-language
+  `[ERR] DIFF UNAVAILABLE` fallback and an `onParseError` event. Valid patches
+  and `oldValue`/`newValue` text diffs still render through `nsh/base`
+  unchanged. Incremental patch streaming input is still not designed.
+- **DiffView bounded height props.** `maxHeight` caps the viewport in points
+  and scrolls the rows; the same prop maps to Cell rows in the terminal.
+
 Deferred (with reasons):
 
-- **DiffView invalid-patch error state and incremental patch input.** The
-  library's `DiffView` is intentionally a thin wrapper preserving the exact
-  `nsh/base::DiffView` prop/event surface (verified by the parity test in
-  `src/ui/document/mod.rs`; 28 props, 7 events). A malformed-patch banner and
-  incremental-patch update semantics need a designed diagnostics/streaming
-  contract (what counts as invalid, whether partial hunks render, how
-  `oldValue`/`newValue` interact) that is not settled in `DESIGN.md`. Adding a
-  parallel parser wrapper without that contract would diverge from the
-  upstream surface and risk misleading states.
-- **DiffView bounded height props.** Apps can already constrain the view with
-  host `class="h-[...]"` / `max-h-*` utilities, which pass through the wrapper
-  unchanged. A semantic `height`/`maxHeight` prop would be a new public
-  extension over the upstream wrapper and should be designed alongside the
-  other DiffView additions; it is deferred rather than guessing token names.
 - **Read-only document viewer with `READ ONLY`, path, byte progress and
   `LOAD MORE`.** Not one of items 1–8. `TextView` already provides read-only
   Markdown/HTML and `CodeText` provides selectable code with preserved
@@ -389,9 +386,9 @@ Deferred (with reasons):
   implementation.
 
 Follow-up review: these three items were re-evaluated while fixing adoption
-issues in [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md). None is a cheap additive
-fix without settling a new contract, so they remain deferred with the reasons
-above.
+issues in [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md). The two DiffView items are
+closed in [FINAL_FOLLOWUP_REPORT.md](FINAL_FOLLOWUP_REPORT.md); the read-only
+document viewer remains deferred with the reasons above.
 
 ## Open questions
 

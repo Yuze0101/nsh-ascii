@@ -2,6 +2,7 @@
 
 pub mod code_block;
 pub mod code_text;
+mod diff_patch;
 pub mod diff_view;
 pub mod editor;
 pub mod rich_editor;
@@ -155,7 +156,6 @@ mod tests {
             .register::<nsh_base::TextView>();
 
         let expected = [
-            ("DiffView", 28, 7),
             ("Editor", 39, 18),
             ("RichEditor", 24, 11),
             ("TextView", 23, 6),
@@ -173,6 +173,36 @@ mod tests {
                 "{export} differs from nsh/base"
             );
         }
+
+        let (ours_props, ours_events) = surface(&ours, "DiffView");
+        let (upstream_props, upstream_events) = surface(&upstream, "DiffView");
+        assert_eq!(
+            ours_props[..upstream_props.len()],
+            upstream_props[..],
+            "DiffView's upstream props changed"
+        );
+        assert_eq!(
+            ours_props.len(),
+            upstream_props.len() + 1,
+            "DiffView adds exactly maxHeight"
+        );
+        let max_height = ours_props.last().expect("maxHeight");
+        assert_eq!(max_height.0, "maxHeight");
+        assert!(max_height.1, "maxHeight is optional");
+        assert_eq!(
+            ours_events[..upstream_events.len()],
+            upstream_events[..],
+            "DiffView's upstream events changed"
+        );
+        assert_eq!(
+            ours_events.len(),
+            upstream_events.len() + 1,
+            "DiffView adds exactly onParseError"
+        );
+        assert_eq!(
+            ours_events.last().map(|event| event.0.as_str()),
+            Some("parseError")
+        );
     }
 
     #[test]

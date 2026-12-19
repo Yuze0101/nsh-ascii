@@ -1,5 +1,6 @@
 //! A prompt composer composed from the native multiline field.
 
+use nsh_core::LiveRegion;
 use nsh_core::prelude::*;
 
 use super::super::button::{ButtonSize, ButtonVariant, button};
@@ -51,6 +52,10 @@ pub struct ComposerProps {
     /// An action is running: the toolbar offers Stop instead of Send.
     #[prop(default)]
     pub running: Prop<bool>,
+    /// A cancellation is in progress: Stop is disabled and the state is
+    /// announced while the field stays editable unless `disabled` is set.
+    #[prop(default)]
+    pub cancelling: Prop<bool>,
     /// Blocks editing and both actions.
     #[prop(default)]
     pub disabled: Prop<bool>,
@@ -65,6 +70,10 @@ pub struct ComposerProps {
     /// Content rendered below the toolbar, such as shortcut hints. The app
     /// owns its content and interactive controls.
     pub footer: Prop<Option<Slot>>,
+    /// Test identity forwarded to the inner native multiline field, so tests
+    /// can target it by `id:<fieldTestID>` instead of its accessibility label.
+    #[prop(rename = "fieldTestID")]
+    pub field_test_id: Prop<Option<SharedString>>,
 }
 
 /// Events emitted by [`Composer`].
@@ -127,14 +136,18 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
     let refusal = Refusal::new();
     refusal.watch(move || props.invalid.get());
     let current = move || props.value.get().unwrap_or_else(|| draft.get()).to_string();
-    let can_submit =
-        move || !props.disabled.get() && !props.running.get() && !current().trim().is_empty();
+    let can_submit = move || {
+        !props.disabled.get()
+            && !props.running.get()
+            && !props.cancelling.get()
+            && !current().trim().is_empty()
+    };
     view()
         .role(AccessibilityRole::Group)
         .label("Message composer")
         .accessibility_state(move || AccessibilityState {
             disabled: props.disabled.get(),
-            busy: props.running.get(),
+            busy: props.running.get() || props.cancelling.get(),
             ..AccessibilityState::default()
         })
         .app_class(move || {
@@ -165,8 +178,8 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                             .into_element(),
                     )
                 }))
-                .child(
-                    textarea()
+                .child({
+                    let field = textarea()
                         .component_ref(&field)
                         .value(props.value)
                         .default_value(props.default_value)
@@ -185,12 +198,17 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                         .on_submit(move |value: &SharedString| {
                             if !untracked(|| props.disabled.get())
                                 && !untracked(|| props.running.get())
+                                && !untracked(|| props.cancelling.get())
                                 && !value.trim().is_empty()
                             {
                                 cx.emit(ComposerEvent::Submit(value.clone()));
                             }
-                        }),
-                ),
+                        });
+                    match props.field_test_id.get_untracked() {
+                        Some(id) => field.test_id(id.as_str()),
+                        None => field,
+                    }
+                }),
         )
         .child(
             view()
@@ -199,8 +217,13 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                     let error = props.error.get();
                     let hint = props.hint.get();
                     let running = props.running.get();
+                    let cancelling = props.cancelling.get();
                     let content = if let Some(error) = error {
                         text(error).app_class(Some(SharedString::from(ERROR)))
+                    } else if cancelling {
+                        text("Cancelling. Stop is unavailable.")
+                            .accessibility_live_region(|| LiveRegion::Polite)
+                            .app_class(Some(SharedString::from(HINT)))
                     } else if running {
                         text(hint.unwrap_or_else(|| {
                             SharedString::from("Running. Press Stop to cancel.")
@@ -230,9 +253,13 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                                         .label(Some(label))
                                         .variant(ButtonVariant::Outline)
                                         .size(ButtonSize::Sm)
-                                        .disabled(props.disabled)
+                                        .disabled(move || {
+                                            props.disabled.get() || props.cancelling.get()
+                                        })
                                         .on_press(move || {
-                                            if !untracked(|| props.disabled.get()) {
+                                            if !untracked(|| props.disabled.get())
+                                                && !untracked(|| props.cancelling.get())
+                                            {
                                                 cx.emit(ComposerEvent::Stop);
                                             }
                                         })

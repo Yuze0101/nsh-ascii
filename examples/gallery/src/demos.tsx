@@ -333,6 +333,7 @@ const pickedEmoji = signal("None");
 const composerDraft = signal("Fix the failing tests and explain the change.");
 const composerLog = signal("IDLE / no submission");
 const composerRunning = signal(false);
+const composerCancelling = signal(false);
 const composerError = signal<string | null>(null);
 const submittedNotes = signal("None");
 const selectedConfig = signal("local");
@@ -660,8 +661,10 @@ function ComposerDemo() {
             value={composerDraft()}
             placeholder="Ask the agent to make a change..."
             accessibilityLabel="Agent prompt"
+            fieldTestID="agent-prompt"
             hint="Enter sends / Shift+Enter adds a line"
             running={composerRunning()}
+            cancelling={composerCancelling()}
             error={composerError()}
             invalid={composerError() !== null}
             trailing={
@@ -684,21 +687,48 @@ function ComposerDemo() {
             onSubmit={(event) => {
               composerError.set(null);
               composerLog.set(`SUBMITTED / ${event.value.length} chars`);
+              composerCancelling.set(false);
               composerRunning.set(true);
             }}
             onStop={() => {
               composerRunning.set(false);
+              composerCancelling.set(false);
               composerLog.set("STOPPED / draft kept");
             }}
           />
-          <View class="flex-row items-center justify-between gap-2">
+          <View class="flex-row flex-wrap items-center justify-between gap-2">
             <Text class="font-mono text-[11px] text-muted-foreground">{composerLog()}</Text>
-            <Button
-              label="Focus prompt"
-              variant="ghost"
-              size="xs"
-              onPress={() => composerRef?.focus()}
-            />
+            <View class="flex-row flex-wrap items-center gap-2">
+              <Button
+                label="Focus prompt"
+                variant="ghost"
+                size="xs"
+                onPress={() => composerRef?.focus()}
+              />
+              <Button
+                label="Request cancel"
+                variant="outline"
+                size="xs"
+                onPress={() => {
+                  if (composerRunning()) {
+                    composerCancelling.set(true);
+                    composerLog.set("CANCELLING / stop locked");
+                  }
+                }}
+              />
+              <Button
+                label="Finish cancel"
+                variant="ghost"
+                size="xs"
+                onPress={() => {
+                  if (composerRunning()) {
+                    composerRunning.set(false);
+                    composerCancelling.set(false);
+                    composerLog.set("CANCELLED / draft kept");
+                  }
+                }}
+              />
+            </View>
           </View>
         </View>
       </MatrixPanel>

@@ -287,7 +287,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::document::code_block::CodeBlockLine>();
     registry.register::<crate::ui::document::code_block::CodeBlockFooter>();
     registry.register::<crate::ui::document::code_text::CodeText>();
-    registry.register::<crate::ui::document::diff_view::native::DiffView>();
+    registry.register::<crate::ui::document::diff_view::DiffView>();
     registry.register::<crate::ui::document::editor::native::Editor>();
     registry.register::<crate::ui::document::rich_editor::native::RichEditor>();
     registry.register::<crate::ui::document::text_view::native::TextView>();

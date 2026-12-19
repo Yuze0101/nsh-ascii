@@ -48,7 +48,8 @@ by the terminal painter rather than imitated.
 | `PixelIcon` | 24×24 SVG | rasterized by the terminal image renderer, or its accessibility label where the terminal cannot draw it |
 | `AsciiRule` / `DitherSurface` / `PixelGrid` / `AsciiFrame` / `Cursor` / status chrome | glyph text | unchanged |
 | `AsciiRule` (`stretch`) | fills measured width | fills measured Cell width; label and gaps reserved |
-| `Textarea` / `Composer` | native multiline input | native terminal multiline input; Return submits in `Composer`, Shift+Return adds a line; `trailing`/`footer` slots and the focus ref match desktop |
+| `Textarea` / `Composer` | native multiline input | native terminal multiline input; Return submits in `Composer`, Shift+Return adds a line; `cancelling` disables Stop, `fieldTestID` names the native input, and `trailing`/`footer` slots and the focus ref match desktop |
+| `DiffView` | native diff with `maxHeight` cap and parse fallback | native Cell diff; `maxHeight` caps the Cell viewport, and a malformed patch shows the same ASCII `[ERR] DIFF UNAVAILABLE` fallback plus `onParseError` |
 | `CodeText` / `CodeBlock` | selectable monospace text | leading spaces preserved; tabs expanded to ordinary spaces |
 | `MessageScroller` | native scroll + follow controller | native Cell scroll; same follow state, threshold, jump control and ref |
 | `ToolCall` | card with header, command, changes and output | Cell card, ASCII status/prefixes, bounded scroll output, ASCII meter progress |

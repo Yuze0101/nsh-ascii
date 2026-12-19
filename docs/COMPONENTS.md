@@ -84,7 +84,7 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `Slider` | Native-adjustable range |
 | [x] | `Switch` | Pixel switch |
 | [x] | `Textarea` | Native multiline field surface: submit behavior, onSubmit, autocorrect, selection/paste/key events, tab-safe rendering and focus ref |
-| [x] | `Composer` | Thin prompt composition: ASCII prompt, native multiline input, Send/Stop toolbar, hint/error row, trailing/footer slots and focus ref |
+| [x] | `Composer` | Thin prompt composition: ASCII prompt, native multiline input, Send/Stop toolbar, hint/error row, `cancelling` state, `fieldTestID`, trailing/footer slots and focus ref |
 | [x] | `NumberInput` | ASCII step controls and clamped numeric values |
 | [x] | `DatePicker` | Date/range picker with optional time |
 | [x] | `TimeField` | Segment-based time editing |
@@ -170,7 +170,7 @@ counting as separate top-level catalog entries.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `DiffView` | Native split or unified diff review |
+| [x] | `DiffView` | Native split or unified diff review with `maxHeight` viewport cap, `onParseError` and a plain-text parse-failure fallback |
 | [x] | `CodeBlock` | Titled code block with copy, line numbers, diff line states and `CodeText` whitespace handling |
 | [x] | `CodeText` | Selectable code/output text preserving leading whitespace; tab stops expand to ordinary spaces |
 | [x] | `Editor` | Native code editor with highlighting and diagnostics |

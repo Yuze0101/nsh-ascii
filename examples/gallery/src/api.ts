@@ -1837,6 +1837,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "cancelling",
+      "type": "boolean",
+      "doc": "A cancellation is in progress: Stop is disabled and the state is announced while the field stays editable unless `disabled` is set.",
+      "event": false
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "doc": "Blocks editing and both actions.",
@@ -1864,6 +1870,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "footer",
       "type": "JSX.Element",
       "doc": "Content rendered below the toolbar, such as shortcut hints. The app owns its content and interactive controls.",
+      "event": false
+    },
+    {
+      "name": "fieldTestID",
+      "type": "string | null",
+      "doc": "Test identity forwarded to the inner native multiline field, so tests can target it by `id:<fieldTestID>` instead of its accessibility label.",
       "event": false
     },
     {
@@ -4817,6 +4829,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "maxHeight",
+      "type": "number | null",
+      "doc": "The tallest the viewport grows, in points, before its rows scroll. Content shorter than this keeps its natural height; unset keeps the upstream natural height.",
+      "event": false
+    },
+    {
       "name": "onChange",
       "type": "(event: { change: DiffChange }) => void",
       "doc": "A change was reverted or kept (`revertHunk`, `acceptHunk`): the texts now. Set them as `oldValue` and `newValue`.",
@@ -4856,6 +4874,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "onHunkBoundsChange",
       "type": "(event: { hunkBounds: (DiffHunkBounds)[] }) => void",
       "doc": "Where the changes are in the rows (`hunkBounds()`'s list) changed: other texts, layout or wrapping, a file or separator expanded or collapsed, an annotation laid out or a resize moved or resized one, even when the rows kept their height (first once the view is laid out). An overview ruler redraws its marks from it.",
+      "event": true
+    },
+    {
+      "name": "onParseError",
+      "type": "(event: { message: string }) => void",
+      "doc": "A unified `patch` failed structural validation. The view shows a plain-language fallback; this reports the same message to the app.",
       "event": true
     }
   ],

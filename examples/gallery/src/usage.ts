@@ -830,10 +830,11 @@ import { MessageScroller } from "nsh-glyph";
   DiffView: `import { DiffView } from "nsh-glyph";
 
 <DiffView
-  oldValue={"fn build() { run(false); }"}
-  newValue={"fn build() { run(true); }"}
+  patch={unifiedPatch}
   language="rust"
-  layout="split"
+  layout="unified"
+  maxHeight={220}
+  onParseError={(event) => report(event.message)}
 />`,
   Editor: `import { Editor } from "nsh-glyph";
 
@@ -872,8 +873,10 @@ import { Button, Composer } from "nsh-glyph";
   }}
   value={draft()}
   placeholder="Ask the agent to make a change..."
+  fieldTestID="agent-prompt"
   hint="Enter sends / Shift+Enter adds a line"
   running={running()}
+  cancelling={cancelling()}
   trailing={
     <Button
       label="Retry"

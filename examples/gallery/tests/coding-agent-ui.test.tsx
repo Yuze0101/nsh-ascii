@@ -58,6 +58,83 @@ test("composer exposes slots and ref focus while keeping Return, shift-newline a
   await app.waitFor("STOPPED / draft kept");
 }, 60000);
 
+test("composer exposes fieldTestID and a cancelling state that keeps editing but locks Stop", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "composer", "Prompt composer");
+
+  expect(app.layout("id:agent-prompt")).not.toBeNull();
+  await app.clear("id:agent-prompt");
+  await app.type("id:agent-prompt", "Draft while cancelling");
+  expect(app.value("id:agent-prompt")).toBe("Draft while cancelling");
+  await app.keyboard.press("enter");
+  await app.waitFor("SUBMITTED / 22 chars");
+
+  await app.press("Request cancel");
+  await app.waitFor("CANCELLING / stop locked");
+  expect(app.shows("Cancelling. Stop is unavailable.")).toBe(true);
+  expect(app.accessibility("role:button[Stop]")?.disabled).toBe(true);
+
+  await app.type("id:agent-prompt", " + more");
+  expect(app.value("id:agent-prompt")).toContain(
+    "Draft while cancelling + more",
+  );
+  await app.keyboard.press("enter");
+  expect(app.shows("CANCELLING / stop locked")).toBe(true);
+  expect(app.shows("SUBMITTED / 29 chars")).toBe(false);
+
+  await app.press("Finish cancel");
+  await app.waitFor("CANCELLED / draft kept");
+  expect(app.accessibility("role:button[Stop]")).toBeNull();
+}, 60000);
+
+test("diff view bounds its viewport and reports malformed patches", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "diff view", "Document / diff");
+
+  const valid = app.layout("id:diff-valid");
+  const bounded = app.layout("id:diff-bounded");
+  const broken = app.layout("id:diff-broken");
+  expect(valid).not.toBeNull();
+  expect(bounded).not.toBeNull();
+  expect(broken).not.toBeNull();
+  if (valid) {
+    expect(valid.height).toBeGreaterThan(0);
+    expect(valid.height).toBeLessThanOrEqual(300);
+  }
+  if (bounded) {
+    expect(bounded.height).toBeGreaterThan(0);
+    expect(bounded.height).toBeLessThanOrEqual(160);
+  }
+  if (broken) {
+    expect(broken.height).toBeGreaterThan(0);
+  }
+
+  expect(app.texts().some((value) => value.includes("let retries = 3"))).toBe(
+    true,
+  );
+  expect(
+    app.texts().some((value) => value.includes("DIFF UNAVAILABLE")),
+  ).toBe(true);
+  expect(
+    app
+      .texts()
+      .some((value) =>
+        value.includes(
+          "Could not parse this unified diff: line 6",
+        ),
+      ),
+  ).toBe(true);
+  expect(
+    app
+      .texts()
+      .some(
+        (value) => value.includes("PARSE / line 6") && value.includes("ends early"),
+      ),
+  ).toBe(true);
+}, 60000);
+
 test("message scroller pauses on upward scroll and resumes with the jump control", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(1440, 900);
@@ -241,4 +318,53 @@ test("terminal: coding-agent components keep their Cell layout and interactions"
   await app.waitFor("With state dots");
   rows = await tuiRows(app);
   expect(rows.join("\n")).toContain("■ Live");
+}, 600000);
+
+test("terminal: composer cancelling, fieldTestID and DiffView bounds work in Cells", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 800 });
+  if (!app.shows("id:terminal-root")) return;
+
+  await app.waitFor("Native UI components for Rust and TSX.");
+  await app.press("Components >> nth=0");
+  await app.waitFor("TUI component previews");
+
+  await app.press("Composer >> nth=0");
+  await app.waitFor("Prompt composer");
+  await app.clear("id:agent-prompt");
+  await app.type("id:agent-prompt", "Cancel terminal run");
+  await app.keyboard.press("enter");
+  await app.waitFor("SUBMITTED / 19 chars");
+  await app.press("Request cancel");
+  await app.waitFor("CANCELLING / stop locked");
+  expect(
+    app
+      .texts()
+      .some((value) => value.includes("Cancelling. Stop is unavailable.")),
+  ).toBe(true);
+  expect(app.accessibility("role:button[Stop]")?.disabled).toBe(true);
+
+  await app.type("id:agent-prompt", " now");
+  expect(app.value("id:agent-prompt")).toContain("Cancel terminal run now");
+  await app.press("Finish cancel");
+  await app.waitFor("CANCELLED / draft kept");
+
+  await app.press("Diff View >> nth=0");
+  await app.waitFor("Document / diff");
+  expect(
+    app.texts().some((value) => value.includes("DIFF UNAVAILABLE")),
+  ).toBe(true);
+  expect(
+    app
+      .texts()
+      .some((value) =>
+        value.includes("Could not parse this unified diff: line 6"),
+      ),
+  ).toBe(true);
+
+  const bounded = app.layout("id:diff-bounded");
+  expect(bounded).not.toBeNull();
+  if (bounded) {
+    expect(bounded.height).toBeGreaterThan(0);
+    expect(bounded.height).toBeLessThanOrEqual(160);
+  }
 }, 600000);
