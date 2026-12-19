@@ -36,6 +36,24 @@ Icon-only buttons use `Button` with the `icon` prop and one of the four
 - `icon`, `icon-xs`, `icon-sm`, `icon-lg`: 36, 24, 32 and 40 point square
   icon-only controls.
 
+## Truncation
+
+`truncate` keeps the selected size's padding and height while allowing the
+button to shrink inside a constrained parent. The label gets a single-line
+ellipsis (`min-w-0 shrink truncate`) instead of forcing the whole button to
+expand. NSH's default flex shrink is 0, so the label and button both opt into
+shrinking explicitly. When `truncate` is false (default), the button keeps
+`shrink-0` and never breaks its label.
+
+```tsx
+<View class="w-44">
+  <Button label="Connect to production workspace" truncate class="w-full" />
+</View>
+```
+
+In the TUI the same constraint becomes Cell ellipsis; padding and the button's
+keyboard target are unchanged.
+
 ## Accessibility
 
 The root is announced as a button. `accessibility_label` overrides visible
@@ -48,4 +66,5 @@ required to understand the action.
 - Whether every button should use bracket chrome by default.
 - Whether hover should invert, shift by one pixel, or both.
 - Whether the focus ring should sit outside the border or replace it.
+- Whether a truncated label needs a built-in tooltip showing the whole text.
 

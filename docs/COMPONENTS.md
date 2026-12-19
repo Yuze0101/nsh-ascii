@@ -31,7 +31,7 @@ sections below remain the component-by-component implementation checklist.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `AsciiRule` | Labeled rules and repeated ASCII dividers |
+| [x] | `AsciiRule` | Labeled rules, repeated dividers and container-width stretching |
 | [x] | `PixelGrid` | Fixed pixel-cell grid surface |
 | [x] | `DitherSurface` | Optional dither/scanline surface |
 | [x] | `DotMatrix` | Unicode shade, 2x4 Braille and physical LED dot-matrix renderer |
@@ -44,19 +44,19 @@ sections below remain the component-by-component implementation checklist.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `Button` | Default, secondary, outline, ghost, destructive, link and ASCII |
+| [x] | `Button` | Default, secondary, outline, ghost, destructive, link and ASCII; optional label truncation |
 | [x] | `ButtonGroup` | Joined action groups with collapsed interior borders |
 | [x] | `Toggle` | Pressed state with icon, label, outline and four sizes |
 | [x] | `ToggleGroup` | Single/multiple pressed group with inherited variant and size |
-| [x] | `Alert` | Info/success/warning/danger |
+| [x] | `Alert` | Info/success/warning/danger with `AlertTitle`, `AlertDescription` and `AlertAction` |
 | [x] | `AspectRatio` | Fixed-ratio media surface |
 | [x] | `Avatar` | Initials and tones |
 | [x] | `AvatarGroup` | Overlap and overflow count |
-| [x] | `Badge` | Compact status labels |
+| [x] | `Badge` | Compact status labels; terminal `dot` uses the `■` glyph |
 | [x] | `Breadcrumb` | ASCII path |
 | [x] | `Card` | Terminal-header surface |
 | [x] | `Empty` | Composable empty view with media, title, description and actions |
-| [x] | `Item` | Structured list row family |
+| [x] | `Item` | Structured row/card family: media, two-line content, badge actions, selected/disabled, pressable and compact density |
 | [x] | `Kbd` | Key cap |
 | [x] | `Label` | Standalone form label |
 | [x] | `Pagination` | Page navigation |
@@ -64,7 +64,7 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `AsciiMeter` | Text meter |
 | [x] | `Separator` | Divider |
 | [x] | `Skeleton` | Loading block |
-| [x] | `Spinner` | Activity indicator |
+| [x] | `Spinner` | Activity indicator with visible `label` or spoken-only `accessibilityLabel` |
 | [x] | `RefreshIndicator` | Pull-to-refresh ASCII chip |
 | [x] | `Table` | Table family |
 | [x] | `Stat` / `StatGroup` | Label over a value, with unit and note, on a wrapping row |
@@ -83,7 +83,8 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `RadioGroup` / `Radio` | ASCII selection |
 | [x] | `Slider` | Native-adjustable range |
 | [x] | `Switch` | Pixel switch |
-| [x] | `Textarea` | Multiline field |
+| [x] | `Textarea` | Native multiline field surface: submit behavior, onSubmit, autocorrect, selection/paste/key events, tab-safe rendering and focus ref |
+| [x] | `Composer` | Thin prompt composition: ASCII prompt, native multiline input, Send/Stop toolbar, hint/error row, `cancelling` state, `fieldTestID`, trailing/footer slots and focus ref |
 | [x] | `NumberInput` | ASCII step controls and clamped numeric values |
 | [x] | `DatePicker` | Date/range picker with optional time |
 | [x] | `TimeField` | Segment-based time editing |
@@ -115,7 +116,7 @@ sections below remain the component-by-component implementation checklist.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `Dialog` | Modal surface: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose` |
+| [x] | `Dialog` | Modal surface with `DialogTrigger`, capped `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, scrollable `DialogBody`, `DialogFooter` and `DialogClose` |
 | [x] | `AlertDialog` | Confirmation surface and its `AlertDialogTrigger` |
 | [x] | `Sheet` | Edge sheet and its `SheetTrigger` |
 | [x] | `Drawer` | Bottom/edge drawer and its `DrawerTrigger` |
@@ -169,8 +170,9 @@ counting as separate top-level catalog entries.
 
 | Status | Component | Notes |
 |---|---|---|
-| [x] | `DiffView` | Native split or unified diff review |
-| [x] | `CodeBlock` | Titled code block with copy, line numbers and diff line states |
+| [x] | `DiffView` | Native split or unified diff review with `maxHeight` viewport cap, `onParseError` and a plain-text parse-failure fallback |
+| [x] | `CodeBlock` | Titled code block with copy, line numbers, diff line states and `CodeText` whitespace handling |
+| [x] | `CodeText` | Selectable code/output text preserving leading whitespace; tab stops expand to ordinary spaces |
 | [x] | `Editor` | Native code editor with highlighting and diagnostics |
 | [x] | `RichEditor` | Schema-driven rich text with plugins and tables |
 | [x] | `TextView` | Markdown and HTML document view |
@@ -200,7 +202,8 @@ reusable `WaterfallChart`, `FunnelChart`, `CandlestickChart`, `HeatmapChart` and
 | [x] | `Bubble` | Chat bubble family |
 | [x] | `Marker` | Timeline/status marker |
 | [x] | `Message` | Message family |
-| [x] | `MessageScroller` | Scrollable message transcript |
+| [x] | `MessageScroller` | Scrollable transcript with controlled follow, pause threshold, initial end, custom jump control and ref `scrollToEnd` |
+| [x] | `ToolCall` | Tool-call card: header status/duration/exit, command, bounded file changes and lazy bounded output viewer |
 | [x] | `Direction` | Incoming/outgoing direction |
 
 ### Themes
@@ -256,6 +259,6 @@ The planned catalog has no remaining PARTIAL entries: wrappers preserve their
 upstream props, events and required ref methods, while app classes and styles
 are applied after the ASCII defaults.
 
-The catalog has **121 top-level components** plus the exported compound parts
-listed above.
+The catalog has **126 entries**: 93 top-level pages (103 selectable variants)
+and 23 composition-only parts, each with usage and generated API metadata.
 

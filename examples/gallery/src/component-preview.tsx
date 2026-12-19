@@ -1244,7 +1244,7 @@ function PreviewBody(props: { name: string }): JSX.Element {
           newValue={"fn build() {\n    run(true);\n}\n"}
           layout="unified"
           contextLines={0}
-          class="h-[86px] w-full"
+          maxHeight={120}
         />
       );
     case "CodeBlock":

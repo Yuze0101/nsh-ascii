@@ -231,10 +231,32 @@ pub fn InputGroupInput(props: InputProps, cx: Scope<InputEvent>) -> impl IntoEle
         .placeholder(props.placeholder)
         .disabled(props.disabled)
         .readonly(props.readonly)
+        .invalid(props.invalid)
+        .max_length(props.max_length)
+        .auto_fill(props.auto_fill)
+        .auto_capitalize(props.auto_capitalize)
+        .auto_correct(props.auto_correct)
+        .keyboard_type(props.keyboard_type)
+        .return_key_type(props.return_key_type)
+        .submit_behavior(props.submit_behavior)
+        .paste_behavior(props.paste_behavior)
+        .auto_focus(props.auto_focus)
+        .select_text_on_focus(props.select_text_on_focus)
+        .caret(props.caret)
         .accessibility_label(props.accessibility_label)
+        .accessibility_hint(props.accessibility_hint)
         .app_class(Some(SharedString::from(CONTROL)))
         .on_change(move |value: &SharedString| cx.emit(InputEvent::Change(value.clone())))
         .on_submit(move |value: &SharedString| cx.emit(InputEvent::Submit(value.clone())))
+        .on_selection_change(move |event: &InputEvent| {
+            if let InputEvent::SelectionChange(start, end) = event {
+                cx.emit(InputEvent::SelectionChange(*start, *end));
+            }
+        })
+        .on_paste(move |text: &SharedString| cx.emit(InputEvent::Paste(text.clone())))
+        .on_key_press(move |key: &SharedString| cx.emit(InputEvent::KeyPress(key.clone())))
+        .on_focus(move || cx.emit(InputEvent::Focus))
+        .on_blur(move || cx.emit(InputEvent::Blur))
 }
 
 /// A multiline control inside the group's border.
@@ -250,11 +272,41 @@ pub fn InputGroupTextarea(
         .disabled(props.disabled)
         .readonly(props.readonly)
         .invalid(props.invalid)
+        .max_length(props.max_length)
+        .auto_fill(props.auto_fill)
+        .auto_capitalize(props.auto_capitalize)
+        .auto_correct(props.auto_correct)
+        .keyboard_type(props.keyboard_type)
+        .return_key_type(props.return_key_type)
+        .submit_behavior(props.submit_behavior)
+        .paste_behavior(props.paste_behavior)
+        .auto_focus(props.auto_focus)
+        .select_text_on_focus(props.select_text_on_focus)
+        .caret(props.caret)
         .accessibility_label(props.accessibility_label)
+        .accessibility_hint(props.accessibility_hint)
         .app_class(Some(SharedString::from(CONTROL_TEXTAREA)))
         .on_change(move |value: &SharedString| {
             cx.emit(super::textarea::TextareaEvent::Change(value.clone()))
         })
+        .on_submit(move |value: &SharedString| {
+            cx.emit(super::textarea::TextareaEvent::Submit(value.clone()))
+        })
+        .on_selection_change(move |event: &super::textarea::TextareaEvent| {
+            if let super::textarea::TextareaEvent::SelectionChange(start, end) = event {
+                cx.emit(super::textarea::TextareaEvent::SelectionChange(
+                    *start, *end,
+                ));
+            }
+        })
+        .on_paste(move |text: &SharedString| {
+            cx.emit(super::textarea::TextareaEvent::Paste(text.clone()))
+        })
+        .on_key_press(move |key: &SharedString| {
+            cx.emit(super::textarea::TextareaEvent::KeyPress(key.clone()))
+        })
+        .on_focus(move || cx.emit(super::textarea::TextareaEvent::Focus))
+        .on_blur(move || cx.emit(super::textarea::TextareaEvent::Blur))
 }
 
 #[cfg(test)]

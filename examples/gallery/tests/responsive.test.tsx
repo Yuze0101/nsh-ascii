@@ -7,6 +7,6 @@ test("mobile navigation opens and reaches the component index", async () => {
   await app.waitFor("Home");
   await app.press("All components >> nth=0");
   expect(app.texts()).toContain(
-    "116 Rust-first components across 13 families. Select any component to inspect its live demo and API.",
+    "126 Rust-first components across 13 families. Select any component to inspect its live demo and API.",
   );
 });

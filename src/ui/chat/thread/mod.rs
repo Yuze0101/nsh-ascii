@@ -19,10 +19,11 @@ pub use message::{
     MessageHeader, MessageHeaderProps, MessageProps,
 };
 pub use message_scroller::{
-    MessageScroller, MessageScrollerButton, MessageScrollerButtonElement, MessageScrollerContent,
-    MessageScrollerContentElement, MessageScrollerElement, MessageScrollerItem,
-    MessageScrollerItemElement, MessageScrollerProps, MessageScrollerProvider,
-    MessageScrollerProviderElement, MessageScrollerViewport, MessageScrollerViewportElement,
+    MessageScroller, MessageScrollerApi, MessageScrollerButton, MessageScrollerButtonElement,
+    MessageScrollerContent, MessageScrollerContentElement, MessageScrollerElement,
+    MessageScrollerEvent, MessageScrollerItem, MessageScrollerItemElement, MessageScrollerProps,
+    MessageScrollerProvider, MessageScrollerProviderElement, MessageScrollerViewport,
+    MessageScrollerViewportElement,
 };
 
 /// An incoming chat bubble.

@@ -8,11 +8,12 @@ use crate::ui::display::SpinnerSize;
 use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone};
 
-const BASE: &str = "inline-flex shrink-0 select-none items-center justify-center gap-2 \
+const BASE: &str = "inline-flex select-none items-center justify-center gap-2 \
     whitespace-nowrap rounded-none border font-mono text-sm font-semibold \
     active:translate-y-px \
     focus-visible:outline-none \
     focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TRUNCATE_LABEL: &str = "min-w-0 shrink truncate text-left";
 
 /// The visual treatment of a button.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -121,8 +122,22 @@ impl ButtonSize {
     }
 }
 
-fn button_classes(variant: ButtonVariant, size: ButtonSize, has_icon: bool) -> SharedString {
-    cn([BASE, size.classes(has_icon), variant.classes()])
+fn button_classes(
+    variant: ButtonVariant,
+    size: ButtonSize,
+    has_icon: bool,
+    truncate: bool,
+) -> SharedString {
+    cn([
+        BASE,
+        if truncate {
+            "min-w-0 shrink"
+        } else {
+            "shrink-0"
+        },
+        size.classes(has_icon),
+        variant.classes(),
+    ])
 }
 
 fn rendered_label(label: Option<SharedString>, variant: ButtonVariant) -> Option<SharedString> {
@@ -168,6 +183,10 @@ pub struct ButtonProps {
     /// How far outside its bounds presses still count.
     #[prop(default)]
     pub hit_slop: Prop<EdgeInsets>,
+    /// Truncates the label when the button is narrower than its text,
+    /// keeping the size's padding.
+    #[prop(default)]
+    pub truncate: Prop<bool>,
     /// Additional content after the label.
     pub children: Prop<Children>,
 }
@@ -193,7 +212,12 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .cursor_pointer()
         .app_class(move || {
             let has_icon = icon.get().is_some() || leading.get().is_some() || props.loading.get();
-            let classes = button_classes(props.variant.get(), props.size.get(), has_icon);
+            let classes = button_classes(
+                props.variant.get(),
+                props.size.get(),
+                has_icon,
+                props.truncate.get(),
+            );
             Some(cn([
                 classes.as_ref(),
                 group.map_or("", |group| joined_classes(group.orientation.get())),
@@ -250,24 +274,47 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                 let spinner = crate::ui::display::spinner().size(SpinnerSize::Sm);
                 return Some(if variant == ButtonVariant::Ascii {
                     let mut row = view()
+                        .min_w_0()
                         .flex_row()
                         .items_center()
                         .gap_1()
                         .child(text(">"))
                         .child(spinner);
                     if let Some(value) = content {
-                        row = row.child(text(format!("{value}_")));
+                        let mut label = text(format!("{value}_"));
+                        if props.truncate.get() {
+                            label = label.app_class(Some(SharedString::from(TRUNCATE_LABEL)));
+                        }
+                        row = row.child(label);
                     }
                     row.into_element()
                 } else {
-                    let mut row = view().flex_row().items_center().gap_2().child(spinner);
+                    let mut row = view()
+                        .min_w_0()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(spinner);
                     if let Some(value) = content {
-                        row = row.child(text(value));
+                        let mut label = text(value);
+                        if props.truncate.get() {
+                            label = label.app_class(Some(SharedString::from(TRUNCATE_LABEL)));
+                        }
+                        row = row.child(label);
                     }
                     row.into_element()
                 });
             }
-            rendered_label(content, variant).map(|value| text(value).into_element())
+            rendered_label(content, variant).map(|value| {
+                let label = text(value);
+                if props.truncate.get() {
+                    label
+                        .app_class(Some(SharedString::from(TRUNCATE_LABEL)))
+                        .into_element()
+                } else {
+                    label.into_element()
+                }
+            })
         }))
         .child(props.children)
 }
@@ -354,22 +401,26 @@ mod tests {
             ButtonSize::IconSm,
             ButtonSize::IconLg,
         ];
-        let unknown: Vec<String> = variants
+        let mut unknown: Vec<String> = variants
             .into_iter()
             .flat_map(|variant| {
                 sizes
                     .into_iter()
                     .flat_map(|size| [(size, false), (size, true)])
-                    .map(move |(size, has_icon)| button_classes(variant, size, has_icon))
+                    .flat_map(move |(size, has_icon)| {
+                        [false, true]
+                            .map(move |truncate| button_classes(variant, size, has_icon, truncate))
+                    })
             })
             .flat_map(|classes| crate::cn::unknown_classes(classes.as_ref()))
             .collect();
+        unknown.extend(crate::cn::unknown_classes(TRUNCATE_LABEL));
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }
 
     #[test]
     fn ghost_rests_on_a_dashed_quiet_frame() {
-        let ghost = button_classes(ButtonVariant::Ghost, ButtonSize::Default, false);
+        let ghost = button_classes(ButtonVariant::Ghost, ButtonSize::Default, false, false);
         let classes = ghost.as_ref();
         for required in [
             "border-dashed",

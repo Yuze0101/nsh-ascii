@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+use super::code_text::{code_text, expand_tabs};
 use crate::ui::foundation::motion::{BLINK_TICKS, Receipt, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon_inline};
 
@@ -321,7 +322,8 @@ pub fn CodeBlockContent(props: CodeBlockContentProps, _cx: Scope<NoEvent>) -> im
         .role(AccessibilityRole::Group)
         .child(dynamic(move || {
             code.get().map(|code| {
-                text(code)
+                code_text()
+                    .text(Some(code))
                     .app_class(move || Some(cn([TEXT, block.size.code()])))
                     .into_element()
             })
@@ -365,7 +367,7 @@ fn numbered_lines(code: &str, size: CodeBlockSize, start_line: u32) -> AnyElemen
                                 .app_class(Some(SharedString::from(GUTTER))),
                         )
                         .child(
-                            text(SharedString::from(line.clone()))
+                            text(SharedString::from(expand_tabs(line, 4)))
                                 .app_class(Some(SharedString::from(size.code()))),
                         )
                         .into_element()
@@ -411,7 +413,7 @@ pub fn CodeBlockLine(props: CodeBlockLineProps, _cx: Scope<NoEvent>) -> impl Int
         .child(text(SharedString::from(marker)).app_class(Some(SharedString::from(MARKER))))
         .child(dynamic(move || {
             label.get().map(|value| {
-                text(value)
+                text(SharedString::from(expand_tabs(value.as_ref(), 4)))
                     .app_class(Some(SharedString::from(block.size.code())))
                     .into_element()
             })

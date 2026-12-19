@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 use crate::cn::cn;
 use crate::ui::foundation::motion::{Glow, motion_active};
 use crate::ui::foundation::pixel_icon::{PixelIconSize, PixelIconTone, pixel_icon};
+use crate::ui::foundation::terminal::is_terminal;
 
 const BASE: &str = "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-none \
     border border-transparent px-2 py-0.5 font-mono text-xs font-medium leading-4 whitespace-nowrap";
@@ -124,12 +125,14 @@ pub fn Badge(props: BadgeProps, _cx: Scope<NoEvent>) -> impl IntoElement {
             if !props.dot.get() {
                 return None;
             }
-            Some(
+            Some(if is_terminal() {
+                text("■").accessibility_elements_hidden(true).into_element()
+            } else {
                 view()
                     .accessibility_elements_hidden(true)
                     .app_class(Some(cn([SIGNAL_DOT, props.variant.get().dot_tone()])))
-                    .into_element(),
-            )
+                    .into_element()
+            })
         }))
         .child(dynamic(move || {
             label.get().map(|label| text(label).into_element())

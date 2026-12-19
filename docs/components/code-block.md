@@ -25,7 +25,8 @@ ui::code_block()
   code, its filename, and the buttons at its end.
 - `CodeBlockCopyButton`: a copy control that names the text it copies.
 - `CodeBlockContent`: the selectable code, numbered with `lineNumbers` and
-  `startLine`.
+  `startLine`. Unnumbered content uses `CodeText`, keeping leading spaces and
+  expanding tabs to ordinary spaces; numbered rows use the same tab expansion.
 - `CodeBlockLine`: one line for app-drawn code, with `variant` (`default`,
   `highlighted`, `added`, `removed`) and the `+`/`-` marker of a diff.
 - `CodeBlockFooter`: a row under the code, below a hairline.
@@ -38,3 +39,4 @@ named button. Non-ASCII decoration is not the only signal for line state.
 ## Open questions
 
 - Whether a language should switch the block to `nsh/base`'s read-only Editor.
+- Whether `CodeBlockContent` should expose `wrap` and `tabSize` directly.

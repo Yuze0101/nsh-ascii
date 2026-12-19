@@ -21,11 +21,12 @@ pub use alert_dialog::{
     AlertDialogTrigger, AlertDialogTriggerElement, AlertDialogTriggerProps,
 };
 pub use dialog::{
-    Dialog, DialogClose, DialogCloseElement, DialogCloseProps, DialogContent, DialogContentElement,
-    DialogContentProps, DialogDescription, DialogDescriptionElement, DialogElement, DialogEvent,
-    DialogFooter, DialogFooterElement, DialogHeader, DialogHeaderElement, DialogPartProps,
-    DialogProps, DialogTextProps, DialogTitle, DialogTitleElement, DialogTrigger,
-    DialogTriggerElement, DialogTriggerProps,
+    Dialog, DialogBody, DialogBodyElement, DialogBodyProps, DialogBodySize, DialogClose,
+    DialogCloseElement, DialogCloseProps, DialogContent, DialogContentElement, DialogContentProps,
+    DialogDescription, DialogDescriptionElement, DialogElement, DialogEvent, DialogFooter,
+    DialogFooterElement, DialogHeader, DialogHeaderElement, DialogPartProps, DialogProps,
+    DialogTextProps, DialogTitle, DialogTitleElement, DialogTrigger, DialogTriggerElement,
+    DialogTriggerProps,
 };
 pub use drawer::{
     Drawer, DrawerClose, DrawerCloseElement, DrawerCloseProps, DrawerContent, DrawerContentElement,
@@ -50,6 +51,41 @@ pub fn dialog() -> DialogElement {
 /// Dialog content.
 pub fn dialog_content() -> DialogContentElement {
     dialog::dialog_content()
+}
+
+/// The trigger that opens a [`Dialog`].
+pub fn dialog_trigger() -> DialogTriggerElement {
+    dialog::dialog_trigger()
+}
+
+/// The title and description row of a [`DialogContent`].
+pub fn dialog_header() -> DialogHeaderElement {
+    dialog::dialog_header()
+}
+
+/// The bounded, scrollable middle of a [`DialogContent`].
+pub fn dialog_body() -> DialogBodyElement {
+    dialog::dialog_body()
+}
+
+/// The action row of a [`DialogContent`].
+pub fn dialog_footer() -> DialogFooterElement {
+    dialog::dialog_footer()
+}
+
+/// The title that names a [`Dialog`].
+pub fn dialog_title() -> DialogTitleElement {
+    dialog::dialog_title()
+}
+
+/// Supporting text below a [`DialogTitle`].
+pub fn dialog_description() -> DialogDescriptionElement {
+    dialog::dialog_description()
+}
+
+/// An app-provided control that closes a [`Dialog`].
+pub fn dialog_close() -> DialogCloseElement {
+    dialog::dialog_close()
 }
 
 /// An alert-dialog root.
@@ -96,6 +132,7 @@ pub(crate) fn register(registry: &mut Registry) {
         .register::<DialogFooter>()
         .register::<DialogTitle>()
         .register::<DialogDescription>()
+        .register::<DialogBody>()
         .register::<DialogClose>()
         .register::<AlertDialog>()
         .register::<AlertDialogTrigger>()

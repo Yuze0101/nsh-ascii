@@ -1,5 +1,5 @@
 import type { JSX } from "nsh";
-import { signal, Text, View } from "nsh";
+import { signal, Text, untracked, View } from "nsh";
 import {
   Badge,
   Button,
@@ -21,6 +21,35 @@ const NEW_SOURCE = `fn build() {
     run(true);
 }
 `;
+
+const BOUNDED_PATCH = `--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,11 +1,12 @@
+ fn main() {
+-    let retries = 1;
++    let retries = 3;
+     let timeout = 30;
+     let label = "release";
+-    println!("{retries}");
++    println!("{retries} / {timeout}");
+     let ready = true;
+     if ready {
+         run();
+     }
++    log("done");
+     done();
+ }
+`;
+
+const BROKEN_PATCH = `--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,4 +1,4 @@
+ fn main() {
+-    let retries = 1;
++    let retries = 3;
+`;
+
+const diffParseError = signal("NONE");
 
 const EDITOR_SOURCE = `fn main() {
     let status = build("release");
@@ -94,15 +123,41 @@ function DemoFrame(props: { label: string; children: JSX.Element }) {
 
 function DiffDemo() {
   return (
-    <DemoFrame label="Document / diff">
-      <DiffView
-        oldValue={OLD_SOURCE}
-        newValue={NEW_SOURCE}
-        language="rust"
-        layout="split"
-        class="h-[300px]"
-      />
-    </DemoFrame>
+    <View class="w-full gap-4">
+      <DemoFrame label="Document / diff">
+        <DiffView
+          testID="diff-valid"
+          oldValue={OLD_SOURCE}
+          newValue={NEW_SOURCE}
+          language="rust"
+          layout="split"
+          class="h-[300px]"
+        />
+      </DemoFrame>
+      <DemoFrame label="Bounded viewport / maxHeight">
+        <DiffView
+          testID="diff-bounded"
+          patch={BOUNDED_PATCH}
+          language="rust"
+          layout="unified"
+          maxHeight={160}
+        />
+      </DemoFrame>
+      <DemoFrame label="Malformed patch / parse fallback">
+        <DiffView
+          testID="diff-broken"
+          patch={BROKEN_PATCH}
+          language="rust"
+          layout="unified"
+          onParseError={(event) =>
+            untracked(() => diffParseError.set(event.message))
+          }
+        />
+        <Text class="font-mono text-[11px] text-muted-foreground">
+          {`PARSE / ${diffParseError()}`}
+        </Text>
+      </DemoFrame>
+    </View>
   );
 }
 
