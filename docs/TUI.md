@@ -47,6 +47,14 @@ by the terminal painter rather than imitated.
 | `ResizablePanelGroup` | grip dots | `nsh/base` terminal divider line |
 | `PixelIcon` | 24×24 SVG | rasterized by the terminal image renderer, or its accessibility label where the terminal cannot draw it |
 | `AsciiRule` / `DitherSurface` / `PixelGrid` / `AsciiFrame` / `Cursor` / status chrome | glyph text | unchanged |
+| `AsciiRule` (`stretch`) | fills measured width | fills measured Cell width; label and gaps reserved |
+| `Textarea` / `Composer` | native multiline input | native terminal multiline input; Return submits in `Composer`, Shift+Return adds a line |
+| `CodeText` / `CodeBlock` | selectable monospace text | leading spaces preserved; tabs expanded to ordinary spaces |
+| `MessageScroller` | native scroll + follow controller | native Cell scroll; same follow state, threshold, jump control and ref |
+| `ToolCall` | card with header, command, changes and output | Cell card, ASCII status/prefixes, bounded scroll output, ASCII meter progress |
+| `DialogBody` | bounded scroll region + scrollbar gutter | bounded Cell scroll region with content padding |
+| `AlertAction` | bordered action strip | wrapping Cell action row with native buttons |
+| `Badge` (`dot`) | 2×2 LED dot | `■` glyph in the badge's text color |
 
 ## Preview
 

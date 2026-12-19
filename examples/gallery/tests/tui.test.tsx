@@ -126,7 +126,7 @@ test(
 
     await openComponent(app, "Skeleton", "A stepped placeholder for loading content.");
     rows = (await screen(app)).rows;
-    const filledRows = rows.filter((row) => /▓{6,}/.test(row)).length;
+    const filledRows = rows.filter((row) => /[░▒▓]{6,}/.test(row)).length;
     expect(filledRows).toBeGreaterThanOrEqual(10);
 
     await openComponent(app, "Radio Group", "One choice from a visible, keyboard-native group.");

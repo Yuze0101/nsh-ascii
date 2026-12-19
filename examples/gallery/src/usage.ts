@@ -1,7 +1,8 @@
 const examples: Record<string, string> = {
   AsciiRule: `import { AsciiRule } from "nsh-glyph";
 
-<AsciiRule label="Section" length={18} />`,
+<AsciiRule label="Section" stretch />
+<AsciiRule label="Fixed" length={18} />`,
   PixelGrid: `import { PixelGrid } from "nsh-glyph";
 
 <PixelGrid columns={24} rows={4} glyph="." />`,
@@ -39,7 +40,9 @@ const examples: Record<string, string> = {
   label="Run audit"
   variant="ascii"
   onPress={runAudit}
-/>`,
+/>
+
+<Button label="Connect to production workspace" truncate class="w-44" />`,
 
   Stat: `import { Stat, StatGroup } from "nsh-glyph";
 
@@ -128,11 +131,14 @@ const examples: Record<string, string> = {
   <ToggleGroupItem value="grid" icon="grid-2x2-2" label="Grid" />
   <ToggleGroupItem value="ascii" icon="terminal" label="ASCII" />
 </ToggleGroup>`,
-  Alert: `import { Alert, AlertDescription, AlertTitle } from "nsh-glyph";
+  Alert: `import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "nsh-glyph";
 
 <Alert title="Build failed" tone="danger">
   <AlertTitle title="Unable to process the build" />
   <AlertDescription description="Retry after the missing module is restored." />
+  <AlertAction accessibilityLabel="Build actions">
+    <Button label="Retry" size="sm" />
+  </AlertAction>
 </Alert>`,
   AspectRatio: `import { AspectRatio } from "nsh-glyph";
 
@@ -204,14 +210,21 @@ const examples: Record<string, string> = {
     <Button label="Create project" size="sm" />
   </EmptyContent>
 </Empty>`,
-  Item: `import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-glyph";
+  Item: `import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "nsh-glyph";
 
 <ItemGroup>
-  <Item selected>
+  <Item
+    variant="card"
+    density="compact"
+    pressable
+    selected
+    accessibilityLabel="Core runtime, selected"
+  >
     <ItemContent>
       <ItemTitle text="core runtime" />
       <ItemDescription text="native adapters" />
     </ItemContent>
+    <ItemActions><Badge label="Default" /></ItemActions>
   </Item>
 </ItemGroup>`,
   Kbd: `import { Kbd, KbdGroup } from "nsh-glyph";
@@ -320,9 +333,24 @@ const examples: Record<string, string> = {
   Switch: `import { Switch } from "nsh-glyph";
 
 <Switch label="Cursor blink" checked={blink()} onCheckedChange={(event) => blink.set(event.checked)} />`,
-  Textarea: `import { Textarea } from "nsh-glyph";
+  Textarea: `import { Composer, Textarea } from "nsh-glyph";
 
-<Textarea value={notes()} placeholder="Add implementation notes" onChange={(event) => notes.set(event.value)} />`,
+<Textarea
+  value={notes()}
+  placeholder="Add implementation notes"
+  submitBehavior="submit"
+  autoCorrect={false}
+  onChange={(event) => notes.set(event.value)}
+  onSubmit={(event) => submit(event.value)}
+/>
+
+<Composer
+  value={draft()}
+  running={running()}
+  onChange={(event) => draft.set(event.value)}
+  onSubmit={(event) => send(event.value)}
+  onStop={stop}
+/>`,
   NumberInput: `import { NumberInput } from "nsh-glyph";
 
 <NumberInput
@@ -484,11 +512,15 @@ const detailNav = createNavStack(["Message"]);
   onOpenChange={(event) => open.set(event.open)}
   items={[{ label: "Components", items: [{ value: "forms", title: "Forms" }] }]}
 />`,
-  Dialog: `import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "nsh-glyph";
+  Dialog: `import { Button, Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "nsh-glyph";
 
 <Dialog trigger={<Button label="Open dialog" />}>
   <DialogContent>
     <DialogHeader><DialogTitle text="Build settings" /></DialogHeader>
+    <DialogBody size="md" gutter accessibilityLabel="Build details">
+      Long content scrolls here.
+    </DialogBody>
+    <DialogFooter><Button label="Save" size="sm" /></DialogFooter>
   </DialogContent>
 </Dialog>`,
   AlertDialog: `import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogTitle, Button } from "nsh-glyph";
@@ -777,10 +809,19 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
     The web build is online.
   </MessageContent>
 </Message>`,
-  MessageScroller: `import { MessageScroller } from "nsh-glyph";
+  MessageScroller: `import { Text } from "nsh";
+import { MessageScroller } from "nsh-glyph";
 
-<MessageScroller accessibilityLabel="Build chat" class="h-[340px]">
-  <View>Transcript</View>
+<MessageScroller
+  accessibilityLabel="Build chat"
+  class="h-[340px]"
+  follow={following()}
+  threshold={32}
+  initialScrollAtEnd
+  onFollowChange={(event) => following.set(event.follow)}
+  renderJump={(label) => <Text class="font-mono text-xs">{label}</Text>}
+>
+  Transcript
 </MessageScroller>`,
   Direction: `import { Direction } from "nsh-glyph";
 
@@ -820,6 +861,75 @@ import { CandlestickChart, FunnelChart, HeatmapChart, RadarChart, WaterfallChart
   scrollback={1000}
   accessibilityLabel="Build terminal"
   ref={(term) => term?.write("$ nsh build\\r\\nREADY\\r\\n")}
+/>`,
+  Composer: `import { Composer } from "nsh-glyph";
+
+<Composer
+  value={draft()}
+  placeholder="Ask the agent to make a change..."
+  hint="Enter sends / Shift+Enter adds a line"
+  running={running()}
+  onChange={(event) => draft.set(event.value)}
+  onSubmit={(event) => send(event.value)}
+  onStop={stop}
+/>`,
+  CodeText: `import { CodeText } from "nsh-glyph";
+
+<CodeText
+  text={"fn main() {\\n    run();\\n}"}
+  selectable
+  maxLines={8}
+  tabSize={4}
+  accessibilityLabel="Generated code"
+/>`,
+  ToolCall: `import { ToolCall, ToolCallChanges, ToolCallCommand, ToolCallHeader, ToolCallOutput } from "nsh-glyph";
+
+<ToolCall>
+  <ToolCallHeader name="run_command" status="ok" durationMs={1200} exitCode={0} />
+  <ToolCallCommand command="cargo test --all-targets" />
+  <ToolCallChanges files={changes} maxFiles={8} />
+  <ToolCallOutput
+    output={output()}
+    path="target/test.log"
+    eof={eof()}
+    loadedBytes={loaded()}
+    totalBytes={total()}
+    onLoadMore={() => loadNextChunk()}
+    onOpenFile={() => openFile("target/test.log")}
+  />
+</ToolCall>`,
+  DialogBody: `import { DialogBody } from "nsh-glyph";
+
+<DialogBody size="md" gutter accessibilityLabel="Scrollable details">
+  Long dialog content
+</DialogBody>`,
+  AlertAction: `import { AlertAction, Button } from "nsh-glyph";
+
+<AlertAction accessibilityLabel="Credential actions">
+  <Button label="Connect" size="sm" />
+</AlertAction>`,
+  ToolCallHeader: `import { ToolCallHeader } from "nsh-glyph";
+
+<ToolCallHeader name="run_command" status="ok" durationMs={1200} exitCode={0} />`,
+  ToolCallCommand: `import { ToolCallCommand } from "nsh-glyph";
+
+<ToolCallCommand command="cargo test --all-targets" />`,
+  ToolCallChanges: `import { ToolCallChanges } from "nsh-glyph";
+
+<ToolCallChanges files={changes} maxFiles={8} />`,
+  ToolCallFile: `import { ToolCallFile } from "nsh-glyph";
+
+<ToolCallFile file={{ path: "src/lib.rs", status: "modified", added: 12, removed: 3 }} />`,
+  ToolCallOutput: `import { ToolCallOutput } from "nsh-glyph";
+
+<ToolCallOutput
+  output={output()}
+  path="target/test.log"
+  eof={eof()}
+  loadedBytes={loaded()}
+  totalBytes={total()}
+  onLoadMore={() => loadNextChunk()}
+  onOpenFile={() => openFile("target/test.log")}
 />`,
 };
 

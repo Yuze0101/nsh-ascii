@@ -24,8 +24,9 @@ pub use nsh_base::plot::Curve;
 pub use nsh_base::{SelectItem, SliderValue};
 pub use ui::actions::*;
 pub use ui::alert::{
-    Alert, AlertDescription, AlertDescriptionProps, AlertElement, AlertProps, AlertTitle,
-    AlertTitleProps, AlertTone,
+    Alert, AlertAction, AlertActionElement, AlertActionProps, AlertDescription,
+    AlertDescriptionElement, AlertDescriptionProps, AlertElement, AlertProps, AlertTitle,
+    AlertTitleElement, AlertTitleProps, AlertTone,
 };
 pub use ui::badge::{Badge, BadgeElement, BadgeProps, BadgeVariant};
 pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonSize, ButtonVariant};
@@ -88,6 +89,21 @@ pub fn ascii_frame(title: impl Into<SharedString>) -> AsciiFrameElement {
 /// An alert with a title.
 pub fn alert(title: impl Into<SharedString>) -> AlertElement {
     ui::alert::alert().title(Some(title.into()))
+}
+
+/// The title row inside an [`Alert`].
+pub fn alert_title() -> AlertTitleElement {
+    ui::alert::alert_title()
+}
+
+/// Supporting text inside an [`Alert`].
+pub fn alert_description() -> AlertDescriptionElement {
+    ui::alert::alert_description()
+}
+
+/// The structured action area at the bottom of an [`Alert`].
+pub fn alert_action() -> AlertActionElement {
+    ui::alert::alert_action()
 }
 
 /// A key cap.
@@ -155,6 +171,12 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::chat::core::trace::TraceCollapsible>();
     registry.register::<crate::ui::chat::core::trace::TraceCollapsibleTrigger>();
     registry.register::<crate::ui::chat::core::trace::TraceCollapsibleContent>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCall>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCallHeader>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCallCommand>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCallChanges>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCallFile>();
+    registry.register::<crate::ui::chat::core::tool_call::ToolCallOutput>();
     registry.register::<crate::ui::chat::thread::bubble::Bubble>();
     registry.register::<crate::ui::chat::thread::bubble::BubbleContent>();
     registry.register::<crate::ui::chat::thread::bubble::BubbleGroup>();
@@ -264,6 +286,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::document::code_block::CodeBlockContent>();
     registry.register::<crate::ui::document::code_block::CodeBlockLine>();
     registry.register::<crate::ui::document::code_block::CodeBlockFooter>();
+    registry.register::<crate::ui::document::code_text::CodeText>();
     registry.register::<crate::ui::document::diff_view::native::DiffView>();
     registry.register::<crate::ui::document::editor::native::Editor>();
     registry.register::<crate::ui::document::rich_editor::native::RichEditor>();
@@ -275,6 +298,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::forms_ext::color_picker::native::ColorField>();
     registry.register::<crate::ui::forms_ext::color_picker::native::ColorSwatch>();
     registry.register::<crate::ui::forms_ext::color_picker::native::ColorEyeDropper>();
+    registry.register::<crate::ui::forms_ext::composer::Composer>();
     registry.register::<crate::ui::forms_ext::field::Field>();
     registry.register::<crate::ui::forms_ext::field::FieldSet>();
     registry.register::<crate::ui::forms_ext::field::FieldLegend>();
@@ -307,6 +331,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::alert::Alert>();
     registry.register::<crate::ui::alert::AlertTitle>();
     registry.register::<crate::ui::alert::AlertDescription>();
+    registry.register::<crate::ui::alert::AlertAction>();
     registry.register::<crate::ui::frame::AsciiFrame>();
     registry.register::<crate::ui::foundation::ascii_rule::AsciiRule>();
     registry.register::<crate::ui::foundation::cursor::Cursor>();
@@ -442,6 +467,7 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::overlays::modal::DialogContent>();
     registry.register::<crate::ui::overlays::modal::DialogHeader>();
     registry.register::<crate::ui::overlays::modal::DialogFooter>();
+    registry.register::<crate::ui::overlays::modal::DialogBody>();
     registry.register::<crate::ui::overlays::modal::DialogTitle>();
     registry.register::<crate::ui::overlays::modal::DialogDescription>();
     registry.register::<crate::ui::overlays::modal::DialogClose>();
@@ -504,4 +530,43 @@ fn native(registry: &mut Registry) {
     registry.register::<crate::ui::workspace::terminal::Terminal>();
     registry.module::<crate::theme::Theme>();
     registry.assets(assets!());
+}
+
+#[cfg(test)]
+mod tests {
+    #[allow(dead_code)]
+    fn crate_root_exports_component_constructors() {
+        let _ = crate::textarea();
+        let _ = crate::composer();
+        let _ = crate::message_scroller();
+        let _ = crate::tool_call();
+        let _ = crate::tool_call_header();
+        let _ = crate::tool_call_command();
+        let _ = crate::tool_call_changes();
+        let _ = crate::tool_call_file();
+        let _ = crate::tool_call_output();
+        let _ = crate::code_text();
+        let _ = crate::code_block();
+        let _ = crate::code_block_header();
+        let _ = crate::code_block_title();
+        let _ = crate::code_block_content();
+        let _ = crate::item();
+        let _ = crate::item_content();
+        let _ = crate::item_title();
+        let _ = crate::item_description();
+        let _ = crate::item_actions();
+        let _ = crate::dialog();
+        let _ = crate::dialog_content();
+        let _ = crate::dialog_header();
+        let _ = crate::dialog_title();
+        let _ = crate::dialog_description();
+        let _ = crate::dialog_body();
+        let _ = crate::dialog_footer();
+        let _ = crate::dialog_close();
+        let _ = crate::ascii_rule();
+        let _ = crate::alert("Credential required");
+        let _ = crate::alert_title();
+        let _ = crate::alert_description();
+        let _ = crate::alert_action();
+    }
 }

@@ -1,6 +1,7 @@
 //! Document editors, diffs and rich text on `nsh/base`.
 
 pub mod code_block;
+pub mod code_text;
 pub mod diff_view;
 pub mod editor;
 pub mod rich_editor;
@@ -15,10 +16,56 @@ pub use code_block::{
     CodeBlockTitle, CodeBlockTitleElement, CodeBlockTitleProps, CodeBlockVariant, CodeBlockView,
     CodeBlockViewElement,
 };
+pub use code_text::{CodeText, CodeTextElement, CodeTextProps};
 pub use diff_view::*;
 pub use editor::*;
 pub use rich_editor::*;
 pub use text_view::*;
+
+/// An unlabelled code block surface.
+pub fn code_block() -> CodeBlockViewElement {
+    code_block::code_block_view()
+}
+
+/// The header row of a [`CodeBlockView`].
+pub fn code_block_header() -> CodeBlockHeaderElement {
+    code_block::code_block_header()
+}
+
+/// A title in a [`CodeBlockHeader`].
+pub fn code_block_title() -> CodeBlockTitleElement {
+    code_block::code_block_title()
+}
+
+/// The actions in a [`CodeBlockHeader`].
+pub fn code_block_actions() -> CodeBlockActionsElement {
+    code_block::code_block_actions()
+}
+
+/// The copy action of a [`CodeBlockView`].
+pub fn code_block_copy_button() -> CodeBlockCopyButtonElement {
+    code_block::code_block_copy_button()
+}
+
+/// The code area of a [`CodeBlockView`].
+pub fn code_block_content() -> CodeBlockContentElement {
+    code_block::code_block_content()
+}
+
+/// One app-drawn line of a [`CodeBlockView`].
+pub fn code_block_line() -> CodeBlockLineElement {
+    code_block::code_block_line()
+}
+
+/// The footer row of a [`CodeBlockView`].
+pub fn code_block_footer() -> CodeBlockFooterElement {
+    code_block::code_block_footer()
+}
+
+/// Selectable code or output text that preserves leading whitespace.
+pub fn code_text() -> CodeTextElement {
+    code_text::code_text()
+}
 
 #[cfg(test)]
 use nsh_core::element::Registry;
@@ -30,6 +77,7 @@ use nsh_core::element::Registry;
 )]
 pub(crate) fn register(registry: &mut Registry) {
     code_block::register(registry);
+    code_text::register(registry);
     diff_view::register(registry);
     editor::register(registry);
     rich_editor::register(registry);
@@ -85,6 +133,7 @@ mod tests {
                 "CodeBlockLine",
                 "CodeBlockTitle",
                 "CodeBlockView",
+                "CodeText",
                 "DiffView",
                 "Editor",
                 "RichEditor",

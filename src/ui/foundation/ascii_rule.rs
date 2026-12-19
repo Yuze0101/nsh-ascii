@@ -40,6 +40,10 @@ pub struct AsciiRuleProps {
     /// Number of repeated glyphs on each side.
     #[prop(default = 12)]
     pub length: Prop<u32>,
+    /// Fills the container's width instead of using `length` (horizontal
+    /// rules).
+    #[prop(default)]
+    pub stretch: Prop<bool>,
     /// Hides the rule from assistive technology.
     #[prop(default = true)]
     pub decorative: Prop<bool>,
@@ -49,16 +53,40 @@ pub struct AsciiRuleProps {
 #[component]
 pub fn AsciiRule(props: AsciiRuleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let label = props.label;
+    let measured = signal(0.0_f32);
     let horizontal = move || props.orientation.get() == AsciiRuleOrientation::Horizontal;
     view()
         .accessibility_elements_hidden(move || props.decorative.get())
         .app_class(move || Some(SharedString::from(props.orientation.get().classes())))
+        .on_layout(move |bounds: &Bounds<Points>| {
+            let width = bounds.size.width.0;
+            if measured.get_untracked() != width {
+                untracked(|| measured.set(width));
+            }
+        })
         .child(dynamic(move || {
             if !horizontal() {
                 return None;
             }
             let glyph = props.glyph.get().unwrap_or_else(|| SharedString::from("─"));
-            let line = glyph.repeat(props.length.get().clamp(1, 60) as usize);
+            let count = if props.stretch.get() && measured.get() > 0.0 {
+                let width = measured.get();
+                let glyph_width = text_metrics("12px monospace", &glyph).width.0.max(1.0);
+                let label_width = label
+                    .get()
+                    .map(|value| {
+                        text_metrics("11px monospace", &format!("[ {value} ]"))
+                            .width
+                            .0
+                    })
+                    .unwrap_or(0.0);
+                let gaps = if label.get().is_some() { 16.0 } else { 8.0 };
+                let each = ((width - label_width - gaps) / 2.0).max(0.0);
+                ((each / glyph_width).floor() as u32).clamp(1, 4096)
+            } else {
+                props.length.get().clamp(1, 60)
+            };
+            let line = glyph.repeat(count as usize);
             Some(
                 view()
                     .flex_row()

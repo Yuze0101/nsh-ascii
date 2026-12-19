@@ -32,10 +32,11 @@ pub use empty::{
     EmptyTitleElement, EmptyTitleProps,
 };
 pub use item::{
-    Item, ItemActions, ItemActionsElement, ItemContent, ItemContentElement, ItemDescription,
-    ItemDescriptionElement, ItemElement, ItemFooter, ItemFooterElement, ItemGroup,
-    ItemGroupElement, ItemHeader, ItemHeaderElement, ItemMedia, ItemMediaElement, ItemPartProps,
-    ItemProps, ItemSeparator, ItemSeparatorElement, ItemTextProps, ItemTitle, ItemTitleElement,
+    Item, ItemActions, ItemActionsElement, ItemContent, ItemContentElement, ItemDensity,
+    ItemDescription, ItemDescriptionElement, ItemElement, ItemEvent, ItemFooter, ItemFooterElement,
+    ItemGroup, ItemGroupElement, ItemHeader, ItemHeaderElement, ItemMedia, ItemMediaElement,
+    ItemPartProps, ItemProps, ItemSeparator, ItemSeparatorElement, ItemTextProps, ItemTitle,
+    ItemTitleElement, ItemVariant,
 };
 pub use label::{Label, LabelElement, LabelProps};
 pub use pagination::{
@@ -79,6 +80,46 @@ pub fn item_group() -> ItemGroupElement {
 /// One structured item row.
 pub fn item() -> ItemElement {
     item::item()
+}
+
+/// The leading media slot of an [`Item`].
+pub fn item_media() -> ItemMediaElement {
+    item::item_media()
+}
+
+/// The text content block of an [`Item`].
+pub fn item_content() -> ItemContentElement {
+    item::item_content()
+}
+
+/// The primary text of an [`Item`].
+pub fn item_title() -> ItemTitleElement {
+    item::item_title()
+}
+
+/// The secondary text of an [`Item`].
+pub fn item_description() -> ItemDescriptionElement {
+    item::item_description()
+}
+
+/// The trailing actions of an [`Item`].
+pub fn item_actions() -> ItemActionsElement {
+    item::item_actions()
+}
+
+/// The small heading above an [`Item`].
+pub fn item_header() -> ItemHeaderElement {
+    item::item_header()
+}
+
+/// The supporting row under an [`Item`].
+pub fn item_footer() -> ItemFooterElement {
+    item::item_footer()
+}
+
+/// A divider between [`Item`] rows.
+pub fn item_separator() -> ItemSeparatorElement {
+    item::item_separator()
 }
 
 /// A standalone label.

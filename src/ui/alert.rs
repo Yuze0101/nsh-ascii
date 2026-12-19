@@ -10,6 +10,7 @@ const BASE: &str =
     "flex flex-col gap-1.5 rounded-none border border-border border-l-2 bg-card p-3.5 font-mono";
 const TITLE_BASE: &str = "flex flex-row items-center gap-2 text-xs font-semibold";
 const DESCRIPTION: &str = "flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground";
+const ACTIONS: &str = "flex flex-row flex-wrap items-center gap-2 border-t border-border pt-2";
 
 /// The semantic tone of an [`Alert`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PropEnum)]
@@ -99,6 +100,15 @@ pub struct AlertDescriptionProps {
     pub children: Prop<Children>,
 }
 
+/// Props for [`AlertAction`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertActionProps {
+    /// Spoken name for the action area.
+    pub accessibility_label: Prop<Option<SharedString>>,
+    /// Buttons or other controls that resolve the alert.
+    pub children: Prop<Children>,
+}
+
 /// A hard-edged alert with an ASCII state prefix.
 #[component]
 pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
@@ -164,6 +174,16 @@ pub fn AlertDescription(props: AlertDescriptionProps, _cx: Scope<NoEvent>) -> im
         .child(props.children)
 }
 
+/// The structured action area at the bottom of an [`Alert`].
+#[component]
+pub fn AlertAction(props: AlertActionProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Group)
+        .optional_label(props.accessibility_label)
+        .app_class(Some(SharedString::from(ACTIONS)))
+        .child(props.children)
+}
+
 impl AlertElement {
     /// `.tone(AlertTone::Success)`.
     pub fn success(self) -> Self {
@@ -190,6 +210,7 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<Alert>();
     registry.register::<AlertTitle>();
     registry.register::<AlertDescription>();
+    registry.register::<AlertAction>();
 }
 
 #[cfg(test)]
@@ -208,7 +229,7 @@ mod tests {
         .flat_map(|tone| {
             let (border, color, _, _) = tone.classes();
             let all = format!(
-                "{BASE} {border} {TITLE_BASE} {DESCRIPTION} {color} {} {} {}",
+                "{BASE} {border} {TITLE_BASE} {DESCRIPTION} {ACTIONS} {color} {} {} {}",
                 super::rung_border(crate::ui::foundation::motion::Rung::Hot),
                 super::rung_border(crate::ui::foundation::motion::Rung::Lit),
                 super::rung_border(crate::ui::foundation::motion::Rung::Cool),

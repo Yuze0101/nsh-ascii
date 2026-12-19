@@ -49,7 +49,7 @@ pub enum InputAutoFill {
 }
 
 impl InputAutoFill {
-    fn native(self) -> nsh_core::AutoFill {
+    pub(crate) fn native(self) -> nsh_core::AutoFill {
         match self {
             InputAutoFill::Default => nsh_core::AutoFill::Default,
             InputAutoFill::Off => nsh_core::AutoFill::Off,

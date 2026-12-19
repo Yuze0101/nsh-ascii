@@ -1,6 +1,7 @@
 //! Additional form controls.
 
 pub mod color_picker;
+pub mod composer;
 pub mod field;
 pub mod input_group;
 pub mod input_otp;
@@ -21,6 +22,7 @@ pub use color_picker::{
     ColorPickerEvent, ColorPickerProps, ColorSliderElement, ColorSliderProps, ColorSwatchElement,
     ColorSwatchEvent, ColorSwatchProps,
 };
+pub use composer::{Composer, ComposerElement, ComposerEvent, ComposerProps};
 pub use field::{
     Field, FieldContent, FieldContentElement, FieldDescription, FieldDescriptionElement,
     FieldElement, FieldError, FieldErrorElement, FieldGroup, FieldGroupElement, FieldGroupProps,
@@ -77,6 +79,11 @@ pub fn toggle(label: impl Into<SharedString>) -> ToggleElement {
 /// An empty multiline text field.
 pub fn textarea() -> TextareaElement {
     textarea::textarea()
+}
+
+/// An empty prompt composer.
+pub fn composer() -> ComposerElement {
+    composer::composer()
 }
 
 /// A select with the given options.
@@ -146,6 +153,7 @@ pub fn time_field(default_value: TimeOfDay) -> TimeFieldElement {
 )]
 pub(crate) fn register(registry: &mut Registry) {
     color_picker::register(registry);
+    composer::register(registry);
     field::register(registry);
     input_group::register(registry);
     input_otp::register(registry);

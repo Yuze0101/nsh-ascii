@@ -33,6 +33,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "stretch",
+      "type": "boolean",
+      "doc": "Fills the container's width instead of using `length` (horizontal rules).",
+      "event": false
+    },
+    {
       "name": "decorative",
       "type": "boolean",
       "doc": "Hides the rule from assistive technology.",
@@ -305,6 +311,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "truncate",
+      "type": "boolean",
+      "doc": "Truncates the label when the button is narrower than its text, keeping the size's padding.",
+      "event": false
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "doc": "Additional content after the label.",
@@ -489,7 +501,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "Placeholder shown while a drop zone is empty. Defaults to `DROP HERE`.",
+      "doc": "Placeholder shown while a drop zone is empty. Defaults to `Drop here`.",
       "event": false
     },
     {
@@ -566,6 +578,20 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "doc": "The body.",
+      "event": false
+    }
+  ],
+  "AlertAction": [
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the action area.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Buttons or other controls that resolve the alert.",
       "event": false
     }
   ],
@@ -709,6 +735,24 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Item": [
     {
+      "name": "variant",
+      "type": "ItemVariant",
+      "doc": "Row or standalone card.",
+      "event": false
+    },
+    {
+      "name": "density",
+      "type": "ItemDensity",
+      "doc": "Standard or compact insets.",
+      "event": false
+    },
+    {
+      "name": "pressable",
+      "type": "boolean",
+      "doc": "Makes the item a keyboard-operable button that emits `onPress`.",
+      "event": false
+    },
+    {
       "name": "selected",
       "type": "boolean",
       "doc": "Draws the selected row state.",
@@ -721,10 +765,22 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name when the item is pressable and its content is not enough.",
+      "event": false
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "doc": "The row's media, content and actions.",
       "event": false
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "doc": "The pressable item was activated by pointer or keyboard.",
+      "event": true
     }
   ],
   "Kbd": [
@@ -1587,15 +1643,215 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "maxLength",
+      "type": "number | null",
+      "doc": "The maximum number of characters.",
+      "event": false
+    },
+    {
+      "name": "autoFill",
+      "type": "InputAutoFill",
+      "doc": "What the value is for autofill and system suggestions.",
+      "event": false
+    },
+    {
+      "name": "autoCapitalize",
+      "type": "AutoCapitalize",
+      "doc": "Automatic capitalization.",
+      "event": false
+    },
+    {
+      "name": "autoCorrect",
+      "type": "boolean",
+      "doc": "Enables spelling and system text corrections.",
+      "event": false
+    },
+    {
+      "name": "keyboardType",
+      "type": "KeyboardType",
+      "doc": "The software keyboard layout.",
+      "event": false
+    },
+    {
+      "name": "returnKeyType",
+      "type": "ReturnKeyType",
+      "doc": "The return key's label.",
+      "event": false
+    },
+    {
+      "name": "submitBehavior",
+      "type": "SubmitBehavior",
+      "doc": "What Return does: adds a line by default, or submits.",
+      "event": false
+    },
+    {
+      "name": "pasteBehavior",
+      "type": "PasteBehavior",
+      "doc": "Whether a paste inserts its text or only reports it.",
+      "event": false
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "doc": "Focuses the field when it appears.",
+      "event": false
+    },
+    {
+      "name": "selectTextOnFocus",
+      "type": "boolean",
+      "doc": "Selects all text when the field takes focus.",
+      "event": false
+    },
+    {
+      "name": "caret",
+      "type": "boolean",
+      "doc": "Draws the caret.",
+      "event": false
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label when no visible label is associated.",
       "event": false
     },
     {
+      "name": "accessibilityHint",
+      "type": "string | null",
+      "doc": "What editing the field does, for screen readers.",
+      "event": false
+    },
+    {
       "name": "onChange",
       "type": "(event: { value: string }) => void",
       "doc": "The text changed.",
+      "event": true
+    },
+    {
+      "name": "onSubmit",
+      "type": "(event: { value: string }) => void",
+      "doc": "Return was pressed with `submitBehavior=\"submit\"`.",
+      "event": true
+    },
+    {
+      "name": "onSelectionChange",
+      "type": "(event: { start: number; end: number }) => void",
+      "doc": "The selection or caret moved, in UTF-16 code units.",
+      "event": true
+    },
+    {
+      "name": "onPaste",
+      "type": "(event: { text: string }) => void",
+      "doc": "Text was pasted.",
+      "event": true
+    },
+    {
+      "name": "onKeyPress",
+      "type": "(event: { key: string }) => void",
+      "doc": "A key was pressed.",
+      "event": true
+    },
+    {
+      "name": "onFocus",
+      "type": "() => void",
+      "doc": "The field took keyboard focus.",
+      "event": true
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "doc": "The field lost keyboard focus.",
+      "event": true
+    }
+  ],
+  "Composer": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "doc": "Controlled text.",
+      "event": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "doc": "Initial text when uncontrolled.",
+      "event": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | null",
+      "doc": "Shown while empty.",
+      "event": false
+    },
+    {
+      "name": "prompt",
+      "type": "string | null",
+      "doc": "Prompt before the field; `>` by default.",
+      "event": false
+    },
+    {
+      "name": "submitLabel",
+      "type": "string | null",
+      "doc": "Label of the submit button; `Send` by default.",
+      "event": false
+    },
+    {
+      "name": "stopLabel",
+      "type": "string | null",
+      "doc": "Label of the running-state stop button; `Stop` by default.",
+      "event": false
+    },
+    {
+      "name": "hint",
+      "type": "string | null",
+      "doc": "Persistent hint below the field.",
+      "event": false
+    },
+    {
+      "name": "error",
+      "type": "string | null",
+      "doc": "A validation or send error below the field.",
+      "event": false
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "doc": "An action is running: the toolbar offers Stop instead of Send.",
+      "event": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "doc": "Blocks editing and both actions.",
+      "event": false
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "doc": "The current value fails the app's checks.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name of the field.",
+      "event": false
+    },
+    {
+      "name": "onChange",
+      "type": "(event: { value: string }) => void",
+      "doc": "The text changed.",
+      "event": true
+    },
+    {
+      "name": "onSubmit",
+      "type": "(event: { value: string }) => void",
+      "doc": "The user submitted the current text.",
+      "event": true
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "doc": "The user pressed Stop while `running`.",
       "event": true
     }
   ],
@@ -2456,6 +2712,32 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": true
     }
   ],
+  "DialogBody": [
+    {
+      "name": "size",
+      "type": "DialogBodySize",
+      "doc": "The tallest the body grows before scrolling.",
+      "event": false
+    },
+    {
+      "name": "gutter",
+      "type": "boolean",
+      "doc": "Reserves trailing padding for a scrollbar.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the scrollable region.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Scrollable content between the header and footer.",
+      "event": false
+    }
+  ],
   "AlertDialog": [
     {
       "name": "open",
@@ -2610,7 +2892,7 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "onClose",
       "type": "() => void",
-      "doc": "The popup left after its exit transition.",
+      "doc": "The popup left after closing.",
       "event": true
     },
     {
@@ -4548,6 +4830,44 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     }
   ],
   "CodeBlock": [],
+  "CodeText": [
+    {
+      "name": "text",
+      "type": "string | null",
+      "doc": "The code or output text.",
+      "event": false
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "doc": "Whether the text can be selected and copied.",
+      "event": false
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "doc": "Whether long lines wrap; off keeps one line per row.",
+      "event": false
+    },
+    {
+      "name": "maxLines",
+      "type": "number",
+      "doc": "Maximum visible lines; 0 shows every line.",
+      "event": false
+    },
+    {
+      "name": "tabSize",
+      "type": "number",
+      "doc": "Columns between tab stops.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken label for the text region.",
+      "event": false
+    }
+  ],
   "Editor": [
     {
       "name": "value",
@@ -5578,9 +5898,15 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "event": false
     },
     {
+      "name": "cursorBlink",
+      "type": "boolean",
+      "doc": "Blink the focused cursor unless the user prefers reduced motion.",
+      "event": false
+    },
+    {
       "name": "cursorClass",
       "type": "string | null",
-      "doc": "The Tailwind classes of the cursor, a box one cell wide over the cell it is at (its color, shape: `bg-foreground/60`, `w-0.5`).",
+      "doc": "Tailwind classes over the one-cell cursor (a foreground block while focused, an outline otherwise). Read-only views have no cursor.",
       "event": false
     },
     {
@@ -5593,6 +5919,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "sendComposing",
       "type": "boolean",
       "doc": "Send what an input method composes as it changes, not only what it commits (default false): each letter of a word a phone's keyboard is still composing reaches the program as it is typed (another screen on the same session shows it), and a change to letters sent already (autocorrect, a suggestion, a cancel) sends backspaces and the new text. The composition is then not drawn at the cursor: the program echoes it. For keyboards that compose words; an input method that composes characters from letters (pinyin, kana) would send those letters and erase them.",
+      "event": false
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "doc": "Show output without taking keyboard focus or reporting user input.",
+      "event": false
+    },
+    {
+      "name": "palette",
+      "type": "TerminalPalette | null",
+      "doc": "Default text, background and ANSI colors.",
       "event": false
     },
     {
@@ -5750,6 +6088,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "MessageScroller": [
     {
+      "name": "ref",
+      "type": "MessageScrollerRef | ((ref: MessageScrollerRef) => void)",
+      "doc": "",
+      "event": false
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken label for the transcript.",
@@ -5758,7 +6102,37 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "showScrollToBottom",
       "type": "boolean",
-      "doc": "Shows the jump-to-bottom action when the transcript is not at the end.",
+      "doc": "Shows the jump-to-end control when the transcript is not following.",
+      "event": false
+    },
+    {
+      "name": "follow",
+      "type": "boolean | null",
+      "doc": "Controlled following state; omitted, the scroller owns it.",
+      "event": false
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "doc": "How close to the end, in points, resumes following.",
+      "event": false
+    },
+    {
+      "name": "initialScrollAtEnd",
+      "type": "boolean",
+      "doc": "Scrolls to the end once the transcript first lays out.",
+      "event": false
+    },
+    {
+      "name": "scrollToBottomLabel",
+      "type": "string | null",
+      "doc": "Visible and spoken label of the default jump control.",
+      "event": false
+    },
+    {
+      "name": "renderJump",
+      "type": "(value: string) => JSX.Element",
+      "doc": "Custom content for the jump control, rendered inside the named button.",
       "event": false
     },
     {
@@ -5766,6 +6140,270 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "type": "JSX.Element",
       "doc": "Message rows.",
       "event": false
+    },
+    {
+      "name": "onFollowChange",
+      "type": "(event: { follow: boolean }) => void",
+      "doc": "Following started or paused.",
+      "event": true
+    }
+  ],
+  "ToolCall": [
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the whole call.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Header, command, changes and output.",
+      "event": false
+    }
+  ],
+  "ToolCallHeader": [
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The tool's name.",
+      "event": false
+    },
+    {
+      "name": "status",
+      "type": "ToolCallStatus",
+      "doc": "The execution state.",
+      "event": false
+    },
+    {
+      "name": "durationMs",
+      "type": "number | null",
+      "doc": "Elapsed time in milliseconds.",
+      "event": false
+    },
+    {
+      "name": "exitCode",
+      "type": "number | null",
+      "doc": "Process exit code when the tool ran one.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name overriding the composed header summary.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Additional trailing content.",
+      "event": false
+    }
+  ],
+  "ToolCallCommand": [
+    {
+      "name": "command",
+      "type": "string | null",
+      "doc": "The command that ran.",
+      "event": false
+    },
+    {
+      "name": "prompt",
+      "type": "string | null",
+      "doc": "Prompt before the command; `$` by default.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the command region.",
+      "event": false
+    }
+  ],
+  "ToolCallChanges": [
+    {
+      "name": "files",
+      "type": "(ToolCallFileChange)[]",
+      "doc": "Changed files.",
+      "event": false
+    },
+    {
+      "name": "maxFiles",
+      "type": "number",
+      "doc": "Files shown before the list is expanded; 0 shows all.",
+      "event": false
+    },
+    {
+      "name": "expanded",
+      "type": "boolean | null",
+      "doc": "Controlled expanded list state.",
+      "event": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "boolean",
+      "doc": "Expanded initially when uncontrolled.",
+      "event": false
+    },
+    {
+      "name": "showAllLabel",
+      "type": "string | null",
+      "doc": "Label of the show-all action.",
+      "event": false
+    },
+    {
+      "name": "showFewerLabel",
+      "type": "string | null",
+      "doc": "Label of the show-fewer action.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the change list.",
+      "event": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "doc": "Extra rows or footer content.",
+      "event": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(event: { open: boolean }) => void",
+      "doc": "The list expanded or collapsed.",
+      "event": true
+    }
+  ],
+  "ToolCallFile": [
+    {
+      "name": "file",
+      "type": "ToolCallFileChange",
+      "doc": "The file change.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name overriding the composed row label.",
+      "event": false
+    }
+  ],
+  "ToolCallOutput": [
+    {
+      "name": "output",
+      "type": "string | null",
+      "doc": "Loaded output text.",
+      "event": false
+    },
+    {
+      "name": "path",
+      "type": "string | null",
+      "doc": "The file the output belongs to, enabling the open-file action.",
+      "event": false
+    },
+    {
+      "name": "expanded",
+      "type": "boolean | null",
+      "doc": "Controlled expanded state.",
+      "event": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "boolean",
+      "doc": "Expanded initially when uncontrolled.",
+      "event": false
+    },
+    {
+      "name": "previewLines",
+      "type": "number",
+      "doc": "Preview line bound.",
+      "event": false
+    },
+    {
+      "name": "previewChars",
+      "type": "number",
+      "doc": "Preview character bound.",
+      "event": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "doc": "A chunk is loading.",
+      "event": false
+    },
+    {
+      "name": "eof",
+      "type": "boolean",
+      "doc": "Every chunk has loaded; false offers the load-more action.",
+      "event": false
+    },
+    {
+      "name": "loadedBytes",
+      "type": "number | null",
+      "doc": "Bytes already loaded.",
+      "event": false
+    },
+    {
+      "name": "totalBytes",
+      "type": "number | null",
+      "doc": "Total bytes when known.",
+      "event": false
+    },
+    {
+      "name": "error",
+      "type": "string | null",
+      "doc": "A load error.",
+      "event": false
+    },
+    {
+      "name": "openFileLabel",
+      "type": "string | null",
+      "doc": "Label of the open-file action.",
+      "event": false
+    },
+    {
+      "name": "loadMoreLabel",
+      "type": "string | null",
+      "doc": "Label of the load-more action.",
+      "event": false
+    },
+    {
+      "name": "expandLabel",
+      "type": "string | null",
+      "doc": "Label of the expand action.",
+      "event": false
+    },
+    {
+      "name": "collapseLabel",
+      "type": "string | null",
+      "doc": "Label of the collapse action.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken name for the output region.",
+      "event": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(event: { open: boolean }) => void",
+      "doc": "The output expanded or collapsed.",
+      "event": true
+    },
+    {
+      "name": "onLoadMore",
+      "type": "() => void",
+      "doc": "The user asked for the next loaded chunk.",
+      "event": true
+    },
+    {
+      "name": "onOpenFile",
+      "type": "() => void",
+      "doc": "The user asked to open the output's file.",
+      "event": true
     }
   ],
   "Direction": [

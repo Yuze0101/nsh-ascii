@@ -1,0 +1,167 @@
+import { expect, open, test } from "nsh/test";
+
+async function openComponent(
+  app: Awaited<ReturnType<typeof open>>,
+  query: string,
+  heading: string,
+) {
+  await app.keyboard.press("mod+k");
+  await app.type("Search components or docs...", query);
+  await app.keyboard.press("enter");
+  await app.waitFor("id:component-preview");
+  await app.waitFor(heading);
+}
+
+interface TuiCell {
+  symbol: string;
+}
+
+interface TuiPicture {
+  rows: TuiCell[][];
+}
+
+async function tuiRows(app: Awaited<ReturnType<typeof open>>) {
+  const bytes = await app.screenshot();
+  const picture = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(bytes)),
+  ) as TuiPicture;
+  return picture.rows.map((row) => row.map((cell) => cell.symbol).join(""));
+}
+
+test("composer submits on Return, inserts shift-newline and stops running work", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "composer", "Prompt composer");
+
+  await app.clear("Agent prompt");
+  await app.type("Agent prompt", "Fix failing tests");
+  await app.keyboard.press("shift+enter");
+  await app.type("Agent prompt", "and explain");
+  expect(app.value("Agent prompt")).toContain("\n");
+
+  await app.keyboard.press("enter");
+  await app.waitFor("SUBMITTED / 29 chars");
+  await app.press("Stop");
+  await app.waitFor("STOPPED / draft kept");
+}, 60000);
+
+test("message scroller pauses on upward scroll and resumes with the jump control", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "message scroller", "Build chat");
+
+  expect(app.shows("FOLLOW / ON")).toBe(true);
+  await app.scroll("Build chat", -260);
+  await app.waitFor("FOLLOW / PAUSED");
+  expect(app.shows("Return to latest")).toBe(true);
+  await app.press("Return to latest");
+  await app.waitFor("FOLLOW / ON");
+
+  await app.scroll("Build chat", -260);
+  await app.waitFor("FOLLOW / PAUSED");
+  await app.press("Jump via ref");
+  await app.waitFor("FOLLOW / ON");
+}, 60000);
+
+test("tool call loads more output, expands it and opens the file", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "tool call", "Running command");
+
+  expect(app.shows("1.2s")).toBe(true);
+  expect(app.texts().some((value) => value.includes("RUNNING"))).toBe(true);
+  await app.press("Load more output");
+  await app.waitFor("4.0 KB / 4.0 KB");
+  await app.press("Show full output");
+  await app.waitFor("Collapse output");
+  expect(app.texts().some((value) => value.includes("PASS  examples::gallery"))).toBe(true);
+  await app.press("Open output file");
+  await app.waitFor("OPENED / target/test-output.log");
+
+  await app.press("Show all 10 files");
+  await app.waitFor("Show fewer files");
+}, 60000);
+
+test("selectable item cards, Truncate buttons and scrollable dialog bodies stay usable", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+
+  await openComponent(app, "item", "Selectable cards");
+  await app.press("Remote sandbox connection");
+  await app.waitFor("SELECTED / remote");
+
+  await openComponent(app, "button", "Truncating labels");
+  const truncated = app.layout("text:Connect to production workspace");
+  if (truncated) {
+    expect(truncated.width).toBeLessThanOrEqual(200);
+  }
+
+  await openComponent(app, "dialog", "Scrollable body");
+  await app.press("Open long dialog");
+  await app.waitFor("Runner configuration");
+  expect(app.shows("Save runner")).toBe(true);
+  await app.keyboard.press("escape");
+}, 60000);
+
+test("code indentation, alert actions and stretched rules render in the showcase", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+
+  await openComponent(app, "code text", "Preserved indentation");
+  expect(app.texts().some((value) => value.includes("\n    let delta"))).toBe(true);
+
+  await openComponent(app, "alert", "Structured actions");
+  await app.press("Reconnect provider");
+  await app.waitFor("Credential flow opened.");
+
+  await openComponent(app, "ascii rule", "Labeled / unlabeled");
+  expect(app.texts().some((value) => value.includes("─".repeat(20)))).toBe(true);
+}, 60000);
+
+test("terminal: coding-agent components keep their Cell layout and interactions", async () => {
+  const app = await open("../App.tsx", { width: 1280, height: 800 });
+  if (!app.shows("id:terminal-root")) return;
+
+  await app.waitFor("Native UI components for Rust and TSX.");
+  await app.press("Components >> nth=0");
+  await app.waitFor("TUI component previews");
+
+  await app.press("Composer >> nth=0");
+  await app.waitFor("Prompt composer");
+  await app.clear("Agent prompt");
+  await app.type("Agent prompt", "Run terminal tests");
+  await app.keyboard.press("enter");
+  await app.waitFor("SUBMITTED / 18 chars");
+  await app.press("Stop");
+  await app.waitFor("STOPPED / draft kept");
+
+  await app.press("Code Text >> nth=0");
+  await app.waitFor("Preserved indentation");
+  let rows = await tuiRows(app);
+  const fnRow = rows.find((row) => row.includes("fn compare"));
+  const deltaRow = rows.find((row) => row.includes("let delta"));
+  expect(fnRow).toBeDefined();
+  expect(deltaRow).toBeDefined();
+  if (fnRow && deltaRow) {
+    expect(deltaRow.indexOf("let delta")).toBeGreaterThanOrEqual(
+      fnRow.indexOf("fn compare") + 4,
+    );
+  }
+
+  await app.press("Tool Call >> nth=0");
+  await app.waitFor("Running command");
+  rows = await tuiRows(app);
+  expect(rows.join("\n")).toContain("RUNNING");
+  expect(app.texts().some((value) => value.includes("CANCELLED"))).toBe(true);
+  await app.press("Load more output");
+  await app.press("Show full output");
+  await app.waitFor("Collapse output");
+  expect(app.texts().some((value) => value.includes("OK / 40 passed"))).toBe(true);
+  await app.press("Open output file");
+  await app.waitFor("OPENED / target/test-output.log");
+
+  await app.press("Badge >> nth=0");
+  await app.waitFor("With state dots");
+  rows = await tuiRows(app);
+  expect(rows.join("\n")).toContain("■ Live");
+}, 600000);
