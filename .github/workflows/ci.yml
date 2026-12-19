@@ -48,6 +48,8 @@ jobs:
           version: v0.10.1
           components: tui
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-bin: "false"
       - name: Check NSH apps
         run: |
           nsh check examples/gallery
@@ -61,18 +63,14 @@ jobs:
         run: nsh test examples/gallery --target tui --filter "terminal"
 
   pages:
-    name: Deploy Pages
+    name: Build Pages
     needs: [rust, nsh]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      pages: read
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -124,6 +122,22 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ steps.prepare.outputs.root }}
+
+  pages-deploy:
+    name: Deploy Pages
+    needs: pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for Pages artifact visibility
+        run: sleep 10
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
