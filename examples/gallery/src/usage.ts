@@ -259,7 +259,8 @@ const examples: Record<string, string> = {
 <Skeleton class="h-4 w-full" />`,
   Spinner: `import { Spinner } from "nsh-glyph";
 
-<Spinner label="syncing" />`,
+<Spinner label="syncing" />
+<Spinner accessibilityLabel="Background sync in progress" />`,
   Table: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-glyph";
 
 <Table accessibilityLabel="Builds">
@@ -862,17 +863,35 @@ import { MessageScroller } from "nsh-glyph";
   accessibilityLabel="Build terminal"
   ref={(term) => term?.write("$ nsh build\\r\\nREADY\\r\\n")}
 />`,
-  Composer: `import { Composer } from "nsh-glyph";
+  Composer: `import { Text } from "nsh";
+import { Button, Composer } from "nsh-glyph";
 
 <Composer
+  ref={(node) => {
+    composerRef = node;
+  }}
   value={draft()}
   placeholder="Ask the agent to make a change..."
   hint="Enter sends / Shift+Enter adds a line"
   running={running()}
+  trailing={
+    <Button
+      label="Retry"
+      variant="outline"
+      size="sm"
+      onPress={retry}
+    />
+  }
+  footer={
+    <Text class="font-mono text-[11px] text-muted-foreground">
+      CMD+N NEW · ENTER SEND
+    </Text>
+  }
   onChange={(event) => draft.set(event.value)}
   onSubmit={(event) => send(event.value)}
   onStop={stop}
-/>`,
+/>
+<Button label="Focus prompt" onPress={() => composerRef?.focus()} />`,
   CodeText: `import { CodeText } from "nsh-glyph";
 
 <CodeText

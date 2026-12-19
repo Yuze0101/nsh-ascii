@@ -5,6 +5,8 @@ Status: stable.
 ## Usage
 
 ```rust
+let composer = component_ref::<Composer>();
+
 ui::textarea()
     .default_value("Ship the change.")
     .submit_behavior(SubmitBehavior::Submit)
@@ -13,12 +15,20 @@ ui::textarea()
     .on_submit(|value| send(value.clone()));
 
 ui::composer()
+    .component_ref(&composer)
     .value(draft.get())
     .running(running.get())
     .hint("Enter sends / Shift+Enter adds a line")
+    .trailing(ui::button("Retry").outline())
+    .footer(text("CMD+N NEW · ENTER SEND"))
     .on_change(|value| draft.set(value.clone()))
     .on_submit(|value| send(value.clone()))
     .on_stop(|| cancel());
+
+// Move focus back to the prompt from a command or shortcut:
+if let Some(api) = composer.api::<ComposerApi>() {
+    api.focus();
+}
 ```
 
 ```tsx
@@ -31,22 +41,39 @@ ui::composer()
 />
 
 <Composer
+  ref={(node) => {
+    composerRef = node;
+  }}
   value={draft()}
   running={running()}
   hint="Enter sends / Shift+Enter adds a line"
+  trailing={
+    <Button label="Retry" variant="outline" size="sm" onPress={retry} />
+  }
+  footer={
+    <Text class="font-mono text-[11px] text-muted-foreground">
+      CMD+N NEW · ENTER SEND
+    </Text>
+  }
   onChange={(event) => draft.set(event.value)}
   onSubmit={(event) => send(event.value)}
   onStop={cancel}
 />
+
+<Button label="Focus prompt" onPress={() => composerRef?.focus()} />
 ```
 
 ## Parts
 
 - `Textarea`: the native multiline field with glyph edges. `InputGroupTextarea`
-  forwards the same props and events inside an `InputGroup`.
+  forwards the same props and events inside an `InputGroup`. `Textarea` also
+  exposes a ref with `focus()`.
 - `Composer`: a thin composition of an ASCII prompt (`>`), a native multiline
   field configured for submission, a toolbar with Send/Stop, and a hint or
-  error row. It does not reimplement editing, IME, selection or paste.
+  error row. It does not reimplement editing, IME, selection or paste. Its
+  optional `trailing` slot adds app-owned controls to the action row before
+  Send/Stop, its `footer` slot adds a full-width row below the toolbar, and
+  its ref exposes `focus()` to return keyboard focus to the prompt field.
 
 ## Props and defaults
 
@@ -68,6 +95,18 @@ ui::composer()
 - `prompt=">"`, `submitLabel="Send"`, `stopLabel="Stop"`.
 - `hint`, `error`; `running=false`, `disabled=false`, `invalid=false`.
 - `accessibilityLabel` for the field.
+- `trailing`: optional named slot for extra action controls (for example
+  Retry or Cancel). It renders in the actions row before the built-in
+  Send/Stop button; the app owns the controls' labels, disabled state and
+  events.
+- `footer`: optional named slot rendered as a separate full-width row below
+  the toolbar (for example shortcut hints). It is omitted entirely when not
+  provided.
+
+`Composer` and `Textarea` refs expose `focus()`. In Rust this is
+`ComposerApi::focus` / `TextareaApi::focus`; in TSX it is
+`composerRef?.focus()` / `textareaRef?.focus()`. A disabled composer or
+disabled textarea stays unfocused.
 
 ## Events
 
@@ -94,8 +133,12 @@ ui::composer()
 `Textarea` maps every text-input prop to `nsh/base`, including autofill,
 autocorrection, submit behavior, paste, selection, keyboard events and focus.
 The Composer is a named group; the field keeps its own label, Send/Stop are
-named buttons, and running or invalid state is not color-only. The inner
-`InputGroupTextarea` keeps the same roles and labels as a standalone field.
+named buttons, and running or invalid state is not color-only. Controls
+passed into `trailing` or `footer` keep their own roles and names, so the app
+must label them as it would standalone actions. Focusing through the ref
+moves the native keyboard focus to the multiline field without changing the
+group's state. The inner `InputGroupTextarea` keeps the same roles and labels
+as a standalone field.
 
 ## TUI dialect
 
@@ -103,7 +146,10 @@ The terminal renders the native multiline input and its caret; selection,
 paste, undo/redo, IME and shift-newline behavior stay on `nsh/base`. Mobile
 keyboard hints (`keyboardType`, `returnKeyType`, `autoFill`) are inert in a
 terminal, while `submitBehavior`, `autoCorrect` and every event keep their
-meaning. The prompt, toolbar and hint row use Cells and box-free ASCII chrome.
+meaning. The prompt, toolbar, hint row and optional `footer` use Cells and
+box-free ASCII chrome. `trailing` controls keep their native keyboard order
+before Send/Stop; the `focus()` ref and the Return/Shift+Return key behavior
+are identical to desktop.
 
 ## Open questions
 

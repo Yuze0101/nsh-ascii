@@ -939,7 +939,13 @@ export const apiByComponent: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string | null",
-      "doc": "The visible and spoken activity label.",
+      "doc": "The visible and spoken activity label. Drawn beside the spinner.",
+      "event": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string | null",
+      "doc": "Spoken activity label when no visible text should be drawn, or when the visible label is not enough. Overrides `label` for assistive technology without changing what is drawn.",
       "event": false
     },
     {
@@ -1607,6 +1613,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Textarea": [
     {
+      "name": "ref",
+      "type": "TextareaRef | ((ref: TextareaRef) => void)",
+      "doc": "",
+      "event": false
+    },
+    {
       "name": "value",
       "type": "string | null",
       "doc": "Controlled text.",
@@ -1765,6 +1777,12 @@ export const apiByComponent: Record<string, ApiProp[]> = {
   ],
   "Composer": [
     {
+      "name": "ref",
+      "type": "ComposerRef | ((ref: ComposerRef) => void)",
+      "doc": "",
+      "event": false
+    },
+    {
       "name": "value",
       "type": "string | null",
       "doc": "Controlled text.",
@@ -1834,6 +1852,18 @@ export const apiByComponent: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string | null",
       "doc": "Spoken name of the field.",
+      "event": false
+    },
+    {
+      "name": "trailing",
+      "type": "JSX.Element",
+      "doc": "Extra controls rendered in the action row before the built-in Send/Stop button. The app owns their labels, state and events.",
+      "event": false
+    },
+    {
+      "name": "footer",
+      "type": "JSX.Element",
+      "doc": "Content rendered below the toolbar, such as shortcut hints. The app owns its content and interactive controls.",
       "event": false
     },
     {

@@ -388,6 +388,11 @@ Deferred (with reasons):
   whose parts and ownership of loading should be designed before
   implementation.
 
+Follow-up review: these three items were re-evaluated while fixing adoption
+issues in [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md). None is a cheap additive
+fix without settling a new contract, so they remain deferred with the reasons
+above.
+
 ## Open questions
 
 The detailed per-component lists are in `docs/components/*.md`; the decisions

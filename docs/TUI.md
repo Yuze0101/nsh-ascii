@@ -32,7 +32,7 @@ by the terminal painter rather than imitated.
 | `DotDigits` (`Led`) | 5×7 pixel dot views | 2-row Braille text (`encode_braille_string`) |
 | `DotDigits` (`Braille` / `Unicode`) | Braille / block text | unchanged |
 | `PixelMotion` | 5×5 LED views | 3×2 Braille cells (`braille_5x5`) |
-| `Spinner` (`Matrix` / `Dots` / `Led`) | LED views | single-cell Braille frames; `Ascii` stays `\|/-\` |
+| `Spinner` (`Matrix` / `Dots` / `Led`) | LED views | single-cell Braille frames; `Ascii` stays `\|/-\`; `accessibilityLabel` is spoken only |
 | `RefreshIndicator` | LED orbit chip | single-cell Braille frame, `v` while pulling |
 | `Skeleton` | 18 × 8pt dither rows | rows from the app's height / Cell height, absolute fill so the explicit height applies |
 | `Progress` | segmented LED view bar | `nsh/base` terminal bar (`━` / `─`) |
@@ -48,11 +48,11 @@ by the terminal painter rather than imitated.
 | `PixelIcon` | 24×24 SVG | rasterized by the terminal image renderer, or its accessibility label where the terminal cannot draw it |
 | `AsciiRule` / `DitherSurface` / `PixelGrid` / `AsciiFrame` / `Cursor` / status chrome | glyph text | unchanged |
 | `AsciiRule` (`stretch`) | fills measured width | fills measured Cell width; label and gaps reserved |
-| `Textarea` / `Composer` | native multiline input | native terminal multiline input; Return submits in `Composer`, Shift+Return adds a line |
+| `Textarea` / `Composer` | native multiline input | native terminal multiline input; Return submits in `Composer`, Shift+Return adds a line; `trailing`/`footer` slots and the focus ref match desktop |
 | `CodeText` / `CodeBlock` | selectable monospace text | leading spaces preserved; tabs expanded to ordinary spaces |
 | `MessageScroller` | native scroll + follow controller | native Cell scroll; same follow state, threshold, jump control and ref |
 | `ToolCall` | card with header, command, changes and output | Cell card, ASCII status/prefixes, bounded scroll output, ASCII meter progress |
-| `DialogBody` | bounded scroll region + scrollbar gutter | bounded Cell scroll region with content padding |
+| `DialogBody` | content-sized body capped by its semantic size + scrollbar gutter | content-sized Cell body bounded by its size cap with content padding |
 | `AlertAction` | bordered action strip | wrapping Cell action row with native buttons |
 | `Badge` (`dot`) | 2×2 LED dot | `■` glyph in the badge's text color |
 

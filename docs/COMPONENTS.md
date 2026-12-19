@@ -64,7 +64,7 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `AsciiMeter` | Text meter |
 | [x] | `Separator` | Divider |
 | [x] | `Skeleton` | Loading block |
-| [x] | `Spinner` | Activity indicator |
+| [x] | `Spinner` | Activity indicator with visible `label` or spoken-only `accessibilityLabel` |
 | [x] | `RefreshIndicator` | Pull-to-refresh ASCII chip |
 | [x] | `Table` | Table family |
 | [x] | `Stat` / `StatGroup` | Label over a value, with unit and note, on a wrapping row |
@@ -83,8 +83,8 @@ sections below remain the component-by-component implementation checklist.
 | [x] | `RadioGroup` / `Radio` | ASCII selection |
 | [x] | `Slider` | Native-adjustable range |
 | [x] | `Switch` | Pixel switch |
-| [x] | `Textarea` | Native multiline field surface: submit behavior, onSubmit, autocorrect, selection/paste/key events and tab-safe rendering |
-| [x] | `Composer` | Thin prompt composition: ASCII prompt, native multiline input, Send/Stop toolbar, hint/error row |
+| [x] | `Textarea` | Native multiline field surface: submit behavior, onSubmit, autocorrect, selection/paste/key events, tab-safe rendering and focus ref |
+| [x] | `Composer` | Thin prompt composition: ASCII prompt, native multiline input, Send/Stop toolbar, hint/error row, trailing/footer slots and focus ref |
 | [x] | `NumberInput` | ASCII step controls and clamped numeric values |
 | [x] | `DatePicker` | Date/range picker with optional time |
 | [x] | `TimeField` | Segment-based time editing |

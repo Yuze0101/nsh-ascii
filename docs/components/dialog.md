@@ -49,9 +49,12 @@ ui::dialog()
 
 `DialogContent` is capped by the modal viewport (`max-h-full` inside the
 centered padded modal layer), `min-h-0` and `overflow-hidden`. Header and
-footer are `shrink-0`; `DialogBody` is `flex-1 min-h-0` and owns the native
-scroll view, capped by its semantic size. Long content therefore scrolls
-between a fixed header and footer instead of pushing actions off screen.
+footer are `shrink-0`. `DialogBody` is content-sized (`flex-none`) rather
+than a zero-basis flex child, so it grows naturally with its content up to
+its semantic size cap; the inner native scroll view carries that maximum
+height and scrolls beyond it. No application height classes are needed:
+short bodies fit their content, long bodies stop at the cap, and the header
+and footer remain visible.
 
 ## Accessibility
 

@@ -95,11 +95,33 @@ pub enum TextareaEvent {
     Blur,
 }
 
+/// The methods of a [`Textarea`]'s ref.
+pub struct TextareaApi {
+    field: ElementRef,
+    disabled: Prop<bool>,
+}
+
+#[methods]
+impl TextareaApi {
+    /// Takes the keyboard focus into the field. A disabled field stays
+    /// unfocused.
+    pub fn focus(&self) {
+        if !self.disabled.get_untracked() {
+            self.field.focus();
+        }
+    }
+}
+
 /// A native multiline field with pixel edges.
-#[component]
+#[component(methods = TextareaApi)]
 pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElement {
     let controlled = props.value;
     let invalid = props.invalid;
+    let field_ref = element_ref();
+    cx.methods(TextareaApi {
+        field: field_ref,
+        disabled: props.disabled,
+    });
     let refusal = Refusal::new();
     refusal.watch(move || invalid.get());
     let field = nsh_core::element::input();
@@ -179,7 +201,8 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
             }
         })
         .on_focus(move || cx.emit(TextareaEvent::Focus))
-        .on_blur(move || cx.emit(TextareaEvent::Blur));
+        .on_blur(move || cx.emit(TextareaEvent::Blur))
+        .element_ref(&field_ref);
     if controlled.get_untracked().is_some() {
         field.value(move || {
             controlled

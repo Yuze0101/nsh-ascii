@@ -388,6 +388,11 @@ let transcriptRef:
       following(): Promise<boolean>;
     }
   | undefined;
+let composerRef:
+  | {
+      focus(): void;
+    }
+  | undefined;
 
 function StateCell(props: { label: string; note?: string; children: JSX.Element }) {
   return (
@@ -649,6 +654,9 @@ function ComposerDemo() {
       <MatrixPanel title="Prompt composer" note={composerRunning() ? "RUNNING / STOP AVAILABLE" : "ENTER SENDS / SHIFT+ENTER ADDS A LINE"}>
         <View class="w-full max-w-[680px] gap-2">
           <Composer
+            ref={(node) => {
+              composerRef = node;
+            }}
             value={composerDraft()}
             placeholder="Ask the agent to make a change..."
             accessibilityLabel="Agent prompt"
@@ -656,6 +664,22 @@ function ComposerDemo() {
             running={composerRunning()}
             error={composerError()}
             invalid={composerError() !== null}
+            trailing={
+              <Button
+                label="Retry"
+                variant="outline"
+                size="sm"
+                onPress={() => {
+                  composerError.set(null);
+                  composerLog.set("RETRY / ready");
+                }}
+              />
+            }
+            footer={
+              <Text class="w-full font-mono text-[11px] text-muted-foreground">
+                CMD+N NEW · CMD+F SEARCH · ENTER SEND · SHIFT+ENTER NEWLINE
+              </Text>
+            }
             onChange={(event) => composerDraft.set(event.value)}
             onSubmit={(event) => {
               composerError.set(null);
@@ -667,7 +691,15 @@ function ComposerDemo() {
               composerLog.set("STOPPED / draft kept");
             }}
           />
-          <Text class="font-mono text-[11px] text-muted-foreground">{composerLog()}</Text>
+          <View class="flex-row items-center justify-between gap-2">
+            <Text class="font-mono text-[11px] text-muted-foreground">{composerLog()}</Text>
+            <Button
+              label="Focus prompt"
+              variant="ghost"
+              size="xs"
+              onPress={() => composerRef?.focus()}
+            />
+          </View>
         </View>
       </MatrixPanel>
       <View class="w-full flex-col gap-4 md:flex-row">
@@ -2292,6 +2324,14 @@ function DisplayBasicDemo(props: { kind: string }) {
             <View class="flex-row flex-wrap items-center justify-between gap-3">
               <Text class="font-mono text-xs">Bundle 14.9 MB</Text>
               <Spinner label="verifying" size="sm" />
+            </View>
+          </StateCell>
+          <StateCell label="Spoken label" note="Announces without drawing text">
+            <View class="flex-row flex-wrap items-center gap-3">
+              <Spinner accessibilityLabel="Background sync in progress" size="sm" />
+              <Text class="font-mono text-xs text-muted-foreground">
+                Glyph only / screen-reader name
+              </Text>
             </View>
           </StateCell>
         </View>

@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 use super::super::button::{ButtonSize, ButtonVariant, button};
-use super::textarea::textarea;
+use super::textarea::{Textarea, TextareaApi, textarea};
 use crate::cn::cn;
 use crate::ui::foundation::motion::Refusal;
 
@@ -24,6 +24,10 @@ const TOOLBAR: &str = "flex flex-row flex-wrap items-center justify-between gap-
 const HINT: &str = "min-w-0 flex-1 font-mono text-[11px] text-muted-foreground";
 const ERROR: &str = "min-w-0 flex-1 font-mono text-[11px] font-bold text-destructive";
 const ACTIONS: &str = "flex shrink-0 flex-row items-center gap-2";
+const TRAILING: &str = "flex shrink-0 flex-row items-center gap-2";
+const FOOTER: &str = "flex w-full min-w-0 flex-row flex-wrap items-center gap-2 \
+    border-t border-border bg-background px-3 py-2 font-mono text-[11px] \
+    text-muted-foreground";
 
 /// Props for [`Composer`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -55,6 +59,12 @@ pub struct ComposerProps {
     pub invalid: Prop<bool>,
     /// Spoken name of the field.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// Extra controls rendered in the action row before the built-in
+    /// Send/Stop button. The app owns their labels, state and events.
+    pub trailing: Prop<Option<Slot>>,
+    /// Content rendered below the toolbar, such as shortcut hints. The app
+    /// owns its content and interactive controls.
+    pub footer: Prop<Option<Slot>>,
 }
 
 /// Events emitted by [`Composer`].
@@ -70,13 +80,38 @@ pub enum ComposerEvent {
     Stop,
 }
 
+/// The methods of a [`Composer`]'s ref.
+pub struct ComposerApi {
+    field: ComponentRef<Textarea>,
+    disabled: Prop<bool>,
+}
+
+#[methods]
+impl ComposerApi {
+    /// Takes the keyboard focus into the prompt field. A disabled composer
+    /// stays unfocused.
+    pub fn focus(&self) {
+        if self.disabled.get_untracked() {
+            return;
+        }
+        if let Some(api) = self.field.api::<TextareaApi>() {
+            api.focus();
+        }
+    }
+}
+
 /// A prompt field with an ASCII prompt, submit/stop action and hint row.
 ///
 /// Return submits and keeps focus; Shift+Return inserts a newline on desktop
 /// and in the terminal. The field is the native multiline input, so selection,
 /// paste, undo, IME and screen-reader editing stay on `nsh/base`.
-#[component]
+#[component(methods = ComposerApi)]
 pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElement {
+    let field = component_ref::<Textarea>();
+    cx.methods(ComposerApi {
+        field,
+        disabled: props.disabled,
+    });
     let initial = props
         .value
         .get_untracked()
@@ -132,6 +167,7 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                 }))
                 .child(
                     textarea()
+                        .component_ref(&field)
                         .value(props.value)
                         .default_value(props.default_value)
                         .placeholder(props.placeholder)
@@ -178,6 +214,11 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                 .child(
                     view()
                         .app_class(Some(SharedString::from(ACTIONS)))
+                        .child(
+                            props
+                                .trailing
+                                .place(|slot| slot.app_class(Some(SharedString::from(TRAILING)))),
+                        )
                         .child(dynamic(move || {
                             if props.running.get() {
                                 let label = props
@@ -220,6 +261,11 @@ pub fn Composer(props: ComposerProps, cx: Scope<ComposerEvent>) -> impl IntoElem
                         })),
                 ),
         )
+        .child(
+            props
+                .footer
+                .place(|slot| slot.app_class(Some(SharedString::from(FOOTER)))),
+        )
 }
 
 #[cfg(test)]
@@ -236,7 +282,7 @@ mod tests {
     #[test]
     fn every_class_is_known_to_nsh() {
         let all = format!(
-            "{} {} {} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {} {} {} {} {}",
             super::ROOT,
             super::INVALID,
             super::INVALID_INK,
@@ -246,9 +292,11 @@ mod tests {
             super::FIELD,
             super::TOOLBAR,
             super::HINT,
-            super::ERROR
+            super::ERROR,
+            super::ACTIONS,
+            super::TRAILING,
+            super::FOOTER
         );
-        let all = format!("{all} {}", super::ACTIONS);
         let unknown = crate::cn::unknown_classes(&all);
         assert!(unknown.is_empty(), "classes NSH does not know: {unknown:?}");
     }

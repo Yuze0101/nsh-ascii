@@ -27,8 +27,8 @@ const HEADER: &str = "flex shrink-0 flex-col gap-1 pr-10";
 const FOOTER: &str = "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 pt-2";
 const TITLE: &str = "font-[family-name:Doto,monospace] text-lg font-bold tracking-tight";
 const DESCRIPTION: &str = "text-sm leading-relaxed text-muted-foreground";
-const BODY_ROOT: &str = "flex min-h-0 w-full flex-1 flex-col";
-const BODY_SCROLL: &str = "min-h-0 w-full flex-1";
+const BODY_ROOT: &str = "flex min-h-0 w-full flex-none flex-col";
+const BODY_SCROLL: &str = "min-h-0 w-full";
 const BODY_CONTENT: &str = "flex w-full flex-col gap-3";
 const BODY_CONTENT_GUTTER: &str = "pr-3";
 

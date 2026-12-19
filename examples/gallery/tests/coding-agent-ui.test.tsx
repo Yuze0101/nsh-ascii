@@ -28,10 +28,19 @@ async function tuiRows(app: Awaited<ReturnType<typeof open>>) {
   return picture.rows.map((row) => row.map((cell) => cell.symbol).join(""));
 }
 
-test("composer submits on Return, inserts shift-newline and stops running work", async () => {
+test("composer exposes slots and ref focus while keeping Return, shift-newline and Stop", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(1440, 900);
   await openComponent(app, "composer", "Prompt composer");
+
+  expect(app.shows("Retry")).toBe(true);
+  expect(
+    app.shows(
+      "CMD+N NEW · CMD+F SEARCH · ENTER SEND · SHIFT+ENTER NEWLINE",
+    ),
+  ).toBe(true);
+  await app.press("Retry");
+  await app.waitFor("RETRY / ready");
 
   await app.clear("Agent prompt");
   await app.type("Agent prompt", "Fix failing tests");
@@ -39,6 +48,10 @@ test("composer submits on Return, inserts shift-newline and stops running work",
   await app.type("Agent prompt", "and explain");
   expect(app.value("Agent prompt")).toContain("\n");
 
+  // Pressing a toolbar button moves keyboard focus off the field; the ref
+  // must put it back before Return can submit.
+  await app.press("Retry");
+  await app.press("Focus prompt");
   await app.keyboard.press("enter");
   await app.waitFor("SUBMITTED / 29 chars");
   await app.press("Stop");
@@ -103,6 +116,66 @@ test("selectable item cards, Truncate buttons and scrollable dialog bodies stay 
   await app.keyboard.press("escape");
 }, 60000);
 
+test("dialog body has a natural bounded height without app classes on desktop", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "dialog", "Scrollable body");
+  await app.press("Open long dialog");
+  await app.waitFor("Runner configuration");
+
+  const header = app.layout("text:Runner configuration");
+  const body = app.layout("label:Runner settings");
+  const footer = app.layout("text:Save runner");
+  const firstField = app.layout("label:Concurrency");
+
+  expect(header).not.toBeNull();
+  expect(body).not.toBeNull();
+  expect(footer).not.toBeNull();
+  expect(firstField).not.toBeNull();
+  if (body) {
+    expect(body.height).toBeGreaterThan(0);
+    expect(body.height).toBeLessThanOrEqual(160);
+    expect(body.hidden).toBe(false);
+    expect(body.clipped).toBe(false);
+  }
+  if (header) {
+    expect(header.hidden).toBe(false);
+    expect(header.clipped).toBe(false);
+  }
+  if (footer) {
+    expect(footer.hidden).toBe(false);
+    expect(footer.clipped).toBe(false);
+  }
+
+  await app.scroll("label:Runner settings", 80);
+  const scrolledField = app.layout("label:Concurrency");
+  const footerAfterScroll = app.layout("text:Save runner");
+  expect(scrolledField).not.toBeNull();
+  if (firstField && scrolledField) {
+    expect(scrolledField.y).toBeLessThan(firstField.y);
+  }
+  expect(footerAfterScroll?.hidden ?? true).toBe(false);
+  await app.keyboard.press("escape");
+}, 60000);
+
+test("spinner can announce a spoken-only label without drawing it", async () => {
+  const app = await open("../App.tsx", { platform: "macos" });
+  await app.setViewport(1440, 900);
+  await openComponent(app, "spinner", "Spoken label");
+
+  expect(app.shows("syncing")).toBe(true);
+  expect(app.accessibility("role:progressbar[syncing]")?.label).toBe("syncing");
+
+  const spoken = app.accessibility(
+    "role:progressbar[Background sync in progress]",
+  );
+  expect(spoken).not.toBeNull();
+  expect(spoken?.label).toBe("Background sync in progress");
+  expect(
+    app.texts().some((text) => text.includes("Background sync in progress")),
+  ).toBe(false);
+}, 60000);
+
 test("code indentation, alert actions and stretched rules render in the showcase", async () => {
   const app = await open("../App.tsx", { platform: "macos" });
   await app.setViewport(1440, 900);
@@ -128,8 +201,12 @@ test("terminal: coding-agent components keep their Cell layout and interactions"
 
   await app.press("Composer >> nth=0");
   await app.waitFor("Prompt composer");
+  expect(app.texts().some((value) => value.includes("CMD+N NEW"))).toBe(true);
   await app.clear("Agent prompt");
   await app.type("Agent prompt", "Run terminal tests");
+  await app.press("Retry");
+  await app.waitFor("RETRY / ready");
+  await app.press("Focus prompt");
   await app.keyboard.press("enter");
   await app.waitFor("SUBMITTED / 18 chars");
   await app.press("Stop");

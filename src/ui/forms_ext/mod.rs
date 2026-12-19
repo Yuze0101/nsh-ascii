@@ -22,7 +22,7 @@ pub use color_picker::{
     ColorPickerEvent, ColorPickerProps, ColorSliderElement, ColorSliderProps, ColorSwatchElement,
     ColorSwatchEvent, ColorSwatchProps,
 };
-pub use composer::{Composer, ComposerElement, ComposerEvent, ComposerProps};
+pub use composer::{Composer, ComposerApi, ComposerElement, ComposerEvent, ComposerProps};
 pub use field::{
     Field, FieldContent, FieldContentElement, FieldDescription, FieldDescriptionElement,
     FieldElement, FieldError, FieldErrorElement, FieldGroup, FieldGroupElement, FieldGroupProps,
@@ -49,7 +49,7 @@ pub use radio::{
 };
 pub use slider::{Slider, SliderElement, SliderEvent, SliderOrientation, SliderProps};
 pub use switch::{Switch, SwitchElement, SwitchEvent, SwitchProps, SwitchSize};
-pub use textarea::{Textarea, TextareaElement, TextareaEvent, TextareaProps};
+pub use textarea::{Textarea, TextareaApi, TextareaElement, TextareaEvent, TextareaProps};
 pub use time_field::{
     HourCycle, TimeField, TimeFieldElement, TimeFieldEvent, TimeFieldProps, TimeFieldSegmentEntry,
     TimeOfDay, TimePrecision, TimeSegment,
